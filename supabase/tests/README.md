@@ -12,7 +12,10 @@ P="psql -h $D -p 5499 -U postgres -d tr -v ON_ERROR_STOP=1 -q"
 $P -f supabase/tests/socle-local.sql
 for f in supabase/2026-*.sql; do $P -f "$f" || break; done
 for f in comptes-test annonces-demo pros-demo demo-complete; do $P -f supabase/seed/$f.sql; done
+# Rattrapage des comptes existants (comme en production, où les comptes précèdent la migration) : rejouable.
+$P -f supabase/2026-12-05b-recherche-reprise-cession.sql
 bash supabase/tests/compte-multi-usages.sh   # chaque ligne doit commencer par « ok »
+bash supabase/tests/annonces-cycle-de-vie.sh # brouillons, corrections, refus, acheteurs, recherche / cession
 ```
 
 `socle-local.sql` ajoute aussi les droits par défaut que Supabase accorde et qui ne figurent pas dans les migrations

@@ -215,7 +215,14 @@ class SupabaseClient:
             raise SupabaseError(f"Essai non enregistré ({response.status_code})")
 
     async def can_unlock_listing(self, user_id: str, listing_id: str) -> bool:
-        """Engagement de confidentialité accepté et dossier pas encore débloqué (avant de faire payer la mise en relation)."""
+        """Annonce publiée, engagement de confidentialité accepté et dossier pas encore débloqué (avant de faire payer
+        la mise en relation). Brouillon, annonce à corriger, refusée, retirée ou vendue : aucun nouveau paiement."""
+        published = await self._select(
+            "ma_listings",
+            {"id": f"eq.{listing_id}", "status": "eq.active", "reviewed_at": "not.is.null", "select": "id"},
+        )
+        if not published:
+            return False
         rows = await self._select(
             "ma_access_requests",
             {

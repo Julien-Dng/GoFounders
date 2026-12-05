@@ -63,3 +63,24 @@ async def test_secret_key_formats():
 
     assert seen[0]["apikey"] == "sb_secret_abc" and "authorization" not in seen[0]
     assert seen[1]["authorization"] == "Bearer eyJhbGciOi"
+
+
+@pytest.mark.anyio
+async def test_can_unlock_listing_requires_a_published_listing():
+    """Brouillon, à corriger, refusée, retirée ou vendue : pas de nouveau paiement de mise en relation."""
+    published = {"L-pub"}
+
+    def listing_handler(request: httpx.Request) -> httpx.Response:
+        path, params = request.url.path, dict(request.url.params)
+        if path == "/rest/v1/ma_listings":
+            assert params["status"] == "eq.active" and params["reviewed_at"] == "not.is.null"
+            listing = params["id"].removeprefix("eq.")
+            return httpx.Response(200, json=[{"id": listing}] if listing in published else [])
+        if path == "/rest/v1/ma_access_requests":
+            return httpx.Response(200, json=[{"id": "r1"}])
+        return httpx.Response(404, json={})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(listing_handler)) as http:
+        client = SupabaseClient("https://test.supabase.co/", "service-key", http)
+        assert await client.can_unlock_listing(USER, "L-pub") is True
+        assert await client.can_unlock_listing(USER, "L-refusee") is False

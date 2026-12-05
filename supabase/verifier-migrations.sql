@@ -27,6 +27,8 @@ from (values
   (19, '2026-11-17-visibilite-contact.sql',          exists (select 1 from pg_proc where proname = 'project_presented')),
   (20, '2026-11-24-favoris-membres.sql',             exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'member_favorites')),
   (21, '2026-11-25-apport-associe.sql',              exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'investment_readiness')),
-  (22, '2026-11-26-profil-associe-commence.sql',     exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'associate_started_at'))
+  (22, '2026-11-26-profil-associe-commence.sql',     exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'associate_started_at')),
+  (23, '2026-12-05-annonces-brouillons-corrections.sql', exists (select 1 from pg_constraint where conname = 'ma_listings_status_check')),
+  (24, '2026-12-05b-recherche-reprise-cession.sql',  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'ma_fields_purpose'))
 ) as check_list(ordre, migration, passee)
 order by ordre;
