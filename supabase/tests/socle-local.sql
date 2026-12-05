@@ -1,7 +1,11 @@
 -- Socle d'une base de test locale imitant Supabase (rôles, schéma auth, tables d'origine), à charger AVANT
 -- toutes les migrations du dossier supabase/. Tests uniquement, jamais sur Supabase. Mode d'emploi : supabase/tests/README.md
 -- Socle minimal imitant Supabase + tables d'origine (avant les migrations du dépôt).
-create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+do $$ begin  -- rôles communs à toute l'instance : déjà là si une base de test a été recréée
+  if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
+end $$;
 grant anon, authenticated, service_role to postgres;
 create schema extensions; create extension pgcrypto schema extensions;
 create schema auth;
@@ -53,12 +57,14 @@ create table public.messages (
 create table public.notifications (
   id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles on delete cascade,
   title text not null, body text not null, link_url text, read_at timestamptz, created_at timestamptz not null default now());
+-- Comme dans la base Supabase : statut en type énuméré (nouvelles valeurs : 2026-12-05-0-statuts-annonces.sql).
+create type public.ma_listing_status as enum ('active', 'sold', 'withdrawn');
 create table public.ma_listings (
   id uuid primary key default gen_random_uuid(), owner_id uuid not null references public.profiles on delete cascade,
   sector text not null, region text not null, type text not null default 'cession',
   revenue numeric, margin numeric, age integer, price_min numeric, price_max numeric,
   public_summary text not null, sale_reason text, confidential_description text, contact_info text,
-  status text not null default 'active',
+  status public.ma_listing_status not null default 'active',
   created_at timestamptz not null default now(), updated_at timestamptz not null default now());
 alter table public.profiles enable row level security;
 alter table public.projects enable row level security;

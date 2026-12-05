@@ -1,5 +1,5 @@
 -- Cycle de vie des annonces (décembre 2026) : brouillons privés, corrections demandées, refus définitif, et ce que
--- gardent les repreneurs qui ont déjà payé. À exécuter APRÈS 2026-11-26-profil-associe-commence.sql.
+-- gardent les repreneurs qui ont déjà payé. À exécuter APRÈS 2026-12-05-0-statuts-annonces.sql (lancé seul).
 --
 -- Statuts (colonne status) :
 --   draft              brouillon privé : visible de son seul auteur (ni des admins), jamais relu ni débloquable,
@@ -19,10 +19,33 @@
 begin;
 
 -- 1. Statuts ------------------------------------------------------------------------------------------------------
-alter table public.ma_listings drop constraint if exists ma_listings_status_check;
+-- Base Supabase : le statut est du type ma_listing_status ; ses nouvelles valeurs viennent de
+-- 2026-12-05-0-statuts-annonces.sql, à exécuter seul avant ce fichier.
+do $$
+begin
+  if exists (select 1 from pg_type where typname = 'ma_listing_status')
+     and not exists (
+       select 1 from pg_enum value join pg_type type on type.oid = value.enumtypid
+       where type.typname = 'ma_listing_status' and value.enumlabel = 'refused'
+     ) then
+    raise exception 'Exécutez d''abord supabase/2026-12-05-0-statuts-annonces.sql (seul), puis ce fichier';
+  end if;
+end;
+$$;
+
 update public.ma_listings set status = 'refused' where status = 'withdrawn' and withdrawn_by_admin;
-alter table public.ma_listings add constraint ma_listings_status_check
-  check (status in ('draft', 'active', 'changes_requested', 'refused', 'withdrawn', 'sold'));
+
+-- Statut en texte (base de test locale) : liste fermée. Avec le type énuméré, c'est le type qui la ferme.
+do $$
+begin
+  if (select data_type from information_schema.columns
+      where table_schema = 'public' and table_name = 'ma_listings' and column_name = 'status') = 'text' then
+    alter table public.ma_listings drop constraint if exists ma_listings_status_check;
+    alter table public.ma_listings add constraint ma_listings_status_check
+      check (status in ('draft', 'active', 'changes_requested', 'refused', 'withdrawn', 'sold'));
+  end if;
+end;
+$$;
 
 -- Une annonce envoyée a ses champs essentiels ; un brouillon peut les laisser vides.
 alter table public.ma_listings drop constraint if exists ma_listings_submitted_fields;

@@ -28,7 +28,9 @@ from (values
   (20, '2026-11-24-favoris-membres.sql',             exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'member_favorites')),
   (21, '2026-11-25-apport-associe.sql',              exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'investment_readiness')),
   (22, '2026-11-26-profil-associe-commence.sql',     exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'associate_started_at')),
-  (23, '2026-12-05-annonces-brouillons-corrections.sql', exists (select 1 from pg_constraint where conname = 'ma_listings_status_check')),
+  (23, '2026-12-05-0-statuts-annonces.sql (seul)',  not exists (select 1 from pg_type where typname = 'ma_listing_status')
+                                                     or exists (select 1 from pg_enum value join pg_type type on type.oid = value.enumtypid where type.typname = 'ma_listing_status' and value.enumlabel = 'refused')),
+  (23.5, '2026-12-05-annonces-brouillons-corrections.sql', exists (select 1 from pg_constraint where conname = 'ma_listings_submitted_fields')),
   (24, '2026-12-05b-recherche-reprise-cession.sql',  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'ma_fields_purpose'))
 ) as check_list(ordre, migration, passee)
 order by ordre;
