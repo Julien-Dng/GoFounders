@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FEATURES } from '../../core/config/features';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,7 +11,7 @@ import { PRO_CATEGORY_LABELS, ProCategory, ProfileType, Usage, primaryProfileTyp
 // Cartes de l'étape 1 → usages du compte (le compte pro reste un type à part).
 const TYPE_TO_USAGE: Record<Exclude<ProfileType, 'pro'>, Usage> = { entrepreneur: 'projet', talent: 'associe', buyer: 'reprise', seller: 'cession' };
 import { EMAIL_POLICY_MESSAGES, registrationEmailValidator } from '../../core/validators/email-policy.validator';
-import { passwordPolicyValidator } from '../../core/validators/password-policy.validator';
+import { passwordPolicyValidator, passwordsMatchValidator } from '../../core/validators/password-policy.validator';
 import { PasswordCriteriaComponent } from '../../shared/components/password-criteria/password-criteria.component';
 
 interface ProfileOption {
@@ -205,11 +206,28 @@ interface ProfileOption {
                   </div>
                   <app-password-criteria id="signup-password-criteria" [password]="basicsForm.controls.password.value" />
                 </div>
+
+                <div>
+                  <label class="mb-2 block text-sm font-semibold" for="signup-password-confirm">Confirmer le mot de passe</label>
+                  <input
+                    id="signup-password-confirm"
+                    [type]="isPasswordVisible() ? 'text' : 'password'"
+                    formControlName="passwordConfirm"
+                    autocomplete="new-password"
+                    class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                    placeholder="Saisissez-le une seconde fois"
+                    [attr.aria-invalid]="passwordMismatch()"
+                    [attr.aria-describedby]="passwordMismatch() ? 'signup-password-confirm-error' : null"
+                  >
+                  @if (passwordMismatch()) {
+                    <p id="signup-password-confirm-error" class="mt-2 text-sm text-destructive" role="alert">Les deux mots de passe ne sont pas identiques</p>
+                  }
+                </div>
               </div>
 
               @if (basicsForm.invalid && basicsForm.touched) {
                 <p class="mt-5 text-sm text-destructive">
-                  Renseignez un nom, une localisation, un email valide et un mot de passe qui respecte les critères ci-dessus
+                  Renseignez un nom, une localisation, un email valide et un mot de passe qui respecte les critères ci-dessus, saisi deux fois à l’identique
                 </p>
               }
 
@@ -505,7 +523,17 @@ export class InscriptionComponent {
     displayName: ['', Validators.required],
     email: ['', [Validators.required, Validators.email, registrationEmailValidator()]],
     password: ['', [Validators.required, passwordPolicyValidator]],
+    passwordConfirm: ['', Validators.required],
     location: ['', Validators.required],
+  }, { validators: passwordsMatchValidator });
+
+  private readonly basicsValues = toSignal(this.basicsForm.valueChanges, { initialValue: this.basicsForm.getRawValue() });
+  private readonly passwordConfirmTouched = signal(false);
+
+  // Message affiché une fois la confirmation saisie (ou le formulaire validé), tant que les deux saisies diffèrent.
+  readonly passwordMismatch = computed(() => {
+    const values = this.basicsValues();
+    return (this.passwordConfirmTouched() || !!values.passwordConfirm) && values.password !== values.passwordConfirm;
   });
 
   readonly detailsForm = this.fb.nonNullable.group({
@@ -671,6 +699,7 @@ export class InscriptionComponent {
 
     if (step === 3) {
       this.basicsForm.markAllAsTouched();
+      this.passwordConfirmTouched.set(true);
 
       if (this.basicsForm.invalid) {
         return;

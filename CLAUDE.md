@@ -156,6 +156,7 @@ PREMIUM = accompagnement humain. Les talents n'ont pas besoin de payer.
   - Mot de passe : 8 caractères minimum, une minuscule, une majuscule, un chiffre et un symbole, mots de passe courants refusés
     (`core/validators/password-policy.validator.ts`, critères affichés par `PasswordCriteriaComponent`).
     Règle à garder identique dans Supabase : Authentication > Sign In / Providers > Email
+  - Confirmation du mot de passe (second champ, `passwordsMatchValidator`) : pas de passage à l'étape 3 tant que les deux saisies diffèrent
 - **Étape 3** : Détails du profil selon le type choisi
 - Barre de progression en haut
 - Pas de soumission de formulaire HTML — utiliser des event handlers Angular

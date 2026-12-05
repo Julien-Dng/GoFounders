@@ -320,7 +320,7 @@ begin
   update public.projects
   set description = 'Application de suivi des exercices de rééducation entre deux séances de kinésithérapie.',
       looking_for = '{CTO,"Développeur full-stack"}', skills_needed = '{Angular,Node.js}',
-      open_to_equity = true, nda_required = true,
+      open_to_equity = true, nda_required = true, is_active = true,
       confidential_details = 'Prototype testé dans 12 cabinets parisiens, 340 patients actifs. Discussion engagée avec une mutuelle '
         || 'pour un remboursement des abonnements. Prévisionnel : 1 200 cabinets abonnés à 39 € par mois d''ici trois ans.'
   where owner_id = nadia
@@ -329,7 +329,7 @@ begin
   update public.projects
   set description = 'Plateforme de commande groupée entre producteurs locaux et épiceries indépendantes.',
       looking_for = '{"Commercial B2B",Logistique}', skills_needed = '{Négociation}',
-      open_to_equity = true, nda_required = false,
+      open_to_equity = true, nda_required = false, is_active = true, public_listing = true,
       confidential_details = 'Lettres d''intention signées par 18 épiceries et 9 producteurs de la métropole lilloise. '
         || 'Partenariat logistique en discussion avec une coopérative de transport.'
   where owner_id = julien
@@ -338,13 +338,18 @@ begin
   update public.projects
   set description = 'Atelier de reconditionnement d''électroménager vendu avec garantie de deux ans.',
       looking_for = '{"Directeur financier","Levée de fonds"}', skills_needed = '{Finance}',
-      open_to_equity = true, nda_required = false, confidential_details = null
+      open_to_equity = true, nda_required = false, confidential_details = null, is_active = true
   where owner_id = 'a1000000-0000-4000-8000-000000000009';
 
   -- Les projets des comptes de test ne recherchent plus « Talent » (mot jamais affiché sur le site).
-  update public.projects set looking_for = '{CTO,"Développeur Angular"}', skills_needed = '{Angular}'
+  -- Projets publiés : le contrôle de 2026-11-17-visibilite-contact.sql exige une présentation d'au moins 50 caractères.
+  update public.projects set looking_for = '{CTO,"Développeur Angular"}', skills_needed = '{Angular}',
+    description = coalesce(nullif(description, ''), 'Logiciel de suivi des livraisons pour les transporteurs régionaux, en version de test.'),
+    is_active = true
   where owner_id = (select id from auth.users where email = 'entrepreneur.free@gofounders.test');
-  update public.projects set looking_for = '{"Responsable marketing","Growth"}', skills_needed = '{SEO}'
+  update public.projects set looking_for = '{"Responsable marketing","Growth"}', skills_needed = '{SEO}',
+    description = coalesce(nullif(description, ''), 'Boutique en ligne de produits ménagers écologiques livrés en vrac, déjà rentable.'),
+    is_active = true
   where owner_id = (select id from auth.users where email = 'entrepreneur.pro@gofounders.test');
   update public.profiles set looking_for = '{CTO,"Développeur Angular"}'
   where email = 'entrepreneur.free@gofounders.test';

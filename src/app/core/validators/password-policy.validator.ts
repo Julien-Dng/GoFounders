@@ -48,3 +48,10 @@ export const passwordPolicyValidator: ValidatorFn = (control: AbstractControl): 
   const failed = failedPasswordRules(String(control.value ?? ''));
   return failed.length > 0 ? { passwordPolicy: failed } : null;
 };
+
+// Groupe de formulaire : le champ « passwordConfirm » doit reprendre exactement « password » (erreur passwordMismatch).
+export const passwordsMatchValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
+  const password = group.get('password')?.value;
+  const confirmation = group.get('passwordConfirm')?.value;
+  return password === confirmation ? null : { passwordMismatch: true };
+};
