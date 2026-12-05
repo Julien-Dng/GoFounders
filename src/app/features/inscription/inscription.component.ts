@@ -156,7 +156,7 @@ interface ProfileOption {
                   >
                 </div>
 
-                <div>
+                <div class="md:col-span-2">
                   <label class="mb-2 block text-sm font-semibold" for="signup-email">Email</label>
                   <input
                     id="signup-email"
@@ -204,7 +204,11 @@ interface ProfileOption {
                       }
                     </button>
                   </div>
-                  <app-password-criteria id="signup-password-criteria" [password]="basicsForm.controls.password.value" />
+                </div>
+
+                <!-- Mobile : critères sous le mot de passe ; ordinateur : mot de passe et confirmation côte à côte, critères dessous -->
+                <div class="-mt-3 md:order-last md:col-span-2 md:-mt-4">
+                  <app-password-criteria id="signup-password-criteria" [password]="basicsForm.controls.password.value" [wide]="true" />
                 </div>
 
                 <div>
