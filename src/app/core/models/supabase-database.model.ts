@@ -1,3 +1,4 @@
+import { MaListingStatus } from './ma-listing.model';
 import { Plan, ProCategory, ProfileType, Usage } from './user.model';
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
@@ -5,7 +6,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 // Colonnes de profiles lisibles depuis l'appli : toutes sauf l'email (2026-10-12-profils-par-role.sql).
 // Un select('*') sur profiles est refusé par Supabase.
 export const PROFILE_COLUMNS =
-  'id, display_name, role, usages, plan, ma_access, ma_access_expires_at, is_admin, location, title, bio, photo_url, github_url, linkedin_url, website_url, skills, looking_for, availability_label, ma_sector, ma_budget, ma_region, buyer_plus_until, pro_directory_until, pro_account_until, pro_category, verified_at, associate_offered_at, associate_started_at, investment_readiness, created_at, updated_at';
+  'id, display_name, role, usages, plan, ma_access, ma_access_expires_at, is_admin, location, title, bio, photo_url, github_url, linkedin_url, website_url, skills, looking_for, availability_label, ma_sector, ma_budget, ma_region, buyer_plus_until, pro_directory_until, pro_account_until, pro_category, verified_at, associate_offered_at, associate_started_at, investment_readiness, ma_fields_purpose, created_at, updated_at';
 
 export interface SupabaseProfileRow {
   id: string;
@@ -40,6 +41,7 @@ export interface SupabaseProfileRow {
   // Profil d'associé proposé aux porteurs de projet (set_associate_offer, 2026-11-15-objectifs-automatiques.sql).
   associate_offered_at?: string | null;
   associate_started_at?: string | null;
+  ma_fields_purpose?: 'reprise' | 'cession' | 'a_confirmer' | null;
   // Prêt à entrer au capital avec un apport (2026-11-25-apport-associe.sql) : yes, discuss, no ou non précisé.
   investment_readiness?: 'yes' | 'discuss' | 'no' | null;
   created_at: string;
@@ -89,7 +91,11 @@ export interface SupabaseMaListingRow {
   sale_reason: string | null;
   confidential_description: string | null;
   contact_info: string | null;
-  status: 'active' | 'sold' | 'withdrawn';
+  status: MaListingStatus;
+  // Relecture (lus par le propriétaire et les admins).
+  reviewed_at?: string | null;
+  moderation_note?: string | null;
+  submitted_at?: string | null;
   // Offres « reprise » : mise en avant payante et badge « dossier vérifié » (posés côté serveur).
   featured_until?: string | null;
   verified?: boolean | null;
@@ -123,7 +129,7 @@ export interface SupabaseMaListingInsert {
   sale_reason?: string | null;
   confidential_description?: string | null;
   contact_info?: string | null;
-  status?: 'active' | 'sold' | 'withdrawn';
+  status?: 'draft' | 'active';
   revenue_year?: number | null;
   revenue_history?: Array<{ year: number; revenue: number }>;
   included_assets?: string[];

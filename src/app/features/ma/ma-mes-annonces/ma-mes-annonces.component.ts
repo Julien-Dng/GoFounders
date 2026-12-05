@@ -6,7 +6,8 @@ import { canPublishMa, isActiveUntil } from '../../../core/models/user.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { MaService, VerificationRequest } from '../../../core/services/ma.service';
 import { PaymentService } from '../../../core/services/payment.service';
-import { ListingAccessService, ListingReview, ReceivedAccessRequest } from '../../../core/services/listing-access.service';
+import { ListingAccessService, ReceivedAccessRequest } from '../../../core/services/listing-access.service';
+import { SellerListingState, sellerListingState } from '../../../core/ma/listing-state';
 import { FEATURES } from '../../../core/config/features';
 import { MesEntreprisesTabsComponent } from '../../../shared/components/mes-entreprises-tabs/mes-entreprises-tabs.component';
 import { VerifiedBadgeComponent } from '../../../shared/components/verified-badge/verified-badge.component';
@@ -44,16 +45,17 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
         } @else if (listings().length === 0) {
           <div class="rounded-2xl bg-white shadow-lg ring-1 ring-border p-10 text-center">
             <p class="text-muted-foreground">Vous n'avez pas encore d'annonce</p>
+            <a routerLink="/ma/deposer" class="mt-4 inline-block rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-accent/90">Déposer une annonce</a>
           </div>
         } @else {
           <ul class="space-y-6">
             @for (listing of listings(); track listing.id) {
-              <li class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border">
+              <li [id]="'annonce-' + listing.id" class="scroll-mt-24 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:p-6">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                      <h2 class="text-lg font-bold text-primary">{{ listing.sector }} · {{ listing.region }}</h2>
-                      <span class="rounded-full px-2.5 py-0.5 text-sm font-semibold" [class]="reviewState(listing).css">{{ reviewState(listing).label }}</span>
+                      <h2 class="text-lg font-bold text-primary">{{ listing.title }}</h2>
+                      <span class="rounded-full px-2.5 py-0.5 text-sm font-semibold" [class]="state(listing).css">{{ state(listing).label }}</span>
                       @if (features.sellerPaidOffers && isFeatured(listing)) {
                         <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-sm font-semibold text-amber-800">En vedette jusqu'au {{ formatDate(listing.featuredUntil!) }}</span>
                       }
@@ -61,26 +63,34 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                         <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-sm font-semibold text-sky-700"><app-verified-badge [size]="16" />Dossier vérifié</span>
                       }
                     </div>
-                    @if (reviewState(listing).note) {
-                      <p class="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">Motif : {{ reviewState(listing).note }}</p>
-                    } @else if (reviewState(listing).key === 'pending') {
-                      <p class="mt-2 text-sm text-muted-foreground">Notre équipe relit votre annonce avant sa publication, en général sous 24 h ouvrées. Vous serez prévenu dès qu'elle sera en ligne</p>
+                    @if (state(listing).note) {
+                      <p class="mt-2 rounded-lg px-3 py-2 text-sm" [class]="state(listing).key === 'refused' ? 'bg-red-50 text-red-800' : 'bg-amber-50 text-amber-900'">Motif : {{ state(listing).note }}</p>
                     }
-                    <p class="mt-2 line-clamp-2 text-sm text-muted-foreground">{{ listing.description }}</p>
+                    <!-- Prochaine étape selon le statut (core/ma/listing-state.ts). -->
+                    <p class="mt-2 text-sm text-muted-foreground">{{ state(listing).explanation }}</p>
+                    @if (state(listing).action; as action) {
+                      <a [routerLink]="action.link" [queryParams]="action.queryParams" [fragment]="action.fragment" class="mt-3 inline-block rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent/90">{{ action.label }}</a>
+                    }
                   </div>
                   <div class="flex flex-shrink-0 flex-wrap gap-x-4 gap-y-2">
-                    <a [routerLink]="['/ma/annonce', listing.id]" class="text-sm font-semibold text-accent hover:underline">Voir</a>
-                    @if (listing.status === 'active' || !reviewState(listing).note) {
+                    @if (listing.status !== 'draft') {
+                      <a [routerLink]="['/ma/annonce', listing.id]" class="text-sm font-semibold text-accent hover:underline">Voir</a>
+                    }
+                    @if (listing.status === 'active' || listing.status === 'withdrawn') {
                       <a routerLink="/ma/deposer" [queryParams]="{ modifier: listing.id }" class="text-sm font-semibold text-accent hover:underline">Modifier</a>
                     }
-                    @if (listing.status !== 'withdrawn') {
+                    @if (listing.status === 'active' || listing.status === 'withdrawn' || listing.status === 'sold') {
                       <a [routerLink]="['/ma/vendue', listing.id]" class="text-sm font-semibold text-accent hover:underline">{{ listing.status === 'sold' ? 'Mon témoignage' : "J'ai vendu" }}</a>
+                    }
+                    @if (listing.status === 'draft') {
+                      <button type="button" (click)="deleteDraft(listing)" [disabled]="busy()" class="text-sm font-semibold text-muted-foreground hover:text-destructive">Supprimer le brouillon</button>
                     }
                   </div>
                 </div>
 
-                <section class="mt-5 border-t border-border pt-5" [attr.aria-label]="'Demandes d’accès pour ' + listing.sector">
-                  <h3 class="font-bold text-primary">Repreneurs qui ont ouvert votre dossier
+                @if (listing.status !== 'draft') {
+                <section class="mt-5 border-t border-border pt-5" [attr.aria-label]="'Repreneurs qui ont débloqué le dossier ' + listing.title">
+                  <h3 class="font-bold text-primary">Repreneurs qui ont débloqué le dossier
                     @if (requestsFor(listing.id).length > 0) {
                       <span class="ml-1 rounded-full bg-accent px-2 py-0.5 text-sm font-semibold text-white">{{ requestsFor(listing.id).length }}</span>
                     }
@@ -114,8 +124,9 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                     </ul>
                   }
                 </section>
+                }
 
-                @if (features.sellerPaidOffers) {
+                @if (features.sellerPaidOffers && state(listing).key === 'published') {
                 <div class="mt-5 grid gap-4 border-t border-border pt-5 md:grid-cols-2">
                   <div class="rounded-xl bg-secondary/60 p-4">
                     <h3 class="font-semibold">Mise en avant</h3>
@@ -166,7 +177,6 @@ export class MaMesAnnoncesComponent implements OnInit {
   readonly prices = OFFER_PRICES;
   readonly features = FEATURES;
   readonly accessRequests = signal<ReceivedAccessRequest[]>([]);
-  readonly reviews = signal<Map<string, ListingReview>>(new Map());
   readonly listings = signal<MaListing[]>([]);
   readonly requests = signal<VerificationRequest[]>([]);
   readonly evidence = signal<Record<string, string | undefined>>({});
@@ -180,27 +190,16 @@ export class MaMesAnnoncesComponent implements OnInit {
     void this.load();
   }
 
-  // En ligne, en attente de relecture, refusée ou retirée par la modération (avec le motif), vendue.
-  reviewState(listing: MaListing): { key: string; label: string; css: string; note: string | null } {
-    const review = this.reviews().get(listing.id);
+  // Statut, explication et prochaine étape (brouillon, à corriger, en relecture, en ligne, refusée, retirée, vendue).
+  state(listing: MaListing): SellerListingState {
+    return sellerListingState(listing, this.requestsFor(listing.id).length);
+  }
 
-    if (listing.status === 'sold') {
-      return { key: 'sold', label: 'Vendue', css: 'bg-secondary text-muted-foreground', note: null };
+  async deleteDraft(listing: MaListing): Promise<void> {
+    if (!confirm(`Supprimer le brouillon « ${listing.title} » ? Cette action est définitive.`)) {
+      return;
     }
-
-    if (review?.withdrawn_by_admin) {
-      return { key: 'withdrawn', label: 'Non publiée', css: 'bg-red-50 text-red-800', note: review.moderation_note };
-    }
-
-    if (listing.status === 'withdrawn') {
-      return { key: 'withdrawn', label: 'Retirée', css: 'bg-secondary text-muted-foreground', note: null };
-    }
-
-    if (review && !review.reviewed_at) {
-      return { key: 'pending', label: 'En attente de relecture', css: 'bg-amber-50 text-amber-800', note: null };
-    }
-
-    return { key: 'online', label: 'En ligne', css: 'bg-emerald-50 text-emerald-800', note: null };
+    await this.run(() => this.maService.deleteListing(listing.id));
   }
 
   // Seuls les repreneurs qui ont payé l'ouverture du dossier (engagement accepté) sont montrés au cédant.
@@ -267,16 +266,14 @@ export class MaMesAnnoncesComponent implements OnInit {
   }
 
   private async load(): Promise<void> {
-    const [listings, requests, accessRequests, reviews] = await Promise.all([
+    const [listings, requests, accessRequests] = await Promise.all([
       this.maService.getMyListings(),
       FEATURES.sellerPaidOffers ? this.maService.getMyVerificationRequests() : Promise.resolve([]),
       this.access.listReceived(),
-      this.access.myListingReviews(),
     ]);
     this.listings.set(listings);
     this.requests.set(requests);
     this.accessRequests.set(accessRequests);
-    this.reviews.set(reviews);
     this.isLoading.set(false);
   }
 }

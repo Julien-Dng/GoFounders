@@ -15,6 +15,9 @@ const PUBLIC_LISTING_COLUMNS =
   'id, sector, region, type, revenue, margin, age, price_min, price_max, public_summary, public_title, status, featured_until, verified, created_at, updated_at, revenue_year, revenue_history, included_assets, monthly_visitors, acquisition_channels, team_size, owner_hours_per_week';
 
 const EARLY_ACCESS_MS = 48 * 3600 * 1000;
+const LOCAL_MY_LISTINGS_KEY = 'gofounders.mock.my-listings';
+
+type ListingPayload = Omit<MaListing, 'id' | 'createdAt' | 'ownerId' | 'status'> & { publicSummary?: string; publicTitle?: string; enrichment?: ListingEnrichment };
 
 // Informations facultatives des annonces enrichies (supabase/2026-10-26-annonces-enrichies.sql).
 export interface ListingEnrichment {
@@ -174,7 +177,8 @@ export class MaService {
   // Annonces du vendeur connecté, y compris les champs confidentiels.
   async getMyListings(): Promise<MaListing[]> {
     if (!this.supabase.isConfigured) {
-      return [];
+      const uid = this.auth.currentUser()?.uid;
+      return this.readLocalListings().filter(row => row.owner_id === uid).map(row => this.mapRowToListing(row));
     }
 
     const { data, error } = await this.supabase.client.rpc('get_my_ma_listings');
@@ -260,7 +264,8 @@ export class MaService {
   // Annonce complète de son propriétaire, pour la modifier (get_my_ma_listings renvoie toutes les colonnes).
   async getMyListingRow(listingId: string): Promise<SupabaseMaListingRow | null> {
     if (!this.supabase.isConfigured) {
-      return null;
+      const uid = this.auth.currentUser()?.uid;
+      return this.readLocalListings().find(row => row.id === listingId && row.owner_id === uid) ?? null;
     }
 
     const { data, error } = await this.supabase.client.rpc('get_my_ma_listings');
@@ -269,52 +274,80 @@ export class MaService {
   }
 
   // Modification par le propriétaire : l'annonce repasse en relecture (trigger enforce_ma_listing_moderation).
-  async updateListing(listingId: string, data: Omit<MaListing, 'id' | 'createdAt' | 'ownerId' | 'status'> & { publicSummary?: string; publicTitle?: string; enrichment?: ListingEnrichment }): Promise<boolean> {
+  // status « active » : envoi d'un brouillon ou renvoi après corrections (nouvelle relecture).
+  async updateListing(listingId: string, data: ListingPayload, status?: 'active'): Promise<boolean> {
+    const fields = this.listingFields(data);
+
     if (!this.supabase.isConfigured) {
+      const rows = this.readLocalListings();
+      const row = rows.find(entry => entry.id === listingId && entry.owner_id === this.auth.currentUser()?.uid);
+      if (!row || row.status === 'refused') {
+        return false;
+      }
+      Object.assign(row, fields, { updated_at: new Date().toISOString(), reviewed_at: null });
+      if (status === 'active' && (row.status === 'draft' || row.status === 'changes_requested')) {
+        row.status = 'active';
+        row.submitted_at = new Date().toISOString();
+      }
+      this.writeLocalListings(rows);
       return true;
     }
 
     const { error } = await this.supabase.client
       .from('ma_listings')
-      .update({
-        sector: data.sector,
-        region: data.region,
-        type: data.type,
-        revenue: data.revenue,
-        margin: data.margin,
-        age: data.age,
-        price_min: data.priceMin,
-        price_max: data.priceMax,
-        public_summary: (data.publicSummary ?? data.description).slice(0, 220),
-        public_title: data.publicTitle?.trim().slice(0, 80) || null,
-        sale_reason: data.saleReason,
-        confidential_description: data.description,
-        contact_info: data.contactInfo,
-        revenue_year: data.enrichment?.revenueYear ?? null,
-        revenue_history: data.enrichment?.revenueHistory ?? [],
-        included_assets: data.enrichment?.includedAssets ?? [],
-        monthly_visitors: data.enrichment?.monthlyVisitors ?? null,
-        acquisition_channels: data.enrichment?.acquisitionChannels ?? [],
-        team_size: data.enrichment?.teamSize ?? null,
-        owner_hours_per_week: data.enrichment?.ownerHoursPerWeek ?? null,
-        growth_notes: data.enrichment?.growthNotes || null,
-        updated_at: new Date().toISOString(),
-      })
+      .update({ ...fields, ...(status ? { status } : {}), updated_at: new Date().toISOString() })
       .eq('id', listingId);
 
     return !error;
   }
 
-  async createListing(data: Omit<MaListing, 'id' | 'createdAt'> & { publicSummary?: string; publicTitle?: string; enrichment?: ListingEnrichment }): Promise<string> {
-    if (!this.supabase.isConfigured) {
-      return '';
-    }
-
+  // Nouvelle annonce : brouillon privé (champs libres) ou envoi direct en relecture.
+  async createListing(data: ListingPayload & { ownerId: string; status: 'draft' | 'active' }): Promise<string> {
     // Id généré côté client : l'insert ne relit pas la ligne, dont les colonnes confidentielles ne sont pas lisibles.
     const id = crypto.randomUUID();
-    const insert: SupabaseMaListingInsert = {
-      id,
-      owner_id: data.ownerId,
+    const insert: SupabaseMaListingInsert = { id, owner_id: data.ownerId, status: data.status, ...this.listingFields(data) };
+
+    if (!this.supabase.isConfigured) {
+      const now = new Date().toISOString();
+      const rows = this.readLocalListings();
+      rows.unshift({
+        ...(insert as SupabaseMaListingRow),
+        owner_id: data.ownerId,
+        status: data.status,
+        created_at: now,
+        updated_at: now,
+        reviewed_at: null,
+        moderation_note: null,
+        submitted_at: data.status === 'active' ? now : null,
+      });
+      this.writeLocalListings(rows);
+      return id;
+    }
+
+    const { error } = await this.supabase.client.from('ma_listings').insert(insert);
+    return error ? '' : id;
+  }
+
+  // Brouillon supprimé par son auteur ; une annonce déjà débloquée par un repreneur se retire, elle ne se supprime pas.
+  async deleteListing(listingId: string): Promise<{ success: boolean; message: string }> {
+    if (!this.supabase.isConfigured) {
+      this.writeLocalListings(this.readLocalListings().filter(row => row.id !== listingId));
+      return { success: true, message: 'Brouillon supprimé' };
+    }
+    const { error } = await this.supabase.client.from('ma_listings').delete().eq('id', listingId);
+    if (error) {
+      return {
+        success: false,
+        message: error.message.includes('ANNONCE_DEBLOQUEE')
+          ? 'Des repreneurs ont déjà ouvert ce dossier : retirez l’annonce au lieu de la supprimer.'
+          : 'Impossible de supprimer cette annonce pour le moment.',
+      };
+    }
+    return { success: true, message: 'Brouillon supprimé' };
+  }
+
+  private listingFields(data: ListingPayload): Omit<SupabaseMaListingInsert, 'id' | 'owner_id' | 'status'> {
+    return {
       sector: data.sector,
       region: data.region,
       type: data.type,
@@ -328,7 +361,6 @@ export class MaService {
       sale_reason: data.saleReason,
       confidential_description: data.description,
       contact_info: data.contactInfo,
-      status: data.status,
       revenue_year: data.enrichment?.revenueYear ?? null,
       revenue_history: data.enrichment?.revenueHistory ?? [],
       included_assets: data.enrichment?.includedAssets ?? [],
@@ -338,12 +370,31 @@ export class MaService {
       owner_hours_per_week: data.enrichment?.ownerHoursPerWeek ?? null,
       growth_notes: data.enrichment?.growthNotes || null,
     };
+  }
 
-    const { error } = await this.supabase.client
-      .from('ma_listings')
-      .insert(insert);
+  // Mode démo : annonces du membre gardées dans le navigateur (brouillons compris).
+  private readLocalListings(): Array<SupabaseMaListingRow & { owner_id: string }> {
+    try {
+      return JSON.parse(localStorage.getItem(LOCAL_MY_LISTINGS_KEY) ?? '[]') as Array<SupabaseMaListingRow & { owner_id: string }>;
+    } catch {
+      return [];
+    }
+  }
 
-    return error ? '' : id;
+  private writeLocalListings(rows: Array<SupabaseMaListingRow & { owner_id: string }>): void {
+    localStorage.setItem(LOCAL_MY_LISTINGS_KEY, JSON.stringify(rows));
+  }
+
+  // Mode démo : brouillon créé à l'inscription d'un cédant (en base, route_signup_ma_fields s'en charge).
+  createLocalSignupDraft(ownerId: string, sector: string, region: string, budget: string): void {
+    if (this.supabase.isConfigured || !(sector.trim() || region.trim() || budget.trim())) {
+      return;
+    }
+    void this.createListing({
+      ownerId, status: 'draft', sector: sector.trim(), region: region.trim(), type: 'cession',
+      revenue: 0, margin: 0, age: 0, priceMin: 0, priceMax: 0, saleReason: '', publicSummary: '',
+      description: budget.trim() ? `Ordre de grandeur indiqué à l'inscription : ${budget.trim()}` : '', contactInfo: '',
+    });
   }
 
   private mapRowToListing(row: PublicListingRow & Partial<SupabaseMaListingRow>): MaListing {
@@ -365,6 +416,11 @@ export class MaService {
       createdAt: Timestamp.fromDate(new Date(row.created_at)),
       featuredUntil: row.featured_until ?? undefined,
       verified: row.verified ?? false,
+      title: (row.public_title ?? '').trim() || [row.sector, row.region].filter(value => value?.trim()).join(', ') || 'Annonce sans titre',
+      reviewedAt: row.reviewed_at ?? null,
+      moderationNote: row.moderation_note ?? null,
+      hasFinancials: (row.revenue ?? 0) > 0 && row.margin !== null && row.margin !== undefined,
+      hasDossier: !!row.confidential_description?.trim() && !!row.contact_info?.trim(),
     };
   }
 
@@ -411,6 +467,8 @@ export class MaService {
       ownerId: row.owner_id,
       contactInfo: row.contact_info ?? undefined,
       growthNotes: row.growth_notes ?? undefined,
+      listingStatus: row.status,
+      isPublished: row.status === 'active' && !!row.reviewed_at,
     };
   }
 

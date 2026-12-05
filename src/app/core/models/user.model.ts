@@ -5,6 +5,9 @@ import { Timestamp } from '@angular/fire/firestore';
 // profileType ne sert plus qu'à distinguer les comptes pro (role = 'pro') ; pour un membre, il reprend son premier usage.
 export type ProfileType = 'entrepreneur' | 'talent' | 'buyer' | 'seller' | 'pro';
 export type Usage = 'reprise' | 'cession' | 'projet' | 'associe';
+// reprise : recherche de reprise ; cession : informations de la société (transférées dans une annonce) ; a_confirmer :
+// compte qui avait les deux objectifs, la personne choisit.
+export type MaFieldsPurpose = 'reprise' | 'cession' | 'a_confirmer';
 
 // Objectifs (Paramètres) : personnalisent le site, n'ouvrent aucun droit.
 export const USAGE_OPTIONS: ReadonlyArray<{ value: Usage; label: string }> = [
@@ -116,6 +119,48 @@ export function profileTabsFor(
   };
 }
 
+// Cédant seul : uniquement l'objectif « Vendre », sans projet, profil d'associé commencé, ni recherche de reprise
+// renseignée (même si l'objectif « Reprendre » a été décoché). Son profil se limite au général : pas de bloc
+// société (l'annonce fait foi), pas de titre ni de pourcentage de complétion.
+export function isSellerOnly(
+  user: Pick<User, 'profileType' | 'usages' | 'associateStartedAt' | 'associateOfferedAt' | 'investmentReadiness' | 'maFieldsPurpose' | 'maSector' | 'maBudget' | 'maRegion'> | null | undefined,
+  ownsProject: boolean,
+): boolean {
+  if (!user || user.profileType === 'pro') {
+    return false;
+  }
+  const usages = usagesOf(user);
+  const tabs = profileTabsFor(user, ownsProject);
+  return usages.length === 1 && usages[0] === 'cession' && !tabs.associe && !tabs.projet
+    && user.maFieldsPurpose !== 'a_confirmer' && !(user.maFieldsPurpose === 'reprise' && hasRepriseSearch(user));
+}
+
+export function hasRepriseSearch(user: Pick<User, 'maSector' | 'maBudget' | 'maRegion'> | null | undefined): boolean {
+  return !!(user?.maSector?.trim() || user?.maBudget?.trim() || user?.maRegion?.trim());
+}
+
+// Repreneur seul : la progression ne compte que ce qui sert au cédant (type d'entreprise, budget, région, présentation).
+export function isBuyerOnly(user: Pick<User, 'profileType' | 'usages' | 'associateStartedAt' | 'associateOfferedAt' | 'investmentReadiness'> | null | undefined, ownsProject: boolean): boolean {
+  if (!user || user.profileType === 'pro') {
+    return false;
+  }
+  const usages = usagesOf(user);
+  const tabs = profileTabsFor(user, ownsProject);
+  return usages.length === 1 && usages[0] === 'reprise' && !tabs.associe && !tabs.projet;
+}
+
+export function repriseSearchProgress(user: Pick<User, 'maSector' | 'maBudget' | 'maRegion' | 'maFieldsPurpose' | 'bio'> | null | undefined): { done: number; total: number; items: Array<{ label: string; done: boolean }> } {
+  // Valeurs marquées « cession » : elles décrivent la société, pas la recherche.
+  const search = user?.maFieldsPurpose === 'cession' ? null : user;
+  const items = [
+    { label: 'Type d’entreprise recherchée', done: !!search?.maSector?.trim() },
+    { label: 'Budget indicatif', done: !!search?.maBudget?.trim() },
+    { label: 'Zone ou région visée', done: !!search?.maRegion?.trim() },
+    { label: 'Présentation', done: (user?.bio?.trim().length ?? 0) >= 30 },
+  ];
+  return { done: items.filter(item => item.done).length, total: items.length, items };
+}
+
 export function investmentBadge(value: InvestmentReadiness | null | undefined): string | null {
   return value === 'yes' || value === 'discuss' ? INVESTMENT_OPTIONS.find(option => option.value === value)!.badge : null;
 }
@@ -197,6 +242,8 @@ export interface User {
   // Prêt à entrer au capital avec un apport (sans montant) ; non précisé si absent.
   investmentReadiness?: InvestmentReadiness;
   maRegion?: string;
+  // À quoi correspondent secteur / budget / région (2026-12-05b-recherche-reprise-cession.sql).
+  maFieldsPurpose?: MaFieldsPurpose;
   githubUrl?: string;
   linkedinUrl?: string;
   websiteUrl?: string;

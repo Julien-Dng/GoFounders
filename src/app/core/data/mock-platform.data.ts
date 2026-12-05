@@ -86,6 +86,9 @@ export interface MaListingData {
   teamSize?: number | null;
   ownerHoursPerWeek?: number | null;
   growthNotes?: string;
+  // Dossier : statut, pour signaler une annonce qui n'est plus publiée (repreneur ayant déjà payé, propriétaire).
+  listingStatus?: string;
+  isPublished?: boolean;
 }
 
 export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [

@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { SupabaseService } from './supabase.service';
 
-export type ModerationFilter = 'to_review' | 'active' | 'withdrawn' | 'all';
-export type ModerationAction = 'approve' | 'reject' | 'withdraw' | 'restore';
+export type ModerationFilter = 'to_review' | 'active' | 'changes_requested' | 'refused' | 'all';
+// request_changes : à corriger (le vendeur modifie et renvoie) ; reject / withdraw : refus définitif.
+export type ModerationAction = 'approve' | 'request_changes' | 'reject' | 'withdraw' | 'restore';
 
 export interface ModeratedListing {
   id: string;
@@ -60,7 +61,7 @@ export class ModerationService {
 
   async list(filter: ModerationFilter): Promise<ModeratedListing[]> {
     if (!this.supabase.isConfigured) {
-      return filter === 'withdrawn' ? [] : DEMO_LISTINGS;
+      return filter === 'refused' || filter === 'changes_requested' ? [] : DEMO_LISTINGS;
     }
 
     const { data, error } = await this.supabase.client.rpc('admin_list_ma_listings', { p_filter: filter });
@@ -84,7 +85,8 @@ export class ModerationService {
 
     const messages: Record<ModerationAction, string> = {
       approve: 'Annonce publiée, le vendeur est prévenu.',
-      reject: 'Annonce refusée, le vendeur reçoit le motif.',
+      request_changes: 'Corrections demandées : le vendeur reçoit le motif et pourra renvoyer son annonce.',
+      reject: 'Annonce refusée définitivement, le vendeur reçoit le motif.',
       withdraw: 'Annonce retirée, le vendeur est prévenu.',
       restore: 'Annonce remise en ligne, le vendeur est prévenu.',
     };

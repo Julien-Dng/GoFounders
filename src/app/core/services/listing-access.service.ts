@@ -33,13 +33,6 @@ export interface ReceivedAccessRequest {
   unlocked: boolean;
 }
 
-export interface ListingReview {
-  listing_id: string;
-  reviewed_at: string | null;
-  withdrawn_by_admin: boolean;
-  moderation_note: string | null;
-}
-
 export interface AccessResult {
   success: boolean;
   message: string;
@@ -169,16 +162,6 @@ export class ListingAccessService {
     return error
       ? { success: false, message: this.readableError(error.message) }
       : { success: true, message: approve ? 'Demande acceptée : le repreneur est invité à débloquer la mise en relation pour lire votre dossier et vous écrire.' : 'Demande refusée. Le repreneur en est informé.' };
-  }
-
-  async myListingReviews(): Promise<Map<string, ListingReview>> {
-    if (!this.supabase.isConfigured) {
-      return new Map();
-    }
-
-    const { data, error } = await this.supabase.client.rpc('get_my_listing_review');
-    const rows = error ? [] : ((data ?? []) as ListingReview[]);
-    return new Map(rows.map(row => [row.listing_id, row]));
   }
 
   private readableError(message: string): string {

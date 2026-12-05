@@ -2,10 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { MaListingData, MarketplaceProfile } from '../../core/data/mock-platform.data';
 import { FEATURES } from '../../core/config/features';
-import { hasUsage, isAssociateProfileComplete, isProjectPresented, usesTeamMarketplace, profileTabsFor } from '../../core/models/user.model';
+import { hasUsage, isAssociateProfileComplete, isBuyerOnly, isProjectPresented, isSellerOnly, repriseSearchProgress, usesTeamMarketplace, profileTabsFor } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { FavoritesService } from '../../core/services/favorites.service';
 import { ListingAccessService } from '../../core/services/listing-access.service';
+import { MaListing } from '../../core/models/ma-listing.model';
+import { mostRelevantListing } from '../../core/ma/listing-state';
 import { MaService } from '../../core/services/ma.service';
 import { MatchingService } from '../../core/services/matching.service';
 import { MessagingService } from '../../core/services/messaging.service';
@@ -99,6 +101,29 @@ interface Tile {
         }
 
         <!-- Téléphones : deux chiffres côte à côte. -->
+        @if (sellerCard(); as card) {
+          <!-- Mon annonce : celle qui demande une action d'abord, avec son titre et la prochaine étape (listing-state.ts). -->
+          <section class="rounded-2xl bg-white p-4 shadow-md ring-1 ring-border sm:p-6" aria-labelledby="seller-card-title">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-sm font-bold uppercase tracking-wide text-accent">Mon annonce</p>
+              <span class="rounded-full px-2.5 py-0.5 text-sm font-semibold" [class]="card.state.css">{{ card.state.label }}</span>
+            </div>
+            <h2 id="seller-card-title" class="mt-1 text-xl text-primary sm:text-2xl">{{ card.listing.title }}</h2>
+            @if (card.state.note) {
+              <p class="mt-2 rounded-lg px-3 py-2 text-sm" [class]="card.state.key === 'refused' ? 'bg-red-50 text-red-800' : 'bg-amber-50 text-amber-900'">Motif : {{ card.state.note }}</p>
+            }
+            <p class="mt-2 text-sm text-muted-foreground sm:text-base">{{ card.state.explanation }}</p>
+            <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+              @if (card.state.action; as action) {
+                <a [routerLink]="action.link" [queryParams]="action.queryParams" [fragment]="action.fragment" class="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90">{{ action.label }} <span aria-hidden="true">→</span></a>
+              }
+              @if (card.others > 0) {
+                <a routerLink="/ma/mes-annonces" class="text-sm font-semibold text-accent hover:underline">{{ card.others === 1 ? '1 autre annonce' : card.others + ' autres annonces' }} <span aria-hidden="true">→</span></a>
+              }
+            </div>
+          </section>
+        }
+
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 max-sm:[&>*:nth-child(3)]:hidden">
           @for (tile of tiles(); track tile.label) {
             <a [routerLink]="tile.path" class="flex items-start gap-3 rounded-2xl bg-white p-4 shadow-md sm:items-center sm:gap-4 sm:p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
@@ -223,6 +248,21 @@ interface Tile {
             </ul>
           </section>
 
+          <!-- Cédant seul : pas de pourcentage (son annonce compte). Repreneur seul : sa recherche, ce qui sert au cédant. -->
+          @if (buyerOnly()) {
+          <section class="rounded-2xl bg-white p-4 shadow-md ring-1 ring-border sm:p-6" aria-labelledby="profile-title">
+            <h2 id="profile-title" class="text-xl text-primary">Ma recherche de reprise · <span class="text-accent">{{ searchProgress().done }}/{{ searchProgress().total }}</span></h2>
+            <ul class="mt-3 space-y-1 text-sm">
+              @for (item of searchProgress().items; track item.label) {
+                <li class="flex items-center gap-2" [class]="item.done ? 'text-emerald-700' : 'text-muted-foreground'"><span aria-hidden="true">{{ item.done ? '✓' : '○' }}</span>{{ item.label }}</li>
+              }
+            </ul>
+            <p class="mt-3 text-sm text-muted-foreground">Le cédant la voit quand vous débloquez son dossier</p>
+            @if (searchProgress().done < searchProgress().total) {
+              <a routerLink="/profil/modifier" class="mt-3 inline-block text-sm font-semibold text-accent hover:underline">Compléter ma recherche <span aria-hidden="true">→</span></a>
+            }
+          </section>
+          } @else if (!sellerOnly()) {
           <section class="rounded-2xl bg-white p-4 shadow-md ring-1 ring-border sm:p-6" aria-labelledby="profile-title">
             <h2 id="profile-title" class="text-xl text-primary">Votre profil · <span class="text-accent">{{ profileComplete() }} %</span></h2>
             <div class="mt-4 h-2 overflow-hidden rounded-full bg-secondary" role="progressbar" [attr.aria-valuenow]="profileComplete()" aria-valuemin="0" aria-valuemax="100" aria-label="Complétion du profil">
@@ -233,6 +273,7 @@ interface Tile {
             </p>
             <a routerLink="/profil/modifier" class="mt-3 inline-block text-sm font-semibold text-accent hover:underline">Compléter mon profil <span aria-hidden="true">→</span></a>
           </section>
+          }
         </div>
 
         @if (showProUpsell()) {
@@ -267,6 +308,16 @@ export class DashboardComponent {
   private readonly profiles = signal<MarketplaceProfile[]>([]);
   private readonly unlockedCount = signal<number | null>(null);
   private readonly myListingsCount = signal<number | null>(null);
+  // Annonces du membre (brouillons compris), chargées même sans l'objectif « Vendre » : un contenu existant suffit.
+  private readonly myListings = signal<MaListing[]>([]);
+  private readonly unlocksByListing = signal<Map<string, number>>(new Map());
+  readonly sellerOnly = computed(() => isSellerOnly(this.currentUser(), !!this.ownProject()));
+  readonly buyerOnly = computed(() => isBuyerOnly(this.currentUser(), !!this.ownProject()));
+  readonly searchProgress = computed(() => repriseSearchProgress(this.currentUser()));
+  readonly sellerCard = computed(() => {
+    const best = mostRelevantListing(this.myListings(), id => this.unlocksByListing().get(id) ?? 0);
+    return best ? { ...best, others: this.myListings().length - 1 } : null;
+  });
 
   readonly subtitle = computed(() => {
     const user = this.currentUser();
@@ -324,7 +375,7 @@ export class DashboardComponent {
         ],
       });
     }
-    if (hasUsage(user, 'cession') && this.myListingsCount() === 0) {
+    if (hasUsage(user, 'cession') && this.myListingsCount() !== null && this.myListings().length === 0) {
       steps.push({
         id: 'cession',
         eyebrow: 'Votre prochaine étape',
@@ -384,8 +435,8 @@ export class DashboardComponent {
     if (FEATURES.associates && profileTabsFor(user, !!this.ownProject()).projet) {
       const project = this.ownProject();
       tiles.push({ value: project ? (project.isActive ? 'Publié' : 'Brouillon') : 'À créer', label: 'mon projet', path: '/mon-projet', icon: 'file' });
-    } else if (hasUsage(user, 'cession')) {
-      tiles.push({ value: this.myListingsCount() === null ? '…' : String(this.myListingsCount()), label: 'annonces publiées', path: '/ma/mes-annonces', icon: 'building' });
+    } else if (hasUsage(user, 'cession') || this.myListings().length > 0) {
+      tiles.push({ value: this.myListingsCount() === null ? '…' : String(this.myListingsCount()), label: 'annonces en ligne', path: '/ma/mes-annonces', icon: 'building' });
     } else {
       tiles.push({ value: this.unlockedCount() === null ? '…' : String(this.unlockedCount()), label: 'dossiers débloqués', path: '/ma/dossiers', icon: 'building' });
     }
@@ -446,8 +497,15 @@ export class DashboardComponent {
     this.listings.set(listings);
     this.profiles.set(profiles);
     this.ownProject.set(project);
-    if (hasUsage(user, 'cession')) {
-      this.myListingsCount.set((await this.maService.getMyListings()).length);
+    if (user.profileType !== 'pro') {
+      const [mine, received] = await Promise.all([this.maService.getMyListings(), this.listingAccess.listReceived()]);
+      this.myListings.set(mine);
+      this.myListingsCount.set(mine.filter(listing => listing.status === 'active' && !!listing.reviewedAt).length);
+      const counts = new Map<string, number>();
+      for (const request of received.filter(entry => entry.unlocked)) {
+        counts.set(request.listing_id, (counts.get(request.listing_id) ?? 0) + 1);
+      }
+      this.unlocksByListing.set(counts);
     }
     this.unlockedCount.set((await this.listingAccess.listMyUnlocked()).length);
   }

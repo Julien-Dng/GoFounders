@@ -133,6 +133,8 @@ export const routes: Routes = [
         path: 'ma/deposer',
         // Tout membre peut publier ; pros : compte pro en cours vérifié dans la page et par Supabase (enforce_ma_listing_owner).
         canActivate: [authGuard],
+        // ?modifier=<id> : une autre annonce s'ouvre dans une page neuve (sinon le formulaire précédent resterait).
+        data: { recreateOnQueryParams: ['modifier'] },
         loadComponent: () => import('./features/ma/ma-deposer/ma-deposer.component').then(m => m.MaDeposerComponent)
       },
       // Mes favoris : entreprises, projets et associés enregistrés (ancienne adresse /ma/favoris redirigée).

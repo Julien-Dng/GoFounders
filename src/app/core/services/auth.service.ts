@@ -4,7 +4,7 @@ import { Timestamp } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
 import { User as SupabaseAuthUser } from '@supabase/supabase-js';
 import { SupabaseProfileInsert, SupabaseProfileRow, SupabaseProjectInsert, PROFILE_COLUMNS } from '../models/supabase-database.model';
-import { InvestmentReadiness, Plan, ProCategory, ProfileType, Usage, User, isAssociateProfileComplete, primaryProfileType, usagesOf } from '../models/user.model';
+import { InvestmentReadiness, MaFieldsPurpose, Plan, ProCategory, ProfileType, Usage, User, isAssociateProfileComplete, primaryProfileType, usagesOf } from '../models/user.model';
 import { validateRegistrationEmail } from '../validators/email-policy.validator';
 import { SupabaseService } from './supabase.service';
 
@@ -31,6 +31,7 @@ interface StoredUserRecord {
   maSector?: string;
   maBudget?: string;
   maRegion?: string;
+  maFieldsPurpose?: MaFieldsPurpose;
   githubUrl?: string;
   linkedinUrl?: string;
   websiteUrl?: string;
@@ -98,6 +99,8 @@ export interface UpdateProfilePayload {
   maSector?: string;
   maBudget?: string;
   maRegion?: string;
+  // « Ma recherche de reprise » enregistrée : les champs secteur / budget / région décrivent la recherche.
+  maFieldsPurpose?: 'reprise';
   // Pros uniquement : métier affiché dans l'annuaire.
   proCategory?: ProCategory | '';
   githubUrl: string;
@@ -568,6 +571,8 @@ export class AuthService {
           ma_sector: this.initialMaField(payload, payload.maSector) ?? '',
           ma_budget: this.initialMaField(payload, payload.maBudget) ?? '',
           ma_region: this.initialMaField(payload, payload.maRegion) ?? '',
+          // Recherche de reprise (profil) ou société à céder (brouillon d'annonce) : route_signup_ma_fields.
+          ma_purpose: this.maPurpose(payload) ?? '',
           pro_category: payload.profileType === 'pro' ? payload.proCategory ?? '' : '',
         },
       },
@@ -703,9 +708,13 @@ export class AuthService {
         availability_label: this.cleanOptionalText(payload.availabilityLabel) ?? null,
         ...(payload.investmentReadiness !== undefined ? { investment_readiness: payload.investmentReadiness } : {}),
         ...(payload.associateStarted && !activeUser.associateStartedAt ? { associate_started_at: new Date().toISOString() } : {}),
-        ma_sector: this.cleanOptionalText(payload.maSector) ?? null,
-        ma_budget: this.cleanOptionalText(payload.maBudget) ?? null,
-        ma_region: this.cleanOptionalText(payload.maRegion) ?? null,
+        // Recherche de reprise : modifiée seulement quand le bloc est enregistré (sinon conservée telle quelle).
+        ...(payload.maSector !== undefined ? {
+          ma_sector: this.cleanOptionalText(payload.maSector) ?? null,
+          ma_budget: this.cleanOptionalText(payload.maBudget) ?? null,
+          ma_region: this.cleanOptionalText(payload.maRegion) ?? null,
+        } : {}),
+        ...(payload.maFieldsPurpose ? { ma_fields_purpose: payload.maFieldsPurpose } : {}),
         ...(payload.proCategory !== undefined ? { pro_category: payload.proCategory || null } : {}),
         github_url: this.cleanOptionalText(payload.githubUrl) ?? null,
         linkedin_url: this.cleanOptionalText(payload.linkedinUrl) ?? null,
@@ -940,6 +949,7 @@ export class AuthService {
       maSector: this.initialMaField(payload, payload.maSector),
       maBudget: this.initialMaField(payload, payload.maBudget),
       maRegion: this.initialMaField(payload, payload.maRegion),
+      maFieldsPurpose: this.initialMaField(payload, payload.maSector) || this.initialMaField(payload, payload.maRegion) || this.initialMaField(payload, payload.maBudget) ? this.maPurpose(payload) : undefined,
       proCategory: payload.profileType === 'pro' ? payload.proCategory : undefined,
       plan: 'FREE',
       maAccess: false,
@@ -988,9 +998,12 @@ export class AuthService {
       availabilityLabel: this.cleanOptionalText(payload.availabilityLabel),
       ...(payload.investmentReadiness !== undefined ? { investmentReadiness: payload.investmentReadiness ?? undefined } : {}),
       ...(payload.associateStarted ? { associateStartedAt: users[userIndex].associateStartedAt ?? new Date().toISOString() } : {}),
-      maSector: this.cleanOptionalText(payload.maSector),
-      maBudget: this.cleanOptionalText(payload.maBudget),
-      maRegion: this.cleanOptionalText(payload.maRegion),
+      ...(payload.maSector !== undefined ? {
+        maSector: this.cleanOptionalText(payload.maSector),
+        maBudget: this.cleanOptionalText(payload.maBudget),
+        maRegion: this.cleanOptionalText(payload.maRegion),
+      } : {}),
+      ...(payload.maFieldsPurpose ? { maFieldsPurpose: payload.maFieldsPurpose } : {}),
       ...(payload.proCategory !== undefined ? { proCategory: payload.proCategory || undefined } : {}),
       githubUrl: this.cleanOptionalText(payload.githubUrl),
       linkedinUrl: this.cleanOptionalText(payload.linkedinUrl),
@@ -1121,9 +1134,7 @@ export class AuthService {
         return `Recherche M&A - ${payload.maSector?.trim()}`;
       }
 
-      if (this.has(payload, 'cession')) {
-        return `Cession M&A - ${payload.maSector?.trim()}`;
-      }
+      // Cédant : pas de titre automatique (les informations de la société vivent dans l'annonce).
     }
 
     return undefined;
@@ -1144,6 +1155,38 @@ export class AuthService {
     ];
 
     return tags.length > 0 ? this.cleanTags(tags) : undefined;
+  }
+
+  // Champs saisis à l'inscription : recherche de reprise si « Reprendre » est choisi (seul ou avec « Vendre »), sinon
+  // société à céder.
+  private maPurpose(payload: SignUpPayload): 'reprise' | 'cession' | undefined {
+    return this.has(payload, 'reprise') ? 'reprise' : this.has(payload, 'cession') ? 'cession' : undefined;
+  }
+
+  // Compte « à confirmer » (ou changement d'avis) : les valeurs sont une recherche de reprise, ou les informations de la
+  // société à céder, transférées dans un brouillon d'annonce (confirm_ma_fields_purpose). Renvoie l'id du brouillon créé.
+  async confirmMaFieldsPurpose(purpose: 'reprise' | 'cession'): Promise<AuthResult & { draftId?: string | null }> {
+    const user = this._currentUser();
+    if (!user) {
+      return { success: false, message: 'Connexion requise.' };
+    }
+    let draftId: string | null = null;
+    if (this.supabase.isConfigured) {
+      const { data, error } = await this.supabase.client.rpc('confirm_ma_fields_purpose', { p_purpose: purpose });
+      if (error) {
+        return { success: false, message: 'Impossible d’enregistrer ce choix pour le moment.' };
+      }
+      draftId = (data as string | null) ?? null;
+    } else {
+      const users = this.readUsers();
+      const index = users.findIndex(entry => entry.uid === user.uid);
+      if (index >= 0) {
+        users[index] = { ...users[index], maFieldsPurpose: purpose };
+        this.writeUsers(users);
+      }
+    }
+    this._currentUser.set({ ...user, maFieldsPurpose: purpose });
+    return { success: true, message: purpose === 'cession' ? 'Ces informations ont été placées dans un brouillon d’annonce.' : 'Votre recherche de reprise est enregistrée.', draftId };
   }
 
   private initialMaField(payload: SignUpPayload, value: string | undefined): string | undefined {
@@ -1169,6 +1212,7 @@ export class AuthService {
       availabilityLabel: user.availabilityLabel,
       maSector: user.maSector,
       maBudget: user.maBudget,
+      maFieldsPurpose: user.maFieldsPurpose,
       maRegion: user.maRegion,
       githubUrl: user.githubUrl,
       linkedinUrl: user.linkedinUrl,
@@ -1211,6 +1255,7 @@ export class AuthService {
       associateStartedAt: profile.associate_started_at ?? undefined,
       investmentReadiness: profile.investment_readiness ?? undefined,
       maRegion: profile.ma_region ?? undefined,
+      maFieldsPurpose: profile.ma_fields_purpose ?? undefined,
       githubUrl: profile.github_url ?? undefined,
       linkedinUrl: profile.linkedin_url ?? undefined,
       websiteUrl: profile.website_url ?? undefined,

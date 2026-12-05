@@ -5,10 +5,11 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, UpdateProfilePayload } from '../../../core/services/auth.service';
 import { ProjectService } from '../../../core/services/project.service';
+import { MaService } from '../../../core/services/ma.service';
 import { ProjectAccessRequest, ProjectAccessService } from '../../../core/services/project-access.service';
 import { downloadTextFile, ndaProofDocument } from '../../../core/legal/nda';
 import { ProjectAccessStatus } from '../../../core/models/supabase-database.model';
-import { INVESTMENT_OPTIONS, InvestmentReadiness, MIN_PRESENTATION_LENGTH, PRO_CATEGORY_LABELS, ProCategory, hasUsage, isProjectPresented, profileTabsFor, usagesOf } from '../../../core/models/user.model';
+import { INVESTMENT_OPTIONS, InvestmentReadiness, MIN_PRESENTATION_LENGTH, PRO_CATEGORY_LABELS, ProCategory, hasUsage, hasRepriseSearch, isBuyerOnly, isProjectPresented, isSellerOnly, profileTabsFor, repriseSearchProgress, usagesOf } from '../../../core/models/user.model';
 import { isEnabled } from '../../../core/config/features';
 import { TagInputComponent } from '../../../shared/components/tag-input/tag-input.component';
 import { ProfileVerificationCardComponent } from '../../../shared/components/profile-verification-card/profile-verification-card.component';
@@ -70,16 +71,22 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
             }
           </div>
 
-          @if (mode === 'profil') {
-
+          <!-- Cédant seul : aucun pourcentage (rien d'obligatoire dans son profil). Repreneur seul : progression de sa
+               recherche (ce qui sert au cédant). Les autres : complétion du profil. -->
+          @if (mode === 'profil' && !sellerOnly()) {
           <div class="rounded-2xl border border-border bg-white px-5 py-4">
-            <div class="text-sm font-semibold text-muted-foreground">Complétion actuelle</div>
-            <div class="mt-1 text-2xl font-semibold text-accent">{{ currentUser()?.profileComplete ?? 0 }}%</div>
+            @if (buyerOnly()) {
+              <div class="text-sm font-semibold text-muted-foreground">Ma recherche de reprise</div>
+              <div class="mt-1 text-2xl font-semibold text-accent">{{ searchProgress().done }}/{{ searchProgress().total }}</div>
+            } @else {
+              <div class="text-sm font-semibold text-muted-foreground">Complétion actuelle</div>
+              <div class="mt-1 text-2xl font-semibold text-accent">{{ currentUser()?.profileComplete ?? 0 }}%</div>
+            }
           </div>
           }
         </div>
 
-        @if (mode === 'profil') {
+        @if (mode === 'profil' && !sellerOnly() && !buyerOnly()) {
 
         <div class="mb-6 rounded-lg bg-white shadow-lg ring-1 ring-border p-5 sm:p-6">
           <h2 class="text-2xl text-primary">Un profil complet inspire plus vite confiance</h2>
@@ -213,6 +220,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   </div>
                   }
 
+                  @if (!(mode === 'profil' && sellerOnly())) {
                   <div [ngClass]="showTeamFields() ? '' : 'md:col-span-2'">
                     <label for="profile-title" class="mb-2 block text-sm font-semibold">{{ mode === 'associe' ? 'Intitulé' : 'Titre du profil' }}</label>
                     <input
@@ -223,6 +231,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       [placeholder]="rolePlaceholder()"
                     >
                   </div>
+                  }
 
                   @if (showTeamFields()) {
                   <div>
@@ -369,15 +378,36 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 </div>
               }
 
-              @if (mode === 'profil' && isMaRole()) {
+              @if (mode === 'profil' && sellerOnly()) {
+                <!-- Cédant : la société se décrit dans l'annonce (elle fait foi), pas dans le profil. -->
+                <div class="flex flex-col gap-3 rounded-2xl border border-border bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 class="text-lg font-semibold text-primary">Votre entreprise à céder</h2>
+                    <p class="mt-1 text-sm text-muted-foreground">Ses informations se gèrent dans votre annonce, relue avant publication. Vos coordonnées pour les repreneurs restent dans le dossier</p>
+                  </div>
+                  <a routerLink="/ma/mes-annonces" class="flex-shrink-0 rounded-lg bg-accent px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-accent/90">Voir mes annonces</a>
+                </div>
+              }
+
+              @if (mode === 'profil' && showRepriseBlock()) {
                 <div class="rounded-2xl border border-[#D97706]/30 bg-[#D97706]/[0.04] p-5 sm:p-6" [formGroup]="maForm">
                   <div class="text-sm font-semibold text-amber-700">Marketplace M&A</div>
-                  <h2 class="mt-1 text-xl font-semibold text-primary">{{ maLabels().title }}</h2>
-                  <p class="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">{{ maLabels().description }}</p>
+                  <h2 class="mt-1 text-xl font-semibold text-primary">Ma recherche de reprise</h2>
+                  <p class="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">Ce que vous souhaitez reprendre, présenté au cédant quand vous débloquez son dossier. Votre propre entreprise à céder se décrit dans une annonce</p>
 
+                  @if (maToConfirm()) {
+                    <!-- Compte qui avait les deux objectifs : rien n'est déduit, la personne choisit. -->
+                    <fieldset class="mt-4 rounded-xl border border-amber-300 bg-white p-4">
+                      <legend class="px-1 text-sm font-semibold text-primary">Ces informations concernent-elles votre recherche de reprise ou votre entreprise à céder ?</legend>
+                      <label class="mt-2 flex cursor-pointer items-center gap-3 text-sm"><input type="radio" name="ma-purpose" class="h-4 w-4 accent-accent" [checked]="maChoice() === 'reprise'" (change)="maChoice.set('reprise')"> Ma recherche de reprise</label>
+                      <label class="mt-2 flex cursor-pointer items-center gap-3 text-sm"><input type="radio" name="ma-purpose" class="h-4 w-4 accent-accent" [checked]="maChoice() === 'cession'" (change)="maChoice.set('cession')"> Mon entreprise à céder (elles seront placées dans un brouillon d'annonce)</label>
+                    </fieldset>
+                  }
+
+                  @if (!maToConfirm() || maChoice() === 'reprise') {
                   <div class="mt-6 grid gap-5 md:grid-cols-2">
                     <div>
-                      <label for="ma-sector" class="mb-2 block text-sm font-semibold">{{ maLabels().sector }}</label>
+                      <label for="ma-sector" class="mb-2 block text-sm font-semibold">Type d'entreprise recherchée</label>
                       <input
                         id="ma-sector"
                         type="text"
@@ -388,18 +418,18 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                     </div>
 
                     <div>
-                      <label for="ma-budget" class="mb-2 block text-sm font-semibold">{{ maLabels().budget }}</label>
+                      <label for="ma-budget" class="mb-2 block text-sm font-semibold">Budget indicatif</label>
                       <input
                         id="ma-budget"
                         type="text"
                         formControlName="budget"
                         class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                        [placeholder]="maLabels().budgetPlaceholder"
+                        placeholder="Ex. 150 k€ - 500 k€"
                       >
                     </div>
 
                     <div class="md:col-span-2">
-                      <label for="ma-region" class="mb-2 block text-sm font-semibold">{{ maLabels().region }}</label>
+                      <label for="ma-region" class="mb-2 block text-sm font-semibold">Zone ou région visée</label>
                       <input
                         id="ma-region"
                         type="text"
@@ -409,6 +439,14 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       >
                     </div>
                   </div>
+                  }
+                  @if (buyerOnly()) {
+                    <ul class="mt-4 grid gap-1.5 text-sm sm:grid-cols-2" aria-label="Ce qui aide le cédant">
+                      @for (item of searchProgress().items; track item.label) {
+                        <li class="flex items-center gap-2" [class]="item.done ? 'text-emerald-700' : 'text-muted-foreground'"><span aria-hidden="true">{{ item.done ? '✓' : '○' }}</span>{{ item.label }}</li>
+                      }
+                    </ul>
+                  }
                 </div>
               }
 
@@ -670,24 +708,20 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 }
               }
 
+              @if (mode === 'associe') {
+              <div>
+                <label for="profile-github" class="mb-2 block text-sm font-semibold">GitHub <span class="font-normal text-muted-foreground">(facultatif)</span></label>
+                <input id="profile-github" type="text" formControlName="githubUrl" class="w-full rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent md:w-1/2" placeholder="github.com/votreprofil">
+              </div>
+              }
+
               @if (mode === 'profil') {
               <div>
                 <h2 class="text-xl font-semibold text-primary">Liens professionnels</h2>
-                <p class="mt-1 text-sm text-muted-foreground">Ajoutez seulement les liens utiles pour inspirer confiance</p>
+                <p class="mt-1 text-sm text-muted-foreground">Facultatifs : seulement ceux qui inspirent confiance</p>
 
-                <div class="mt-5 grid gap-5 md:grid-cols-3">
-                  <div>
-                    <label for="profile-github" class="mb-2 block text-sm font-semibold">GitHub</label>
-                    <input
-                      id="profile-github"
-                      type="text"
-                      formControlName="githubUrl"
-                      class="w-full rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
-                      placeholder="github.com/votreprofil"
-                    >
-                  </div>
-
-                  <div>
+                <div class="mt-5 grid gap-5 md:grid-cols-2">
+                                    <div>
                     <label for="profile-linkedin" class="mb-2 block text-sm font-semibold">LinkedIn</label>
                     <input
                       id="profile-linkedin"
@@ -779,6 +813,7 @@ export class ModifierComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly projects = inject(ProjectService);
+  private readonly maService = inject(MaService);
   private readonly projectAccess = inject(ProjectAccessService);
   readonly accessRequests = signal<ProjectAccessRequest[]>([]);
   private readonly zone = inject(NgZone);
@@ -878,7 +913,14 @@ export class ModifierComponent implements OnInit {
       case 'associe':
         return { title: "Mon profil d'associé", subtitle: 'Présentez ce que vous pouvez apporter à un projet, puis choisissez si votre profil apparaît dans la recherche', save: 'Enregistrer' };
       default:
-        return { title: 'Mon profil', subtitle: 'Ajoutez une bio, une photo et vos liens professionnels pour rendre votre profil plus crédible', save: 'Enregistrer les modifications' };
+        return {
+          title: 'Mon profil',
+          // Cédant seul : rien n'est réclamé, son annonce compte d'abord.
+          subtitle: this.sellerOnly()
+            ? 'Votre nom suffit : photo, présentation et liens sont facultatifs. Les informations sur votre entreprise sont dans votre annonce'
+            : 'Ajoutez une bio, une photo et vos liens professionnels pour rendre votre profil plus crédible',
+          save: 'Enregistrer les modifications',
+        };
     }
   });
   // Case « Rendre mon profil visible » : décochée tant que le membre ne l'a pas choisie. Vitrine : option en plus.
@@ -897,26 +939,17 @@ export class ModifierComponent implements OnInit {
   readonly isPro = computed(() => this.currentUser()?.profileType === 'pro');
   readonly proCategory = signal<ProCategory | ''>(this.auth.currentUser()?.proCategory ?? '');
   readonly proCategories = (Object.keys(PRO_CATEGORY_LABELS) as ProCategory[]).map(value => ({ value, label: PRO_CATEGORY_LABELS[value] }));
-  readonly isMaRole = computed(() => hasUsage(this.currentUser(), 'reprise') || hasUsage(this.currentUser(), 'cession'));
-  readonly maLabels = computed(() =>
-    hasUsage(this.currentUser(), 'cession') && !hasUsage(this.currentUser(), 'reprise')
-      ? {
-          title: 'Mon entreprise à céder',
-          description: 'Ces informations résument votre projet de cession. Le détail de votre annonce se gère depuis le dépôt M&A',
-          sector: "Secteur de l'entreprise",
-          budget: 'Ordre de grandeur',
-          budgetPlaceholder: "CA, prix cible ou taille de l'activité",
-          region: 'Région',
-        }
-      : {
-          title: 'Ma recherche de reprise',
-          description: "Précisez le type d'entreprise que vous souhaitez reprendre pour être identifié par les vendeurs",
-          sector: "Type d'entreprise recherchée",
-          budget: 'Budget indicatif',
-          budgetPlaceholder: 'Ex. 150 k€ - 500 k€',
-          region: 'Zone ou région visée',
-        }
-  );
+  // Cédant seul / repreneur seul (user.model.ts) : profil général simplifié.
+  readonly sellerOnly = computed(() => isSellerOnly(this.currentUser(), this.ownsProject()));
+  readonly buyerOnly = computed(() => isBuyerOnly(this.currentUser(), this.ownsProject()));
+  readonly searchProgress = computed(() => repriseSearchProgress(this.currentUser()));
+  // « Ma recherche de reprise » : objectif « Reprendre », recherche déjà renseignée, ou valeurs à confirmer.
+  readonly maToConfirm = computed(() => this.currentUser()?.maFieldsPurpose === 'a_confirmer');
+  readonly showRepriseBlock = computed(() => {
+    const user = this.currentUser();
+    return !!user && user.profileType !== 'pro' && (hasUsage(user, 'reprise') || this.maToConfirm() || (user.maFieldsPurpose === 'reprise' && hasRepriseSearch(user)));
+  });
+  readonly maChoice = signal<'reprise' | 'cession' | null>(null);
   readonly profileLink = computed(() => {
     const userId = this.currentUser()?.uid;
     return userId ? ['/profil', userId] : ['/dashboard'];
@@ -962,10 +995,13 @@ export class ModifierComponent implements OnInit {
   });
   readonly associateChecklistDone = computed(() => this.associateChecklist().every(item => item.done));
 
+  // Recherche de reprise (facultative). Valeurs marquées « cession » : elles décrivent la société (transférée dans
+  // une annonce), le formulaire de recherche part donc vide.
+  private readonly maInitial = this.currentUser()?.maFieldsPurpose === 'cession' ? null : this.currentUser();
   readonly maForm = this.fb.nonNullable.group({
-    sector: [this.currentUser()?.maSector ?? '', [Validators.required, Validators.maxLength(80)]],
-    budget: [this.currentUser()?.maBudget ?? '', [Validators.required, Validators.maxLength(80)]],
-    region: [this.currentUser()?.maRegion ?? '', Validators.maxLength(100)],
+    sector: [this.maInitial?.maSector ?? '', Validators.maxLength(80)],
+    budget: [this.maInitial?.maBudget ?? '', Validators.maxLength(80)],
+    region: [this.maInitial?.maRegion ?? '', Validators.maxLength(100)],
   });
 
   readonly projectForm = this.fb.nonNullable.group({
@@ -1086,7 +1122,13 @@ export class ModifierComponent implements OnInit {
     }
 
     this.profileForm.markAllAsTouched();
-    const checkMa = this.mode === 'profil' && this.isMaRole();
+    // Recherche de reprise : validée sauf si un compte « à confirmer » indique que les valeurs concernent sa cession.
+    const confirmCession = this.mode === 'profil' && this.maToConfirm() && this.maChoice() === 'cession';
+    if (this.mode === 'profil' && this.maToConfirm() && !this.maChoice()) {
+      this.errorMessage.set('Indiquez si les informations M&A concernent votre recherche de reprise ou votre entreprise à céder.');
+      return;
+    }
+    const checkMa = this.mode === 'profil' && this.showRepriseBlock() && !confirmCession;
     if (checkMa) {
       this.maForm.markAllAsTouched();
     }
@@ -1110,7 +1152,7 @@ export class ModifierComponent implements OnInit {
       profileTitle: value.profileTitle,
       availabilityLabel: value.availabilityLabel,
       ...(this.mode === 'associe' ? { investmentReadiness: this.investment(), associateStarted: true } : {}),
-      ...(checkMa ? { maSector: maValue.sector, maBudget: maValue.budget, maRegion: maValue.region } : {}),
+      ...(checkMa ? { maSector: maValue.sector, maBudget: maValue.budget, maRegion: maValue.region, maFieldsPurpose: 'reprise' as const } : {}),
       ...(this.mode === 'profil' && this.isPro() ? { proCategory: this.proCategory() } : {}),
       bio: value.bio,
       skills,
@@ -1155,6 +1197,21 @@ export class ModifierComponent implements OnInit {
           : this.associateChecklistDone()
             ? 'Profil d’associé enregistré. Il n’apparaît pas dans la recherche, mais vous pouvez écrire aux porteurs de projet.'
             : 'Profil d’associé enregistré. Complétez-le pour pouvoir écrire aux porteurs de projet.');
+        return;
+      }
+
+      if (confirmCession) {
+        const confirmed = await this.auth.confirmMaFieldsPurpose('cession');
+        const user = this.currentUser();
+        if (confirmed.success && user && !confirmed.draftId) {
+          // Mode démo : le brouillon est créé ici (en base, confirm_ma_fields_purpose s'en charge).
+          this.maService.createLocalSignupDraft(user.uid, user.maSector ?? '', user.maRegion ?? '', user.maBudget ?? '');
+        }
+        if (confirmed.success) {
+          this.maForm.reset({ sector: '', budget: '', region: '' });
+        }
+        this.successMessage.set(confirmed.success ? 'Profil mis à jour. Les informations de votre entreprise sont dans un brouillon d’annonce (« Mes annonces »).' : confirmed.message ?? '');
+        this.maChoice.set(null);
         return;
       }
 
@@ -1353,7 +1410,7 @@ export class ModifierComponent implements OnInit {
       });
     }
 
-    if (this.mode === 'profil' && this.isMaRole()) {
+    if (this.mode === 'profil' && this.showRepriseBlock() && !(this.maToConfirm() && this.maChoice() === 'cession')) {
       collect(this.maForm.controls, { sector: 'Secteur M&A', budget: 'Budget / ordre de grandeur', region: 'Région' });
     }
 

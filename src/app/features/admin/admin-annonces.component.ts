@@ -97,7 +97,7 @@ import { ModeratedListing, ModerationAction, ModerationFilter, ModerationService
                     }
                   </div>
 
-                  <label class="mb-1 mt-5 block text-sm font-semibold" [attr.for]="'note-' + listing.id">Motif envoyé au vendeur (obligatoire pour un refus ou un retrait)</label>
+                  <label class="mb-1 mt-5 block text-sm font-semibold" [attr.for]="'note-' + listing.id">Motif envoyé au vendeur (obligatoire pour des corrections, un refus ou un retrait)</label>
                   <input
                     [id]="'note-' + listing.id"
                     type="text"
@@ -108,12 +108,18 @@ import { ModeratedListing, ModerationAction, ModerationFilter, ModerationService
                     class="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-accent"
                   >
                   <div class="mt-3 flex flex-wrap gap-2">
+                    <!-- À corriger : incomplète, le vendeur modifie et renvoie. Refuser / retirer : définitif (fraude, contenu interdit). -->
                     @if (listing.status === 'active' && !listing.reviewed_at) {
                       <button type="button" (click)="act(listing, 'approve')" [disabled]="busy()" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Publier l'annonce</button>
-                      <button type="button" (click)="act(listing, 'reject')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50">Refuser (motif obligatoire)</button>
+                      <button type="button" (click)="act(listing, 'request_changes')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-lg border border-amber-400 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50">Demander des corrections</button>
+                      <button type="button" (click)="act(listing, 'reject')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50">Refuser définitivement</button>
                     } @else if (listing.status === 'active') {
-                      <button type="button" (click)="act(listing, 'withdraw')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50">Retirer l'annonce</button>
-                    } @else {
+                      <button type="button" (click)="act(listing, 'request_changes')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-lg border border-amber-400 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50">Demander des corrections</button>
+                      <button type="button" (click)="act(listing, 'withdraw')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50">Retirer définitivement</button>
+                    } @else if (listing.status === 'changes_requested') {
+                      <p class="text-sm text-muted-foreground">En attente des corrections du vendeur</p>
+                      <button type="button" (click)="act(listing, 'reject')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50">Refuser définitivement</button>
+                    } @else if (listing.status === 'refused') {
                       <button type="button" (click)="act(listing, 'restore')" [disabled]="busy()" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50">Remettre en ligne</button>
                     }
                   </div>
@@ -133,7 +139,8 @@ export class AdminAnnoncesComponent implements OnInit {
   readonly tabs: Array<{ value: ModerationFilter; label: string }> = [
     { value: 'to_review', label: 'À relire' },
     { value: 'active', label: 'En ligne' },
-    { value: 'withdrawn', label: 'Retirées' },
+    { value: 'changes_requested', label: 'À corriger' },
+    { value: 'refused', label: 'Refusées' },
     { value: 'all', label: 'Toutes' },
   ];
 
@@ -178,8 +185,11 @@ export class AdminAnnoncesComponent implements OnInit {
   }
 
   statusLabel(listing: ModeratedListing): string {
-    if (listing.withdrawn_by_admin) {
-      return 'Refusée ou retirée par la modération';
+    if (listing.status === 'refused') {
+      return 'Refusée (définitif)';
+    }
+    if (listing.status === 'changes_requested') {
+      return 'À corriger par le vendeur';
     }
 
     if (listing.status !== 'active') {

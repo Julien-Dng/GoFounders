@@ -1,7 +1,9 @@
 import { Timestamp } from '@angular/fire/firestore';
 
 export type MaListingType = 'cession' | 'fonds_commerce' | 'parts_sociales';
-export type MaListingStatus = 'active' | 'sold' | 'withdrawn';
+// Cycle de vie (2026-12-05-annonces-brouillons-corrections.sql) : brouillon privé, envoyée (en relecture puis
+// publiée), à corriger, refusée (définitif), retirée par le cédant, vendue.
+export type MaListingStatus = 'draft' | 'active' | 'changes_requested' | 'refused' | 'withdrawn' | 'sold';
 
 export interface MaListing {
   id: string;
@@ -22,4 +24,10 @@ export interface MaListing {
   // Offres « reprise » : mise en avant et badge « dossier vérifié ».
   featuredUntil?: string;
   verified?: boolean;
+  // Annonces de leur propriétaire (get_my_ma_listings) : relecture et complétude du dossier.
+  title?: string;
+  reviewedAt?: string | null;
+  moderationNote?: string | null;
+  hasFinancials?: boolean;
+  hasDossier?: boolean;
 }

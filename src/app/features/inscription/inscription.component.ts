@@ -3,6 +3,7 @@ import { NgClass } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FEATURES } from '../../core/config/features';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MaService } from '../../core/services/ma.service';
 import { AuthService } from '../../core/services/auth.service';
 import { PRO_CATEGORY_LABELS, ProCategory, ProfileType, Usage, primaryProfileType } from '../../core/models/user.model';
 
@@ -474,6 +475,7 @@ interface ProfileOption {
 export class InscriptionComponent {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
+  private readonly ma = inject(MaService);
   private readonly route = inject(ActivatedRoute);
 
   readonly totalSteps = 3;
@@ -730,6 +732,12 @@ export class InscriptionComponent {
 
       if (!result.success) {
         this.errorMessage.set(result.message ?? 'Création du compte impossible.');
+      }
+      // Cédant : les informations de la société partent dans un brouillon d'annonce privé (en base :
+      // route_signup_ma_fields ; ici, le mode démo).
+      const uid = this.auth.currentUser()?.uid;
+      if (result.success && uid && usages.includes('cession') && !usages.includes('reprise')) {
+        this.ma.createLocalSignupDraft(uid, this.detailsForm.controls.maSector.getRawValue(), this.detailsForm.controls.maRegion.getRawValue(), this.detailsForm.controls.maBudget.getRawValue());
       }
     } finally {
       this.isSubmitting.set(false);

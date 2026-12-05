@@ -1,6 +1,8 @@
 import { FEATURES } from '../../../core/config/features';
 import { ChangeDetectionStrategy, Component, WritableSignal, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MaListingStatus } from '../../../core/models/ma-listing.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { MaService } from '../../../core/services/ma.service';
 import { canPublishMa } from '../../../core/models/user.model';
@@ -29,11 +31,27 @@ import { formatMultiple } from '../../../core/ma/listing-metrics';
           <nav class="mb-3 hidden sm:flex items-center gap-2 text-sm" aria-label="Fil d'Ariane">
             <a routerLink="/ma/mes-annonces" class="font-semibold text-accent hover:underline">Mes entreprises</a>
             <span class="text-muted-foreground" aria-hidden="true">›</span>
-            <span class="text-muted-foreground" aria-current="page">{{ editingId() ? 'Modifier mon annonce' : 'Déposer une annonce' }}</span>
+            <span class="text-muted-foreground" aria-current="page">{{ pageTitle() }}</span>
           </nav>
-          <h1 class="mb-2 text-2xl font-semibold text-primary sm:text-4xl">{{ editingId() ? 'Modifier mon annonce' : 'Déposer une annonce' }}</h1>
-          <p class="text-sm text-muted-foreground sm:text-base">{{ editingId() ? 'Après modification, votre annonce repasse en relecture avant d’être de nouveau visible (en général sous 24 h ouvrées)' : 'Gratuit pendant le lancement. Votre annonce reste anonyme et elle est relue avant publication' }}</p>
+          <h1 class="mb-2 text-2xl font-semibold text-primary sm:text-4xl">{{ pageTitle() }}</h1>
+          <p class="text-sm text-muted-foreground sm:text-base">{{ pageIntro() }}</p>
         </div>
+
+        <!-- Statut de l'annonce ouverte : brouillon, à corriger (motif), refusée (rien à modifier). -->
+        @if (listingStatus() === 'changes_requested') {
+          <div class="mb-5 max-w-4xl rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-900" role="status">
+            <p class="font-semibold">À corriger avant publication</p>
+            @if (moderationNote()) {
+              <p class="mt-1 text-sm">Motif : {{ moderationNote() }}</p>
+            }
+            <p class="mt-1 text-sm">Modifiez votre annonce, puis renvoyez-la en relecture depuis la dernière étape</p>
+          </div>
+        } @else if (listingStatus() === 'draft') {
+          <p class="mb-5 max-w-4xl rounded-2xl bg-white px-5 py-3 text-sm text-muted-foreground ring-1 ring-border">Brouillon : visible par vous seul. Enregistrez quand vous voulez, rien n'est envoyé avant la dernière étape</p>
+        }
+        @if (draftMessage()) {
+          <p class="mb-5 max-w-4xl rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-medium text-emerald-800" role="status">{{ draftMessage() }}</p>
+        }
 
         <!-- Téléphones : numéro et nom de l'étape au-dessus de la frise. -->
         <p class="mb-2 text-base font-semibold text-primary sm:hidden"><span class="tabular text-accent">{{ currentStep() }}/{{ totalSteps }}</span> · {{ stepLabels[currentStep() - 1] }}</p>
@@ -75,6 +93,15 @@ import { formatMultiple } from '../../../core/ma/listing-metrics';
               } @else {
                 <a routerLink="/contact" class="rounded-lg bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent/90">Nous contacter</a>
               }
+            </div>
+          } @else if (listingStatus() === 'refused') {
+            <div class="text-center">
+              <h2 class="mb-2 text-2xl font-semibold">Annonce refusée</h2>
+              @if (moderationNote()) {
+                <p class="mx-auto mb-2 max-w-xl text-muted-foreground">Motif : {{ moderationNote() }}</p>
+              }
+              <p class="mx-auto mb-6 max-w-xl text-muted-foreground">Cette décision est définitive : l'annonce ne peut pas être modifiée ni republiée. Si vous pensez qu'il s'agit d'une erreur, écrivez-nous</p>
+              <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="rounded-lg bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent/90">Nous contacter</a>
             </div>
           } @else if (!checkoutRequested()) {
             <div class="space-y-8">
@@ -391,6 +418,12 @@ import { formatMultiple } from '../../../core/ma/listing-metrics';
                   Retour
                 </button>
 
+                @if (canSaveDraft()) {
+                  <!-- Brouillon privé : enregistrer à toute étape et revenir plus tard (« Mes annonces »). -->
+                  <button type="button" (click)="saveDraft()" [disabled]="isSubmitting()" class="rounded-lg border border-accent px-5 py-3 font-semibold text-accent transition-colors hover:bg-accent/5 disabled:opacity-60 sm:ml-auto max-sm:col-span-2" [class]="currentStep() === totalSteps ? 'max-sm:order-3' : ''">
+                    {{ listingStatus() === 'changes_requested' ? 'Enregistrer sans envoyer' : 'Enregistrer le brouillon' }}
+                  </button>
+                }
                 @if (currentStep() < totalSteps) {
                   <button type="button" (click)="nextStep()" class="rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
                     Continuer
@@ -411,7 +444,7 @@ import { formatMultiple } from '../../../core/ma/listing-metrics';
                     <polyline points="22 4 12 14.01 9 11.01"/>
                   </svg>
                 </div>
-                <h2 class="mb-3 text-3xl font-semibold">{{ editingId() ? 'Modifications enregistrées' : 'Annonce envoyée' }}</h2>
+                <h2 class="mb-3 text-3xl font-semibold">{{ submittedTitle() }}</h2>
                 <p class="mx-auto mb-8 max-w-xl leading-relaxed text-muted-foreground">
                   Notre équipe relit votre annonce avant {{ editingId() ? 'de la remettre en ligne' : 'sa mise en ligne' }}, en général sous 24 h ouvrées :
                   nous vérifions qu'elle est sérieuse et qu'elle ne permet pas de vous reconnaître. Vous serez prévenu dès qu'elle sera visible
@@ -453,6 +486,8 @@ export class MaDeposerComponent {
   readonly proAccountOffered = FEATURES.proAccount;
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly maService = inject(MaService);
   private readonly ai = inject(AiService);
 
@@ -537,8 +572,38 @@ export class MaDeposerComponent {
     }
   }
 
-  readonly finalActionLabel = computed(() =>
-    this.isSubmitting() ? 'Envoi…' : this.editingId() ? 'Enregistrer les modifications' : 'Envoyer pour publication (gratuit)'
+  // Statut de l'annonce ouverte (nouvelle annonce : aucun) et motif de la modération.
+  readonly listingStatus = signal<MaListingStatus | null>(null);
+  readonly moderationNote = signal<string | null>(null);
+  readonly draftMessage = signal('');
+  private readonly submittedFrom = signal<MaListingStatus | null>(null);
+  // Nouvelle annonce, brouillon ou annonce à corriger : enregistrement sans envoi possible.
+  readonly canSaveDraft = computed(() => !this.editingId() || this.listingStatus() === 'draft' || this.listingStatus() === 'changes_requested');
+  readonly pageTitle = computed(() => {
+    switch (this.listingStatus()) {
+      case 'draft': return 'Reprendre mon annonce';
+      case 'changes_requested': return 'Corriger mon annonce';
+      case null: return 'Déposer une annonce';
+      default: return 'Modifier mon annonce';
+    }
+  });
+  readonly pageIntro = computed(() =>
+    this.listingStatus() === null || this.listingStatus() === 'draft' || this.listingStatus() === 'changes_requested'
+      ? 'Gratuit pendant le lancement. Votre annonce reste anonyme et elle est relue avant publication'
+      : 'Après modification, votre annonce repasse en relecture avant d’être de nouveau visible (en général sous 24 h ouvrées)'
+  );
+  readonly finalActionLabel = computed(() => {
+    if (this.isSubmitting()) {
+      return 'Envoi…';
+    }
+    switch (this.listingStatus()) {
+      case 'changes_requested': return 'Renvoyer en relecture';
+      case 'draft': case null: return 'Envoyer pour publication (gratuit)';
+      default: return 'Enregistrer les modifications';
+    }
+  });
+  readonly submittedTitle = computed(() =>
+    this.submittedFrom() === 'changes_requested' ? 'Annonce renvoyée en relecture' : this.submittedFrom() === null || this.submittedFrom() === 'draft' ? 'Annonce envoyée' : 'Modifications enregistrées'
   );
 
   // Modification d'une annonce existante (/ma/deposer?modifier=<id>), réservée à son propriétaire.
@@ -554,6 +619,8 @@ export class MaDeposerComponent {
       return;
     }
 
+    this.listingStatus.set(row.status);
+    this.moderationNote.set(row.moderation_note ?? null);
     this.contactInfo.set(row.contact_info ?? '');
     this.sector.set(row.sector);
     this.region.set(row.region);
@@ -580,8 +647,12 @@ export class MaDeposerComponent {
     this.includedAssets.set(row.included_assets ?? []);
     this.channels.set(row.acquisition_channels ?? []);
     this.growthNotes.set(row.growth_notes ?? '');
-    // Modification : toutes les étapes sont accessibles directement.
+    // Modification : toutes les étapes sont accessibles directement ; ?etape=… ouvre l'étape demandée (tableau de bord).
     this.maxStepReached.set(this.totalSteps);
+    const step = Number(this.route.snapshot.queryParamMap.get('etape'));
+    if (Number.isInteger(step) && step >= 1 && step <= this.totalSteps) {
+      this.currentStep.set(step);
+    }
   }
 
   readonly stepLabels = ['Activité', 'Chiffres', 'Ce qui est vendu', 'Prix', 'Confidentialité', 'Aperçu'];
@@ -638,6 +709,8 @@ export class MaDeposerComponent {
 
     try {
       const editing = this.editingId();
+      const status = this.listingStatus();
+      this.submittedFrom.set(status);
       const payload = {
         sector: this.sector().trim() || 'Secteur à préciser',
         region: this.region().trim() || 'France',
@@ -665,8 +738,13 @@ export class MaDeposerComponent {
       };
 
       if (editing) {
-        if (await this.maService.updateListing(editing, payload)) {
+        // Brouillon ou annonce à corriger : envoi (ou renvoi) en relecture.
+        const submit = status === 'draft' || status === 'changes_requested';
+        if (await this.maService.updateListing(editing, payload, submit ? 'active' : undefined)) {
           this.createdListingId.set(editing);
+          if (status === 'draft') {
+            await this.auth.noteActionUsage('cession');
+          }
         }
       } else {
         const listingId = await this.maService.createListing({ ...payload, ownerId: user.uid, status: 'active' });
@@ -678,6 +756,65 @@ export class MaDeposerComponent {
       }
 
       this.checkoutRequested.set(true);
+    } finally {
+      this.isSubmitting.set(false);
+    }
+  }
+
+  // Brouillon privé : rien n'est envoyé ni relu, aucun champ obligatoire. Le premier enregistrement crée l'annonce
+  // (statut draft) ; les suivants la mettent à jour. L'adresse garde l'id pour revenir plus tard.
+  async saveDraft(): Promise<void> {
+    const user = this.auth.currentUser();
+    if (!user || this.isSubmitting()) {
+      return;
+    }
+    this.isSubmitting.set(true);
+    this.draftMessage.set('');
+    try {
+      const payload = {
+        sector: this.sector().trim(),
+        region: this.region().trim(),
+        type: this.listingType(),
+        revenue: this.parseNumber(this.revenue()),
+        margin: this.parseNumber(this.margin()),
+        age: this.parseNumber(this.age()),
+        priceMin: this.parseNumber(this.priceMin()),
+        priceMax: this.parseNumber(this.priceMax()),
+        saleReason: this.saleReason().trim(),
+        description: this.details().trim(),
+        publicSummary: this.teaser().trim(),
+        publicTitle: this.listingTitle().trim() || undefined,
+        contactInfo: this.contactInfo().trim(),
+        enrichment: {
+          revenueYear: this.revenue().trim() ? this.revenueYear() : null,
+          revenueHistory: this.historyPoints(),
+          includedAssets: this.includedAssets(),
+          monthlyVisitors: this.optionalInteger(this.monthlyVisitors(), 100_000_000),
+          acquisitionChannels: this.channels(),
+          teamSize: this.optionalInteger(this.teamSize(), 10_000),
+          ownerHoursPerWeek: this.optionalInteger(this.ownerHours(), 100),
+          growthNotes: this.growthNotes().trim(),
+        },
+      };
+      const editing = this.editingId();
+      if (editing) {
+        if (await this.maService.updateListing(editing, payload)) {
+          this.draftMessage.set(this.listingStatus() === 'changes_requested' ? 'Modifications enregistrées. Renvoyez l’annonce en relecture quand elle est prête' : 'Brouillon enregistré. Retrouvez-le dans « Mes annonces »');
+        } else {
+          this.draftMessage.set('Impossible d’enregistrer pour le moment. Vérifiez votre connexion puis réessayez');
+        }
+        return;
+      }
+      const id = await this.maService.createListing({ ...payload, ownerId: user.uid, status: 'draft' });
+      if (!id) {
+        this.draftMessage.set('Impossible d’enregistrer le brouillon pour le moment. Vérifiez votre connexion puis réessayez');
+        return;
+      }
+      this.editingId.set(id);
+      this.listingStatus.set('draft');
+      // Adresse mise à jour sans recharger la page (le brouillon reste ouvert à la même étape).
+      this.location.replaceState(this.router.createUrlTree([], { relativeTo: this.route, queryParams: { modifier: id } }).toString());
+      this.draftMessage.set('Brouillon enregistré. Retrouvez-le dans « Mes annonces »');
     } finally {
       this.isSubmitting.set(false);
     }

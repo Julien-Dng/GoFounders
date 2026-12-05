@@ -32,6 +32,16 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
         </a>
 
         @if (listing(); as item) {
+          @if (item.isPublished === false) {
+            <!-- Annonce qui n'est plus publiée : le repreneur qui a payé garde le dossier et la conversation. -->
+            <p class="mt-5 max-w-3xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+              @if (isOwner()) {
+                {{ ownerStatusNote(item.listingStatus) }}
+              } @else {
+                {{ item.listingStatus === 'sold' ? 'Cette entreprise a été vendue.' : 'Cette annonce n’est plus publiée.' }} Le dossier que vous avez débloqué et votre conversation avec le cédant restent accessibles
+              }
+            </p>
+          }
           <header class="mt-6 max-w-[62ch]">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-base text-muted-foreground">
               <span>{{ item.type }}</span>
@@ -509,6 +519,17 @@ export class MaDetailComponent implements OnInit {
     const max = Math.max(...this.series().map(point => point.revenue), 1);
     return (revenue / max) * 100;
   }
+  ownerStatusNote(status: string | undefined): string {
+    switch (status) {
+      case 'draft': return 'Brouillon : visible par vous seul. Reprenez-le depuis « Mes annonces »';
+      case 'changes_requested': return 'À corriger : notre équipe attend vos modifications avant de publier l’annonce';
+      case 'refused': return 'Annonce refusée par la modération : elle n’est pas visible';
+      case 'withdrawn': return 'Vous avez retiré cette annonce : elle n’est plus visible';
+      case 'sold': return 'Annonce vendue : elle n’est plus visible';
+      default: return 'En relecture : l’annonce sera visible après validation par notre équipe';
+    }
+  }
+
   readonly isOwner = computed(() => {
     const ownerId = this.listing()?.ownerId;
     return !!ownerId && ownerId === this.auth.currentUser()?.uid;

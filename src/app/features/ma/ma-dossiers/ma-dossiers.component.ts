@@ -36,7 +36,7 @@ import { MesEntreprisesTabsComponent } from '../../../shared/components/mes-entr
                   <span class="min-w-0">
                     <span class="block text-sm text-muted-foreground">{{ item.sector }} · {{ item.region }}</span>
                     <span class="mt-1 block truncate text-lg font-bold text-primary group-hover:text-accent">{{ item.title }}</span>
-                    <span class="mt-1 block text-sm text-muted-foreground">Débloqué le {{ formatDate(item.unlocked_at) }}@if (item.status === 'sold') { · vendue}</span>
+                    <span class="mt-1 block text-sm text-muted-foreground">Débloqué le {{ formatDate(item.unlocked_at) }}@if (item.status === 'sold') { · vendue} @else if (item.status !== 'active') { · plus publiée, votre dossier reste accessible}</span>
                   </span>
                   <span class="flex-shrink-0 text-sm font-semibold text-accent">Ouvrir le dossier →</span>
                 </a>
