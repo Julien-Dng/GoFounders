@@ -329,6 +329,38 @@ export class MaService {
   }
 
   // Brouillon supprimé par son auteur ; une annonce déjà débloquée par un repreneur se retire, elle ne se supprime pas.
+  // Le cédant retire son annonce (envoyée ou publiée) ou la remet en ligne. Elle revient dans l'état où elle était :
+  // publiée si elle a été relue et pas modifiée depuis, sinon en relecture. Les repreneurs qui ont débloqué le dossier
+  // le gardent dans tous les cas.
+  async setListingWithdrawn(listingId: string, withdrawn: boolean): Promise<{ success: boolean; message: string }> {
+    const from = withdrawn ? 'active' : 'withdrawn';
+    const to = withdrawn ? 'withdrawn' : 'active';
+    const done = withdrawn
+      ? 'Annonce retirée : elle n’est plus visible des repreneurs'
+      : 'Annonce remise en ligne';
+    if (!this.supabase.isConfigured) {
+      const rows = this.readLocalListings();
+      const row = rows.find(entry => entry.id === listingId && entry.owner_id === this.auth.currentUser()?.uid);
+      if (!row || row.status !== from) {
+        return { success: false, message: 'Cette annonce ne peut pas changer d’état pour le moment.' };
+      }
+      row.status = to;
+      row.updated_at = new Date().toISOString();
+      this.writeLocalListings(rows);
+      return { success: true, message: done };
+    }
+    const { data, error } = await this.supabase.client
+      .from('ma_listings')
+      .update({ status: to, updated_at: new Date().toISOString() })
+      .eq('id', listingId)
+      .eq('status', from)
+      .select('id');
+    if (error || !data?.length) {
+      return { success: false, message: 'Cette annonce ne peut pas changer d’état pour le moment.' };
+    }
+    return { success: true, message: done };
+  }
+
   async deleteListing(listingId: string): Promise<{ success: boolean; message: string }> {
     if (!this.supabase.isConfigured) {
       this.writeLocalListings(this.readLocalListings().filter(row => row.id !== listingId));

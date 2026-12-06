@@ -107,3 +107,11 @@ echo "== Inscription « reprendre et céder » : 2026-12-06-inscription-reprise-
 LES_DEUX="insert into auth.users (id, email, raw_user_meta_data) values ('$NOUVEAU', 'nouveau@exemple.fr', '{\"display_name\": \"Nouveau\", \"usages\": [\"reprise\",\"cession\"], \"ma_sector\": \"SaaS\", \"ma_region\": \"Paris\", \"ma_budget\": \"500 k€\", \"ma_purpose\": \"reprise\", \"cession_sector\": \"Boulangerie\", \"cession_region\": \"Lyon\", \"cession_budget\": \"CA 400 k€\"}'::jsonb)"
 t "Les deux : société à céder → brouillon d'annonce"    "$NOUVEAU" "$LES_DEUX" "select status, sector, region, confidential_description from get_my_ma_listings()" "draft|Boulangerie|Lyon|Ordre de grandeur indiqué à l'inscription : CA 400 k€"
 t "Les deux : le profil garde la recherche de reprise"  "$NOUVEAU" "$LES_DEUX" "select ma_fields_purpose, ma_sector, ma_region from profiles where id = '$NOUVEAU'" "reprise|SaaS|Paris"
+
+echo "== Retirer / remettre en ligne (cédant)"
+AS_M="set local role authenticated; set local request.jwt.claim.sub = '$M'"
+RETIRER="$AS_M; update ma_listings set status = 'withdrawn' where id = '$L1'; reset role"
+t "Retirée : invisible des repreneurs"                   $SA  "$RETIRER" "select count(*) from ma_listings where id = '$L1'" 0
+t "Retirée : le repreneur qui a payé garde le dossier"   $T   "$RETIRER" "select count(*) from get_ma_listing_detail('$L1')" 1
+t "Remise en ligne sans modification : visible aussitôt" $SA  "$RETIRER; $AS_M; update ma_listings set status = 'active' where id = '$L1'; reset role" "select count(*) from ma_listings where id = '$L1'" 1
+t "Modifiée pendant le retrait : repasse en relecture"   $SA  "$RETIRER; $AS_M; update ma_listings set public_summary = 'Nouveau résumé de la boulangerie', status = 'active' where id = '$L1'; reset role" "select count(*) from ma_listings where id = '$L1'" 0

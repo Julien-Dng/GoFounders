@@ -82,6 +82,12 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                     @if (listing.status === 'active' || listing.status === 'withdrawn' || listing.status === 'sold') {
                       <a [routerLink]="['/ma/vendue', listing.id]" class="text-sm font-semibold text-accent hover:underline">{{ listing.status === 'sold' ? 'Mon témoignage' : "J'ai vendu" }}</a>
                     }
+                    @if (listing.status === 'active') {
+                      <button type="button" (click)="withdraw(listing)" [disabled]="busy()" class="text-sm font-semibold text-muted-foreground hover:text-destructive">Retirer l'annonce</button>
+                    }
+                    @if (listing.status === 'withdrawn') {
+                      <button type="button" (click)="republish(listing)" [disabled]="busy()" class="text-sm font-semibold text-accent hover:underline">Remettre en ligne</button>
+                    }
                     @if (listing.status === 'draft') {
                       <button type="button" (click)="deleteDraft(listing)" [disabled]="busy()" class="text-sm font-semibold text-muted-foreground hover:text-destructive">Supprimer le brouillon</button>
                     }
@@ -193,6 +199,18 @@ export class MaMesAnnoncesComponent implements OnInit {
   // Statut, explication et prochaine étape (brouillon, à corriger, en relecture, en ligne, refusée, retirée, vendue).
   state(listing: MaListing): SellerListingState {
     return sellerListingState(listing, this.requestsFor(listing.id).length);
+  }
+
+  async withdraw(listing: MaListing): Promise<void> {
+    const kept = this.requestsFor(listing.id).length > 0 ? ' Les repreneurs qui ont débloqué le dossier le gardent.' : '';
+    if (!confirm(`Retirer l’annonce « ${listing.title} » ? Elle ne sera plus visible des repreneurs et vous pourrez la remettre en ligne.${kept}`)) {
+      return;
+    }
+    await this.run(() => this.maService.setListingWithdrawn(listing.id, true));
+  }
+
+  async republish(listing: MaListing): Promise<void> {
+    await this.run(() => this.maService.setListingWithdrawn(listing.id, false));
   }
 
   async deleteDraft(listing: MaListing): Promise<void> {

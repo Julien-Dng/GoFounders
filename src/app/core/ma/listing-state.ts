@@ -51,7 +51,7 @@ export function sellerListingState(listing: MaListing, unlockCount = 0): SellerL
     case 'withdrawn':
       return {
         key: 'withdrawn', label: 'Retirée', css: 'bg-secondary text-muted-foreground',
-        explanation: 'Vous avez retiré cette annonce : elle n’est plus visible. Les repreneurs qui ont débloqué le dossier le gardent',
+        explanation: 'Vous avez retiré cette annonce : elle n’est plus visible. Remise en ligne, elle réapparaît aussitôt si elle n’a pas été modifiée depuis sa relecture. Les repreneurs qui ont débloqué le dossier le gardent',
         note: null, action: null,
       };
     case 'sold':

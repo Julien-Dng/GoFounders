@@ -23,7 +23,7 @@ const RANGES: Array<[number, string]> = [
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-3xl">
-        <a routerLink="/ma/statistiques" class="text-sm font-semibold text-accent hover:underline">← Mes statistiques</a>
+        <a routerLink="/ma/mes-annonces" class="text-sm font-semibold text-accent hover:underline">← Mes annonces</a>
         <h1 class="mt-3 text-3xl font-semibold text-primary sm:text-4xl">J'ai vendu mon entreprise</h1>
 
         @if (isLoading()) {
@@ -32,7 +32,7 @@ const RANGES: Array<[number, string]> = [
           <div class="mt-6 rounded-2xl bg-white shadow-lg ring-1 ring-border p-10 text-center text-muted-foreground">Annonce introuvable.</div>
         } @else if (existing()) {
           <div class="mt-6 rounded-2xl bg-white shadow-lg ring-1 ring-border p-6">
-            <p class="font-semibold">{{ listing()!.sector }} · {{ listing()!.region }}</p>
+            <p class="font-semibold">{{ listingName() }}</p>
             <p class="mt-2 text-sm text-foreground/80">{{ statusLabel(existing()!) }}</p>
             @if (existing()!.admin_note && existing()!.status === 'rejected') {
               <p class="mt-2 text-sm text-destructive">Motif : {{ existing()!.admin_note }}</p>
@@ -43,7 +43,11 @@ const RANGES: Array<[number, string]> = [
           <div class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900" role="status">{{ message() }}</div>
         } @else {
           <p class="mt-2 text-muted-foreground">
-            Félicitations ! Votre annonce « {{ listing()!.sector }} · {{ listing()!.region }} » passera en « vendue ».
+            @if (listing()!.status === 'sold') {
+              Félicitations ! Votre annonce « {{ listingName() }} » est marquée comme vendue.
+            } @else {
+              Félicitations ! Votre annonce « {{ listingName() }} » passera en « vendue ».
+            }
             Votre témoignage aide les prochains cédants et repreneurs à faire confiance à la plateforme.
           </p>
 
@@ -110,6 +114,11 @@ export class MaVenteComponent implements OnInit {
   ];
 
   readonly listing = signal<MaListing | null>(null);
+  // Nom vu par le cédant (titre de son annonce) ; l'aperçu public du témoignage reste anonyme (secteur · région).
+  readonly listingName = computed(() => {
+    const listing = this.listing();
+    return listing ? listing.title?.trim() || `${listing.sector} · ${listing.region}` : '';
+  });
   readonly existing = signal<MySuccessStory | null>(null);
   readonly isLoading = signal(true);
   readonly salePrice = signal<number | null>(null);
