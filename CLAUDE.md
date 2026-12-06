@@ -1,30 +1,32 @@
 # CLAUDE.md — GoFounders
 
 > Ce fichier est la référence complète du projet GoFounders.
-> Lis-le entièrement avant d'écrire la moindre ligne de code.
+> Lis-le entièrement avant d'écrire la moindre ligne de code. À tenir à jour à chaque changement de règle produit.
 
 ---
 
-> ⚠️ **Branche `refonte-reprise`** : le produit est centré sur la reprise d'entreprises de tous secteurs (commerce, restauration, artisanat, services, industrie, activités en ligne ; élargi en novembre 2026, migration `2026-11-05c-toutes-entreprises.sql`) et la recherche d'associés
-> (vitrine : landing, menus, `/ma` ; logique de base venant de `V6`, plus les outils IA M&A et les offres de la reprise : accès Plus, mise en avant, dossier vérifié, rôle `pro` et annuaire, PREMIUM). Voir `docs/REFONTE-REPRISE.md` et le système de design `docs/DESIGN.md` (sobre, « fiche de cession ») : ces notes priment sur
-> les sections ci-dessous en cas de conflit. Le backend réel est **Supabase** (pas Firebase).
-> **Premier lancement** : modules masqués par `src/app/core/config/features.ts` (associés, pros, assistant, Plus, offres
-> cédant payantes) ; relecture des annonces avant publication ; le repreneur demande l'accès à chaque dossier (NDA) et le
-> cédant accepte ou refuse ; e-mails métier par Resend (`backend/app/emails.py`). Migration `2026-10-28-lancement.sql`.
+> Le produit est centré sur la **reprise d'entreprises de tous secteurs** (commerce, restauration, artisanat, services,
+> industrie, activités en ligne ; `2026-11-05c-toutes-entreprises.sql`) et la **recherche d'associés**. Notes détaillées :
+> `docs/REFONTE-REPRISE.md`, `docs/PLAN-COMPTE-MULTI-USAGES.md` et le système de design `docs/DESIGN.md` (sobre,
+> « fiche de cession »), qui priment en cas de conflit.
+> **Backend : Supabase** (base, authentification, stockage, fonctions SQL) + back Python FastAPI (`backend/`) pour l'IA,
+> Stripe et les e-mails (Resend, `backend/app/emails.py`). Il n'y a pas de Firebase.
+> **Modules** activés ou masqués par `src/app/core/config/features.ts` (associés, pros, compte pro des cabinets, assistant,
+> accès Plus, offres cédant payantes) : un module masqué disparaît du site, ses règles Supabase restent.
 
 ---
 
 ## 🎯 Vision du produit
 
 **GoFounders** est une plateforme française qui met en relation :
-- Des **porteurs de projet / entrepreneurs** qui cherchent des talents, associés, co-fondateurs
-- Des **talents / experts** (développeurs, commerciaux, experts métier) qui proposent leurs compétences
+- Des **porteurs de projet / entrepreneurs** qui cherchent des associés, co-fondateurs
+- Des **associés / experts** (développeurs, commerciaux, experts métier) qui proposent leurs compétences
 - Des **acheteurs / repreneurs** d'entreprises existantes
 - Des **vendeurs** souhaitant céder leur entreprise
 
 Le produit est composé de **deux verticales** :
-1. **Marketplace Talents & Associés** — matching entre entrepreneurs et profils
-2. **Marketplace M&A** — achat et cession d'entreprises (publication gratuite pour les vendeurs, accès repreneur 149 € / 12 mois)
+1. **Trouver un associé** — mise en relation entre porteurs de projet et associés
+2. **Marketplace M&A** — achat et cession d'entreprises (publication gratuite pour les cédants, 50 € par dossier d'entreprise pour le repreneur)
 
 ---
 
@@ -51,16 +53,16 @@ migration `supabase/2026-11-13-compte-multi-usages.sql`, tests `supabase/tests/`
 
 ## 💰 Modèle tarifaire
 
-### Abonnements (Marketplace Talents & Associés) — grille d'octobre 2026
+### Abonnements (trouver un associé) — grille d'octobre 2026
 
 Principe : **seule la page tarifs fait foi**, et elle n'annonce que ce qui existe (badge « Bientôt » sinon).
 FREE généreux pour attirer du monde, PRO centré sur une promesse (« Trouvez votre associé plus vite »),
-PREMIUM = accompagnement humain. Les talents n'ont pas besoin de payer.
+PREMIUM = accompagnement humain. Les associés n'ont pas besoin de payer.
 
 | Fonctionnalité | FREE (« Découverte ») | PRO (« Projet PRO », 29 €/mois à tester, sans engagement) | PREMIUM (« Accompagnement », sur devis) |
 |---|---|---|---|
 | Profil, recherche, profils visibles | Illimités | Illimités | Illimités |
-| Nouveaux contacts / mois | Talents : illimités · Porteurs de projet : 5 | Illimités | Illimités |
+| Nouveaux contacts / mois | Associés : illimités · Porteurs de projet : 5 | Illimités | Illimités |
 | Réponses dans les conversations | Illimitées | Illimitées | Illimitées |
 | Score de compatibilité (%) | ✅ | ✅ | ✅ |
 | Matching intelligent (raisons détaillées du score) | ❌ | ✅ | ✅ |
@@ -77,288 +79,170 @@ PREMIUM = accompagnement humain. Les talents n'ont pas besoin de payer.
 - Recherche avancée : `canUseAdvancedSearch()` ; projets mis en avant : `isFeaturedProjectPlan()` (plan du porteur), triés en tête de `/recherche` avec le badge « Mis en avant »
 - Le générateur de pitch a été retiré (hors promesse de mise en relation)
 
-### M&A (indépendant de l'abonnement, réservé aux rôles acheteur et vendeur)
-- **Vendeur** (`seller`) : publication **gratuite** de son annonce anonymisée (offre de lancement) ; il ne voit pas le détail des annonces des autres vendeurs
-- **Acheteur** (`buyer`) : **50 € par entreprise** (produit `INTRO`, `2026-11-05b-mise-en-relation.sql` puis `2026-11-05e-mise-en-relation-directe.sql`) : engagement de confidentialité accepté (preuve conservée, message facultatif) → paiement → dossier complet, coordonnées choisies par le cédant et messagerie ouverts aussitôt (`contact_unlocked_at`), **sans accord du cédant** ; le cédant est prévenu à chaque ouverture et voit la liste dans « Mes annonces ». L'ancien accès 149 €/12 mois (`ma_access_expires_at`) n'est plus vendu ; un accès encore en cours débloque les demandes acceptées jusqu'à son échéance. Accès Plus masqué
-- **Porteur de projet / Talent** : annonces **anonymisées** uniquement
-- Helpers : `canAccessMaDetails()` et `canPublishMaListing()` dans `user.model.ts` ; accès valide = `has_active_ma_access()` côté Supabase
+### Reprise et cession (indépendant de l'abonnement, ouvert à tout membre)
+- **Cédant** : publication **gratuite** de son annonce anonymisée (offre de lancement). Offres payantes facultatives (`sellerPaidOffers`) : mise en avant 14 € / 7 jours ou 49 € / 30 jours, dossier vérifié 199 €
+- **Repreneur** : **50 € par entreprise** (produit `INTRO`, `2026-11-05b-mise-en-relation.sql` puis `2026-11-05e-mise-en-relation-directe.sql`) : engagement de confidentialité accepté (preuve conservée, message facultatif) → paiement → dossier complet, coordonnées choisies par le cédant et messagerie ouverts aussitôt (`contact_unlocked_at`), **sans accord du cédant** ; le cédant est prévenu à chaque ouverture et voit la liste dans « Mes annonces ». L'ancien accès 149 €/12 mois (`ma_access_expires_at`) n'est plus vendu ; un accès encore en cours débloque les demandes acceptées jusqu'à son échéance. Accès Plus masqué
+- Sans paiement : annonces **anonymisées** uniquement, pour tout le monde (visiteurs compris)
+- Prix : `OFFER_PRICES` dans `core/config/offers.ts`, source unique des montants affichés ; texte de la mise en relation : `INTRO_SUMMARY`
+- Helpers : `canPublishMa()`, `canBuyMaDossier()`, `canAccessMaDetails()` dans `user.model.ts` ; accès valide = `has_active_ma_access()` côté Supabase
 
 ---
 
 ## 🗺️ Routes de l'application
 
+Toutes les pages passent par `RootLayoutComponent` (`app.routes.ts`). Pages publiques avec la barre du haut ; pages
+membres dans l'espace membre (`MemberShellComponent`, liste dans `core/config/member-area.ts`).
+
 ```
-/                          Landing page (publique)
-/tarifs                    Page tarifs (publique)
-/inscription               Onboarding — choix du type de profil
-/connexion                 Login / mot de passe oublié (envoi du lien de réinitialisation)
-/reinitialiser-mot-de-passe  Choix du nouveau mot de passe (ouverte par le lien de l'email)
+Publiques
+/                          Accueil
+/tarifs                    Tarifs à deux onglets (reprise-cession / associés, fragment #associes ; offres pros #pros)
+/ma                        Annonces de reprise (anonymisées)
+/ma/annonce/:id            Fiche d'une annonce (dossier complet et contact après paiement de 50 €)
+/estimation                Estimation indicative de la valeur d'une entreprise (calcul par règles)
+/associes                  Vitrine « Trouver un associé » (profils anonymisés, avec accord) — module associates
+/pros                      Annuaire des professionnels — module pros
+/faq  /contact             Questions fréquentes ; formulaire de contact (visiteurs compris)
+/conditions-generales  /confidentialite  /mentions-legales
+/inscription  /connexion  /reinitialiser-mot-de-passe
+**                         Page 404
 
-/dashboard                 Accueil connecté (protégé)
-/recherche                 Matching / exploration des profils (protégé)
-/profil/:id                Profil public d'un utilisateur (protégé)
-/profil/modifier           Édition de son propre profil (protégé)
-/messages                  Liste des conversations (protégé)
-/messages/:id              Conversation individuelle (protégé)
-/coaching-ia               Assistant IA contextuel — PRO uniquement (protégé)
-
-/ma                        Marketplace M&A — accueil (publique, détails verrouillés)
-/ma/annonce/:id            Fiche d'une annonce M&A (publique ; dossier complet et contact pour l'acheteur avec accès)
-/ma/deposer                Déposer une annonce M&A (paiement 149€ requis)
-
-/ma/statistiques           Statistiques du vendeur : vues, dossiers consultés, contacts reçus (vendeur)
-
-/ma/vendue/:id             « J'ai vendu » : déclaration de la vente et témoignage (vendeur)
-/estimation                Estimation gratuite de la valeur d'une entreprise (publique, calcul par règles)
-/associes                  Vitrine publique « Trouver un associé » : profils anonymisés (accord des membres), lien de navigation des visiteurs
-/faq                       Questions fréquentes (publique, recherche dans les réponses)
-/contact                   Formulaire de contact, visiteurs compris (send_contact_message, limites anti-abus)
-**                         Page 404 (dans le layout public)
+Membres (authGuard)
+/dashboard                 Tableau de bord (carte « prochaine étape », carte « Mon annonce », etc.)
+/recherche                 Recherche d'associés et de projets — module associates
+/profil/modifier           Mon profil (onglet général)
+/profil/associe            Mon profil d'associé — module associates
+/mon-projet                Mon projet — module associates
+/profil/:id                Profil d'un membre
+/messages  /messages/:id   Messagerie (?conversation=… ouvre une conversation)
+/favoris                   Mes favoris (entreprises, projets, associés) ; /ma/favoris redirige ici
+/mes-entreprises           Redirige vers /ma/mes-annonces (objectif cession) ou /ma/dossiers
+/ma/dossiers               Dossiers débloqués
+/ma/mes-annonces           Mes annonces : états, retirer / remettre en ligne, dossiers ouverts par les repreneurs
+/ma/deposer                Déposer ou modifier une annonce (?modifier=id ; brouillon puis envoi en relecture)
+/ma/statistiques           Statistiques du cédant (vues, dossiers ouverts, contacts)
+/ma/vendue/:id             « J'ai vendu » : déclaration de la vente et témoignage facultatif
+/coaching-ia               Assistant IA — module assistant, planGuard PRO
+/abonnement                Offre et facturation (portail Stripe)
+/parametres                Paramètres : Compte, Notifications, Mes objectifs, Supprimer mon compte
 /paiement/merci            Retour de Stripe Checkout (attend la confirmation du webhook)
 
-/admin/annonces            Modération des annonces M&A (admin)
-/admin/temoignages         Ventes déclarées à valider avant publication (admin)
-/admin/profils             Vérification des profils (admin)
-/admin/messages            Messages de contact et demandes de devis PREMIUM (admin, 2026-10-25-contact.sql)
-
-/abonnement                Gérer son abonnement Stripe (protégé)
-/parametres                Paramètres : email, mot de passe, visibilité dans la recherche, suppression du compte (protégé)
+Admins (authGuard ; droits vérifiés par Supabase, is_admin)
+/admin/annonces  /admin/profils  /admin/verifications  /admin/temoignages  /admin/messages
 ```
 
-**Guards Angular à implémenter :**
-- `AuthGuard` → redirige vers `/connexion` si non connecté
-- `PlanGuard` → vérifie le niveau d'abonnement (FREE / PRO / PREMIUM)
-- `MaAccessGuard` → n'est plus utilisé sur `/ma/annonce/:id` (fiche publique, dossier complet servi seulement par `get_ma_listing_detail`)
-- `RoleGuard` → réserve une route à certains rôles (`/recherche` : entrepreneur et talent ; `/ma/deposer` : vendeur)
+**Guards** (`core/guards/`) : `authGuard` (redirige vers `/connexion`), `planGuard` (`data.requiredPlan`),
+`featureGuard(nom)` (module masqué → retour à l'accueil). Il n'y a plus de garde par rôle : un compte cumule les usages
+et les droits sont vérifiés par Supabase. `QueryParamReuseStrategy` recrée une page quand un paramètre listé dans
+`data.recreateOnQueryParams` change. Défilement : chaque nouvelle page s'ouvre en haut, retour/avancer rendent la
+position, les ancres et les changements de seuls paramètres sur la même page ne bougent pas (`core/routing/scroll-to-top.ts`).
 
 ---
 
-## 🧩 Fonctionnalités détaillées par page
+## 🧩 Fonctionnalités par page
 
-### `/` — Landing Page
-- Navbar fixe : logo + liens nav + boutons Connexion / S'inscrire
-- Hero : headline, sous-titre, 2 CTA, badges de confiance
-- Section "Comment ça marche" : 3 étapes
-- Section "Cas d'usage" : 3 cards (associé / talent / M&A)
-- Barre de stats sociales : nb profils, projets, mises en relation
-- Testimonials : 2-3 avis
-- Teaser M&A (fond navy + CTA amber)
-- Teaser tarifs simplifié
-- Footer complet
-
-### `/inscription` — Onboarding (3 étapes)
-- **Étape 1** : Choix du type de profil (un seul rôle par utilisateur, non modifiable ensuite)
-  - Porteur de projet
-  - Associé (« Je veux devenir associé »)
-  - Acheteur / Repreneur
-  - Vendeur M&A
-- **Étape 2** : Informations de base (nom, email, mot de passe, localisation)
-  - Mot de passe : 8 caractères minimum, une minuscule, une majuscule, un chiffre et un symbole, mots de passe courants refusés
-    (`core/validators/password-policy.validator.ts`, critères affichés par `PasswordCriteriaComponent`).
+### `/inscription` — Inscription (3 étapes)
+- **Étape 1** : « Vous êtes plutôt… », choix multiples (usages `reprise`, `cession`, `projet`, `associe`, modifiables
+  ensuite dans Paramètres > Mes objectifs) ; « Je propose des services d’accompagnement » = compte pro, exclusif
+- **Étape 2** : nom, email, mot de passe, localisation
+  - Mot de passe : 8 caractères minimum, une minuscule, une majuscule, un chiffre et un symbole, mots de passe courants
+    refusés (`core/validators/password-policy.validator.ts`, critères affichés par `PasswordCriteriaComponent`).
     Règle à garder identique dans Supabase : Authentication > Sign In / Providers > Email
-  - Confirmation du mot de passe (second champ, `passwordsMatchValidator`) : pas de passage à l'étape 3 tant que les deux saisies diffèrent
-- **Étape 3** : Détails du profil selon le type choisi
-- Barre de progression en haut
-- Pas de soumission de formulaire HTML — utiliser des event handlers Angular
+  - Confirmation du mot de passe (`passwordsMatchValidator`) : pas de passage à l'étape 3 tant que les deux saisies
+    diffèrent. Sur ordinateur : email sur toute la largeur, mot de passe et confirmation côte à côte, critères dessous
+- **Étape 3** : détails selon les usages choisis. Reprise : « Votre recherche de reprise » (type, budget, région).
+  Cession : un brouillon d'annonce est créé. Reprise + cession : deux blocs, la société à céder (facultative) part
+  dans les métadonnées `cession_sector / cession_budget / cession_region` et ouvre un brouillon
+  (`2026-12-06-inscription-reprise-et-cession.sql`)
+- Barre de progression en haut ; pas de `<form>` natif
 
-### `/dashboard` — Dashboard connecté
-- Sidebar gauche fixe (240px) avec navigation complète
-- Top bar : recherche globale + notifications + avatar
-- Colonne gauche : carte de complétion de profil + bannière upsell PRO
-- Colonne centrale : matches du jour + activité récente
-- Colonne droite : widget Assistant IA + statistiques
-- Floating chat bubble en bas à droite (lien vers /coaching-ia)
+### `/dashboard` — Tableau de bord
+- Carte « prochaine étape » selon les usages (« Ne plus me proposer cette étape » : masquage dans le navigateur)
+- Carte « Mon annonce » : l'annonce qui demande une action d'abord, avec sa prochaine étape
+- Compte pro : « Apparaissez dans l'annuaire » (`/tarifs#pros`), puis « Complétez votre fiche » si la présentation
+  fait moins de 50 caractères
+- Repreneur seul : progression de « Ma recherche de reprise »
 
-### `/recherche` — Matching
-- Sidebar filtres (280px) : type, secteur, stade, localisation, disponibilité
-- Grille principale 3 colonnes de cards profils
-- Bannière IA : "X profils correspondent particulièrement à votre projet"
-- Cards profils : avatar, nom, rôle, secteur, stade, bio, tags compétences, score de compatibilité %
-- Profils illimités pour tous ; en FREE, le score s'affiche sans ses raisons (lien vers PRO)
+### `/recherche` — Associés et projets
+- Filtres (panneau sur mobile) : type, secteur, stade, localisation, disponibilité, « Prêt à investir »
+- Cartes : nom, rôle, secteur, stade, présentation, compétences, score de compatibilité %
+- Profils illimités pour tous ; en FREE, le score s'affiche sans ses raisons (lien vers PRO) ; recherche avancée en PRO
+- Projets mis en avant (plan du porteur) en tête avec le badge « Mis en avant »
 
-### `/profil/:id` — Profil public
-- Cover banner + avatar + infos principales
-- Badge de compatibilité (avec ses raisons)
-- Boutons : "Envoyer un message" + "Sauvegarder"
-- Tabs : Présentation / Projet / Expérience / Avis
-- Sidebar droite : infos rapides + carte NDA (verrouillée FREE)
-- Lien "Signaler ce profil"
+### `/profil/:id` — Fiche d'un membre
+- Fiche associé ou fiche projet ; compatibilité avec ses raisons (PRO) ; « Envoyer un message » et favori
+- Partie confidentielle du projet sur autorisation du porteur (NDA si exigé)
 
 ### `/messages` — Messagerie
-- Liste conversations à gauche
-- Zone de chat à droite (style WhatsApp/iMessage)
-- Indicateur de lecture + horodatage
-- **State FREE (porteur de projet)** : compteur des 3 nouveaux contacts du mois ; réponses illimitées
+- Liste des conversations et zone de conversation (une seule vue à la fois sur mobile)
+- Indicateur de lecture et horodatage ; conversations rattachées à un contexte (projet, annonce, pro)
+- FREE (porteur de projet) : compteur des 5 nouveaux contacts du mois ; réponses illimitées
 
-### `/coaching-ia` — Assistant IA (PRO)
-- Layout 2 colonnes
-- Gauche : panneau contextuel (profil, matches, activité + questions suggérées)
-- Droite : interface de chat avec historique et réponses contextuelles
-- L'IA connaît : le profil de l'utilisateur, ses matches, ses stats sur la plateforme
-- **State FREE** : overlay complet avec CTA upgrade
-
-### `/ma` — Marketplace M&A
-- Header navy avec stats + 2 CTA (amber)
-- Barre de filtres horizontale : secteur, CA, prix, région, type
-- Grille 2 colonnes de cards annonces anonymisées
-- Cards : secteur, métriques clés (CA, marge, ancienneté), fourchette de prix
-- **State sans accès M&A** : détails floutés, invitation « Accès repreneur 149 € / 12 mois »
-- Section bottom CTA amber : "Déposez votre annonce"
+### `/ma` et `/ma/annonce/:id` — Annonces
+- Filtres : secteur, CA, prix, région, type ; cartes anonymisées (secteur · région, chiffres clés, prix)
+- Fiche : chiffres publics et graphiques calculés à partir des chiffres déclarés ; dossier complet, coordonnées
+  choisies par le cédant et messagerie après engagement de confidentialité et paiement de 50 €
+- Appel à déposer une annonce (gratuit)
 
 ### `/ma/deposer` — Déposer une annonce
-- Wizard en étapes : infos générales → métriques → prix → confidentialité → aperçu et publication
-- Publication gratuite pour les vendeurs (offre de lancement), sans étape de paiement
-- Aperçu de l'annonce avant publication
+- Assistant en étapes : infos générales → chiffres → prix → confidentialité → aperçu
+- Enregistrée en brouillon, puis envoyée en relecture ; aucune étape de paiement
 
-### `/coaching-ia` — Assistant IA
-- Appel à l'API Anthropic avec contexte utilisateur injecté dans le system prompt
-- System prompt inclut : profil, matches actifs, statistiques, secteur
-- Réponses contextualisées avec boutons d'action rapide
+### `/coaching-ia` — Assistant IA (PRO, module masqué au lancement)
+- Panneau contextuel (profil, correspondances, activité, questions suggérées) et conversation
+- FREE : écran d'invitation à passer en PRO
 
 ---
 
 ## 🎨 Design System
 
-### Couleurs
-```scss
-$color-primary: #0F1F3D;      // Navy profond — couleur principale
-$color-accent: #2563EB;       // Bleu électrique — CTA, liens, accents
-$color-ma-accent: #D97706;    // Amber — tout ce qui concerne le M&A
-$color-bg: #FFFFFF;           // Fond principal
-$color-bg-subtle: #F8FAFC;    // Fond cards et sections alternées
-$color-text: #1E293B;         // Texte principal
-$color-text-muted: #64748B;   // Texte secondaire
-$color-border: #E2E8F0;       // Bordures
-$color-success: #10B981;      // Vert — confirmations
-$color-danger: #EF4444;       // Rouge — erreurs
-```
+Référence complète : **`docs/DESIGN.md`** (couleurs, typographie, rayons, règles). En résumé :
+- Police **Plus Jakarta Sans** ; couleurs en variables CSS reprises par Tailwind (`tailwind.config.js` : `primary`,
+  `accent`, `ma`…) ; encre `#0F1B2D`, bleu action `#1D4ED8`, ocre `#9F5F12` **uniquement** pour les prix et la cession
+- Sections alternées blanc / bleu très pâle, cartes blanches arrondies avec ombre douce et filet
+- Espace membre : bandeau bleu à gauche (`MemberShellComponent`, entrées dans `core/config/member-nav.ts`)
+- En adaptant une maquette, garder les couleurs, polices et icônes du site
+- Pas de point final sur les titres et textes courts
 
-### Typographie
-- Police : **Inter** (Google Fonts)
-- Fallback : Plus Jakarta Sans, sans-serif
-- Hiérarchie : H1 (48px bold) / H2 (36px bold) / H3 (24px semibold) / Body (16px regular)
-
-### Composants réutilisables à créer
-```
-ProfileCard          — Card profil (marketplace)
-MaCard               — Card annonce M&A
-PlanBadge            — Badge FREE / PRO / PREMIUM
-CompatibilityBadge   — Score de compatibilité en %
-LockedOverlay        — Overlay "Passer en PRO"
-StepWizard           — Wizard multi-étapes (onboarding, M&A)
-SidebarNav           — Navigation latérale dashboard
-ChatBubble           — Interface de chat
-NotificationBell     — Cloche notifications
-AvatarUpload         — Upload photo de profil
-```
+Composants partagés (`src/app/shared/components/`) : `navbar`, `footer`, `root-layout`, `member-shell`, `user-menu`,
+`notification-menu`, `avatar`, `compatibility-badge`, `verified-badge`, `favorite-button`, `contact-gate-modal`,
+`quota-limit-modal`, `password-criteria`, `bottom-sheet`, `tag-input`, `success-stories`, `profile-verification-card`…
 
 ---
 
 ## 🏗️ Architecture Angular
 
-### Structure des dossiers
 ```
-src/
-├── app/
-│   ├── core/
-│   │   ├── guards/
-│   │   │   ├── auth.guard.ts
-│   │   │   ├── plan.guard.ts
-│   │   │   └── ma-access.guard.ts
-│   │   ├── services/
-│   │   │   ├── auth.service.ts
-│   │   │   ├── user.service.ts
-│   │   │   ├── matching.service.ts
-│   │   │   ├── messaging.service.ts
-│   │   │   ├── ma.service.ts
-│   │   │   ├── ai.service.ts
-│   │   │   └── payment.service.ts
-│   │   ├── models/
-│   │   │   ├── user.model.ts
-│   │   │   ├── project.model.ts
-│   │   │   ├── match.model.ts
-│   │   │   ├── message.model.ts
-│   │   │   └── ma-listing.model.ts
-│   │   └── interceptors/
-│   │       └── auth.interceptor.ts
-│   ├── shared/
-│   │   ├── components/
-│   │   │   ├── profile-card/
-│   │   │   ├── ma-card/
-│   │   │   ├── plan-badge/
-│   │   │   ├── compatibility-badge/
-│   │   │   ├── locked-overlay/
-│   │   │   ├── step-wizard/
-│   │   │   ├── sidebar-nav/
-│   │   │   └── navbar/
-│   │   └── pipes/
-│   │       └── truncate.pipe.ts
-│   ├── features/
-│   │   ├── landing/
-│   │   ├── auth/
-│   │   │   ├── inscription/
-│   │   │   └── connexion/
-│   │   ├── dashboard/
-│   │   ├── recherche/
-│   │   ├── profil/
-│   │   ├── messages/
-│   │   ├── coaching-ia/
-│   │   ├── ma/
-│   │   │   ├── ma-home/
-│   │   │   ├── ma-detail/
-│   │   │   └── ma-deposer/
-│   │   ├── abonnement/
-│   │   └── parametres/
-│   ├── app.routes.ts
-│   ├── app.config.ts
-│   └── app.component.ts
-├── assets/
-│   ├── images/
-│   └── icons/
-└── styles/
-    ├── _variables.scss
-    ├── _typography.scss
-    ├── _components.scss
-    └── styles.scss
+src/app/
+├── core/
+│   ├── config/        features.ts, offers.ts (prix), member-area.ts, member-nav.ts
+│   ├── guards/        auth.guard.ts, plan.guard.ts, feature.guard.ts
+│   ├── services/      auth, ma, messaging, matching, project, favorites, payment, stats, moderation…
+│   ├── models/        user.model.ts (usages, droits), supabase-database.model.ts (PROFILE_COLUMNS, PROJECT_COLUMNS)
+│   ├── ma/            listing-state.ts (cycle de vie), listing-options.ts (listes fermées)
+│   ├── matching/      compatibility.ts (score par règles)
+│   ├── legal/         nda.ts
+│   ├── routing/       query-param-reuse.strategy.ts, scroll-to-top.ts
+│   ├── validators/    password-policy.validator.ts
+│   ├── valuation/     estimation
+│   └── data/          données de démonstration (mode démo)
+├── shared/components/
+├── features/          une page ou un groupe de pages par dossier (landing, inscription, auth, dashboard, recherche,
+│                      profil, messages, favoris, ma, tarifs, abonnement, parametres, admin, associes, pros, faq…)
+├── app.routes.ts  app.config.ts  app.component.ts
+supabase/              migrations datées (à exécuter dans l'ordre), tests/, seed/, verifier-migrations.sql
+backend/               FastAPI : assistant IA, outils IA M&A, paiements Stripe, webhook, e-mails
 ```
 
 ### Principes Angular à respecter
-- **Angular v17+** avec Standalone Components (pas de NgModules)
-- **Signals** pour la gestion d'état local
-- **Control Flow** syntaxe (`@if`, `@for`, `@switch`) — pas de `*ngIf` / `*ngFor`
-- **Lazy loading** sur toutes les routes features
-- **OnPush** Change Detection Strategy sur tous les composants
-- **inject()** function plutôt que constructeur injection
-- Pas de `any` en TypeScript — tout est typé
-
-### Routing (app.routes.ts)
-```typescript
-export const routes: Routes = [
-  { path: '', loadComponent: () => import('./features/landing/landing.component') },
-  { path: 'tarifs', loadComponent: () => import('./features/tarifs/tarifs.component') },
-  { path: 'connexion', loadComponent: () => import('./features/auth/connexion/connexion.component') },
-  { path: 'inscription', loadComponent: () => import('./features/auth/inscription/inscription.component') },
-  {
-    path: '',
-    canActivate: [AuthGuard],
-    children: [
-      { path: 'dashboard', loadComponent: () => import('./features/dashboard/dashboard.component') },
-      { path: 'recherche', loadComponent: () => import('./features/recherche/recherche.component') },
-      { path: 'profil/:id', loadComponent: () => import('./features/profil/profil.component') },
-      { path: 'profil/modifier', loadComponent: () => import('./features/profil/modifier/modifier.component') },
-      { path: 'messages', loadComponent: () => import('./features/messages/messages.component') },
-      { path: 'messages/:id', loadComponent: () => import('./features/messages/conversation/conversation.component') },
-      { path: 'coaching-ia', canActivate: [PlanGuard], data: { requiredPlan: 'PRO' }, loadComponent: () => import('./features/coaching-ia/coaching-ia.component') },
-      { path: 'abonnement', loadComponent: () => import('./features/abonnement/abonnement.component') },
-      { path: 'parametres', loadComponent: () => import('./features/parametres/parametres.component') },
-    ]
-  },
-  { path: 'ma', loadComponent: () => import('./features/ma/ma-home/ma-home.component') },
-  { path: 'ma/deposer', canActivate: [AuthGuard], loadComponent: () => import('./features/ma/ma-deposer/ma-deposer.component') },
-  { path: 'ma/annonce/:id', loadComponent: () => import('./features/ma/ma-detail/ma-detail.component') },
-  { path: '**', redirectTo: '' }
-];
-```
+- **Angular 17** avec Standalone Components (pas de NgModules)
+- **Signals** pour l'état local
+- **Control Flow** (`@if`, `@for`, `@switch`), pas de `*ngIf` / `*ngFor`
+- **Lazy loading** sur toutes les routes
+- **OnPush** sur tous les composants
+- **inject()** plutôt que l'injection par constructeur
+- Pas de `any` : tout est typé
+- Classe contenant `:` (ex. `md:grid-cols-3`) : `[ngClass]`, pas `[class.md:grid-cols-3]`
 
 ---
 
@@ -366,215 +250,126 @@ export const routes: Routes = [
 
 | Technologie | Usage |
 |---|---|
-| **Angular v17+** | Framework frontend |
-| **Firebase Auth** | Authentification (email, Google, Apple) |
-| **Firestore** | Base de données |
-| **Firebase Storage** | Photos de profil, documents |
-| **Firebase Functions** | Backend logic (matching, notifications) |
-| **Stripe** | Abonnements PRO/PREMIUM + accès repreneur M&A (12 mois) |
-| **OpenAI** (ou **Claude** en option) | Assistant IA contextuel (/coaching-ia), appelé depuis le back Python ; fournisseur choisi selon la clé présente dans `.env` |
-| **Python / FastAPI** (`backend/`) | Back de l'assistant IA : vérifie la session Supabase et le plan, injecte le contexte, appelle le modèle d'IA |
-| **Angular Material ou PrimeNG** | Composants UI de base |
-| **SCSS** | Styles avec variables design system |
+| **Angular 17** + **Tailwind CSS** | Site |
+| **Supabase Auth** | Authentification (email et mot de passe) |
+| **Supabase Postgres** | Base de données, règles d'accès (RLS) et fonctions SQL (`supabase/`) |
+| **Supabase Storage** | Photos de profil (bucket `avatars`) |
+| **Python / FastAPI** (`backend/`) | Assistant IA, outils IA M&A, sessions Stripe, webhook, e-mails |
+| **Stripe** | Abonnement PRO, offres pros, mise en relation 50 €, offres cédant |
+| **Resend** | E-mails métier (file `email_outbox`) |
+| **OpenAI** (ou **Claude** en option) | Assistant IA, fournisseur choisi selon la clé présente dans `.env` |
 
 ---
 
-## 🗄️ Modèles de données Firestore
+## 🗄️ Données (Supabase)
 
-### Collection `users`
-```typescript
-interface User {
-  uid: string;
-  email: string;
-  displayName: string;
-  photoURL?: string;
-  location: string;
-  profileType: 'entrepreneur' | 'talent' | 'buyer' | 'seller'; // rôle unique
-  plan: 'FREE' | 'PRO' | 'PREMIUM';
-  maAccess: boolean;           // true si accès repreneur payé et non expiré (12 mois)
-  stripeCustomerId?: string;
-  createdAt: Timestamp;
-  lastActive: Timestamp;
-  profileComplete: number;     // 0-100 (%)
-  verified: boolean;
-}
-```
+Types et listes de colonnes : `src/app/core/models/supabase-database.model.ts`. Tables principales :
+- `profiles` : identité, usages, `role` (`pro` pour les comptes pros, sinon premier usage à titre indicatif), `plan`,
+  profil d'associé (`associate_offered_at`, `associate_started_at`, `investment_readiness`…), recherche de reprise
+  (`ma_sector / ma_budget / ma_region`, `ma_fields_purpose`), `is_visible`, `public_listing`, `verified_at`.
+  L'email n'y est pas lisible
+- `projects` : projet du porteur (`is_active`, `public_listing`, `nda_required`, `confidential_details` illisible directement)
+- `ma_listings` : annonces ; `status` = type `ma_listing_status` (`draft`, `active`, `changes_requested`, `refused`,
+  `withdrawn`, `sold`) ; `reviewed_at` ; colonnes confidentielles servies seulement par `get_ma_listing_detail`
+- `conversations` / `messages` : messagerie (`context` : `projet`, `annonce` + `listing_id`, `pro`)
+- `listing_favorites`, `member_favorites`, `usage_counters`, `project_access_requests`, `email_outbox`,
+  `contact_messages`… : sans accès direct pour la plupart, passer par les fonctions SQL
 
-### Collection `profiles`
-```typescript
-interface Profile {
-  userId: string;
-  sector: string;
-  projectStage: 'idea' | 'mvp' | 'growth' | 'established';
-  bio: string;
-  lookingFor: string[];        // ['associé', 'développeur', 'commercial']
-  skills: string[];
-  availability: boolean;
-  investmentCapacity?: string; // pour les acheteurs
-  confidential: boolean;       // NDA requis pour voir les détails
-  views: number;
-  updatedAt: Timestamp;
-}
-```
-
-### Collection `matches`
-```typescript
-interface Match {
-  id: string;
-  user1Id: string;
-  user2Id: string;
-  score: number;               // 0-100 score de compatibilité (calcul par règles)
-  scoreReason: string[];       // explications du score
-  status: 'pending' | 'accepted' | 'rejected' | 'connected';
-  createdAt: Timestamp;
-}
-```
-
-### Collection `messages`
-```typescript
-interface Message {
-  id: string;
-  conversationId: string;
-  senderId: string;
-  content: string;
-  read: boolean;
-  createdAt: Timestamp;
-}
-```
-
-### Collection `ma_listings`
-```typescript
-interface MaListing {
-  id: string;
-  ownerId: string;
-  sector: string;
-  region: string;
-  type: 'cession' | 'fonds_commerce' | 'parts_sociales';
-  revenue: number;             // CA annuel
-  margin: number;              // % marge
-  age: number;                 // ancienneté en années
-  priceMin: number;
-  priceMax: number;
-  saleReason: string;
-  description: string;         // visible uniquement avec accès M&A
-  contactInfo: string;         // visible uniquement avec accès M&A
-  status: 'active' | 'sold' | 'withdrawn';
-  createdAt: Timestamp;
-}
-```
+**Migrations** : un fichier daté par changement, à exécuter dans l'ordre dans Supabase ; `supabase/verifier-migrations.sql`
+dit lesquelles sont passées. `ALTER TYPE … ADD VALUE` dans un fichier à part (ex. `2026-12-05-0-statuts-annonces.sql`),
+exécuté seul avant celui qui utilise les nouvelles valeurs. Tests : `supabase/tests/*.sh` sur une base locale
+(`socle-local.sql`, puis toutes les migrations, puis `seed/`).
 
 ---
 
 ## 🤖 Intégration IA (Assistant contextuel)
 
-### Implémentation : back Python (`backend/`)
-Angular (`AiService`) → `POST /api/coaching-ia/messages` avec le jeton Supabase → FastAPI vérifie la
-session et le plan PRO/PREMIUM, charge le contexte, appelle OpenAI (clé `openAIkey`) ou Claude. Voir `backend/README.md`.
-Le prompt réel est dans `backend/app/prompt.py`. Esquisse d'origine :
-```typescript
-const systemPrompt = `
-Tu es l'assistant personnel de GoFounders pour l'utilisateur suivant :
-
-Profil : ${user.displayName}, ${profile.sector}, stade ${profile.projectStage}
-Recherche : ${profile.lookingFor.join(', ')}
-Matches actifs : ${matchCount} (${newMatchCount} nouveaux cette semaine)
-Vues du profil ce mois : ${profile.views}
-Complétion du profil : ${user.profileComplete}%
-
-Tu dois donner des conseils SPÉCIFIQUES basés sur ces données réelles.
-Tu ne génères pas de contenu générique.
-Tu réponds toujours en français.
-Tu proposes des actions concrètes sur la plateforme GoFounders.
-`;
-```
+Angular (`AiService`) → `POST /api/coaching-ia/messages` avec le jeton Supabase → FastAPI vérifie la session et le
+plan PRO/PREMIUM, charge le contexte (profil, correspondances, statistiques), appelle OpenAI (clé `openAIkey`) ou Claude.
+Prompt : `backend/app/prompt.py`. Outils IA M&A (`backend/app/ma_ai.py`) : brouillon d'annonce
+(`/api/ma/brouillon-annonce`) et analyse de dossier (`/api/ma/annonces/{id}/analyse`). Voir `backend/README.md`.
 
 ### Règles pour l'IA
 - Toujours contextualiser avec les données réelles de l'utilisateur
-- Proposer des actions concrètes liées à la plateforme (compléter profil, voir un match, etc.)
-- Ne jamais générer de pitch deck ou business plan générique (ChatGPT le fait mieux)
+- Proposer des actions concrètes liées à la plateforme (compléter son profil, voir une correspondance…)
+- Ne jamais générer de pitch deck ou de business plan générique
 - Répondre en français
 
 ---
 
 ## 💳 Stripe — Flux de paiement
 
-> **Branche `refonte-reprise` : Stripe est implémenté** (back Python `backend/app/payments.py`, webhook,
-> portail client, migration `2026-10-24-paiements-stripe.sql`). `environment.paymentMode = 'simulation'`
-> reste le défaut tant que les clés ne sont pas renseignées ; en `'stripe'`, `PaymentService` redirige vers
-> Stripe Checkout et seuls les webhooks signés accordent les droits (`apply_purchase`, idempotent).
-> **À la mise en ligne : exécuter `supabase/production/supprimer-paiements-simules.sql`.** Mise en route : `backend/README.md`.
+Implémenté dans `backend/app/payments.py` (migration `2026-10-24-paiements-stripe.sql`). `environment.paymentMode =
+'simulation'` reste le défaut tant que les clés ne sont pas renseignées ; en `'stripe'` :
+1. `PaymentService` appelle `POST /api/paiements/session` (produit, et annonce pour les produits liés à une annonce)
+2. Redirection vers Stripe Checkout, retour sur `/paiement/merci`
+3. Seul le webhook signé (`POST /api/stripe/webhook`) accorde les droits (`apply_purchase`, idempotent)
+4. Gestion de l'abonnement : portail client (`POST /api/paiements/portail`) depuis `/abonnement`
 
-### Abonnement PRO (49€/mois)
-1. Utilisateur clique "Passer en PRO"
-2. Firebase Function crée une Stripe Checkout Session
-3. Redirect vers Stripe Checkout
-4. Webhook Stripe → met à jour `user.plan = 'PRO'` dans Firestore
-
-### Accès repreneur M&A (149€, 12 mois)
-1. L'acheteur clique "Accès repreneur - 149 € / 12 mois"
-2. Firebase Function crée un Stripe Payment Intent (one-time)
-3. Redirect vers Stripe Checkout
-4. Webhook Stripe → met à jour `ma_access = true` et `ma_access_expires_at = now() + 12 mois` dans Supabase
+Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 € par entreprise, `FEATURE_7D` 14 €,
+`FEATURE_30D` 49 €, `VERIFICATION` 199 €, `PRO_DIRECTORY` 19 €/mois et `PRO_ACCOUNT` 199 €/mois (1 mois d'essai gratuit).
+`MA_ACCESS` (149 €/an) et `MA_PLUS` (390 €/an) ne sont plus vendus ; les accès déjà payés restent valables jusqu'à échéance.
+**À la mise en ligne : exécuter `supabase/production/supprimer-paiements-simules.sql`.**
 
 ---
 
 ## 🔒 Règles de sécurité importantes
 
-- Les détails des annonces M&A (`confidential_description`, `contact_info`, `sale_reason`, `owner_id`) ne sont **jamais** lisibles directement : seules les colonnes anonymisées sont accordées en `select`, le dossier passe par la fonction Supabase `get_ma_listing_detail` (acheteur avec accès, propriétaire ou admin)
+- Les détails des annonces (`confidential_description`, `contact_info`, `sale_reason`, `owner_id`…) ne sont **jamais**
+  lisibles directement : seules les colonnes anonymisées sont accordées en `select`, le dossier passe par
+  `get_ma_listing_detail` (repreneur ayant payé, propriétaire ou admin)
 - `plan`, `ma_access`, `role` et `is_admin` ne sont modifiables que côté serveur (trigger `enforce_profile_entitlements`)
-- **Rôles strictement séparés côté Supabase** (`2026-10-12-profils-par-role.sql`, **remplacé pour les membres par `2026-11-17-visibilite-contact.sql`**) : un profil n'est lisible que par lui-même, par le rôle complémentaire (porteur de projet ↔ talent), par ses interlocuteurs de conversation et par les admins ; un talent ne voit jamais les autres talents. Projets lisibles par leur propriétaire et par les talents uniquement. Nouvelle conversation uniquement entre rôles complémentaires (porteur de projet ↔ talent, acheteur ↔ vendeur)
-- Profil masqué (`is_visible = false`, page Paramètres) : absent de la recherche, visible seulement par soi, ses interlocuteurs et les admins. Suppression du compte : photos du bucket `avatars` effacées par l'appli, puis fonction `delete_my_account()` (RGPD). Une seule photo conservée par utilisateur (`2026-10-12-avatars.sql`)
-- **L'email n'est pas lisible dans `profiles`** : jamais de `select('*')` sur cette table, utiliser `PROFILE_COLUMNS` (`supabase-database.model.ts`)
-- **Partie confidentielle des projets** (`2026-10-19-projets-confidentiels-nda.sql`) : `projects.confidential_details` n'est jamais lisible directement (jamais de `select('*')` sur `projects`, utiliser `PROJECT_COLUMNS`). Elle passe par `get_project_confidential()` : propriétaire, admins et associés dont la demande est acceptée. Demandes via `request_project_access()` / `decide_project_access()` uniquement (table `project_access_requests`, aucune écriture directe). Le porteur peut aussi ouvrir lui-même son projet à un associé (`invite_to_project()`, `2026-11-05f-inviter-associe.sql`, bouton « Ouvrir mon projet à cet associé » affiché seulement si le projet a une partie confidentielle) ; si le NDA est exigé, l'associé l'accepte avant de lire (`get_project_confidential` le vérifie)
-- **NDA** : optionnel, activé par le porteur (`projects.nda_required`). Texte et version dans `core/legal/nda.ts` (**provisoire, à faire valider par un avocat** ; toute modification = nouvelle `NDA_VERSION`). Preuve enregistrée à l'acceptation (version, date, IP, navigateur, noms figés) et conservée même si un compte est supprimé. Toujours rappeler que GoFounders n'est pas partie à l'engagement et n'assure pas de conseil juridique
-- **Modération des annonces** (`2026-10-21-moderation-verification-stats.sql`) : une annonce est en ligne dès sa publication, un admin la relit sur `/admin/annonces` (`admin_list_ma_listings`, `moderate_ma_listing`). Une annonce retirée n'est lisible que par son propriétaire et les admins (politique restrictive `ma_listings_moderation`) et le vendeur ne peut pas la republier seul. Une annonce modifiée repasse « à relire »
-- **Contact** (`2026-10-25-contact.sql`) : `contact_messages` sans accès direct ; envoi par `send_contact_message` (visiteurs compris, 3 messages par email et par heure, 300 par jour au total), lecture par `admin_list_inbox` et suivi par `admin_set_inbox_status` (admins). Adresse affichée : `SUPPORT_EMAIL` dans `core/config/offers.ts`
-- **Vitrine /associes** (`2026-10-27-vitrine-associes.sql`) : `profiles.public_listing` (faux par défaut, membres existants compris ; case à l'inscription via les métadonnées du compte, réglage dans Paramètres). `list_public_marketplace()` (visiteurs compris) ne renvoie que titre, compétences, disponibilité (associés) ou secteur, stade, profils recherchés, NDA, capital (projets) : jamais nom, photo, localisation, nom ni description de projet. Les profils eux-mêmes restent illisibles par les visiteurs
-- **Lancement** (`2026-10-28-lancement.sql`) : plus d'accès anticipé de 48 h ; annonce publique seulement si `status = 'active'` ET `reviewed_at` renseigné (relecture admin, `moderate_ma_listing` : approve / reject / withdraw / restore ; une modification du propriétaire remet `reviewed_at` à null) ; statut lu par le vendeur via `get_my_listing_review`. Demandes d'accès `ma_access_requests` (aucun accès direct) : `request_listing_access` (repreneur avec accès en cours, présentation ≥ 20 caractères, NDA accepté, preuve conservée), `decide_listing_access` (cédant), `get_my_access_request`, `list_my_access_requests` ; `get_ma_listing_detail` exige une demande acceptée. File `email_outbox` (aucun accès client) remplie par `enqueue_email` ; jamais d'information confidentielle dans un e-mail
-- **Annonces enrichies** (`2026-10-26-annonces-enrichies.sql`) : colonnes publiques `revenue_year`, `revenue_history` (jsonb, 4 années max, contrôlé par `valid_revenue_history`), `included_assets`, `acquisition_channels` (listes fermées, à garder identiques à `core/ma/listing-options.ts`), `monthly_visitors`, `team_size`, `owner_hours_per_week` ; `growth_notes` reste dans le dossier (`get_ma_listing_detail`). Bénéfice, multiple et croissance sont calculés côté appli à partir des chiffres déclarés
-- **Profil vérifié** : `profiles.verified_at`, posé uniquement par `decide_profile_verification` (admin, `/admin/profils`) après une demande `request_profile_verification` (liens LinkedIn, site, SIREN ; jamais de pièce d'identité). Le badge ne s'affiche que pour un profil réellement vérifié
-- **Statistiques vendeur** : `record_ma_listing_view` (une vue par membre et par jour, propriétaire et admins non comptés), lues via `get_my_listing_stats`, `get_my_listing_daily_views`, `get_my_contact_stats` ; tables sans accès direct
-- **Ventes réussies** (`2026-10-23-ventes-reussies.sql`) : témoignages réels uniquement (jamais de témoignage inventé), publiés après validation d'un admin et avec le consentement du vendeur. Prix exact, fourchette ou masqué selon son choix ; le prix exact n'est jamais renvoyé au public s'il ne l'a pas choisi (`list_success_stories`). Section `SuccessStoriesComponent`, masquée tant qu'il n'y a aucune vente publiée
-- Les profils avec `confidential: true` masquent les infos de contact côté Firestore Rules
-- La limite FREE (3 nouveaux contacts par mois, porteurs de projet uniquement) est vérifiée par des triggers Supabase (`2026-10-11-free-quotas.sql`, règles mises à jour par `2026-10-12-offres.sql`) ; compteurs dans `usage_counters`, lus via `get_my_quota()`
-- L'assistant IA vérifie le plan côté back Python, pas seulement via le `PlanGuard`
-- Les scores de compatibilité sont calculés **par règles, sans IA** (`core/matching/compatibility.ts`) entre un projet et un talent : compétences recherchées couvertes (50), localisation (20), disponibilité (15), secteur (15), avec les raisons affichées. Pas de score entre deux profils non complémentaires ni pour acheteurs / vendeurs
-
----
-
-## 📋 Ordre de développement recommandé
-
-### Phase 1 — MVP (priorité absolue)
-1. Setup Angular + Firebase + routing
-2. Auth (inscription / connexion / guards)
-3. Landing page
-4. Profils (création + affichage)
-5. Recherche avec filtres basiques
-6. Messagerie simple
-
-### Phase 2 — Monétisation
-7. Intégration Stripe (abonnements + accès repreneur M&A)
-8. Guards de plan (LockedOverlay)
-9. Marketplace M&A
-
-### Phase 3 — IA & différenciation
-10. Matching intelligent (scores de compatibilité par règles — fait)
-11. Assistant IA contextuel (/coaching-ia)
-
-### Phase 4 — Polish
-12. Notifications
-13. Système de NDA digital
-14. Vérification de profils (fait, manuelle)
-15. Dashboard analytics utilisateur (fait pour les vendeurs : `/ma/statistiques`)
+- **Les usages n'ouvrent aucun droit** : voir « Compte multi-usages ». Visibilité et contact entre membres :
+  `2026-11-17-visibilite-contact.sql` (remplace l'ancienne séparation stricte par rôle)
+- Profil masqué (`is_visible = false`) : absent de la recherche, visible seulement par soi, ses interlocuteurs et les
+  admins. Suppression du compte : photos du bucket `avatars` effacées par l'appli, puis `delete_my_account()` (RGPD).
+  Une seule photo conservée par utilisateur
+- **L'email n'est pas lisible dans `profiles`** : jamais de `select('*')`, utiliser `PROFILE_COLUMNS`
+- **Partie confidentielle des projets** (`2026-10-19-projets-confidentiels-nda.sql`) : jamais de `select('*')` sur
+  `projects` (utiliser `PROJECT_COLUMNS`) ; lecture par `get_project_confidential()` (propriétaire, admins, associés
+  autorisés). Demandes via `request_project_access()` / `decide_project_access()` ; le porteur peut ouvrir lui-même
+  son projet (`invite_to_project()`) ; si le NDA est exigé, l'associé l'accepte avant de lire
+- **NDA** : texte et version dans `core/legal/nda.ts` (**provisoire, à faire valider par un avocat** ; toute
+  modification = nouvelle `NDA_VERSION`). Preuve enregistrée (version, date, IP, navigateur, noms figés), conservée
+  même si un compte est supprimé. Toujours rappeler que GoFounders n'est pas partie à l'engagement et n'assure pas de
+  conseil juridique
+- **Relecture des annonces** : une annonce n'est publique que si `status = 'active'` ET `reviewed_at` renseigné
+  (`moderate_ma_listing` : approve / reject / withdraw / restore, demande de corrections avec motif). Une modification
+  du propriétaire remet `reviewed_at` à null. Cycle de vie complet : « Compte multi-usages » et `core/ma/listing-state.ts`
+- **Mise en relation** (`2026-11-05e-mise-en-relation-directe.sql`) : engagement de confidentialité accepté (preuve
+  conservée) → paiement de 50 € → dossier et contact ouverts sans accord du cédant, qui est prévenu. Jamais
+  d'information confidentielle dans un e-mail (`email_outbox`, `enqueue_email`)
+- **Contact** (`2026-10-25-contact.sql`) : `send_contact_message` (visiteurs compris, 3 messages par email et par heure,
+  300 par jour au total), lecture par les admins. Adresse affichée : `SUPPORT_EMAIL` dans `offers.ts`
+- **Vitrine /associes** (`2026-10-27-vitrine-associes.sql`) : `profiles.public_listing` (faux par défaut) ;
+  `list_public_marketplace()` ne renvoie jamais nom, photo, localisation, nom ni description de projet
+- **Annonces enrichies** (`2026-10-26-annonces-enrichies.sql`) : historique de CA (4 années max), actifs inclus et canaux
+  (listes fermées identiques à `core/ma/listing-options.ts`), équipe, heures du dirigeant ; bénéfice, multiple et
+  croissance calculés côté appli à partir des chiffres déclarés
+- **Profil vérifié** : `verified_at` posé uniquement par `decide_profile_verification` (admin) après
+  `request_profile_verification` (LinkedIn, site, SIREN ; jamais de pièce d'identité)
+- **Statistiques cédant** : `record_ma_listing_view` (une vue par membre et par jour), lues via `get_my_listing_stats`,
+  `get_my_listing_daily_views`, `get_my_contact_stats`
+- **Ventes réussies** (`2026-10-23-ventes-reussies.sql`) : témoignages réels uniquement (**jamais de témoignage
+  inventé**), publiés après validation d'un admin et avec le consentement du cédant ; prix exact jamais renvoyé au
+  public s'il ne l'a pas choisi
+- **Quota FREE** : 5 nouveaux contacts « projet » par mois pour les porteurs de projet (`free_quota_limits`,
+  `usage_counters`, lus via `get_my_quota()`) ; 20 nouvelles conversations par jour au plus pour tous
+- L'assistant IA vérifie le plan côté back Python, pas seulement via le `planGuard`
+- Scores de compatibilité **par règles, sans IA** (`core/matching/compatibility.ts`) entre un projet et un associé :
+  compétences couvertes (50), localisation (20), disponibilité (15), secteur (15), bonus d'apport (3 à 5), raisons affichées
 
 ---
 
 ## ⚠️ Points d'attention
 
-- **Pas de `<form>` HTML natif** — utiliser `ReactiveFormsModule` Angular avec `FormBuilder`
-- **Pas de `any`** — tout typer avec les interfaces définies ci-dessus
-- **Mobile first** — tous les composants doivent être responsive
+- **Pas de `<form>` HTML natif** — `ReactiveFormsModule` avec `FormBuilder`
+- **Pas de `any`**
+- **Mobile first** — tous les écrans sont responsive
 - **Accessibilité** — attributs ARIA sur tous les éléments interactifs
-- Le matching est présenté comme **« Matching intelligent »**, jamais comme de l'IA : le score est calculé par règles
-- Le terme **"NDA & accompagnement juridique"** sur le site devient **"Mise en relation avec des experts juridiques partenaires"** — jamais promettre de conseil juridique direct
-- Toujours afficher un **disclaimer** sous la valorisation IA M&A : "Estimation indicative, non contractuelle"
+- Le mot **« talent » n'est jamais affiché** : on dit « associé » (la valeur technique `talent` reste dans le code)
+- Le matching est présenté comme **« Matching intelligent »**, jamais comme de l'IA
+- Jamais de promesse de conseil juridique : on parle de **« Mise en relation avec des experts juridiques partenaires »**
+- Toujours afficher **« Estimation indicative, non contractuelle »** sous une estimation de valeur
+- Les prix affichés viennent tous de `OFFER_PRICES` ; la page tarifs n'annonce que ce qui existe
+- Mode démo (`environment`) : données locales de `core/data/` ; tout nouveau flux doit y fonctionner aussi
