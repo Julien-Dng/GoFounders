@@ -102,3 +102,8 @@ t "Inscription « vendre » : pas d'objectif en plus"     "$NOUVEAU" "$(inscript
 t "Inscription « reprendre » : recherche, sans annonce" "$NOUVEAU" "$(inscription '["reprise"]' reprise)" "select ma_fields_purpose, (select count(*) from get_my_ma_listings()) from profiles where id = '$NOUVEAU'" "reprise|0"
 t "Inscription « les deux » : champs = recherche"       "$NOUVEAU" "$(inscription '["reprise","cession"]' reprise)" "select ma_fields_purpose, (select count(*) from get_my_ma_listings()) from profiles where id = '$NOUVEAU'" "reprise|0"
 t "Brouillon d'inscription : privé"                     $T        "$(inscription '["cession"]' cession)" "select count(*) from ma_listings where sector = 'Boulangerie' and region = 'Rhône'" 0
+
+echo "== Inscription « reprendre et céder » : 2026-12-06-inscription-reprise-et-cession.sql"
+LES_DEUX="insert into auth.users (id, email, raw_user_meta_data) values ('$NOUVEAU', 'nouveau@exemple.fr', '{\"display_name\": \"Nouveau\", \"usages\": [\"reprise\",\"cession\"], \"ma_sector\": \"SaaS\", \"ma_region\": \"Paris\", \"ma_budget\": \"500 k€\", \"ma_purpose\": \"reprise\", \"cession_sector\": \"Boulangerie\", \"cession_region\": \"Lyon\", \"cession_budget\": \"CA 400 k€\"}'::jsonb)"
+t "Les deux : société à céder → brouillon d'annonce"    "$NOUVEAU" "$LES_DEUX" "select status, sector, region, confidential_description from get_my_ma_listings()" "draft|Boulangerie|Lyon|Ordre de grandeur indiqué à l'inscription : CA 400 k€"
+t "Les deux : le profil garde la recherche de reprise"  "$NOUVEAU" "$LES_DEUX" "select ma_fields_purpose, ma_sector, ma_region from profiles where id = '$NOUVEAU'" "reprise|SaaS|Paris"

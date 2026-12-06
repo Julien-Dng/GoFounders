@@ -1321,7 +1321,8 @@ export class ModifierComponent implements OnInit {
       this.ownsProject.set(!!project);
       this.accessRequests.set(project ? await this.projectAccess.listForProject(project.id) : []);
       this.projectForm.patchValue({
-        name: project?.name ?? this.currentUser()?.profileTitle ?? '',
+        // Sans projet enregistré, le titre du profil ne sert de nom que s'il ne décrit pas le profil d'associé (métier).
+        name: project?.name ?? (hasUsage(this.currentUser(), 'associe') ? '' : this.currentUser()?.profileTitle ?? ''),
         sector: project?.sector ?? '',
         stage: project?.stage ?? 'mvp',
         location: project?.location ?? this.currentUser()?.location ?? '',

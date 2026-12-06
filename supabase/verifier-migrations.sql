@@ -31,6 +31,7 @@ from (values
   (23, '2026-12-05-0-statuts-annonces.sql (seul)',  not exists (select 1 from pg_type where typname = 'ma_listing_status')
                                                      or exists (select 1 from pg_enum value join pg_type type on type.oid = value.enumtypid where type.typname = 'ma_listing_status' and value.enumlabel = 'refused')),
   (23.5, '2026-12-05-annonces-brouillons-corrections.sql', exists (select 1 from pg_constraint where conname = 'ma_listings_submitted_fields')),
-  (24, '2026-12-05b-recherche-reprise-cession.sql',  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'ma_fields_purpose'))
+  (24, '2026-12-05b-recherche-reprise-cession.sql',  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'ma_fields_purpose')),
+  (25, '2026-12-06-inscription-reprise-et-cession.sql', exists (select 1 from pg_proc where proname = 'route_signup_ma_fields' and prosrc like '%cession_sector%'))
 ) as check_list(ordre, migration, passee)
 order by ordre;

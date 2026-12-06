@@ -335,6 +335,9 @@ interface ProfileOption {
               }
 
               @if (isSelected('buyer')) {
+                @if (isSelected('seller')) {
+                  <h3 class="mb-4 text-lg font-semibold text-primary">Votre recherche de reprise</h3>
+                }
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="buyer-sector">Type d'entreprise recherchée</label>
@@ -367,6 +370,26 @@ interface ProfileOption {
                       class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
                       placeholder="Toute la France, Île-de-France, Auvergne-Rhône-Alpes..."
                     >
+                  </div>
+                </div>
+              }
+
+              @if (isSelected('seller') && isSelected('buyer')) {
+                <!-- Reprendre et céder : la société à céder part dans un brouillon d'annonce, distinct de la recherche -->
+                <h3 class="mb-1 mt-8 text-lg font-semibold text-primary">Votre entreprise à céder</h3>
+                <p class="mb-4 text-sm text-muted-foreground">Facultatif : ces informations ouvrent un brouillon d’annonce, visible par vous seul</p>
+                <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
+                  <div>
+                    <label class="mb-2 block text-sm font-semibold" for="cession-sector">Secteur de l'entreprise</label>
+                    <input id="cession-sector" type="text" formControlName="cessionSector" class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent" placeholder="Commerce, SaaS, restauration...">
+                  </div>
+                  <div>
+                    <label class="mb-2 block text-sm font-semibold" for="cession-range">Ordre de grandeur</label>
+                    <input id="cession-range" type="text" formControlName="cessionBudget" class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent" placeholder="CA, prix cible ou taille de l'activité">
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="mb-2 block text-sm font-semibold" for="cession-region">Région</label>
+                    <input id="cession-region" type="text" formControlName="cessionRegion" class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent" placeholder="Ville ou région de l'activité">
                   </div>
                 </div>
               }
@@ -550,6 +573,9 @@ export class InscriptionComponent {
     maSector: [''],
     maBudget: [''],
     maRegion: [''],
+    cessionSector: [''],
+    cessionBudget: [''],
+    cessionRegion: [''],
     proCategory: [''],
     proCompany: [''],
   });
@@ -757,6 +783,11 @@ export class InscriptionComponent {
           maSector: this.detailsForm.controls.maSector.getRawValue(),
           maBudget: this.detailsForm.controls.maBudget.getRawValue(),
           maRegion: this.detailsForm.controls.maRegion.getRawValue(),
+          ...(usages.includes('cession') && usages.includes('reprise') ? {
+            cessionSector: this.detailsForm.controls.cessionSector.getRawValue(),
+            cessionBudget: this.detailsForm.controls.cessionBudget.getRawValue(),
+            cessionRegion: this.detailsForm.controls.cessionRegion.getRawValue(),
+          } : {}),
           proCategory: (this.detailsForm.controls.proCategory.getRawValue() || undefined) as ProCategory | undefined,
           proCompany: this.detailsForm.controls.proCompany.getRawValue(),
         },
@@ -771,6 +802,10 @@ export class InscriptionComponent {
       const uid = this.auth.currentUser()?.uid;
       if (result.success && uid && usages.includes('cession') && !usages.includes('reprise')) {
         this.ma.createLocalSignupDraft(uid, this.detailsForm.controls.maSector.getRawValue(), this.detailsForm.controls.maRegion.getRawValue(), this.detailsForm.controls.maBudget.getRawValue());
+      }
+      if (result.success && uid && usages.includes('cession') && usages.includes('reprise')) {
+        const { cessionSector, cessionRegion, cessionBudget } = this.detailsForm.controls;
+        this.ma.createLocalSignupDraft(uid, cessionSector.getRawValue(), cessionRegion.getRawValue(), cessionBudget.getRawValue());
       }
     } finally {
       this.isSubmitting.set(false);

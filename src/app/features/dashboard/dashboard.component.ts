@@ -5,6 +5,7 @@ import { FEATURES } from '../../core/config/features';
 import { hasUsage, isAssociateProfileComplete, isBuyerOnly, isProjectPresented, isSellerOnly, repriseSearchProgress, usesTeamMarketplace, profileTabsFor } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { FavoritesService } from '../../core/services/favorites.service';
+import { StatsService } from '../../core/services/stats.service';
 import { ListingAccessService } from '../../core/services/listing-access.service';
 import { MaListing } from '../../core/models/ma-listing.model';
 import { mostRelevantListing } from '../../core/ma/listing-state';
@@ -17,12 +18,13 @@ import { KIND_LABELS, buildFavoriteCards } from '../favoris/favoris.component';
 import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
 
 interface NextStep {
-  id: 'projet' | 'associe' | 'cession';
+  id: 'projet' | 'associe' | 'cession' | 'pro-annuaire' | 'pro-fiche';
   eyebrow: string;
   title: string;
   text: string;
   cta: string;
   path: string;
+  fragment?: string;
   steps: Array<{ label: string; done: boolean }>;
 }
 
@@ -74,7 +76,7 @@ interface Tile {
                   </div>
                 }
                 <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 sm:mt-5">
-                  <a [routerLink]="step.path" class="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90">{{ step.cta }} <span aria-hidden="true">→</span></a>
+                  <a [routerLink]="step.path" [fragment]="step.fragment" class="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90">{{ step.cta }} <span aria-hidden="true">→</span></a>
                   <button type="button" (click)="dismissStep(step.id)" class="text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-primary hover:underline">Ne plus me proposer cette étape</button>
                 </div>
               </div>
@@ -295,6 +297,9 @@ export class DashboardComponent {
   private readonly favorites = inject(FavoritesService);
   private readonly projects = inject(ProjectService);
   private readonly listingAccess = inject(ListingAccessService);
+  private readonly statsService = inject(StatsService);
+  // Compte pro : fiche visible dans l'annuaire (null tant que ce n'est pas chargé).
+  readonly proListed = signal<boolean | null>(null);
 
   readonly currentUser = this.auth.currentUser;
   readonly firstName = computed(() => (this.currentUser()?.displayName ?? '').split(' ')[0] || 'et bienvenue');
@@ -339,7 +344,43 @@ export class DashboardComponent {
   private readonly candidateSteps = computed<NextStep[]>(() => {
     const user = this.currentUser();
     const steps: NextStep[] = [];
-    if (!user || user.profileType === 'pro') {
+    if (!user) {
+      return steps;
+    }
+    // Compte pro : sa fiche dans l'annuaire, seule chose qui le rend visible (activation, puis présentation).
+    if (user.profileType === 'pro') {
+      const listed = this.proListed();
+      const presented = (user.bio?.trim().length ?? 0) >= 50;
+      if (FEATURES.pros && listed === false) {
+        steps.push({
+          id: 'pro-annuaire',
+          eyebrow: 'Votre prochaine étape',
+          title: 'Apparaissez dans l’annuaire des professionnels',
+          text: 'Les cédants et les repreneurs y cherchent un expert-comptable, un avocat ou un cabinet de cession. Le premier mois est offert',
+          cta: 'Activer ma fiche',
+          path: '/tarifs',
+          fragment: 'pros',
+          steps: [
+            { label: 'Compte créé', done: true },
+            { label: 'Présentation', done: presented },
+            { label: 'Fiche activée', done: false },
+          ],
+        });
+      } else if (FEATURES.pros && listed && !presented) {
+        steps.push({
+          id: 'pro-fiche',
+          eyebrow: 'Votre prochaine étape',
+          title: 'Complétez votre fiche dans l’annuaire',
+          text: 'Une présentation de votre accompagnement, une photo et le lien de votre site aident les cédants et les repreneurs à vous choisir',
+          cta: 'Compléter ma fiche',
+          path: '/profil/modifier',
+          steps: [
+            { label: 'Fiche activée', done: true },
+            { label: 'Présentation', done: presented },
+            { label: 'Photo', done: !!user.photoURL },
+          ],
+        });
+      }
       return steps;
     }
     const project = this.ownProject();
@@ -497,6 +538,9 @@ export class DashboardComponent {
     this.listings.set(listings);
     this.profiles.set(profiles);
     this.ownProject.set(project);
+    if (user.profileType === 'pro' && FEATURES.pros) {
+      this.proListed.set((await this.statsService.getProStats()).is_listed);
+    }
     if (user.profileType !== 'pro') {
       const [mine, received] = await Promise.all([this.maService.getMyListings(), this.listingAccess.listReceived()]);
       this.myListings.set(mine);

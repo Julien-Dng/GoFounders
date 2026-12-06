@@ -73,6 +73,10 @@ export interface SignUpPayload {
   maSector?: string;
   maBudget?: string;
   maRegion?: string;
+  // Reprendre et céder : société à céder, transférée dans un brouillon d'annonce (route_signup_ma_fields).
+  cessionSector?: string;
+  cessionBudget?: string;
+  cessionRegion?: string;
   proCategory?: ProCategory;
   // Pro : nom du cabinet ou de l'activité, affiché comme intitulé du profil.
   proCompany?: string;
@@ -573,6 +577,9 @@ export class AuthService {
           ma_region: this.initialMaField(payload, payload.maRegion) ?? '',
           // Recherche de reprise (profil) ou société à céder (brouillon d'annonce) : route_signup_ma_fields.
           ma_purpose: this.maPurpose(payload) ?? '',
+          cession_sector: this.cleanOptionalText(payload.cessionSector) ?? '',
+          cession_budget: this.cleanOptionalText(payload.cessionBudget) ?? '',
+          cession_region: this.cleanOptionalText(payload.cessionRegion) ?? '',
           pro_category: payload.profileType === 'pro' ? payload.proCategory ?? '' : '',
         },
       },
