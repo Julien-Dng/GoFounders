@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SUPPORT_EMAIL } from '../../core/config/offers';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 
 @Component({
@@ -15,48 +16,54 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
             Retour à l'accueil
           </a>
 
-          <p class="mb-4 inline-flex rounded-full bg-accent/10 px-4 py-2 text-sm font-semibold text-accent">
-            Version provisoire à compléter juridiquement
-          </p>
           <h1 class="mb-6 text-3xl font-semibold text-primary sm:text-5xl">Mentions légales</h1>
           <p class="mb-10 text-lg leading-relaxed text-muted-foreground">
-            Ces mentions légales sont un modèle de travail destiné à réserver les emplacements obligatoires avant validation finale.
+            GoFounders est un service édité par la société Oasis Web Agency.
           </p>
 
           <div class="space-y-8 text-muted-foreground">
             <section>
               <h2 class="mb-3 text-xl font-semibold text-primary">Éditeur du site</h2>
-              <p class="leading-relaxed">
-                GoFounders - forme juridique, capital social, numéro d'immatriculation, siège social et représentant légal à compléter.
-              </p>
+              <ul class="space-y-1 leading-relaxed">
+                <li>Oasis Web Agency, société par actions simplifiée (SAS) au capital de 1 000 €</li>
+                <li>Siège social : 15 rue des Halles, 75001 Paris</li>
+                <li>Immatriculée au RCS de Paris sous le numéro 912 877 099</li>
+                <li>SIRET du siège : 912 877 099 00016</li>
+                <li>Numéro de TVA intracommunautaire : FR45912877099</li>
+                <li>GoFounders est un nom commercial d'Oasis Web Agency</li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 class="mb-3 text-xl font-semibold text-primary">Directeur de la publication</h2>
+              <p class="leading-relaxed">Julien Duong, Président</p>
             </section>
 
             <section>
               <h2 class="mb-3 text-xl font-semibold text-primary">Contact</h2>
               <p class="leading-relaxed">
-                Adresse email de contact, adresse postale et coordonnées du directeur de la publication à renseigner avant mise en production.
+                Par e-mail à <a class="font-semibold text-accent hover:underline" [href]="'mailto:' + supportEmail">{{ supportEmail }}</a>,
+                par le <a routerLink="/contact" class="font-semibold text-accent hover:underline">formulaire de contact</a>
+                ou par courrier au siège social
               </p>
             </section>
 
             <section>
               <h2 class="mb-3 text-xl font-semibold text-primary">Hébergement</h2>
-              <p class="leading-relaxed">
-                Nom de l'hébergeur, adresse, pays d'hébergement et coordonnées à compléter selon l'infrastructure réellement utilisée.
-              </p>
+              <ul class="space-y-1 leading-relaxed">
+                <li>Site et services applicatifs : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis (vercel.com)</li>
+                <li>Base de données, comptes et fichiers : Supabase Inc. (supabase.com)</li>
+              </ul>
             </section>
 
             <section>
               <h2 class="mb-3 text-xl font-semibold text-primary">Propriété intellectuelle</h2>
               <p class="leading-relaxed">
-                Les contenus, marques, interfaces et éléments graphiques du site sont protégés. Toute réutilisation doit être autorisée selon les
-                conditions à préciser dans la version définitive.
+                Le nom GoFounders, les textes, interfaces et éléments graphiques du site appartiennent à Oasis Web Agency, sauf mention contraire.
+                Toute reproduction sans autorisation écrite est interdite. Les annonces et profils restent la propriété de leurs auteurs, qui en
+                sont responsables.
               </p>
             </section>
-          </div>
-
-          <div class="mt-10 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-relaxed text-amber-900">
-            Ces mentions sont provisoires et ne constituent pas un avis juridique. Elles doivent être complétées avec les informations réelles
-            de l'entreprise et validées avant publication.
           </div>
         </article>
       </section>
@@ -65,4 +72,6 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
     </div>
   `
 })
-export class MentionsLegalesComponent {}
+export class MentionsLegalesComponent {
+  protected readonly supportEmail = SUPPORT_EMAIL;
+}

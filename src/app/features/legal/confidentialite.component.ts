@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SUPPORT_EMAIL } from '../../core/config/offers';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 
 @Component({
@@ -20,8 +21,8 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
           </p>
           <h1 class="mb-6 text-3xl font-semibold text-primary sm:text-5xl">Politique de confidentialité</h1>
           <p class="mb-10 text-lg leading-relaxed text-muted-foreground">
-            Cette page présente les grands principes de traitement des données personnelles sur GoFounders. Elle doit être complétée avec les
-            informations légales exactes, les durées de conservation et les sous-traitants réellement utilisés.
+            Cette page présente les grands principes de traitement des données personnelles sur GoFounders. Le responsable de traitement
+            est Oasis Web Agency, SAS au capital de 1 000 €, 15 rue des Halles, 75001 Paris (RCS Paris 912 877 099), qui édite GoFounders.
           </p>
 
           <div class="space-y-8 text-muted-foreground">
@@ -61,23 +62,26 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
             <section>
               <h2 class="mb-3 text-xl font-semibold text-primary">Partage et sous-traitants</h2>
               <p class="leading-relaxed">
-                Certaines données peuvent être transmises à des prestataires techniques strictement nécessaires, notamment pour l'authentification,
-                l'hébergement, le paiement, la messagerie ou l'assistance IA, selon les intégrations effectivement activées.
+                Les données ne sont jamais vendues. Elles sont transmises uniquement aux prestataires nécessaires au service : Supabase
+                (comptes, base de données et fichiers), Vercel (hébergement du site et des services), Stripe (paiements), Resend (envoi des
+                e-mails) et, pour les fonctions d'intelligence artificielle, OpenAI ou Anthropic. Certains de ces prestataires sont situés hors
+                de l'Union européenne ; les transferts sont encadrés par leurs clauses contractuelles types.
               </p>
             </section>
 
             <section>
               <h2 class="mb-3 text-xl font-semibold text-primary">Droits des utilisateurs</h2>
               <p class="leading-relaxed">
-                Chaque utilisateur devra pouvoir exercer ses droits d'accès, de rectification, d'opposition, d'effacement et de portabilité selon
-                les modalités à préciser dans la version juridiquement validée.
+                Vous disposez d'un droit d'accès, de rectification, d'opposition, d'effacement et de portabilité de vos données. Écrivez à
+                <a class="font-semibold text-accent hover:underline" [href]="'mailto:' + supportEmail">{{ supportEmail }}</a>. Vous pouvez supprimer votre compte à tout
+                moment depuis les paramètres et adresser une réclamation à la CNIL (cnil.fr).
               </p>
             </section>
           </div>
 
           <div class="mt-10 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-relaxed text-amber-900">
-            Cette politique est provisoire. Elle ne remplace pas une analyse RGPD complète et doit être finalisée avec les informations réelles
-            du responsable de traitement, des prestataires et des durées de conservation.
+            Cette politique est provisoire : les durées de conservation restent à préciser et l'ensemble doit être validé juridiquement
+            avant la mise en ligne.
           </div>
         </article>
       </section>
@@ -86,4 +90,6 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
     </div>
   `
 })
-export class ConfidentialiteComponent {}
+export class ConfidentialiteComponent {
+  protected readonly supportEmail = SUPPORT_EMAIL;
+}
