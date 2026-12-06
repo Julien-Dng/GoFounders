@@ -11,6 +11,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
+      // scrollPositionRestoration reste désactivé : voir core/routing/scroll-to-top.ts
       withInMemoryScrolling({ anchorScrolling: 'enabled' })
     ),
     { provide: RouteReuseStrategy, useClass: QueryParamReuseStrategy },

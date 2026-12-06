@@ -1,6 +1,7 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { scrollToTopOnPageChange } from './core/routing/scroll-to-top';
 
 @Component({
   selector: 'app-root',
@@ -22,6 +23,10 @@ import { RouterOutlet } from '@angular/router';
   `
 })
 export class AppComponent {
+  constructor() {
+    scrollToTopOnPageChange();
+  }
+
   protected routeAnimationState(outlet: RouterOutlet): string {
     if (!outlet.isActivated) {
       return 'app-root-idle';
