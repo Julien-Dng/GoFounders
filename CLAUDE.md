@@ -372,4 +372,7 @@ Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 �
 - Jamais de promesse de conseil juridique : on parle de **« Mise en relation avec des experts juridiques partenaires »**
 - Toujours afficher **« Estimation indicative, non contractuelle »** sous une estimation de valeur
 - Les prix affichés viennent tous de `OFFER_PRICES` ; la page tarifs n'annonce que ce qui existe
+- Pages légales (`features/legal/`) : mentions légales (éditeur Oasis Web Agency), confidentialité, conditions générales
+  d'utilisation et de vente (`cgu.component.ts`, **projet à faire valider par un avocat**, prix tirés de `OFFER_PRICES`,
+  offres listées selon `FEATURES` ; toute modification de fond = nouvelle `LEGAL_VERSION`)
 - Mode démo (`environment`) : données locales de `core/data/` ; tout nouveau flux doit y fonctionner aussi
