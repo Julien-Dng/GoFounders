@@ -43,7 +43,7 @@ const CGU: readonly LegalSection[] = [
   {
     title: '3. Compte',
     blocks: [
-      'Le compte est réservé aux personnes majeures et capables, agissant pour elles-mêmes ou pour une personne morale qu’elles sont habilitées à représenter. Chaque personne ne détient qu’un compte.',
+      'GoFounders s’adresse aux professionnels : le compte est réservé aux personnes majeures et capables qui agissent dans le cadre d’une activité professionnelle ou en vue d’en exercer une (reprise ou création d’entreprise, recherche d’associés, accompagnement d’entreprises), pour elles-mêmes ou pour une personne morale qu’elles sont habilitées à représenter. Le service ne s’adresse pas aux consommateurs. Chaque personne ne détient qu’un compte.',
       'Le membre fournit des informations exactes et les tient à jour. Il garde ses identifiants confidentiels et répond des actions faites depuis son compte. En cas d’utilisation non autorisée, il prévient GoFounders sans délai.',
     ],
   },
@@ -92,7 +92,7 @@ const CGU: readonly LegalSection[] = [
     blocks: [
       'GoFounders fait ses meilleurs efforts pour assurer l’accès au service et la sécurité des données, sans pouvoir garantir une disponibilité ininterrompue. Des interruptions pour maintenance peuvent avoir lieu.',
       'Les contenus publiés (annonces, chiffres, profils, messages) le sont sous la seule responsabilité de leurs auteurs. Il appartient à chaque membre de procéder à ses propres vérifications et de se faire conseiller (expert-comptable, avocat, notaire) avant toute décision. GoFounders n’est responsable ni de l’exactitude des informations déclarées par les membres, ni de l’issue de leurs échanges ou de leurs transactions.',
-      'Ces limites ne s’appliquent pas en cas de faute lourde ou intentionnelle de GoFounders et ne privent pas le consommateur des droits que lui reconnaît la loi.',
+      'Ces limites ne s’appliquent pas en cas de faute lourde ou intentionnelle de GoFounders.',
     ],
   },
   {
@@ -135,7 +135,7 @@ const CGV: readonly LegalSection[] = [
   {
     title: '13. Champ d’application',
     blocks: [
-      'Les présentes conditions de vente s’appliquent à tout achat réalisé sur GoFounders, par un consommateur ou par un professionnel. Le vendeur est Oasis Web Agency. La publication d’une annonce de cession, la création d’un compte et l’usage de base du service sont gratuits.',
+      'Les présentes conditions de vente s’appliquent à tout achat réalisé sur GoFounders. Les services payants sont réservés aux professionnels et aux personnes qui agissent en vue de reprendre ou de créer une entreprise ; en passant commande, l’acheteur déclare agir à ce titre. Le vendeur est Oasis Web Agency. La publication d’une annonce de cession, la création d’un compte et l’usage de base du service sont gratuits.',
     ],
   },
   {
@@ -174,23 +174,15 @@ const CGV: readonly LegalSection[] = [
     ],
   },
   {
-    title: '19. Droit de rétractation',
+    title: '19. Réclamations',
     blocks: [
-      'Le consommateur dispose d’un délai de 14 jours à compter de l’achat pour se rétracter, sans avoir à se justifier, en écrivant à GoFounders. Le remboursement intervient dans les 14 jours suivant sa demande, par le même moyen de paiement.',
-      'Exceptions : la mise en relation avec un cédant, la mise en avant et le dossier vérifié sont exécutés dès le paiement. En demandant leur exécution immédiate et en reconnaissant, avant de payer, perdre son droit de rétractation une fois le service fourni, le consommateur renonce à ce droit pour ces services. Pour un abonnement commencé à sa demande pendant le délai, le consommateur qui se rétracte paie la part correspondant à la période déjà utilisée.',
-      'Le droit de rétractation ne s’applique pas aux achats réalisés par un professionnel pour les besoins de son activité.',
+      'Toute réclamation peut être adressée par e-mail ou par le formulaire de contact. GoFounders y répond dans un délai de 15 jours et recherche en priorité une solution amiable.',
     ],
   },
   {
-    title: '20. Réclamations et médiation',
+    title: '20. Droit applicable',
     blocks: [
-      'Toute réclamation peut être adressée par e-mail ou par le formulaire de contact. En cas de désaccord persistant, le consommateur peut recourir gratuitement au médiateur de la consommation : [nom et coordonnées du médiateur à désigner].',
-    ],
-  },
-  {
-    title: '21. Droit applicable',
-    blocks: [
-      'Les présentes conditions sont soumises au droit français. En cas de litige, le consommateur peut saisir la juridiction prévue par la loi ; entre professionnels, les tribunaux de Paris sont seuls compétents.',
+      'Les présentes conditions sont soumises au droit français. À défaut de solution amiable, tout litige relatif à leur interprétation ou à leur exécution relève de la compétence exclusive du tribunal de commerce de Paris.',
     ],
   },
 ];
@@ -261,10 +253,6 @@ const CGV: readonly LegalSection[] = [
               <a class="font-semibold text-accent hover:underline" [href]="'mailto:' + supportEmail">{{ supportEmail }}</a> ·
               <a routerLink="/mentions-legales" class="font-semibold text-accent hover:underline">mentions légales</a> ·
               <a routerLink="/confidentialite" class="font-semibold text-accent hover:underline">politique de confidentialité</a>
-            </p>
-            <p class="mt-3">
-              Modèle de rétractation : « Je vous notifie par la présente ma rétractation du contrat portant sur [service], commandé le [date],
-              au nom de [nom], adresse e-mail du compte [e-mail]. Date et signature (si envoi papier). »
             </p>
           </section>
         </article>

@@ -501,6 +501,11 @@ interface ProfileOption {
                   {{ isSubmitting() ? 'Création du compte...' : 'Créer mon compte' }}
                 </button>
               </div>
+              <p class="mt-4 text-center text-xs leading-relaxed text-muted-foreground sm:text-left">
+                En créant votre compte, vous acceptez les
+                <a routerLink="/conditions-generales" target="_blank" class="font-semibold text-accent hover:underline">conditions générales</a>
+                et déclarez agir dans un cadre professionnel ou en vue de reprendre ou de créer une entreprise
+              </p>
             </div>
           }
         </div>
