@@ -1,3 +1,4 @@
+import { DEFAULT_NDA_OPTIONS, NdaOptions, ndaOptionsToRow, parseNdaOptions } from '../legal/nda';
 import { Injectable, inject } from '@angular/core';
 import {
   PROJECT_COLUMNS,
@@ -24,6 +25,8 @@ export interface EditableProject {
   // Partie réservée aux associés dont le porteur a accepté la demande d'accès.
   confidentialDetails: string;
   ndaRequired: boolean;
+  // Options du NDA (durée, non-sollicitation, réciprocité), utilisées seulement si le NDA est exigé.
+  ndaOptions: NdaOptions;
   // Aperçu anonyme sur la vitrine publique, seulement pour un projet publié.
   publicListing: boolean;
 }
@@ -40,6 +43,8 @@ export interface SaveProjectPayload {
   openToEquity: boolean;
   confidentialDetails: string;
   ndaRequired: boolean;
+  // Options du NDA (durée, non-sollicitation, réciprocité), utilisées seulement si le NDA est exigé.
+  ndaOptions: NdaOptions;
   // Aperçu anonyme sur la vitrine publique, seulement pour un projet publié.
   publicListing: boolean;
 }
@@ -110,6 +115,7 @@ export class ProjectService {
       open_to_equity: payload.openToEquity,
       confidential_details: this.optionalText(payload.confidentialDetails),
       nda_required: payload.ndaRequired,
+      nda_options: ndaOptionsToRow(payload.ndaOptions),
       public_listing: payload.isActive && payload.publicListing,
       updated_at: new Date().toISOString(),
     };
@@ -146,6 +152,7 @@ export class ProjectService {
       open_to_equity: values.open_to_equity,
       confidential_details: values.confidential_details,
       nda_required: values.nda_required,
+      nda_options: values.nda_options,
       public_listing: values.public_listing,
       updated_at: values.updated_at,
     };
@@ -188,6 +195,7 @@ export class ProjectService {
       openToEquity: payload.openToEquity,
       confidentialDetails: payload.confidentialDetails.trim(),
       ndaRequired: payload.ndaRequired,
+      ndaOptions: payload.ndaOptions,
       publicListing: payload.isActive && payload.publicListing,
     };
 
@@ -208,7 +216,7 @@ export class ProjectService {
 
     try {
       const value = JSON.parse(localStorage.getItem(LOCAL_PROJECTS_KEY) ?? '[]') as EditableProject[];
-      return Array.isArray(value) ? value : [];
+      return Array.isArray(value) ? value.map(project => ({ ...project, ndaOptions: project.ndaOptions ?? DEFAULT_NDA_OPTIONS })) : [];
     } catch {
       return [];
     }
@@ -229,6 +237,7 @@ export class ProjectService {
       openToEquity: row.open_to_equity ?? false,
       confidentialDetails,
       ndaRequired: row.nda_required ?? false,
+      ndaOptions: parseNdaOptions(row.nda_options),
       publicListing: row.public_listing ?? false,
     };
   }

@@ -3,7 +3,7 @@
 -- 1. Un cédant qui supprime son compte ne fait plus disparaître le dossier payé par les repreneurs : ses annonces
 --    débloquées sont gardées, retirées et détachées de son compte (owner_id à null) ; ses autres annonces, son profil
 --    et ses conversations sont effacés comme avant. Le repreneur garde le dossier, la messagerie est fermée.
--- 2. purge_expired_data() applique les durées annoncées : preuves d'engagement de confidentialité 5 ans après
+-- 2. purge_expired_data() applique les durées annoncées : preuves d'engagement de confidentialité 10 ans après
 --    l'acceptation une fois un compte supprimé, empreintes d'essai gratuit 3 ans, messages de contact 3 ans,
 --    e-mails envoyés 90 jours. Planifiée chaque nuit avec pg_cron s'il est activé (Database > Extensions).
 --
@@ -95,14 +95,14 @@ declare
   emails integer;
 begin
   -- Preuves d'engagement de confidentialité : gardées tant que les deux comptes existent (elles servent aussi d'accès),
-  -- puis 5 ans après l'acceptation.
+  -- puis 10 ans après l'acceptation.
   delete from public.ma_access_requests
-  where nda_accepted_at < now() - interval '5 years'
+  where nda_accepted_at < now() - interval '10 years'
     and (buyer_id is null or owner_id is null or listing_id is null);
   get diagnostics listing_proofs = row_count;
 
   delete from public.project_access_requests
-  where coalesce(nda_accepted_at, created_at) < now() - interval '5 years'
+  where coalesce(nda_accepted_at, created_at) < now() - interval '10 years'
     and (requester_id is null or owner_id is null or project_id is null);
   get diagnostics project_proofs = row_count;
 

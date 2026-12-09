@@ -330,7 +330,10 @@ Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 �
   autorisés). Demandes via `request_project_access()` / `decide_project_access()` ; le porteur peut ouvrir lui-même
   son projet (`invite_to_project()`) ; si le NDA est exigé, l'associé l'accepte avant de lire
 - **NDA** : texte et version dans `core/legal/nda.ts` (**provisoire, à faire valider par un avocat** ; toute
-  modification = nouvelle `NDA_VERSION`). Preuve enregistrée (version, date, IP, navigateur, noms figés), conservée
+  modification = nouvelle `NDA_VERSION`). La société éditrice n'y est pas nommée. Options en liste fermée
+  (`2026-12-09b-options-nda.sql`, composant `nda-options`) : durée 2, 3 ou 5 ans, non-sollicitation, réciprocité ;
+  choisies par le porteur seulement s'il exige le NDA, par le cédant à l'étape « Confidentialité » du dépôt ; figées
+  dans la preuve (`snapshot.nda_options`) à l'acceptation, preuves gardées jusqu'à 10 ans après. Preuve enregistrée (version, date, IP, navigateur, noms figés), conservée
   même si un compte est supprimé. Toujours rappeler que GoFounders n'est pas partie à l'engagement et n'assure pas de
   conseil juridique
 - **Relecture des annonces** : une annonce n'est publique que si `status = 'active'` ET `reviewed_at` renseigné

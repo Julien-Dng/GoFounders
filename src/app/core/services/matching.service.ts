@@ -1,3 +1,4 @@
+import { parseNdaOptions } from '../legal/nda';
 import { Injectable, inject } from '@angular/core';
 import { MARKETPLACE_PROFILES, MarketplaceProfile, findMarketplaceProfileById } from '../data/mock-platform.data';
 import { SupabaseProfileRow, SupabaseProjectRow, PROFILE_COLUMNS, PROJECT_COLUMNS } from '../models/supabase-database.model';
@@ -188,6 +189,7 @@ export class MatchingService {
       openToEquity: project.open_to_equity ?? false,
       hasConfidential: project.has_confidential_details ?? false,
       ndaRequired: project.nda_required ?? false,
+      ndaOptions: parseNdaOptions(project.nda_options),
       ownerName,
       featured: isFeaturedProjectPlan(owner?.plan),
       verified: Boolean(owner?.verified_at),

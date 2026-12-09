@@ -1,3 +1,4 @@
+import { NdaOptions } from '../legal/nda';
 import { ProfileType } from '../models/user.model';
 
 export interface MarketplaceProfile {
@@ -27,6 +28,7 @@ export interface MarketplaceProfile {
   // Projets uniquement : partie confidentielle (contenu jamais chargé dans la recherche) et NDA exigé par le porteur.
   hasConfidential?: boolean;
   ndaRequired?: boolean;
+  ndaOptions?: NdaOptions;
   ownerName?: string;
   // Mode démo uniquement : contenu de la partie confidentielle, révélé après acceptation de la demande.
   confidentialDetails?: string;
@@ -89,6 +91,8 @@ export interface MaListingData {
   // Dossier : statut, pour signaler une annonce qui n'est plus publiée (repreneur ayant déjà payé, propriétaire).
   listingStatus?: string;
   isPublished?: boolean;
+  // Options du NDA choisies par le cédant.
+  ndaOptions?: NdaOptions;
 }
 
 export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [

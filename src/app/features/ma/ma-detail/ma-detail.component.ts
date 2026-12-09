@@ -638,7 +638,7 @@ export class MaDetailComponent implements OnInit {
     return maNdaArticles({
       buyerName: this.auth.currentUser()?.displayName || 'le Repreneur',
       listingLabel: listing ? `${listing.sector}, ${listing.region}` : 'cette annonce',
-    });
+    }, listing?.ndaOptions);
   });
   readonly requestStatusText = computed(() =>
     this.needsUnlock()

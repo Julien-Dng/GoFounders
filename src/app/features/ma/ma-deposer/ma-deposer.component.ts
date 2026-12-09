@@ -18,11 +18,13 @@ import {
   revenueSeries,
 } from '../../../core/ma/listing-options';
 import { formatMultiple } from '../../../core/ma/listing-metrics';
+import { DEFAULT_NDA_OPTIONS, NdaOptions, parseNdaOptions } from '../../../core/legal/nda';
+import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-options.component';
 
 @Component({
   selector: 'app-ma-deposer',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, NdaOptionsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-14 pt-20 sm:px-6 sm:pt-24 lg:px-8">
@@ -354,6 +356,10 @@ import { formatMultiple } from '../../../core/ma/listing-metrics';
                       Vous êtes prévenu à chaque ouverture. Ils peuvent aussi vous écrire dans la messagerie.
                     </p>
                     <textarea id="contact-info" rows="3" maxlength="500" [value]="contactInfo()" (input)="contactInfo.set($any($event.target).value)" placeholder="Ex. Jean D., 06 12 34 56 78, jean@exemple.fr, disponible le soir" class="mt-2 w-full resize-y rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"></textarea>
+
+                    <div class="mt-6">
+                      <app-nda-options context="annonce" [options]="ndaOptions()" (optionsChange)="ndaOptions.set($event)" />
+                    </div>
                   </div>
                 }
                 @case (6) {
@@ -610,6 +616,8 @@ export class MaDeposerComponent {
   readonly editingId = signal<string | null>(null);
   // Coordonnées montrées aux repreneurs qui ont débloqué le dossier (par défaut : l'e-mail du compte).
   readonly contactInfo = signal('');
+  // Options de l'engagement de confidentialité que tout repreneur accepte avant de débloquer le dossier.
+  readonly ndaOptions = signal<NdaOptions>(DEFAULT_NDA_OPTIONS);
 
   private async loadForEdit(listingId: string): Promise<void> {
     const row = await this.maService.getMyListingRow(listingId);
@@ -622,6 +630,7 @@ export class MaDeposerComponent {
     this.listingStatus.set(row.status);
     this.moderationNote.set(row.moderation_note ?? null);
     this.contactInfo.set(row.contact_info ?? '');
+    this.ndaOptions.set(parseNdaOptions(row.nda_options));
     this.sector.set(row.sector);
     this.region.set(row.region);
     this.listingType.set(row.type);
@@ -725,6 +734,7 @@ export class MaDeposerComponent {
         publicSummary: this.teaser().trim() || undefined,
         publicTitle: this.listingTitle().trim() || undefined,
         contactInfo: this.contactInfo().trim() || user.email,
+        ndaOptions: this.ndaOptions(),
         enrichment: {
           revenueYear: this.revenue().trim() ? this.revenueYear() : null,
           revenueHistory: this.historyPoints(),
@@ -785,6 +795,7 @@ export class MaDeposerComponent {
         publicSummary: this.teaser().trim(),
         publicTitle: this.listingTitle().trim() || undefined,
         contactInfo: this.contactInfo().trim(),
+        ndaOptions: this.ndaOptions(),
         enrichment: {
           revenueYear: this.revenue().trim() ? this.revenueYear() : null,
           revenueHistory: this.historyPoints(),

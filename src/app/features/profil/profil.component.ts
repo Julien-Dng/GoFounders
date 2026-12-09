@@ -10,7 +10,7 @@ import { MatchingService } from '../../core/services/matching.service';
 import { StatsService } from '../../core/services/stats.service';
 import { EditableProject, ProjectService } from '../../core/services/project.service';
 import { ProjectAccessRequest, ProjectAccessService } from '../../core/services/project-access.service';
-import { NDA_VERSION, downloadTextFile, ndaArticles, ndaProofDocument } from '../../core/legal/nda';
+import { DEFAULT_NDA_OPTIONS, NDA_VERSION, downloadTextFile, ndaArticles, ndaProofDocument } from '../../core/legal/nda';
 import { SupabaseService } from '../../core/services/supabase.service';
 import { FavoriteButtonComponent } from '../../shared/components/favorite-button/favorite-button.component';
 import { ContactGateKind, ContactGateModalComponent } from '../../shared/components/contact-gate-modal/contact-gate-modal.component';
@@ -724,7 +724,8 @@ export class ProfilComponent implements OnInit {
     associateName: this.currentUser()?.displayName ?? 'l’associé',
     projectName: this.publicProfile()?.displayName ?? 'le projet',
   }));
-  readonly ndaText = computed(() => ndaArticles(this.ndaParties()));
+  readonly ndaOptions = computed(() => this.publicProfile()?.ndaOptions ?? DEFAULT_NDA_OPTIONS);
+  readonly ndaText = computed(() => ndaArticles(this.ndaParties(), this.ndaOptions()));
   readonly openToEquity = computed(() => !this.isOwnProfile() && this.publicProfile()?.openToEquity === true);
   readonly quickInfo = computed(() =>
     this.isOwnProfile()
@@ -923,6 +924,7 @@ export class ProfilComponent implements OnInit {
       const result = await this.projectAccess.requestAccess(project.id, acceptNda, project.ndaRequired === true, {
         projectName: project.displayName,
         ownerName: project.ownerName ?? 'Porteur de projet',
+        ndaOptions: this.ndaOptions(),
       });
 
       if (!result.success) {
@@ -946,7 +948,7 @@ export class ProfilComponent implements OnInit {
 
     const content = ndaProofDocument(
       { ownerName: request.ownerName, associateName: request.requesterName, projectName: request.projectName },
-      { version: request.ndaVersion, acceptedAt: request.ndaAcceptedAt, ip: request.ndaIp, userAgent: request.ndaUserAgent }
+      { version: request.ndaVersion, acceptedAt: request.ndaAcceptedAt, ip: request.ndaIp, userAgent: request.ndaUserAgent, options: request.ndaOptions }
     );
     downloadTextFile('engagement-de-confidentialite.txt', content);
   }

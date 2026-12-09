@@ -128,8 +128,20 @@ t "Une annonce non débloquée du cédant est effacée"     $T   "insert into ma
 
 echo "== Purge des données expirées"
 t "Purge réservée au serveur"                           $T   "" "select purge_expired_data()" "ERROR:  permission denied"
-t "Preuve gardée tant que les comptes existent"         $T   "update ma_access_requests set nda_accepted_at = now() - interval '6 years' where listing_id = '$L1'" "reset role; select purge_expired_data()->>'listing_proofs'" 0
-t "Preuve effacée 5 ans après, compte supprimé"         $T   "update ma_access_requests set nda_accepted_at = now() - interval '6 years', buyer_id = null where listing_id = '$L1' and buyer_id = '$SA'" "reset role; select (purge_expired_data()->>'listing_proofs')::int >= 1" t
+t "Preuve gardée tant que les comptes existent"         $T   "update ma_access_requests set nda_accepted_at = now() - interval '11 years' where listing_id = '$L1'" "reset role; select purge_expired_data()->>'listing_proofs'" 0
+t "Preuve effacée 10 ans après, compte supprimé"         $T   "update ma_access_requests set nda_accepted_at = now() - interval '11 years', buyer_id = null where listing_id = '$L1' and buyer_id = '$SA'" "reset role; select (purge_expired_data()->>'listing_proofs')::int >= 1" t
 t "Preuve récente gardée après suppression"             $T   "update ma_access_requests set buyer_id = null where listing_id = '$L1' and buyer_id = '$SA'" "reset role; select purge_expired_data()->>'listing_proofs'" 0
 t "Message de contact de plus de 3 ans effacé"          $T   "insert into contact_messages (name, email, topic, message, created_at) values ('A', 'a@b.fr', 'autre', 'x', now() - interval '4 years')" "reset role; select purge_expired_data()->>'contacts'" 1
 t "Empreinte d'essai de plus de 3 ans effacée"          $T   "insert into pro_trial_claims (email_hash, created_at) values ('h', now() - interval '4 years')" "reset role; select purge_expired_data()->>'trials'" 1
+
+echo "== Options du NDA (2026-12-09b-options-nda.sql)"
+OPT5="reset role; update ma_listings set nda_options = '{\"duration_years\": 5, \"non_solicitation\": true}' where id = '$L1'"
+ACCEPTE="update ma_access_requests set nda_accepted_at = now() where listing_id = '$L1' and buyer_id = '$SA'"
+PROJET="(select id from projects order by created_at limit 1)"
+t "Durée hors liste refusée"                            $M   "" "update ma_listings set nda_options = '{\"duration_years\": 7}' where id = '$L1'" "ERROR:  new row for relation \"ma_listings\" violates check"
+t "Option inconnue refusée"                             $M   "" "update ma_listings set nda_options = '{\"clause\": \"texte libre\"}' where id = '$L1'" "ERROR:  new row for relation \"ma_listings\" violates check"
+t "Le cédant choisit ses options"                       $M   "" "update ma_listings set nda_options = '{\"duration_years\": 2, \"mutual\": true}' where id = '$L1'; select nda_options->>'duration_years', nda_options->>'mutual' from get_my_ma_listings() where id = '$L1'" "2|true"
+t "Options lisibles avant d'accepter"                   $SA  "$OPT5" "select nda_options->>'duration_years' from ma_listings where id = '$L1'" 5
+t "Options figées dans la preuve à l'acceptation"       $SA  "$OPT5; $ACCEPTE" "reset role; select snapshot->'nda_options' from ma_access_requests where listing_id = '$L1' and buyer_id = '$SA'" '{"mutual": false, "duration_years": 5, "non_solicitation": true}'
+t "Une modification ne change pas la preuve"            $SA  "$OPT5; $ACCEPTE; update ma_listings set nda_options = '{}' where id = '$L1'" "reset role; select snapshot->'nda_options'->>'duration_years' from ma_access_requests where listing_id = '$L1' and buyer_id = '$SA'" 5
+t "Projet : options figées dans la preuve"              $SA  "update projects set nda_options = '{\"mutual\": true}' where id = $PROJET; insert into project_access_requests (project_id, requester_id, owner_id, nda_version, nda_accepted_at) select id, '$SA', owner_id, 'v1', now() from projects where id = $PROJET" "reset role; select snapshot->'nda_options'->>'mutual', snapshot->'nda_options'->>'duration_years' from project_access_requests where requester_id = '$SA' and project_id = $PROJET" "true|3"

@@ -1,4 +1,5 @@
 import { Timestamp } from '@angular/fire/firestore';
+import { NdaOptions } from '../legal/nda';
 
 export type MaListingType = 'cession' | 'fonds_commerce' | 'parts_sociales';
 // Cycle de vie (2026-12-05-annonces-brouillons-corrections.sql) : brouillon privé, envoyée (en relecture puis
@@ -30,4 +31,6 @@ export interface MaListing {
   moderationNote?: string | null;
   hasFinancials?: boolean;
   hasDossier?: boolean;
+  // Options du NDA (2026-12-09b-options-nda.sql).
+  ndaOptions?: NdaOptions;
 }

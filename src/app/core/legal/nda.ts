@@ -1,13 +1,60 @@
-// Engagement de confidentialité (NDA) type accepté par un associé avant d'accéder à la partie confidentielle
-// d'un projet. Source : document « Engagement de confidentialité GoFounders (NDA type) ».
+// Engagements de confidentialité (NDA) types : projet (porteur ↔ associé) et reprise (cédant ↔ repreneur).
+// Un texte de base, complété par des options choisies par celui qui protège ses informations, dans une liste
+// fermée (NdaOptions) : chaque phrase possible est relue une fois par l'avocat, jamais de texte libre ni généré.
+// GoFounders n'est pas partie à l'engagement : la société éditrice n'y est pas nommée (voir les mentions légales).
 //
 // TEXTE PROVISOIRE : à faire valider par un avocat avant la mise en ligne.
-// Toute modification du texte = nouvelle NDA_VERSION (la version acceptée est enregistrée comme preuve).
+// Toute modification du texte = nouvelle version (NDA_VERSION, MA_NDA_VERSION). Les options acceptées sont
+// enregistrées par Supabase avec la preuve (snapshot.nda_options, 2026-12-09b-options-nda.sql).
 
-export const NDA_VERSION = 'v0-provisoire-2026-10-19';
+export const NDA_VERSION = 'v1-provisoire-2026-12-09';
 
-// À compléter avec la dénomination de la société éditrice de GoFounders.
-export const NDA_PUBLISHER = '[société éditrice de GoFounders]';
+export const NDA_DURATION_CHOICES = [2, 3, 5] as const;
+export type NdaDurationYears = (typeof NDA_DURATION_CHOICES)[number];
+
+export interface NdaOptions {
+  // Durée des obligations après la dernière communication d'informations confidentielles.
+  durationYears: NdaDurationYears;
+  // Interdiction de démarcher salariés, clients, fournisseurs ou partenaires pendant cette durée.
+  nonSolicitation: boolean;
+  // Engagement réciproque : l'autre partie protège aussi ce qu'on lui confie.
+  mutual: boolean;
+}
+
+export const DEFAULT_NDA_OPTIONS: NdaOptions = { durationYears: 3, nonSolicitation: false, mutual: false };
+
+// Forme enregistrée dans Supabase (projects.nda_options, ma_listings.nda_options, colonne jsonb).
+export interface NdaOptionsRow {
+  duration_years?: number;
+  non_solicitation?: boolean;
+  mutual?: boolean;
+}
+
+export function parseNdaOptions(row: NdaOptionsRow | null | undefined): NdaOptions {
+  const duration = NDA_DURATION_CHOICES.find(choice => choice === row?.duration_years) ?? DEFAULT_NDA_OPTIONS.durationYears;
+  return { durationYears: duration, nonSolicitation: row?.non_solicitation === true, mutual: row?.mutual === true };
+}
+
+export function ndaOptionsToRow(options: NdaOptions): Required<NdaOptionsRow> {
+  return { duration_years: options.durationYears, non_solicitation: options.nonSolicitation, mutual: options.mutual };
+}
+
+// Résumé lisible des options (preuve téléchargeable, aperçu).
+export function ndaOptionsSummary(options: NdaOptions): string[] {
+  return [
+    `Durée : ${options.durationYears} ans après la dernière communication`,
+    `Non-sollicitation : ${options.nonSolicitation ? 'oui' : 'non'}`,
+    `Engagement réciproque : ${options.mutual ? 'oui' : 'non'}`,
+  ];
+}
+
+function durationParagraph(options: NdaOptions): string {
+  return `Le présent engagement prend effet à son acceptation en ligne. Les obligations de confidentialité durent pendant les échanges entre les Parties puis pendant ${options.durationYears} ans après la dernière communication d'Informations confidentielles, et aussi longtemps qu'une information relève du secret des affaires (articles L. 151-1 et suivants du Code de commerce).`;
+}
+
+function proofParagraph(subject: string, accepter: string): string {
+  return `L'acceptation en ligne a la même valeur qu'une signature manuscrite (articles 1366 et 1367 du Code civil). GoFounders enregistre l'identité des comptes, ${subject}, la version du texte et les options retenues, la date et l'heure, l'adresse IP et le navigateur ${accepter}, et les conserve tant que les comptes des Parties existent, puis jusqu'à 10 ans après l'acceptation, pour la preuve, sur la base de l'intérêt légitime des Parties. Chaque Partie peut en obtenir une copie.`;
+}
 
 export interface NdaParties {
   ownerName: string;
@@ -20,14 +67,23 @@ export interface NdaArticle {
   paragraphs: string[];
 }
 
-export function ndaArticles(parties: NdaParties): NdaArticle[] {
+export function ndaArticles(parties: NdaParties, options: NdaOptions = DEFAULT_NDA_OPTIONS): NdaArticle[] {
   const { ownerName, associateName, projectName } = parties;
+  const obligations = [
+    "L'Associé s'engage à : garder les Informations confidentielles strictement secrètes et ne pas les communiquer à un tiers ; ne les utiliser que pour la Finalité ; ne pas développer ni exploiter, seul ou avec d'autres, un projet reprenant de façon substantielle les Informations confidentielles ; ne déposer aucun titre de propriété intellectuelle portant sur elles ; ne pas les copier ni en faire de captures, sauf ce qui est strictement nécessaire à la Finalité ; les protéger avec au moins le même soin que ses propres informations confidentielles ; ne les communiquer à ses conseils (avocat, expert-comptable) que s'ils sont tenus au secret ; prévenir sans délai le Porteur de projet de toute divulgation ou utilisation non autorisée.",
+  ];
+  if (options.nonSolicitation) {
+    obligations.push(`Pendant les échanges puis pendant ${options.durationYears} ans après la dernière communication d'Informations confidentielles, l'Associé s'interdit en outre, directement ou par personne interposée, pour son compte ou celui d'un tiers, de démarcher les clients, partenaires et collaborateurs du Projet dont il a eu connaissance grâce aux Informations confidentielles.`);
+  }
+  if (options.mutual) {
+    obligations.push("Le présent engagement est réciproque : le Porteur de projet est tenu des mêmes obligations, dans les mêmes conditions, pour les informations confidentielles que l'Associé lui communique (notamment son parcours, ses projets et sa situation financière).");
+  }
 
   return [
     {
       title: 'Parties et préambule',
       paragraphs: [
-        `Entre ${ownerName}, porteur du projet « ${projectName} » (le Porteur de projet), et ${associateName} (l'Associé), tous deux utilisateurs de la plateforme GoFounders éditée par ${NDA_PUBLISHER} (GoFounders).`,
+        `Entre ${ownerName}, porteur du projet « ${projectName} » (le Porteur de projet), et ${associateName} (l'Associé), tous deux utilisateurs de la plateforme GoFounders (GoFounders).`,
         "L'Associé souhaite étudier la possibilité de rejoindre le Projet, notamment en qualité d'associé, de co-fondateur ou de collaborateur (la Finalité). Le Porteur de projet accepte de lui communiquer des informations confidentielles à la condition que l'Associé s'engage à les garder secrètes et à ne les utiliser que pour la Finalité.",
       ],
     },
@@ -39,9 +95,7 @@ export function ndaArticles(parties: NdaParties): NdaArticle[] {
     },
     {
       title: "Article 2 – Obligations de l'Associé",
-      paragraphs: [
-        "L'Associé s'engage à : garder les Informations confidentielles strictement secrètes et ne pas les communiquer à un tiers ; ne les utiliser que pour la Finalité ; ne pas développer ni exploiter, seul ou avec d'autres, un projet reprenant de façon substantielle les Informations confidentielles ; ne déposer aucun titre de propriété intellectuelle portant sur elles ; ne pas les copier ni en faire de captures, sauf ce qui est strictement nécessaire à la Finalité ; les protéger avec au moins le même soin que ses propres informations confidentielles ; ne les communiquer à ses conseils (avocat, expert-comptable) que s'ils sont tenus au secret ; prévenir sans délai le Porteur de projet de toute divulgation ou utilisation non autorisée.",
-      ],
+      paragraphs: obligations,
     },
     {
       title: 'Article 3 – Exceptions',
@@ -59,9 +113,7 @@ export function ndaArticles(parties: NdaParties): NdaArticle[] {
     },
     {
       title: 'Article 5 – Durée',
-      paragraphs: [
-        "Le présent engagement prend effet à son acceptation en ligne. Les obligations de confidentialité durent pendant les échanges entre les Parties puis pendant 3 ans après la dernière communication d'Informations confidentielles, et aussi longtemps qu'une information relève du secret des affaires (articles L. 151-1 et suivants du Code de commerce).",
-      ],
+      paragraphs: [durationParagraph(options)],
     },
     {
       title: 'Article 6 – Manquement',
@@ -73,13 +125,13 @@ export function ndaArticles(parties: NdaParties): NdaArticle[] {
       title: 'Article 7 – Rôle de GoFounders, preuve et données personnelles',
       paragraphs: [
         "GoFounders n'est pas partie au présent engagement : elle met ce modèle type à disposition et conserve la preuve de son acceptation. Elle ne fournit aucun conseil juridique et ne garantit ni l'exécution de l'engagement, ni l'issue d'un litige. Pour un accord sur mesure, les Parties peuvent être mises en relation avec les experts juridiques partenaires de GoFounders.",
-        "L'acceptation en ligne a la même valeur qu'une signature manuscrite (articles 1366 et 1367 du Code civil). GoFounders enregistre l'identité des comptes, le Projet, la version du texte, la date et l'heure, l'adresse IP et le navigateur de l'Associé, et les conserve au moins 5 ans après la fin des obligations, pour la preuve, sur la base de l'intérêt légitime des Parties. Chaque Partie peut en obtenir une copie.",
+        proofParagraph('le Projet', "de l'Associé"),
       ],
     },
     {
       title: 'Article 8 – Droit applicable',
       paragraphs: [
-        "Le présent engagement est soumis au droit français. Les Parties recherchent d'abord une solution amiable ; à défaut, le litige est porté devant la juridiction compétente selon les règles de droit commun. L'Associé agissant en tant que consommateur peut recourir gratuitement à un médiateur de la consommation.",
+        "Le présent engagement est soumis au droit français. Les Parties recherchent d'abord une solution amiable ; à défaut, le litige est porté devant la juridiction compétente selon les règles de droit commun.",
       ],
     },
   ];
@@ -90,6 +142,8 @@ export interface NdaProof {
   acceptedAt: string;
   ip?: string | null;
   userAgent?: string | null;
+  // Options enregistrées avec la preuve (absentes des engagements acceptés avant les options : texte par défaut).
+  options?: NdaOptions;
 }
 
 // Texte complet + preuve d'acceptation, pour le fichier téléchargeable par chaque Partie.
@@ -105,16 +159,17 @@ export function ndaProofDocument(parties: NdaParties, proof: NdaProof): string {
     `Accepté le : ${acceptedAt}`,
     `Adresse IP : ${proof.ip || 'non enregistrée'}`,
     `Navigateur : ${proof.userAgent || 'non enregistré'}`,
+    ...ndaOptionsSummary(proof.options ?? DEFAULT_NDA_OPTIONS),
     '',
     '----------------------------------------',
     '',
   ];
 
-  for (const article of ndaArticles(parties)) {
+  for (const article of ndaArticles(parties, proof.options ?? DEFAULT_NDA_OPTIONS)) {
     lines.push(article.title.toUpperCase(), '', ...article.paragraphs.flatMap(paragraph => [paragraph, '']));
   }
 
-  lines.push('----------------------------------------', `Document généré par GoFounders. ${NDA_PUBLISHER}.`);
+  lines.push('----------------------------------------', 'Document généré par GoFounders, qui n’est pas partie à cet engagement.');
   return lines.join('\n');
 }
 
@@ -128,25 +183,34 @@ export function downloadTextFile(fileName: string, content: string): void {
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// Engagement de confidentialité accepté par un repreneur avant de demander le dossier complet d'une annonce
-// (supabase/2026-10-28-lancement.sql, request_listing_access).
+// Engagement de confidentialité accepté par un repreneur avant d'ouvrir le dossier complet d'une annonce
+// (unlock_listing_contact). Options choisies par le cédant au dépôt de l'annonce.
 // TEXTE PROVISOIRE : à faire valider par un avocat avant la mise en ligne. Toute modification = nouvelle version.
 
-export const MA_NDA_VERSION = 'ma-v0-provisoire-2026-10-28';
+export const MA_NDA_VERSION = 'ma-v1-provisoire-2026-12-09';
 
 export interface MaNdaParties {
   buyerName: string;
   listingLabel: string;
 }
 
-export function maNdaArticles(parties: MaNdaParties): NdaArticle[] {
+export function maNdaArticles(parties: MaNdaParties, options: NdaOptions = DEFAULT_NDA_OPTIONS): NdaArticle[] {
   const { buyerName, listingLabel } = parties;
+  const obligations = [
+    "Le Repreneur s'engage à : garder les Informations confidentielles strictement secrètes et ne pas les communiquer à un tiers ; ne les utiliser que pour la Finalité ; ne pas révéler à quiconque que l'entreprise est à vendre ; ne pas contacter les salariés, clients, fournisseurs ou partenaires de l'entreprise sans l'accord écrit du Cédant ; ne pas utiliser les Informations confidentielles pour concurrencer l'entreprise ; les protéger avec au moins le même soin que ses propres informations confidentielles ; ne les communiquer à ses conseils (avocat, expert-comptable, banque) que s'ils sont tenus au secret et pour la seule Finalité ; prévenir sans délai le Cédant de toute divulgation ou utilisation non autorisée.",
+  ];
+  if (options.nonSolicitation) {
+    obligations.push(`Sauf si la cession est conclue entre les Parties, le Repreneur s'interdit en outre, pendant les échanges puis pendant ${options.durationYears} ans après la dernière communication d'Informations confidentielles, directement ou par personne interposée, d'embaucher ou de solliciter les salariés de l'entreprise et de démarcher ses clients et fournisseurs dont il a eu connaissance grâce aux Informations confidentielles.`);
+  }
+  if (options.mutual) {
+    obligations.push("Le présent engagement est réciproque : le Cédant garde de la même façon confidentielles les informations que le Repreneur lui communique (notamment son identité, sa situation financière et son projet de reprise) et ne les utilise que pour la Finalité.");
+  }
 
   return [
     {
       title: 'Parties et préambule',
       paragraphs: [
-        `Entre le cédant de l'entreprise présentée dans l'annonce « ${listingLabel} » (le Cédant) et ${buyerName} (le Repreneur), tous deux utilisateurs de la plateforme GoFounders éditée par ${NDA_PUBLISHER} (GoFounders).`,
+        `Entre le cédant de l'entreprise présentée dans l'annonce « ${listingLabel} » (le Cédant) et ${buyerName} (le Repreneur), tous deux utilisateurs de la plateforme GoFounders (GoFounders).`,
         "Le Repreneur souhaite étudier le rachat éventuel de l'entreprise ou de son activité (la Finalité). Le Cédant accepte de lui communiquer des informations confidentielles à la condition que le Repreneur s'engage à les garder secrètes et à ne les utiliser que pour la Finalité.",
       ],
     },
@@ -158,9 +222,7 @@ export function maNdaArticles(parties: MaNdaParties): NdaArticle[] {
     },
     {
       title: 'Article 2 – Obligations du Repreneur',
-      paragraphs: [
-        "Le Repreneur s'engage à : garder les Informations confidentielles strictement secrètes et ne pas les communiquer à un tiers ; ne les utiliser que pour la Finalité ; ne pas révéler à quiconque que l'entreprise est à vendre ; ne pas contacter les salariés, clients, fournisseurs ou partenaires de l'entreprise sans l'accord écrit du Cédant ; ne pas utiliser les Informations confidentielles pour concurrencer l'entreprise ; les protéger avec au moins le même soin que ses propres informations confidentielles ; ne les communiquer à ses conseils (avocat, expert-comptable, banque) que s'ils sont tenus au secret et pour la seule Finalité ; prévenir sans délai le Cédant de toute divulgation ou utilisation non autorisée.",
-      ],
+      paragraphs: obligations,
     },
     {
       title: 'Article 3 – Exceptions',
@@ -178,9 +240,7 @@ export function maNdaArticles(parties: MaNdaParties): NdaArticle[] {
     },
     {
       title: 'Article 5 – Durée',
-      paragraphs: [
-        "Le présent engagement prend effet à son acceptation en ligne. Les obligations de confidentialité durent pendant les échanges entre les Parties puis pendant 3 ans après la dernière communication d'Informations confidentielles, et aussi longtemps qu'une information relève du secret des affaires (articles L. 151-1 et suivants du Code de commerce).",
-      ],
+      paragraphs: [durationParagraph(options)],
     },
     {
       title: 'Article 6 – Manquement',
@@ -192,7 +252,7 @@ export function maNdaArticles(parties: MaNdaParties): NdaArticle[] {
       title: 'Article 7 – Rôle de GoFounders, preuve et données personnelles',
       paragraphs: [
         "GoFounders n'est pas partie au présent engagement : elle met ce modèle type à disposition et conserve la preuve de son acceptation. Elle ne fournit aucun conseil juridique et ne garantit ni l'exécution de l'engagement, ni l'issue d'un litige.",
-        "L'acceptation en ligne a la même valeur qu'une signature manuscrite (articles 1366 et 1367 du Code civil). GoFounders enregistre l'identité des comptes, l'annonce, la version du texte, la date et l'heure, l'adresse IP et le navigateur du Repreneur, et les conserve au moins 5 ans après la fin des obligations, pour la preuve, sur la base de l'intérêt légitime des Parties. Chaque Partie peut en obtenir une copie.",
+        proofParagraph("l'annonce", 'du Repreneur'),
       ],
     },
     {

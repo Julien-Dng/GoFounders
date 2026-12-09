@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Timestamp } from '@angular/fire/firestore';
 import { MA_LISTINGS, MaListingData, findMaListingById } from '../data/mock-platform.data';
+import { NdaOptions, ndaOptionsToRow, parseNdaOptions } from '../legal/nda';
 import { MaListing } from '../models/ma-listing.model';
 import { SupabaseMaListingInsert, SupabaseMaListingRow } from '../models/supabase-database.model';
 import { ProCategory, canBuyMaDossier } from '../models/user.model';
@@ -12,7 +13,7 @@ import { SupabaseService } from './supabase.service';
 const BASE_LISTING_COLUMNS =
   'id, sector, region, type, revenue, margin, age, price_min, price_max, public_summary, public_title, status, featured_until, verified, created_at, updated_at';
 const PUBLIC_LISTING_COLUMNS =
-  'id, sector, region, type, revenue, margin, age, price_min, price_max, public_summary, public_title, status, featured_until, verified, created_at, updated_at, revenue_year, revenue_history, included_assets, monthly_visitors, acquisition_channels, team_size, owner_hours_per_week';
+  'id, sector, region, type, revenue, margin, age, price_min, price_max, public_summary, public_title, status, featured_until, verified, created_at, updated_at, revenue_year, revenue_history, included_assets, monthly_visitors, acquisition_channels, team_size, owner_hours_per_week, nda_options';
 
 const EARLY_ACCESS_MS = 48 * 3600 * 1000;
 const LOCAL_MY_LISTINGS_KEY = 'gofounders.mock.my-listings';
@@ -401,6 +402,7 @@ export class MaService {
       team_size: data.enrichment?.teamSize ?? null,
       owner_hours_per_week: data.enrichment?.ownerHoursPerWeek ?? null,
       growth_notes: data.enrichment?.growthNotes || null,
+      ...(data.ndaOptions ? { nda_options: ndaOptionsToRow(data.ndaOptions) } : {}),
     };
   }
 
@@ -453,6 +455,7 @@ export class MaService {
       moderationNote: row.moderation_note ?? null,
       hasFinancials: (row.revenue ?? 0) > 0 && row.margin !== null && row.margin !== undefined,
       hasDossier: !!row.confidential_description?.trim() && !!row.contact_info?.trim(),
+      ndaOptions: parseNdaOptions(row.nda_options),
     };
   }
 
@@ -488,6 +491,7 @@ export class MaService {
       acquisitionChannels: row.acquisition_channels ?? [],
       teamSize: row.team_size ?? null,
       ownerHoursPerWeek: row.owner_hours_per_week ?? null,
+      ndaOptions: parseNdaOptions(row.nda_options),
     };
   }
 

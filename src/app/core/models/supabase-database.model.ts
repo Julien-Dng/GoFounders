@@ -1,3 +1,4 @@
+import { NdaOptionsRow } from '../legal/nda';
 import { MaListingStatus } from './ma-listing.model';
 import { Plan, ProCategory, ProfileType, Usage } from './user.model';
 
@@ -111,6 +112,8 @@ export interface SupabaseMaListingRow {
   team_size?: number | null;
   owner_hours_per_week?: number | null;
   growth_notes?: string | null;
+  // Options du NDA choisies par le cédant (2026-12-09b-options-nda.sql).
+  nda_options?: NdaOptionsRow | null;
 }
 
 export interface SupabaseMaListingInsert {
@@ -139,6 +142,7 @@ export interface SupabaseMaListingInsert {
   team_size?: number | null;
   owner_hours_per_week?: number | null;
   growth_notes?: string | null;
+  nda_options?: NdaOptionsRow;
   created_at?: string;
   updated_at?: string;
 }
@@ -156,6 +160,7 @@ export interface SupabaseProjectRow {
   is_active: boolean;
   open_to_equity?: boolean | null;
   nda_required?: boolean | null;
+  nda_options?: NdaOptionsRow | null;
   // Aperçu anonyme du projet sur la vitrine /associes, seulement s'il est publié (2026-11-17-visibilite-contact.sql).
   public_listing?: boolean | null;
   // Indique qu'une partie confidentielle existe ; son contenu passe par get_project_confidential().
@@ -166,7 +171,7 @@ export interface SupabaseProjectRow {
 
 // Colonnes lisibles d'un projet : jamais de select('*') (confidential_details n'est pas accordée en lecture).
 export const PROJECT_COLUMNS =
-  'id, owner_id, name, sector, stage, description, looking_for, skills_needed, location, is_active, open_to_equity, nda_required, has_confidential_details, public_listing, created_at, updated_at';
+  'id, owner_id, name, sector, stage, description, looking_for, skills_needed, location, is_active, open_to_equity, nda_required, nda_options, has_confidential_details, public_listing, created_at, updated_at';
 
 export type ProjectAccessStatus = 'pending' | 'approved' | 'refused';
 
@@ -180,7 +185,7 @@ export interface SupabaseProjectAccessRequestRow {
   nda_accepted_at: string | null;
   nda_ip: string | null;
   nda_user_agent: string | null;
-  snapshot: { project_name?: string; owner_name?: string; requester_name?: string } | null;
+  snapshot: { project_name?: string; owner_name?: string; requester_name?: string; nda_options?: NdaOptionsRow } | null;
   created_at: string;
   decided_at: string | null;
 }
@@ -199,6 +204,7 @@ export interface SupabaseProjectInsert {
   open_to_equity?: boolean;
   confidential_details?: string | null;
   nda_required?: boolean;
+  nda_options?: NdaOptionsRow;
   created_at?: string;
   updated_at?: string;
   public_listing?: boolean;
@@ -216,6 +222,7 @@ export interface SupabaseProjectUpdate {
   open_to_equity?: boolean;
   confidential_details?: string | null;
   nda_required?: boolean;
+  nda_options?: NdaOptionsRow;
   updated_at?: string;
   public_listing?: boolean;
 }

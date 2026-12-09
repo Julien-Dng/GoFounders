@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { NDA_VERSION } from '../legal/nda';
+import { NDA_VERSION, NdaOptions, parseNdaOptions } from '../legal/nda';
 import { MARKETPLACE_PROFILES } from '../data/mock-platform.data';
 import { ProjectAccessStatus, SupabaseProjectAccessRequestRow } from '../models/supabase-database.model';
 import { AuthService } from './auth.service';
@@ -18,6 +18,8 @@ export interface ProjectAccessRequest {
   ndaAcceptedAt: string | null;
   ndaIp: string | null;
   ndaUserAgent: string | null;
+  // Options du NDA en vigueur au moment de l'acceptation (figées par Supabase dans snapshot.nda_options).
+  ndaOptions?: NdaOptions;
   projectName: string;
   ownerName: string;
   requesterName: string;
@@ -67,7 +69,7 @@ export class ProjectAccessService {
     return error || !data ? null : this.mapRow(data as SupabaseProjectAccessRequestRow);
   }
 
-  async requestAccess(projectId: string, acceptNda: boolean, ndaRequired: boolean, names: { projectName: string; ownerName: string }): Promise<RequestAccessResult> {
+  async requestAccess(projectId: string, acceptNda: boolean, ndaRequired: boolean, names: { projectName: string; ownerName: string; ndaOptions?: NdaOptions }): Promise<RequestAccessResult> {
     const user = this.auth.currentUser();
 
     if (!user) {
@@ -182,7 +184,7 @@ export class ProjectAccessService {
     return !error;
   }
 
-  private requestLocally(projectId: string, acceptNda: boolean, names: { projectName: string; ownerName: string }): RequestAccessResult {
+  private requestLocally(projectId: string, acceptNda: boolean, names: { projectName: string; ownerName: string; ndaOptions?: NdaOptions }): RequestAccessResult {
     const user = this.auth.currentUser();
 
     if (!user || !offersAssociateProfile(user)) {
@@ -207,6 +209,7 @@ export class ProjectAccessService {
       ndaAcceptedAt: acceptNda ? now : existing?.ndaAcceptedAt ?? null,
       ndaIp: null,
       ndaUserAgent: acceptNda && typeof navigator !== 'undefined' ? navigator.userAgent.slice(0, 300) : existing?.ndaUserAgent ?? null,
+      ndaOptions: acceptNda ? names.ndaOptions : existing?.ndaOptions,
       projectName: names.projectName,
       ownerName: names.ownerName,
       requesterName: user.displayName,
@@ -236,6 +239,7 @@ export class ProjectAccessService {
       ndaAcceptedAt: row.nda_accepted_at,
       ndaIp: row.nda_ip,
       ndaUserAgent: row.nda_user_agent,
+      ndaOptions: row.snapshot?.nda_options ? parseNdaOptions(row.snapshot.nda_options) : undefined,
       projectName: row.snapshot?.project_name ?? 'Projet',
       ownerName: row.snapshot?.owner_name ?? 'Porteur de projet',
       requesterName: row.snapshot?.requester_name ?? 'Associé',

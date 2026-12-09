@@ -7,7 +7,8 @@ import { AuthService, UpdateProfilePayload } from '../../../core/services/auth.s
 import { ProjectService } from '../../../core/services/project.service';
 import { MaService } from '../../../core/services/ma.service';
 import { ProjectAccessRequest, ProjectAccessService } from '../../../core/services/project-access.service';
-import { downloadTextFile, ndaProofDocument } from '../../../core/legal/nda';
+import { DEFAULT_NDA_OPTIONS, NdaOptions, downloadTextFile, ndaProofDocument } from '../../../core/legal/nda';
+import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-options.component';
 import { ProjectAccessStatus } from '../../../core/models/supabase-database.model';
 import { INVESTMENT_OPTIONS, InvestmentReadiness, MIN_PRESENTATION_LENGTH, PRO_CATEGORY_LABELS, ProCategory, hasUsage, hasRepriseSearch, isBuyerOnly, isProjectPresented, isSellerOnly, profileTabsFor, repriseSearchProgress, usagesOf } from '../../../core/models/user.model';
 import { isEnabled } from '../../../core/config/features';
@@ -17,7 +18,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 @Component({
   selector: 'app-modifier-profil',
   standalone: true,
-  imports: [NgClass, ReactiveFormsModule, RouterLink, ProfileVerificationCardComponent, TagInputComponent],
+  imports: [NgClass, ReactiveFormsModule, RouterLink, ProfileVerificationCardComponent, TagInputComponent, NdaOptionsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Champ invalide après une tentative d'enregistrement : bordure rouge.
   styles: [`
@@ -647,6 +648,12 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                             </span>
                           </span>
                         </label>
+
+                        @if (projectForm.controls.ndaRequired.value) {
+                          <div class="mt-3">
+                            <app-nda-options context="projet" [options]="projectForm.controls.ndaOptions.value" (optionsChange)="setNdaOptions($event)" />
+                          </div>
+                        }
                         </div>
                       </div>
                     </div>
@@ -1017,6 +1024,7 @@ export class ModifierComponent implements OnInit {
     openToEquity: [false],
     confidentialDetails: ['', Validators.maxLength(3000)],
     ndaRequired: [false],
+    ndaOptions: [DEFAULT_NDA_OPTIONS as NdaOptions],
     publicListing: [false],
   });
 
@@ -1265,6 +1273,11 @@ export class ModifierComponent implements OnInit {
     this.accessRequests.set(await this.projectAccess.listForProject(request.projectId));
   }
 
+  setNdaOptions(options: NdaOptions): void {
+    this.projectForm.controls.ndaOptions.setValue(options);
+    this.projectForm.controls.ndaOptions.markAsDirty();
+  }
+
   downloadNdaProof(request: ProjectAccessRequest): void {
     if (!request.ndaAcceptedAt || !request.ndaVersion) {
       return;
@@ -1272,7 +1285,7 @@ export class ModifierComponent implements OnInit {
 
     const content = ndaProofDocument(
       { ownerName: request.ownerName, associateName: request.requesterName, projectName: request.projectName },
-      { version: request.ndaVersion, acceptedAt: request.ndaAcceptedAt, ip: request.ndaIp, userAgent: request.ndaUserAgent }
+      { version: request.ndaVersion, acceptedAt: request.ndaAcceptedAt, ip: request.ndaIp, userAgent: request.ndaUserAgent, options: request.ndaOptions }
     );
     downloadTextFile(`NDA-${this.slug(request.projectName)}-${this.slug(request.requesterName)}.txt`, content);
   }
@@ -1333,6 +1346,7 @@ export class ModifierComponent implements OnInit {
         openToEquity: project?.openToEquity ?? false,
         confidentialDetails: project?.confidentialDetails ?? '',
         ndaRequired: project?.ndaRequired ?? false,
+        ndaOptions: project?.ndaOptions ?? DEFAULT_NDA_OPTIONS,
         publicListing: project?.publicListing ?? false,
       });
     } finally {
@@ -1361,6 +1375,7 @@ export class ModifierComponent implements OnInit {
       openToEquity: value.openToEquity,
       confidentialDetails: value.confidentialDetails,
       ndaRequired: value.ndaRequired,
+      ndaOptions: value.ndaOptions,
       publicListing: value.publicListing,
     });
 
