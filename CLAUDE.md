@@ -377,4 +377,6 @@ Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 �
   offres listées selon `FEATURES` ; toute modification de fond = nouvelle `LEGAL_VERSION`). Services réservés aux
   professionnels et aux futurs repreneurs ou créateurs (pas de médiateur ni de rétractation de consommateur, à faire
   valider par l'avocat) ; mention d'acceptation sous le bouton « Créer mon compte »
+- Politique de confidentialité (`confidentialite.component.ts`, `PRIVACY_VERSION`) : doit décrire ce que le site fait
+  réellement ; toute nouvelle donnée, tout nouveau prestataire ou toute nouvelle durée de conservation = mise à jour de la page
 - Mode démo (`environment`) : données locales de `core/data/` ; tout nouveau flux doit y fonctionner aussi
