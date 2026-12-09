@@ -155,7 +155,7 @@ const CGV: readonly LegalSection[] = [
   {
     title: '16. Mise en relation avec un cédant',
     blocks: [
-      'Après acceptation de l’engagement de confidentialité et paiement, le repreneur accède aussitôt, sans attendre l’accord du cédant, au dossier complet de l’entreprise choisie, aux coordonnées que le cédant a choisi de communiquer et à la messagerie avec lui. Le cédant est informé de cette ouverture. L’accès reste disponible si l’annonce est ensuite retirée ou déclarée vendue.',
+      'Après acceptation de l’engagement de confidentialité et paiement, le repreneur accède aussitôt, sans attendre l’accord du cédant, au dossier complet de l’entreprise choisie, aux coordonnées que le cédant a choisi de communiquer et à la messagerie avec lui. Le cédant est informé de cette ouverture. L’accès reste disponible si l’annonce est ensuite retirée ou déclarée vendue. Si le cédant supprime son compte, le dossier reste consultable mais la messagerie avec lui est fermée.',
       'Le contenu du dossier relève des déclarations du cédant. GoFounders ne garantit ni la réponse du cédant, ni la disponibilité de l’entreprise, ni la conclusion d’une vente. Si l’annonce se révèle frauduleuse et est retirée par GoFounders, le repreneur peut en demander le remboursement.',
     ],
   },

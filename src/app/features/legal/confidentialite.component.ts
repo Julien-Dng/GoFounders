@@ -94,13 +94,15 @@ const SECTIONS: readonly LegalSection[] = [
     title: '7. Durées de conservation',
     blocks: [
       [
-        'Compte, profil, projets, annonces, messages et favoris : tant que votre compte existe. Lorsque vous supprimez votre compte, ces données sont effacées immédiatement, y compris vos conversations, pour vous comme pour vos interlocuteurs, ainsi que vos photos',
-        'Preuves des engagements de confidentialité : 5 ans à compter de l’acceptation, y compris après la suppression d’un compte, pour permettre aux parties de faire valoir leurs droits',
+        'Compte, profil, projets, annonces, messages et favoris : tant que votre compte existe. Lorsque vous supprimez votre compte, ces données sont effacées immédiatement, y compris vos conversations, pour vous comme pour vos interlocuteurs, ainsi que vos photos. Seule exception : une annonce dont des repreneurs ont déjà payé le dossier reste consultable par eux, retirée et détachée de votre compte, car ils l’ont acquise',
+        'Preuves des engagements de confidentialité : tant que les comptes concernés existent, puis jusqu’à 5 ans après l’acceptation, pour permettre aux parties de faire valoir leurs droits',
         'Paiements et factures : 10 ans, durée imposée par le Code de commerce',
         'Empreintes servant à n’accorder l’essai gratuit qu’une fois : 3 ans',
         'Messages envoyés par le formulaire de contact : 3 ans à compter de leur réception',
+        'E-mails envoyés par le service : effacés de notre file d’envoi 90 jours après leur envoi',
         'Journaux techniques : selon les durées de nos hébergeurs, en général quelques semaines',
       ],
+      'Ces durées sont appliquées automatiquement chaque nuit.',
     ],
   },
   {

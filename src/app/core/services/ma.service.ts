@@ -496,7 +496,7 @@ export class MaService {
       ...this.mapCardRow(row),
       reason: row.sale_reason ?? 'Raison communiquée après qualification.',
       description: row.confidential_description ?? row.public_summary,
-      ownerId: row.owner_id,
+      ownerId: row.owner_id ?? '',
       contactInfo: row.contact_info ?? undefined,
       growthNotes: row.growth_notes ?? undefined,
       listingStatus: row.status,

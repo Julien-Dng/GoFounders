@@ -379,4 +379,7 @@ Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 �
   valider par l'avocat) ; mention d'acceptation sous le bouton « Créer mon compte »
 - Politique de confidentialité (`confidentialite.component.ts`, `PRIVACY_VERSION`) : doit décrire ce que le site fait
   réellement ; toute nouvelle donnée, tout nouveau prestataire ou toute nouvelle durée de conservation = mise à jour de la page
+- Conservation (`2026-12-09-conservation-donnees.sql`) : `purge_expired_data()` chaque nuit (pg_cron, à activer dans
+  Supabase) ; un cédant qui supprime son compte garde pour les repreneurs ayant payé ses annonces débloquées (retirées,
+  `owner_id` à null, messagerie fermée), le reste est effacé
 - Mode démo (`environment`) : données locales de `core/data/` ; tout nouveau flux doit y fonctionner aussi

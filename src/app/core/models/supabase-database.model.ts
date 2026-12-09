@@ -76,7 +76,8 @@ export interface SupabaseProfileInsert {
 
 export interface SupabaseMaListingRow {
   id: string;
-  owner_id: string;
+  // null : le cédant a supprimé son compte, l'annonce est gardée pour les repreneurs qui l'avaient débloquée.
+  owner_id: string | null;
   sector: string;
   region: string;
   type: 'cession' | 'fonds_commerce' | 'parts_sociales';

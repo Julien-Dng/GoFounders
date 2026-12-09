@@ -115,3 +115,21 @@ t "Retirée : invisible des repreneurs"                   $SA  "$RETIRER" "selec
 t "Retirée : le repreneur qui a payé garde le dossier"   $T   "$RETIRER" "select count(*) from get_ma_listing_detail('$L1')" 1
 t "Remise en ligne sans modification : visible aussitôt" $SA  "$RETIRER; $AS_M; update ma_listings set status = 'active' where id = '$L1'; reset role" "select count(*) from ma_listings where id = '$L1'" 1
 t "Modifiée pendant le retrait : repasse en relecture"   $SA  "$RETIRER; $AS_M; update ma_listings set public_summary = 'Nouveau résumé de la boulangerie', status = 'active' where id = '$L1'; reset role" "select count(*) from ma_listings where id = '$L1'" 0
+
+echo "== Suppression du compte d'un cédant (2026-12-09-conservation-donnees.sql)"
+SUPPR="$AS_M; select delete_my_account(); reset role"
+t "Le compte du cédant est supprimé"                     $T   "$SUPPR" "select count(*) from profiles where id = '$M'" 0
+t "L'annonce débloquée reste, retirée et sans propriétaire" $T "$SUPPR" "reset role; select status, owner_id is null from ma_listings where id = '$L1'" "withdrawn|t"
+t "Le repreneur qui a payé garde le dossier"             $T   "$SUPPR" "select count(*) from get_ma_listing_detail('$L1')" 1
+t "Le dossier est toujours dans ses dossiers débloqués" $T   "$SUPPR" "select count(*) from list_my_unlocked_listings() where listing_id = '$L1'" 1
+t "La conversation avec le cédant est effacée"          $T   "$SUPPR" "reset role; select count(*) from conversations where id = '$CONV'" 0
+t "L'annonce n'est plus visible des autres"             $SA  "$SUPPR" "select count(*) from ma_listings where id = '$L1'" 0
+t "Une annonce non débloquée du cédant est effacée"     $T   "insert into ma_listings (id, owner_id, sector, region, public_summary, status) values ('$DR', '$M', '', '', '', 'draft'); $SUPPR" "reset role; select count(*) from ma_listings where id = '$DR'" 0
+
+echo "== Purge des données expirées"
+t "Purge réservée au serveur"                           $T   "" "select purge_expired_data()" "ERROR:  permission denied"
+t "Preuve gardée tant que les comptes existent"         $T   "update ma_access_requests set nda_accepted_at = now() - interval '6 years' where listing_id = '$L1'" "reset role; select purge_expired_data()->>'listing_proofs'" 0
+t "Preuve effacée 5 ans après, compte supprimé"         $T   "update ma_access_requests set nda_accepted_at = now() - interval '6 years', buyer_id = null where listing_id = '$L1' and buyer_id = '$SA'" "reset role; select (purge_expired_data()->>'listing_proofs')::int >= 1" t
+t "Preuve récente gardée après suppression"             $T   "update ma_access_requests set buyer_id = null where listing_id = '$L1' and buyer_id = '$SA'" "reset role; select purge_expired_data()->>'listing_proofs'" 0
+t "Message de contact de plus de 3 ans effacé"          $T   "insert into contact_messages (name, email, topic, message, created_at) values ('A', 'a@b.fr', 'autre', 'x', now() - interval '4 years')" "reset role; select purge_expired_data()->>'contacts'" 1
+t "Empreinte d'essai de plus de 3 ans effacée"          $T   "insert into pro_trial_claims (email_hash, created_at) values ('h', now() - interval '4 years')" "reset role; select purge_expired_data()->>'trials'" 1

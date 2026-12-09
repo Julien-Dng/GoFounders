@@ -345,6 +345,14 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                       <p class="mt-1 whitespace-pre-line break-words text-base font-medium text-primary">{{ item.contactInfo }}</p>
                     </div>
                   }
+                } @else if (sellerGone()) {
+                  <div class="mt-5 border-t border-border pt-5">
+                    <p class="text-base text-foreground/85">Le cédant a supprimé son compte : la messagerie est fermée, le dossier reste consultable</p>
+                    @if (item.contactInfo) {
+                      <p class="mt-4 text-sm text-muted-foreground">Coordonnées transmises par le cédant</p>
+                      <p class="mt-1 whitespace-pre-line break-words text-base font-medium text-primary">{{ item.contactInfo }}</p>
+                    }
+                  </div>
                 } @else if (canRequest()) {
                   <div class="mt-5 border-t border-border pt-5">
                     <p class="text-base font-semibold" [class]="requestStatusCss()">{{ requestStatusText() }}</p>
@@ -536,6 +544,8 @@ export class MaDetailComponent implements OnInit {
   });
   // Contact : acheteur (accès vérifié par le guard et par Supabase) face au propriétaire de l'annonce.
   readonly canContact = computed(() => this.hasDossier() && this.isBuyer() && !!this.listing()?.ownerId && !this.isOwner());
+  // Annonce dont le cédant a supprimé son compte : le repreneur qui l'a débloquée garde le dossier, sans messagerie.
+  readonly sellerGone = computed(() => this.hasDossier() && !!this.listing() && !this.listing()?.ownerId);
 
   // Dossier complet renvoyé par Supabase (acheteur avec accès, propriétaire, admin) ; sinon partie anonymisée.
   readonly hasDossier = signal(false);

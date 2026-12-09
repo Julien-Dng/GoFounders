@@ -235,7 +235,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
             </summary>
             <div class="border-t border-border px-5 py-4">
             <p class="mb-4 text-sm text-muted-foreground">
-              La suppression est définitive : profil, photo, projet, annonces M&A, conversations et messages sont effacés
+              La suppression est définitive : profil, photo, projet, annonces, conversations et messages sont effacés. Une annonce dont des repreneurs ont déjà payé le dossier reste consultable par eux seuls, retirée et détachée de votre compte
             </p>
             @if (!confirmingDelete()) {
               <button type="button" (click)="confirmingDelete.set(true)"
