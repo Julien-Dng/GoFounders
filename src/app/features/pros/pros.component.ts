@@ -64,7 +64,8 @@ import { MaService, ProDirectoryEntry } from '../../core/services/ma.service';
                   @if (isAuthenticated()) {
                     <a [routerLink]="['/profil', entry.id]" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">Voir la fiche</a>
                   } @else {
-                    <a routerLink="/connexion" [queryParams]="{ returnUrl: '/pros' }" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">Se connecter pour voir la fiche</a>
+                    <!-- Visiteur : connexion ou inscription, puis retour sur la fiche de ce professionnel. -->
+                    <a routerLink="/connexion" [queryParams]="{ returnUrl: '/profil/' + entry.id }" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">Voir la fiche</a>
                   }
                 </div>
               </article>

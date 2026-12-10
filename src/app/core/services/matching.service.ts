@@ -1,8 +1,9 @@
+import { DEMO_PRO_DIRECTORY } from './ma.service';
 import { parseNdaOptions } from '../legal/nda';
 import { Injectable, inject } from '@angular/core';
 import { MARKETPLACE_PROFILES, MarketplaceProfile, findMarketplaceProfileById } from '../data/mock-platform.data';
 import { SupabaseProfileRow, SupabaseProjectRow, PROFILE_COLUMNS, PROJECT_COLUMNS } from '../models/supabase-database.model';
-import { PROFILE_TYPE_LABELS, ProfileType, hasUsage, isFeaturedProjectPlan, offersAssociateProfile } from '../models/user.model';
+import { PRO_CATEGORY_LABELS, PROFILE_TYPE_LABELS, ProfileType, hasUsage, isFeaturedProjectPlan, offersAssociateProfile } from '../models/user.model';
 import { ProjectSide, TalentSide, computeCompatibility } from '../matching/compatibility';
 import { AuthService } from './auth.service';
 import { ProjectService } from './project.service';
@@ -69,7 +70,7 @@ export class MatchingService {
 
   private async loadMarketplaceProfileById(profileId: string): Promise<MarketplaceProfile | undefined> {
     if (!this.supabase.isConfigured) {
-      return findMarketplaceProfileById(profileId);
+      return findMarketplaceProfileById(profileId) ?? this.demoProProfile(profileId);
     }
 
     try {
@@ -107,6 +108,39 @@ export class MatchingService {
     } catch {
       return undefined;
     }
+  }
+
+  // Mode démo : fiche d'un professionnel de l'annuaire (/pros → « Voir la fiche »).
+  private demoProProfile(profileId: string): MarketplaceProfile | undefined {
+    const pro = DEMO_PRO_DIRECTORY.find(entry => entry.id === profileId);
+    if (!pro) {
+      return undefined;
+    }
+    const category = pro.pro_category ? PRO_CATEGORY_LABELS[pro.pro_category] : 'Professionnel';
+    return {
+      id: pro.id,
+      profileType: 'pro',
+      displayName: pro.display_name,
+      title: pro.title ?? category,
+      location: pro.location ?? 'France',
+      stage: '',
+      sector: category,
+      bio: pro.bio ?? '',
+      skills: [],
+      match: 0,
+      initials: this.initials(pro.display_name),
+      photoURL: pro.photo_url ?? undefined,
+      availableNow: false,
+      availabilityLabel: '',
+      lookingFor: [],
+      about: pro.bio ?? '',
+      projectSummary: '',
+      experienceSummary: '',
+      quickInfo: [
+        { label: 'Activité', value: category },
+        { label: 'Localisation', value: pro.location ?? 'France' },
+      ],
+    };
   }
 
   private demoProfilesForAdminIfEmpty(profiles: MarketplaceProfile[]): MarketplaceProfile[] {
