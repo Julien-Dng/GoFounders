@@ -1,3 +1,4 @@
+import { ProDetails, parseProDetails, proDetailsToRow } from '../config/pro-details';
 import { SUPPORT_EMAIL } from '../config/offers';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Timestamp } from '@angular/fire/firestore';
@@ -42,6 +43,7 @@ interface StoredUserRecord {
   proDirectoryUntil?: string;
   proAccountUntil?: string;
   proCategory?: ProCategory;
+  proDetails?: ProDetails;
   isAdmin?: boolean;
   stripeCustomerId?: string;
   createdAt: string;
@@ -107,6 +109,7 @@ export interface UpdateProfilePayload {
   maFieldsPurpose?: 'reprise';
   // Pros uniquement : métier affiché dans l'annuaire.
   proCategory?: ProCategory | '';
+  proDetails?: ProDetails;
   githubUrl: string;
   linkedinUrl: string;
   websiteUrl: string;
@@ -732,6 +735,7 @@ export class AuthService {
         } : {}),
         ...(payload.maFieldsPurpose ? { ma_fields_purpose: payload.maFieldsPurpose } : {}),
         ...(payload.proCategory !== undefined ? { pro_category: payload.proCategory || null } : {}),
+        ...(payload.proDetails ? { pro_details: proDetailsToRow(payload.proDetails) } : {}),
         github_url: this.cleanOptionalText(payload.githubUrl) ?? null,
         linkedin_url: this.cleanOptionalText(payload.linkedinUrl) ?? null,
         website_url: this.cleanOptionalText(payload.websiteUrl) ?? null,
@@ -1021,6 +1025,7 @@ export class AuthService {
       } : {}),
       ...(payload.maFieldsPurpose ? { maFieldsPurpose: payload.maFieldsPurpose } : {}),
       ...(payload.proCategory !== undefined ? { proCategory: payload.proCategory || undefined } : {}),
+      ...(payload.proDetails ? { proDetails: payload.proDetails } : {}),
       githubUrl: this.cleanOptionalText(payload.githubUrl),
       linkedinUrl: this.cleanOptionalText(payload.linkedinUrl),
       websiteUrl: this.cleanOptionalText(payload.websiteUrl),
@@ -1240,6 +1245,7 @@ export class AuthService {
       proDirectoryUntil: user.proDirectoryUntil,
       proAccountUntil: user.proAccountUntil,
       proCategory: user.proCategory,
+      proDetails: user.proDetails,
       isAdmin: user.isAdmin ?? false,
       stripeCustomerId: user.stripeCustomerId,
       createdAt: Timestamp.fromDate(new Date(user.createdAt)),
@@ -1282,6 +1288,7 @@ export class AuthService {
       proDirectoryUntil: profile.pro_directory_until ?? undefined,
       proAccountUntil: profile.pro_account_until ?? undefined,
       proCategory: profile.pro_category ?? undefined,
+      proDetails: parseProDetails(profile.pro_details),
       isAdmin: profile.is_admin ?? false,
       createdAt: Timestamp.fromDate(new Date(profile.created_at)),
       lastActive: Timestamp.fromDate(new Date(profile.updated_at)),

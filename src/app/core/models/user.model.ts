@@ -1,3 +1,4 @@
+import { ProDetails } from '../config/pro-details';
 import { Timestamp } from '@angular/fire/firestore';
 
 // Compte multi-usages (docs/PLAN-COMPTE-MULTI-USAGES.md) : un membre cumule des usages, modifiables à tout moment.
@@ -256,6 +257,8 @@ export interface User {
   proDirectoryUntil?: string;
   proAccountUntil?: string;
   proCategory?: ProCategory;
+  // Fiche d'annuaire du pro : accroche, domaines, projets accompagnés, zone (listes fermées, config/pro-details.ts).
+  proDetails?: ProDetails;
   isAdmin?: boolean;
   stripeCustomerId?: string;
   createdAt: Timestamp;

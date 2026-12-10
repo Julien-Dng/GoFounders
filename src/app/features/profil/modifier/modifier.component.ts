@@ -12,6 +12,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
 import { ProjectAccessStatus } from '../../../core/models/supabase-database.model';
 import { INVESTMENT_OPTIONS, InvestmentReadiness, MIN_PRESENTATION_LENGTH, PRO_CATEGORY_LABELS, ProCategory, hasUsage, hasRepriseSearch, isBuyerOnly, isProjectPresented, isSellerOnly, profileTabsFor, repriseSearchProgress, usagesOf } from '../../../core/models/user.model';
 import { isEnabled } from '../../../core/config/features';
+import { EMPTY_PRO_DETAILS, PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, PRO_TAGLINE_MAX, ProClientType, ProCoverage, ProDetails, ProService } from '../../../core/config/pro-details';
 import { TagInputComponent } from '../../../shared/components/tag-input/tag-input.component';
 import { ProfileVerificationCardComponent } from '../../../shared/components/profile-verification-card/profile-verification-card.component';
 
@@ -378,7 +379,56 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       <option [value]="category.value">{{ category.label }}</option>
                     }
                   </select>
-                  <a routerLink="/tarifs" fragment="pros" class="mt-3 block text-sm font-semibold text-accent hover:underline">Gérer ma fiche annuaire</a>
+
+                  <label for="pro-tagline" class="mb-2 mt-5 block text-sm font-semibold">Accroche <span class="font-normal text-muted-foreground">(facultative)</span></label>
+                  <input id="pro-tagline" type="text" [maxLength]="proTaglineMax" [value]="proDetails().tagline" (input)="setProTagline($any($event.target).value)" placeholder="Ex. Conseil en cession et reprise de TPE et PME" class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent">
+                  <p class="mt-1 text-xs text-muted-foreground">{{ proDetails().tagline.length }} / {{ proTaglineMax }} caractères</p>
+
+                  <fieldset class="mt-5">
+                    <legend class="mb-2 text-sm font-semibold">Domaines d'intervention</legend>
+                    <div class="grid gap-2 sm:grid-cols-2">
+                      @for (service of proServices; track service.value) {
+                        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-sm" [class.border-accent]="proDetails().services.includes(service.value)">
+                          <input type="checkbox" class="h-4 w-4 accent-accent" [checked]="proDetails().services.includes(service.value)" (change)="toggleProService(service.value)">
+                          {{ service.label }}
+                        </label>
+                      }
+                    </div>
+                  </fieldset>
+
+                  <fieldset class="mt-5">
+                    <legend class="mb-2 text-sm font-semibold">Pour quels projets ?</legend>
+                    <div class="flex flex-wrap gap-2">
+                      @for (client of proClientTypes; track client.value) {
+                        <label class="flex cursor-pointer items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm" [class.border-accent]="proDetails().clientTypes.includes(client.value)">
+                          <input type="checkbox" class="h-4 w-4 accent-accent" [checked]="proDetails().clientTypes.includes(client.value)" (change)="toggleProClientType(client.value)">
+                          {{ client.label }}
+                        </label>
+                      }
+                    </div>
+                  </fieldset>
+
+                  <fieldset class="mt-5">
+                    <legend class="mb-2 text-sm font-semibold">Zone d'intervention</legend>
+                    <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                      <label class="flex cursor-pointer items-center gap-2 text-sm">
+                        <input type="radio" name="pro-coverage" class="h-4 w-4 accent-accent" [checked]="!proDetails().coverage" (change)="setProCoverage(null)">
+                        Non précisée
+                      </label>
+                      @for (coverage of proCoverages; track coverage.value) {
+                        <label class="flex cursor-pointer items-center gap-2 text-sm">
+                          <input type="radio" name="pro-coverage" class="h-4 w-4 accent-accent" [checked]="proDetails().coverage === coverage.value" (change)="setProCoverage(coverage.value)">
+                          {{ coverage.label }}
+                        </label>
+                      }
+                    </div>
+                    <label class="mt-3 flex cursor-pointer items-center gap-2 text-sm">
+                      <input type="checkbox" class="h-4 w-4 accent-accent" [checked]="proDetails().remote" (change)="toggleProRemote()">
+                      J'interviens à distance et sur place
+                    </label>
+                  </fieldset>
+
+                  <a routerLink="/tarifs" fragment="pros" class="mt-5 block text-sm font-semibold text-accent hover:underline">Gérer ma fiche annuaire</a>
                 </div>
               }
 
@@ -948,6 +998,37 @@ export class ModifierComponent implements OnInit {
   }
   readonly isPro = computed(() => this.currentUser()?.profileType === 'pro');
   readonly proCategory = signal<ProCategory | ''>(this.auth.currentUser()?.proCategory ?? '');
+  readonly proServices = PRO_SERVICES;
+  readonly proClientTypes = PRO_CLIENT_TYPES;
+  readonly proCoverages = PRO_COVERAGES;
+  readonly proTaglineMax = PRO_TAGLINE_MAX;
+  readonly proDetails = signal<ProDetails>(this.auth.currentUser()?.proDetails ?? EMPTY_PRO_DETAILS);
+
+  setProTagline(value: string): void {
+    this.proDetails.update(details => ({ ...details, tagline: value.slice(0, PRO_TAGLINE_MAX) }));
+  }
+
+  toggleProService(value: ProService): void {
+    this.proDetails.update(details => ({
+      ...details,
+      services: details.services.includes(value) ? details.services.filter(item => item !== value) : [...details.services, value]
+    }));
+  }
+
+  toggleProClientType(value: ProClientType): void {
+    this.proDetails.update(details => ({
+      ...details,
+      clientTypes: details.clientTypes.includes(value) ? details.clientTypes.filter(item => item !== value) : [...details.clientTypes, value]
+    }));
+  }
+
+  setProCoverage(value: ProCoverage | null): void {
+    this.proDetails.update(details => ({ ...details, coverage: value }));
+  }
+
+  toggleProRemote(): void {
+    this.proDetails.update(details => ({ ...details, remote: !details.remote }));
+  }
   readonly proCategories = (Object.keys(PRO_CATEGORY_LABELS) as ProCategory[]).map(value => ({ value, label: PRO_CATEGORY_LABELS[value] }));
   // Cédant seul / repreneur seul (user.model.ts) : profil général simplifié.
   readonly sellerOnly = computed(() => isSellerOnly(this.currentUser(), this.ownsProject()));
@@ -1169,7 +1250,7 @@ export class ModifierComponent implements OnInit {
       availabilityLabel: value.availabilityLabel,
       ...(this.mode === 'associe' ? { investmentReadiness: this.investment(), associateStarted: true } : {}),
       ...(checkMa ? { maSector: maValue.sector, maBudget: maValue.budget, maRegion: maValue.region, maFieldsPurpose: 'reprise' as const } : {}),
-      ...(this.mode === 'profil' && this.isPro() ? { proCategory: this.proCategory() } : {}),
+      ...(this.mode === 'profil' && this.isPro() ? { proCategory: this.proCategory(), proDetails: { ...this.proDetails(), tagline: this.proDetails().tagline.trim() } } : {}),
       bio: value.bio,
       skills,
       lookingFor: this.splitTags(value.lookingFor),

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, parseProDetails } from '../../core/config/pro-details';
 import { PRO_CATEGORY_LABELS } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MaService, ProDirectoryEntry } from '../../core/services/ma.service';
@@ -14,7 +15,7 @@ import { StatsService } from '../../core/services/stats.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-4xl">
+      <div class="mx-auto max-w-6xl">
         <a routerLink="/pros" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
           <span aria-hidden="true">←</span> Retour à l'annuaire
         </a>
@@ -23,68 +24,147 @@ import { StatsService } from '../../core/services/stats.service';
           <div class="rounded-2xl bg-white p-10 text-center text-muted-foreground shadow-lg ring-1 ring-border" role="status">Chargement de la fiche…</div>
         } @else {
         @if (pro(); as entry) {
-          <article class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-8">
-            <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
+          <!-- En-tête : identité, accroche, métier, ville et mode d'intervention. -->
+          <header class="overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-border">
+            <div class="h-1.5 bg-accent" aria-hidden="true"></div>
+            <div class="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:gap-7 sm:p-8">
               @if (entry.photo_url) {
                 <img [src]="entry.photo_url" [alt]="'Photo de ' + entry.display_name" class="h-24 w-24 flex-shrink-0 rounded-2xl object-cover sm:h-28 sm:w-28">
               } @else {
-                <span class="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-2xl bg-primary text-3xl font-semibold text-white sm:h-28 sm:w-28" aria-hidden="true">{{ initials() }}</span>
+                <span class="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-3xl font-bold text-primary sm:h-28 sm:w-28" aria-hidden="true">{{ initials() }}</span>
               }
-              <div class="min-w-0 flex-1">
-                <h1 class="text-2xl font-semibold text-primary sm:text-3xl">{{ entry.display_name }}</h1>
+              <div class="min-w-0 flex-1 sm:border-l sm:border-border sm:pl-7">
+                <h1 class="text-2xl font-bold text-primary sm:text-4xl">{{ entry.display_name }}</h1>
                 @if (entry.title) {
-                  <p class="mt-1 text-lg font-semibold text-foreground/85">{{ entry.title }}</p>
+                  <p class="mt-1 text-lg text-foreground/85 sm:text-xl">{{ entry.title }}</p>
                 }
-                <div class="mt-3 flex flex-wrap items-center gap-2">
+                @if (details().tagline) {
+                  <p class="mt-1 text-base text-muted-foreground">{{ details().tagline }}</p>
+                }
+                <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-foreground/80">
                   @if (categoryLabel()) {
-                    <span class="rounded-full bg-primary px-3 py-1 text-sm font-semibold text-white">{{ categoryLabel() }}</span>
+                    <span class="rounded-full bg-accent/10 px-3.5 py-1 text-sm font-semibold text-accent">{{ categoryLabel() }}</span>
                   }
                   @if (entry.location) {
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-foreground/80">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
-                      </svg>
+                    <span class="inline-flex items-center gap-1.5">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                       {{ entry.location }}
                     </span>
                   }
+                  @if (details().remote) {
+                    <span class="inline-flex items-center gap-1.5 sm:border-l sm:border-border sm:pl-4">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+                      À distance et sur place
+                    </span>
+                  }
                   @if (entry.has_pro_account) {
-                    <span class="rounded-full bg-amber-500 px-3 py-1 text-sm font-semibold text-white">Compte pro</span>
+                    <span class="rounded-full bg-primary px-3 py-1 text-sm font-semibold text-white">Compte pro</span>
                   }
                 </div>
-                @if (!isOwn()) {
-                  <button type="button" (click)="contact()" class="mt-5 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary/90">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                    </svg>
-                    Envoyer un message
-                  </button>
-                }
               </div>
             </div>
+          </header>
 
-            <section class="mt-8 border-t border-border pt-6" aria-labelledby="pro-presentation">
-              <h2 id="pro-presentation" class="text-lg font-semibold text-primary">Présentation</h2>
-              <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ entry.bio || 'Ce professionnel n’a pas encore rédigé sa présentation' }}</p>
-            </section>
+          <div class="mt-6 grid gap-6 lg:grid-cols-3">
+            <div class="space-y-6 lg:col-span-2">
+              <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="pro-presentation">
+                <h2 id="pro-presentation" class="text-xl font-bold text-primary">Présentation</h2>
+                <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ entry.bio || 'Ce professionnel n’a pas encore rédigé sa présentation' }}</p>
+              </section>
 
-            @if (entry.website_url || entry.linkedin_url) {
-              <section class="mt-6 border-t border-border pt-6" aria-labelledby="pro-liens">
-                <h2 id="pro-liens" class="text-lg font-semibold text-primary">Liens</h2>
-                <div class="mt-3 flex flex-wrap gap-2">
+              @if (services().length > 0) {
+                <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="pro-domaines">
+                  <h2 id="pro-domaines" class="text-xl font-bold text-primary">Domaines d'intervention</h2>
+                  <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                    @for (service of services(); track service.value) {
+                      <li class="flex items-center gap-3 rounded-xl border border-border px-4 py-3.5 font-semibold text-foreground">
+                        <span class="flex-shrink-0 text-accent" aria-hidden="true">
+                          @switch (service.icon) {
+                            @case ('document') { <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg> }
+                            @case ('chart') { <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V14M10 20V9M15 20V12M20 20V5"/></svg> }
+                            @case ('search') { <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> }
+                            @case ('handshake') { <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8"/></svg> }
+                            @case ('check') { <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9 12 2 2 4-4"/></svg> }
+                            @case ('scale') { <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg> }
+                            @case ('percent') { <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg> }
+                            @case ('coins') { <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></svg> }
+                          }
+                        </span>
+                        {{ service.label }}
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+
+              @if (clientTypes().length > 0) {
+                <section class="rounded-2xl bg-accent/[0.06] p-6 ring-1 ring-accent/10 sm:p-7" aria-labelledby="pro-projets">
+                  <h2 id="pro-projets" class="text-xl font-bold text-primary">Pour quels projets ?</h2>
+                  <ul class="mt-3 flex flex-wrap gap-2">
+                    @for (client of clientTypes(); track client) {
+                      <li class="rounded-full border border-border bg-white px-4 py-1.5 text-base font-medium text-foreground">{{ client }}</li>
+                    }
+                  </ul>
+                </section>
+              }
+            </div>
+
+            <!-- Contact et repères pratiques. -->
+            <aside class="h-fit rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7 lg:sticky lg:top-24" aria-labelledby="pro-contact">
+              <h2 id="pro-contact" class="text-xl font-bold text-primary">Parlons de votre projet</h2>
+              <p class="mt-1 text-muted-foreground">Présentez votre besoin à {{ firstName() }}</p>
+              @if (!isOwn()) {
+                <button type="button" (click)="contact()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  Envoyer un message
+                </button>
+              } @else {
+                <a routerLink="/profil/modifier" class="mt-5 flex w-full items-center justify-center rounded-lg border border-border px-5 py-3 font-semibold text-foreground transition-colors hover:border-accent">Modifier ma fiche</a>
+              }
+
+              @if (entry.website_url || entry.linkedin_url) {
+                <ul class="mt-5 space-y-3">
                   @if (entry.website_url) {
-                    <a [href]="entry.website_url" (click)="trackWebsite()" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">Site web <span aria-hidden="true">↗</span></a>
+                    <li>
+                      <a [href]="entry.website_url" (click)="trackWebsite()" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 font-semibold text-accent hover:underline">
+                        <svg class="text-foreground/70" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+                        Site du cabinet <span aria-hidden="true">↗</span>
+                      </a>
+                    </li>
                   }
                   @if (entry.linkedin_url) {
-                    <a [href]="entry.linkedin_url" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">LinkedIn <span aria-hidden="true">↗</span></a>
+                    <li>
+                      <a [href]="entry.linkedin_url" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 font-semibold text-accent hover:underline">
+                        <svg class="text-foreground/70" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>
+                        LinkedIn <span aria-hidden="true">↗</span>
+                      </a>
+                    </li>
                   }
-                </div>
-              </section>
-            }
+                </ul>
+              }
 
-            <p class="mt-8 rounded-xl bg-secondary px-4 py-3 text-sm leading-relaxed text-muted-foreground">
-              GoFounders vous met en relation avec ce professionnel ; il n'intervient pas dans votre échange et n'assure pas de conseil juridique
-            </p>
-          </article>
+              @if (entry.location || coverageLabel()) {
+                <ul class="mt-5 space-y-3 border-t border-border pt-5 text-foreground/85">
+                  @if (entry.location) {
+                    <li class="flex items-center gap-3">
+                      <svg class="flex-shrink-0 text-foreground/70" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                      Basé à {{ entry.location }}
+                    </li>
+                  }
+                  @if (coverageLabel()) {
+                    <li class="flex items-center gap-3">
+                      <svg class="flex-shrink-0 text-foreground/70" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>
+                      {{ coverageLabel() }}
+                    </li>
+                  }
+                </ul>
+              }
+            </aside>
+          </div>
+
+          <p class="mt-6 text-sm italic text-muted-foreground">
+            GoFounders facilite la mise en relation. Les prestations sont convenues directement avec le professionnel, et GoFounders n'assure pas de conseil juridique
+          </p>
         } @else {
           <div class="rounded-2xl bg-white p-10 text-center shadow-lg ring-1 ring-border" role="alert">
             <h1 class="text-xl font-semibold text-primary">Cette fiche n'est pas accessible</h1>
@@ -113,6 +193,14 @@ export class ProFicheComponent implements OnInit {
   readonly initials = computed(() =>
     (this.pro()?.display_name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]?.toUpperCase() ?? '').join('')
   );
+  readonly details = computed(() => parseProDetails(this.pro()?.pro_details));
+  readonly services = computed(() => PRO_SERVICES.filter(option => this.details().services.includes(option.value)));
+  readonly clientTypes = computed(() => PRO_CLIENT_TYPES.filter(option => this.details().clientTypes.includes(option.value)).map(option => option.label));
+  readonly coverageLabel = computed(() => PRO_COVERAGES.find(option => option.value === this.details().coverage)?.label ?? '');
+  readonly firstName = computed(() => {
+    const name = (this.pro()?.display_name ?? '').replace(/^Ma[iî]tre\s+/i, '').trim();
+    return name.split(/\s+/)[0] || 'ce professionnel';
+  });
   readonly isOwn = computed(() => this.auth.currentUser()?.uid === this.pro()?.id);
 
   async ngOnInit(): Promise<void> {

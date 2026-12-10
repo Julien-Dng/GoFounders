@@ -1,3 +1,4 @@
+import { ProDetailsRow } from '../config/pro-details';
 import { Injectable, inject } from '@angular/core';
 import { Timestamp } from '@angular/fire/firestore';
 import { MA_LISTINGS, MaListingData, findMaListingById } from '../data/mock-platform.data';
@@ -55,12 +56,16 @@ export interface ProDirectoryEntry {
   linkedin_url: string | null;
   photo_url: string | null;
   has_pro_account: boolean;
+  // Fiche détaillée (2026-12-10b-fiche-pro.sql), absente avant cette migration.
+  pro_details?: ProDetailsRow | null;
 }
 
 // Mode démo (sans Supabase) : exemples de fiches pour visualiser l'annuaire.
 export const DEMO_PRO_DIRECTORY: ProDirectoryEntry[] = [
-  { id: 'demo-pro-1', display_name: 'Claire Dubois', title: 'Transmission Conseil', pro_category: 'cabinet_cession', location: 'Lyon', bio: 'Accompagnement de cessions de TPE et PME, de la valorisation à la signature.', website_url: 'https://exemple.fr', linkedin_url: null, photo_url: null, has_pro_account: true },
-  { id: 'demo-pro-2', display_name: 'Karim Benali', title: 'Cabinet Benali Expertise', pro_category: 'expert_comptable', location: 'Paris', bio: 'Expert-comptable spécialisé dans l’audit d’acquisition et la reprise de TPE.', website_url: null, linkedin_url: null, photo_url: null, has_pro_account: false },
+  { id: 'demo-pro-1', display_name: 'Claire Dubois', title: 'Transmission Conseil', pro_category: 'cabinet_cession', location: 'Lyon', bio: 'Accompagnement de cessions de TPE et PME, de la valorisation à la signature.', website_url: 'https://exemple.fr', linkedin_url: 'https://www.linkedin.com/', photo_url: null, has_pro_account: true,
+    pro_details: { tagline: 'Conseil en cession et reprise de TPE et PME', services: ['preparer_cession', 'valoriser', 'rechercher_repreneur', 'negociation'], client_types: ['tpe', 'pme', 'cession', 'reprise'], coverage: 'national', remote: true } },
+  { id: 'demo-pro-2', display_name: 'Karim Benali', title: 'Cabinet Benali Expertise', pro_category: 'expert_comptable', location: 'Paris', bio: 'Expert-comptable spécialisé dans l’audit d’acquisition et la reprise de TPE.', website_url: null, linkedin_url: null, photo_url: null, has_pro_account: false,
+    pro_details: { tagline: 'Audit d’acquisition et accompagnement des repreneurs', services: ['audit', 'valoriser', 'fiscalite', 'financement'], client_types: ['tpe', 'reprise', 'fonds_commerce'], coverage: 'regional', remote: false } },
   { id: 'demo-pro-3', display_name: 'Maître Sophie Laurent', title: 'Laurent Avocats', pro_category: 'avocat', location: 'Bordeaux', bio: 'Droit des sociétés, protocoles de cession et garanties d’actif et de passif.', website_url: null, linkedin_url: null, photo_url: null, has_pro_account: false },
 ];
 

@@ -1,3 +1,4 @@
+import { ProDetailsRow } from '../config/pro-details';
 import { NdaOptionsRow } from '../legal/nda';
 import { MaListingStatus } from './ma-listing.model';
 import { Plan, ProCategory, ProfileType, Usage } from './user.model';
@@ -7,7 +8,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 // Colonnes de profiles lisibles depuis l'appli : toutes sauf l'email (2026-10-12-profils-par-role.sql).
 // Un select('*') sur profiles est refusé par Supabase.
 export const PROFILE_COLUMNS =
-  'id, display_name, role, usages, plan, ma_access, ma_access_expires_at, is_admin, location, title, bio, photo_url, github_url, linkedin_url, website_url, skills, looking_for, availability_label, ma_sector, ma_budget, ma_region, buyer_plus_until, pro_directory_until, pro_account_until, pro_category, verified_at, associate_offered_at, associate_started_at, investment_readiness, ma_fields_purpose, created_at, updated_at';
+  'id, display_name, role, usages, plan, ma_access, ma_access_expires_at, is_admin, location, title, bio, photo_url, github_url, linkedin_url, website_url, skills, looking_for, availability_label, ma_sector, ma_budget, ma_region, buyer_plus_until, pro_directory_until, pro_account_until, pro_category, pro_details, verified_at, associate_offered_at, associate_started_at, investment_readiness, ma_fields_purpose, created_at, updated_at';
 
 export interface SupabaseProfileRow {
   id: string;
@@ -28,6 +29,8 @@ export interface SupabaseProfileRow {
   title: string | null;
   bio: string | null;
   photo_url: string | null;
+  // Fiche d'un pro de l'annuaire (2026-12-10b-fiche-pro.sql).
+  pro_details?: ProDetailsRow | null;
   github_url: string | null;
   linkedin_url: string | null;
   website_url: string | null;
@@ -62,6 +65,7 @@ export interface SupabaseProfileInsert {
   title?: string | null;
   bio?: string | null;
   photo_url?: string | null;
+  pro_details?: ProDetailsRow;
   github_url?: string | null;
   linkedin_url?: string | null;
   website_url?: string | null;

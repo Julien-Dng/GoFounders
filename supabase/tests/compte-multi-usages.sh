@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tests de sécurité du compte multi-usages (2026-11-13-compte-multi-usages.sql, 2026-11-15-objectifs-automatiques.sql,
 # 2026-11-16-favoris.sql, 2026-11-17-visibilite-contact.sql, 2026-11-24-favoris-membres.sql,
-# 2026-11-25-apport-associe.sql, 2026-11-26-profil-associe-commence.sql), sur une base de test locale
+# 2026-11-25-apport-associe.sql, 2026-11-26-profil-associe-commence.sql, 2026-12-10b-fiche-pro.sql), sur une base de test locale
 # avec comptes-test.sql, annonces-demo.sql et demo-complete.sql. Chaque cas est annulé (ROLLBACK).
 # Usage : D=<dossier du socket> bash supabase/tests/compte-multi-usages.sh
 D=${D:-/var/tmp/pgtest}
@@ -124,3 +124,13 @@ echo "== Profil d'associé commencé (2026-11-26-profil-associe-commence.sql) ==
 r "Le membre marque son profil d'associé commencé" $N  "update profiles set associate_started_at = now() where id='$N'; select associate_started_at is not null from profiles where id='$N'" t
 r "Commencé n'ouvre aucun droit d'associé"        $N  "update profiles set associate_started_at = now(), skills = array['Vente'] where id='$N'; select public.is_associate('$N')" f
 r "Pas modifiable pour un autre membre"          $N  "update profiles set associate_started_at = now() where id='$A' and associate_started_at is null; select count(*) from profiles where id='$A' and associate_started_at > now() - interval '1 minute'" 0
+
+echo "== Fiche d'un pro (2026-12-10b-fiche-pro.sql) =="
+P=$(psql -h $D -p 5499 -U postgres -d tr -qtA -c "select id from profiles where role = 'pro' order by id limit 1")
+FICHE="update profiles set pro_details = '{\"tagline\":\"Conseil en cession\",\"services\":[\"valoriser\",\"negociation\"],\"client_types\":[\"tpe\"],\"coverage\":\"national\",\"remote\":true}' where id='$P'"
+r "Le pro renseigne sa fiche"                    $P  "$FICHE; select pro_details->>'coverage' from profiles where id='$P'" national
+r "Domaine hors liste refusé"                    $P  "update profiles set pro_details = '{\"services\":[\"inventé\"]}' where id='$P'" "ERROR:  new row for relation \"profiles\" violates check"
+r "Clé inconnue refusée"                         $P  "update profiles set pro_details = '{\"avis\":5}' where id='$P'" "ERROR:  new row for relation \"profiles\" violates check"
+r "Accroche de plus de 90 caractères refusée"    $P  "update profiles set pro_details = jsonb_build_object('tagline', repeat('a', 91)) where id='$P'" "ERROR:  new row for relation \"profiles\" violates check"
+r "Pas modifiable pour un autre membre"          $A  "update profiles set pro_details = '{\"remote\":true}' where id='$P'; select count(*) from profiles where id='$P' and pro_details ? 'remote' and pro_details->>'tagline' is null" 0
+r "Renvoyée par l'annuaire"                      $P  "$FICHE; select count(*) from list_pro_directory(null) where pro_details->>'tagline' = 'Conseil en cession'" 1
