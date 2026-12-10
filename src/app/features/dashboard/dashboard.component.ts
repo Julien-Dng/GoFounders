@@ -18,7 +18,7 @@ import { KIND_LABELS, buildFavoriteCards } from '../favoris/favoris.component';
 import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
 
 interface NextStep {
-  id: 'projet' | 'associe' | 'cession' | 'pro-annuaire' | 'pro-fiche';
+  id: 'projet' | 'associe' | 'cession' | 'pro-annuaire' | 'pro-fiche' | 'associe-fiche';
   eyebrow: string;
   title: string;
   text: string;
@@ -367,20 +367,26 @@ export class DashboardComponent {
             { label: 'Fiche activée', done: false },
           ],
         });
-      } else if (FEATURES.pros && listed && !presented) {
-        steps.push({
-          id: 'pro-fiche',
-          eyebrow: 'Votre prochaine étape',
-          title: 'Complétez votre fiche dans l’annuaire',
-          text: 'Une présentation de votre accompagnement, une photo et le lien de votre site aident les cédants et les repreneurs à vous choisir',
-          cta: 'Compléter ma fiche',
-          path: '/profil/modifier',
-          steps: [
-            { label: 'Fiche activée', done: true },
-            { label: 'Présentation', done: presented },
-            { label: 'Photo', done: !!user.photoURL },
-          ],
-        });
+      } else if (FEATURES.pros && listed) {
+        // Fiche de l'annuaire : chaque bloc renseigné apparaît sur /pros/:id (pro-details.ts).
+        const details = user.proDetails;
+        const items = [
+          { label: 'Présentation', done: presented },
+          { label: 'Photo', done: !!user.photoURL },
+          { label: 'Domaines', done: (details?.services.length ?? 0) > 0 },
+          { label: 'Accroche et projets', done: !!details?.tagline.trim() && (details?.clientTypes.length ?? 0) > 0 },
+        ];
+        if (items.some(item => !item.done)) {
+          steps.push({
+            id: 'pro-fiche',
+            eyebrow: 'Votre prochaine étape',
+            title: 'Complétez votre fiche dans l’annuaire',
+            text: 'Votre présentation, une photo, vos domaines d’intervention et les projets que vous accompagnez aident les cédants et les repreneurs à vous choisir',
+            cta: 'Compléter ma fiche',
+            path: '/profil/modifier',
+            steps: items,
+          });
+        }
       }
       return steps;
     }
@@ -416,6 +422,27 @@ export class DashboardComponent {
           { label: 'Présentation', done: (user.bio?.trim().length ?? 0) >= 50 },
         ],
       });
+    }
+    if (FEATURES.associates && user.associateOfferedAt) {
+      // Profil proposé : la fiche d'associé se complète (photo obligatoire pour apparaître dans la recherche).
+      const details = user.associateDetails;
+      const items = [
+        { label: 'Photo', done: !!user.photoURL },
+        { label: 'Présentation', done: (user.bio?.trim().length ?? 0) >= 50 },
+        { label: 'Projet souhaité', done: !!details?.wantedProject.trim() && !!details?.role },
+        { label: 'Secteurs et mobilité', done: (details?.sectors.length ?? 0) > 0 && !!details?.mobility },
+      ];
+      if (items.some(item => !item.done)) {
+        steps.push({
+          id: 'associe-fiche',
+          eyebrow: 'Votre prochaine étape',
+          title: user.photoURL ? 'Complétez votre fiche d’associé' : 'Ajoutez une photo pour apparaître dans la recherche',
+          text: 'Les porteurs de projet lisent votre présentation, le projet que vous souhaitez rejoindre, vos secteurs et votre mobilité avant de vous écrire',
+          cta: 'Compléter ma fiche',
+          path: '/profil/associe',
+          steps: items,
+        });
+      }
     }
     if (hasUsage(user, 'cession') && this.myListingsCount() !== null && this.myListings().length === 0) {
       steps.push({

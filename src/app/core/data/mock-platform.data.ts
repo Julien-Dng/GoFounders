@@ -132,7 +132,8 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-thomas-dupont',
-    associateDetails: { wantedProject: "Je privilégie des équipes qui ont déjà clarifié le problème client et qui veulent tester vite sans bricoler durablement.", role: 'technique', sectors: ['saas', 'ecommerce'], mobility: 'distance' },
+    // Démo : seulement les choix rapides de l'inscription.
+    associateDetails: { wantedProject: '', role: 'technique', sectors: [], mobility: 'distance' },
     photoURL: 'https://randomuser.me/api/portraits/men/32.jpg',
     profileType: 'talent',
     verified: true,
@@ -225,7 +226,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-emma-rousseau',
-    associateDetails: { wantedProject: "Je recherche des produits qui ont besoin de mieux raconter leur valeur et de rendre leurs parcours plus fluides.", role: 'produit', sectors: ['ecommerce', 'sante'], mobility: 'distance' },
+    // Démo : fiche sans projet souhaité, ni rôle, ni secteurs, ni mobilité.
     photoURL: 'https://randomuser.me/api/portraits/women/65.jpg',
     profileType: 'talent',
     displayName: 'Emma Rousseau',
@@ -286,7 +287,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-julie-moreau',
-    associateDetails: { wantedProject: "Je recherche des projets avec une vraie matière métier, des données exploitables ou une hypothèse d'usage forte.", role: 'expert', sectors: ['sante', 'finance'], mobility: 'sur_place' },
+    // Démo : fiche sans projet souhaité, ni rôle, ni secteurs, ni mobilité.
     investmentReadiness: 'discuss',
     photoURL: 'https://randomuser.me/api/portraits/women/12.jpg',
     profileType: 'talent',

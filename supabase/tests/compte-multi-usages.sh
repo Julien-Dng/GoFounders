@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tests de sécurité du compte multi-usages (2026-11-13-compte-multi-usages.sql, 2026-11-15-objectifs-automatiques.sql,
 # 2026-11-16-favoris.sql, 2026-11-17-visibilite-contact.sql, 2026-11-24-favoris-membres.sql,
-# 2026-11-25-apport-associe.sql, 2026-11-26-profil-associe-commence.sql, 2026-12-10b-fiche-pro.sql, 2026-12-10c-fiche-associe.sql), sur une base de test locale
+# 2026-11-25-apport-associe.sql, 2026-11-26-profil-associe-commence.sql, 2026-12-10b-fiche-pro.sql, 2026-12-10c-fiche-associe.sql, 2026-12-10d-inscription-fiches.sql), sur une base de test locale
 # avec comptes-test.sql, annonces-demo.sql et demo-complete.sql. Chaque cas est annulé (ROLLBACK).
 # Usage : D=<dossier du socket> bash supabase/tests/compte-multi-usages.sh
 D=${D:-/var/tmp/pgtest}
@@ -125,7 +125,7 @@ r "Le membre marque son profil d'associé commencé" $N  "update profiles set as
 r "Commencé n'ouvre aucun droit d'associé"        $N  "update profiles set associate_started_at = now(), skills = array['Vente'] where id='$N'; select public.is_associate('$N')" f
 r "Pas modifiable pour un autre membre"          $N  "update profiles set associate_started_at = now() where id='$A' and associate_started_at is null; select count(*) from profiles where id='$A' and associate_started_at > now() - interval '1 minute'" 0
 
-echo "== Fiche d'un pro (2026-12-10b-fiche-pro.sql, 2026-12-10c-fiche-associe.sql) =="
+echo "== Fiche d'un pro (2026-12-10b-fiche-pro.sql, 2026-12-10c-fiche-associe.sql, 2026-12-10d-inscription-fiches.sql) =="
 P=$(psql -h $D -p 5499 -U postgres -d tr -qtA -c "select id from profiles where role = 'pro' order by id limit 1")
 FICHE="update profiles set pro_details = '{\"tagline\":\"Conseil en cession\",\"services\":[\"valoriser\",\"negociation\"],\"client_types\":[\"tpe\"],\"coverage\":\"national\",\"remote\":true}' where id='$P'"
 r "Le pro renseigne sa fiche"                    $P  "$FICHE; select pro_details->>'coverage' from profiles where id='$P'" national
@@ -135,7 +135,7 @@ r "Accroche de plus de 90 caractères refusée"    $P  "update profiles set pro_
 r "Pas modifiable pour un autre membre"          $A  "update profiles set pro_details = '{\"remote\":true}' where id='$P'; select count(*) from profiles where id='$P' and pro_details ? 'remote' and pro_details->>'tagline' is null" 0
 r "Renvoyée par l'annuaire"                      $P  "$FICHE; select count(*) from list_pro_directory(null) where pro_details->>'tagline' = 'Conseil en cession'" 1
 
-echo "== Fiche d'un associé (2026-12-10c-fiche-associe.sql) =="
+echo "== Fiche d'un associé (2026-12-10c-fiche-associe.sql, 2026-12-10d-inscription-fiches.sql) =="
 SOUHAIT="update profiles set associate_details = '{\"wanted_project\":\"Un projet B2B déjà lancé\",\"role\":\"commercial\",\"sectors\":[\"saas\",\"services_b2b\"],\"mobility\":\"mixte\"}' where id='$A'"
 r "L'associé décrit le projet souhaité"          $A  "$SOUHAIT; select associate_details->>'role' from profiles where id='$A'" commercial
 r "Lisible par un membre qui voit le profil"     $A  "$SOUHAIT; set local request.jwt.claim.sub = '$N'; select associate_details->>'mobility' from profiles where id='$A'" mixte
@@ -144,3 +144,13 @@ r "Plus de 4 secteurs refusés"                   $A  "update profiles set assoc
 r "Texte de plus de 300 caractères refusé"       $A  "update profiles set associate_details = jsonb_build_object('wanted_project', repeat('a', 301)) where id='$A'" "ERROR:  new row for relation \"profiles\" violates check"
 r "Pas modifiable pour un autre membre"          $N  "update profiles set associate_details = '{\"role\":\"technique\"}' where id='$A'; select count(*) from profiles where id='$A' and associate_details->>'role' = 'technique'" 0
 r "Jamais sur la vitrine publique"               $A  "select count(*) from information_schema.routines where routine_name = 'list_public_marketplace' and routine_definition ilike '%associate_details%'" 0
+
+echo "== Choix rapides de l'inscription (2026-12-10d-inscription-fiches.sql) =="
+# s : exécuté en administrateur (création d'un compte dans auth.users) puis annulé.
+s() { res=$(psql -h $D -p 5499 -U postgres -d tr -qtA -v ON_ERROR_STOP=1 -c "begin" -c "$2" -c "rollback" 2>&1 | grep -v '^BEGIN$\|^ROLLBACK$\|^INSERT' | tr '\n' ' ' | cut -c1-90); ok=KO; [[ "$res" == $3* ]] && ok=ok; printf '%-3s %-62s -> %s\n' "$ok" "$1" "$res"; }
+NEW="insert into auth.users (id, email, raw_user_meta_data) values ('f0000000-0000-4000-8000-000000000001', 'nouveau@test.fr'"
+s "Associé : rôle et mobilité copiés"              "$NEW, '{\"display_name\":\"A\",\"usages\":[\"associe\"],\"associate_details\":{\"role\":\"commercial\",\"mobility\":\"mixte\"}}'); select associate_details->>'role', associate_details->>'mobility' from profiles where email = 'nouveau@test.fr'" "commercial|mixte"
+s "Associé : fiche de pro ignorée"                 "$NEW, '{\"display_name\":\"A\",\"usages\":[\"associe\"],\"pro_details\":{\"remote\":true}}'); select pro_details from profiles where email = 'nouveau@test.fr'" "{}"
+s "Pro : domaines copiés"                          "$NEW, '{\"display_name\":\"P\",\"profile_type\":\"pro\",\"pro_details\":{\"services\":[\"juridique\"],\"remote\":true}}'); select pro_details->'services'->>0, pro_details->>'remote' from profiles where email = 'nouveau@test.fr'" "juridique|true"
+s "Pro : fiche d'associé ignorée"                  "$NEW, '{\"display_name\":\"P\",\"profile_type\":\"pro\",\"associate_details\":{\"role\":\"commercial\"}}'); select associate_details from profiles where email = 'nouveau@test.fr'" "{}"
+s "Valeur hors liste : ignorée, compte créé"       "$NEW, '{\"display_name\":\"B\",\"usages\":[\"associe\"],\"associate_details\":{\"role\":\"pdg\"}}'); select count(*), max(associate_details::text) from profiles where email = 'nouveau@test.fr'" "1|{}"

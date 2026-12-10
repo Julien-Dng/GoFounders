@@ -1,5 +1,5 @@
-import { ProDetails, parseProDetails, proDetailsToRow } from '../config/pro-details';
-import { AssociateDetails, associateDetailsToRow, parseAssociateDetails } from '../config/associate-details';
+import { ProDetails, ProDetailsRow, parseProDetails, proDetailsToRow } from '../config/pro-details';
+import { AssociateDetails, AssociateDetailsRow, associateDetailsToRow, parseAssociateDetails } from '../config/associate-details';
 import { SUPPORT_EMAIL } from '../config/offers';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Timestamp } from '@angular/fire/firestore';
@@ -84,6 +84,9 @@ export interface SignUpPayload {
   proCategory?: ProCategory;
   // Pro : nom du cabinet ou de l'activité, affiché comme intitulé du profil.
   proCompany?: string;
+  // Choix rapides de l'inscription (listes fermées) : fiche d'associé et fiche de pro.
+  associateDetails?: AssociateDetails;
+  proDetails?: ProDetails;
   // Porteur de projet ou associé : accord pour apparaître de façon anonyme sur /associes.
 }
 
@@ -596,6 +599,7 @@ export class AuthService {
           cession_budget: this.cleanOptionalText(payload.cessionBudget) ?? '',
           cession_region: this.cleanOptionalText(payload.cessionRegion) ?? '',
           pro_category: payload.profileType === 'pro' ? payload.proCategory ?? '' : '',
+          ...this.signupDetailsRows(payload),
         },
       },
     });
@@ -671,6 +675,7 @@ export class AuthService {
           ma_sector: this.initialMaField(payload, payload.maSector) ?? null,
           ma_budget: this.initialMaField(payload, payload.maBudget) ?? null,
           ma_region: this.initialMaField(payload, payload.maRegion) ?? null,
+          ...this.signupDetailsRows(payload),
           updated_at: new Date().toISOString(),
         })
         .eq('id', userId)
@@ -975,6 +980,8 @@ export class AuthService {
       maRegion: this.initialMaField(payload, payload.maRegion),
       maFieldsPurpose: this.initialMaField(payload, payload.maSector) || this.initialMaField(payload, payload.maRegion) || this.initialMaField(payload, payload.maBudget) ? this.maPurpose(payload) : undefined,
       proCategory: payload.profileType === 'pro' ? payload.proCategory : undefined,
+      associateDetails: this.has(payload, 'associe') ? payload.associateDetails : undefined,
+      proDetails: payload.profileType === 'pro' ? payload.proDetails : undefined,
       plan: 'FREE',
       maAccess: false,
       createdAt: now,
@@ -1133,6 +1140,15 @@ export class AuthService {
       ma_sector: this.initialMaField(payload, payload.maSector) ?? null,
       ma_budget: this.initialMaField(payload, payload.maBudget) ?? null,
       ma_region: this.initialMaField(payload, payload.maRegion) ?? null,
+      ...this.signupDetailsRows(payload),
+    };
+  }
+
+  // Fiches remplies à l'inscription : seulement pour le type de compte concerné.
+  private signupDetailsRows(payload: SignUpPayload): { associate_details?: AssociateDetailsRow; pro_details?: ProDetailsRow } {
+    return {
+      ...(this.has(payload, 'associe') && payload.associateDetails ? { associate_details: associateDetailsToRow(payload.associateDetails) } : {}),
+      ...(payload.profileType === 'pro' && payload.proDetails ? { pro_details: proDetailsToRow(payload.proDetails) } : {}),
     };
   }
 

@@ -5,6 +5,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FEATURES } from '../../core/config/features';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MaService } from '../../core/services/ma.service';
+import { ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, AssociateDetails, EMPTY_ASSOCIATE_DETAILS } from '../../core/config/associate-details';
+import { EMPTY_PRO_DETAILS, PRO_SERVICES, ProDetails, ProService } from '../../core/config/pro-details';
 import { AuthService } from '../../core/services/auth.service';
 import { PRO_CATEGORY_LABELS, ProCategory, ProfileType, Usage, primaryProfileType } from '../../core/models/user.model';
 
@@ -303,7 +305,7 @@ interface ProfileOption {
               @if (isSelected('talent')) {
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
                   <div>
-                    <label class="mb-2 block text-sm font-semibold" for="talent-headline">Rôle principal</label>
+                    <label class="mb-2 block text-sm font-semibold" for="talent-headline">Votre métier</label>
                     <input
                       id="talent-headline"
                       type="text"
@@ -331,6 +333,27 @@ interface ProfileOption {
                     </span>
                     <input type="checkbox" formControlName="talentAvailability" class="h-5 w-5 accent-accent">
                   </label>
+
+                  <!-- Choix rapides, facultatifs : ils remplissent la fiche d'associé (2026-12-10d-inscription-fiches.sql). -->
+                  <div>
+                    <label class="mb-2 block text-sm font-semibold" for="talent-role">Rôle souhaité dans un projet <span class="font-normal text-muted-foreground">(facultatif)</span></label>
+                    <select id="talent-role" formControlName="talentRole" class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent">
+                      <option value="">Choisir…</option>
+                      @for (role of associateRoles; track role.value) {
+                        <option [value]="role.value">{{ role.label }}</option>
+                      }
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="mb-2 block text-sm font-semibold" for="talent-mobility">Mobilité <span class="font-normal text-muted-foreground">(facultatif)</span></label>
+                    <select id="talent-mobility" formControlName="talentMobility" class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent">
+                      <option value="">Choisir…</option>
+                      @for (mobility of associateMobilities; track mobility.value) {
+                        <option [value]="mobility.value">{{ mobility.label }}</option>
+                      }
+                    </select>
+                  </div>
                 </div>
               }
 
@@ -420,6 +443,28 @@ interface ProfileOption {
                       placeholder="Cabinet Martin & Associés"
                     >
                   </div>
+
+                  <!-- Choix rapides, facultatifs : ils remplissent la fiche de l'annuaire (2026-12-10d-inscription-fiches.sql). -->
+                  <fieldset class="md:col-span-2">
+                    <legend class="mb-2 text-sm font-semibold">Vos domaines d'intervention <span class="font-normal text-muted-foreground">(facultatif)</span></legend>
+                    <div class="grid gap-2 sm:grid-cols-2">
+                      @for (service of proServiceOptions; track service.value) {
+                        <label class="flex cursor-pointer items-center gap-3 rounded-lg border bg-secondary px-4 py-3 text-sm"
+                               [class]="proServices().includes(service.value) ? 'border-accent text-primary' : 'border-border'">
+                          <input type="checkbox" class="h-4 w-4 accent-accent" [checked]="proServices().includes(service.value)" (change)="toggleProService(service.value)">
+                          {{ service.label }}
+                        </label>
+                      }
+                    </div>
+                  </fieldset>
+
+                  <label class="flex items-center justify-between gap-4 rounded-xl border border-border bg-secondary px-4 py-4 md:col-span-2">
+                    <span>
+                      <span class="block font-semibold text-primary">J'interviens à distance et sur place</span>
+                      <span class="text-sm text-muted-foreground">Affiché sur votre fiche, à côté de votre ville</span>
+                    </span>
+                    <input type="checkbox" formControlName="proRemote" class="h-5 w-5 accent-accent">
+                  </label>
 
                   <p class="text-sm text-muted-foreground md:col-span-2">
                     Après l'inscription, activez votre fiche dans l'annuaire des professionnels depuis la page Tarifs : le premier mois est offert
@@ -583,7 +628,31 @@ export class InscriptionComponent {
     cessionRegion: [''],
     proCategory: [''],
     proCompany: [''],
+    talentRole: [''],
+    talentMobility: [''],
+    proRemote: [false],
   });
+
+  readonly associateRoles = ASSOCIATE_ROLES;
+  readonly associateMobilities = ASSOCIATE_MOBILITIES;
+  readonly proServiceOptions = PRO_SERVICES;
+  readonly proServices = signal<ProService[]>([]);
+
+  toggleProService(value: ProService): void {
+    this.proServices.update(list => list.includes(value) ? list.filter(item => item !== value) : [...list, value]);
+  }
+
+  // Choix rapides de l'étape 3 : la fiche d'associé ou de pro part déjà remplie (rien si rien n'est choisi).
+  private signupAssociateDetails(): AssociateDetails | undefined {
+    const role = ASSOCIATE_ROLES.find(option => option.value === this.detailsForm.controls.talentRole.getRawValue())?.value ?? null;
+    const mobility = ASSOCIATE_MOBILITIES.find(option => option.value === this.detailsForm.controls.talentMobility.getRawValue())?.value ?? null;
+    return role || mobility ? { ...EMPTY_ASSOCIATE_DETAILS, role, mobility } : undefined;
+  }
+
+  private signupProDetails(): ProDetails | undefined {
+    const remote = this.detailsForm.controls.proRemote.getRawValue() === true;
+    return this.proServices().length > 0 || remote ? { ...EMPTY_PRO_DETAILS, services: this.proServices(), remote } : undefined;
+  }
 
   readonly proCategories = (Object.keys(PRO_CATEGORY_LABELS) as ProCategory[]).map(value => ({ value, label: PRO_CATEGORY_LABELS[value] }));
 
@@ -795,6 +864,8 @@ export class InscriptionComponent {
           } : {}),
           proCategory: (this.detailsForm.controls.proCategory.getRawValue() || undefined) as ProCategory | undefined,
           proCompany: this.detailsForm.controls.proCompany.getRawValue(),
+          associateDetails: types.includes('talent') ? this.signupAssociateDetails() : undefined,
+          proDetails: types.includes('pro') ? this.signupProDetails() : undefined,
         },
         this.returnUrl()
       );
