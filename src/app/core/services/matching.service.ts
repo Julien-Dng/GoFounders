@@ -210,7 +210,7 @@ export class MatchingService {
       photoURL: owner?.photo_url ?? undefined,
       availableNow: true,
       availabilityLabel: 'Equipe ouverte aux echanges',
-      lookingFor: project.looking_for?.length ? project.looking_for : ['Associe', 'Expertise'],
+      lookingFor: project.looking_for?.length ? project.looking_for : [],
       about: project.description ?? 'Ce projet a ete cree depuis la base Supabase et peut etre enrichi progressivement.',
       projectSummary: project.description ?? 'Le porteur de projet cherche a structurer son equipe et accelerer son execution.',
       experienceSummary: owner?.bio ?? 'Le parcours du fondateur sera detaille dans une prochaine iteration.',
