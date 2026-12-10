@@ -6,7 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { MarketplaceProfile } from '../../core/data/mock-platform.data';
 import { associateMobilityLabel, associateRoleLabel, associateSectorLabels } from '../../core/config/associate-details';
-import { INVESTMENT_OPTIONS, canSeeMatchReasons, hasUsage, investmentBadge, isAssociateProfileComplete, isProjectPresented, usageSummary } from '../../core/models/user.model';
+import { INVESTMENT_OPTIONS, shortDisplayName, canSeeMatchReasons, hasUsage, investmentBadge, isAssociateProfileComplete, isProjectPresented, usageSummary } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MatchingService } from '../../core/services/matching.service';
 import { StatsService } from '../../core/services/stats.service';
@@ -208,6 +208,251 @@ import { MessagingService } from '../../core/services/messaging.service';
                 </div>
               </div>
             </div>
+          } @else if (isProjectProfile()) {
+            @if (publicProfile(); as project) {
+            <!-- Fiche d'un projet : une seule page (le projet, ce qu'il recherche, le porteur), contact et partie confidentielle. -->
+            <header class="relative rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:p-7">
+              <div class="pr-12">
+                <p class="text-sm font-semibold text-muted-foreground">{{ project.sector }}@if (project.stage) {<span aria-hidden="true"> · </span>{{ project.stage }}}</p>
+                <h1 class="mt-1 flex items-center gap-2 text-2xl font-bold text-primary sm:text-4xl">
+                  {{ project.displayName }}
+                  @if (isVerified()) {
+                    <svg class="flex-shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Porteur de projet vérifié"><title>Porteur de projet vérifié par GoFounders</title><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
+                  }
+                </h1>
+                <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-foreground/80">
+                  <span class="inline-flex items-center gap-1.5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>{{ project.location }}</span>
+                  @if (projectOwnerShort()) {
+                    <span aria-hidden="true">·</span><span>Porté par {{ projectOwnerShort() }}</span>
+                  }
+                </p>
+                @if (project.featured || project.openToEquity || project.ndaRequired) {
+                  <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Particularités du projet">
+                    @if (project.featured) {
+                      <li class="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-sm font-semibold text-accent">Mis en avant</li>
+                    }
+                    @if (project.openToEquity) {
+                      <li class="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-sm font-semibold text-emerald-800">Ouvert à un apport</li>
+                    }
+                    @if (project.ndaRequired) {
+                      <li class="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-0.5 text-sm font-semibold text-foreground/85"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>NDA</li>
+                    }
+                  </ul>
+                }
+                @if (compatibilityScore() !== null) {
+                  <p class="mt-3 text-sm font-semibold text-accent">
+                    <span class="compatibility-score-shine">{{ compatibilityScore() }}% compatible</span>
+                    @if (canSeeReasons()) {
+                      <span class="font-medium text-muted-foreground"> · {{ compatibilityReasons() }}</span>
+                    }
+                  </p>
+                }
+              </div>
+              @if (favoriteTarget(); as target) {
+                <app-favorite-button class="absolute right-4 top-4 sm:right-6 sm:top-6" [listingId]="target.id" [kind]="target.kind" [label]="project.displayName" />
+              }
+            </header>
+
+            <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+              <div class="space-y-6">
+                <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="project-about">
+                  <h2 id="project-about" class="text-xl font-bold text-primary sm:text-2xl">Le projet</h2>
+                  <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ project.about || project.bio || 'Le porteur n’a pas encore décrit son projet' }}</p>
+                  @if (projectProgress(); as progress) {
+                    <div class="mt-6 border-t border-border pt-6">
+                      <h3 id="progress-title" class="mb-4 text-lg font-bold text-primary">Avancement</h3>
+                      <ol class="flex items-start" aria-labelledby="progress-title">
+                        @for (step of progress; track step.label; let last = $last) {
+                          <li class="flex flex-1 items-start" [class.flex-none]="last">
+                            <span class="flex w-20 flex-col items-center text-center sm:w-24">
+                              <span class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold"
+                                    [class]="step.state === 'done' ? 'bg-accent text-white' : step.state === 'current' ? 'bg-white text-accent ring-2 ring-accent' : 'bg-white text-muted-foreground ring-1 ring-border'">
+                                {{ step.state === 'done' ? '✓' : '' }}
+                              </span>
+                              <span class="mt-2 text-sm" [class]="step.state === 'current' ? 'font-semibold text-accent' : 'text-muted-foreground'">{{ step.label }}<span class="sr-only">{{ step.state === 'done' ? ' : franchie' : step.state === 'current' ? ' : étape actuelle' : ' : à venir' }}</span></span>
+                            </span>
+                            @if (!last) {
+                              <span class="mt-4 h-0.5 flex-1" [class]="step.state === 'done' ? 'bg-accent' : 'bg-border'" aria-hidden="true"></span>
+                            }
+                          </li>
+                        }
+                      </ol>
+                    </div>
+                  }
+                </section>
+
+                @if (project.lookingFor.length > 0 || projectSkills().length > 0) {
+                  <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="project-wanted">
+                    <h2 id="project-wanted" class="text-xl font-bold text-primary sm:text-2xl">Ce que le projet recherche</h2>
+                    @if (project.lookingFor.length > 0) {
+                      <h3 class="mt-4 text-sm font-semibold text-accent">Profils recherchés</h3>
+                      <ul class="mt-2 flex flex-wrap gap-2">
+                        @for (item of project.lookingFor; track item) {
+                          <li class="rounded-lg bg-accent/[0.08] px-4 py-2 font-semibold text-primary">{{ item }}</li>
+                        }
+                      </ul>
+                    }
+                    @if (projectSkills().length > 0) {
+                      <h3 class="mt-5 text-sm font-semibold text-accent">Compétences recherchées</h3>
+                      <ul class="mt-2 flex flex-wrap gap-2">
+                        @for (skill of projectSkills(); track skill) {
+                          <li class="rounded-lg bg-secondary px-4 py-2 font-medium text-foreground">{{ skill }}</li>
+                        }
+                      </ul>
+                    }
+                  </section>
+                }
+
+                @if (projectOwnerShort()) {
+                  <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="project-owner">
+                    <h2 id="project-owner" class="text-xl font-bold text-primary sm:text-2xl">Le porteur</h2>
+                    <div class="mt-4 flex items-start gap-4">
+                      <span class="relative flex h-14 w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-semibold text-white" aria-hidden="true">
+                        {{ projectOwnerInitials() }}
+                        @if (project.photoURL) {
+                          <img [src]="project.photoURL" alt="" class="absolute inset-0 h-full w-full object-cover">
+                        }
+                      </span>
+                      <div class="min-w-0">
+                        <p class="text-lg font-semibold text-primary">{{ projectOwnerShort() }}</p>
+                        @if (project.experienceSummary) {
+                          <p class="mt-1 whitespace-pre-line leading-relaxed text-foreground/85">{{ project.experienceSummary }}</p>
+                        }
+                      </div>
+                    </div>
+                  </section>
+                }
+              </div>
+
+              <div class="space-y-4">
+                <aside class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="project-contact">
+                  <h2 id="project-contact" class="text-xl font-bold text-primary sm:text-2xl">Rejoindre ce projet</h2>
+                  <p class="mt-2 text-muted-foreground">Vos compétences correspondent ? Présentez-vous{{ projectOwnerFirst() ? ' à ' + projectOwnerFirst() : ' au porteur' }}</p>
+                  <button type="button" (click)="openConversation()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Envoyer un message
+                  </button>
+
+                  @if (projectPracticalRows().length > 0) {
+                    <div class="mt-6 border-t border-border pt-5">
+                      <h3 class="text-lg font-bold text-primary">En pratique</h3>
+                      <dl class="mt-2 divide-y divide-border">
+                        @for (row of projectPracticalRows(); track row.label) {
+                          <div class="grid grid-cols-[1.75rem_1fr] items-start gap-x-3 py-3.5 sm:grid-cols-[1.75rem_8.75rem_1fr]">
+                            <span class="mt-0.5 text-foreground/70" aria-hidden="true">
+                              @switch (row.icon) {
+                                @case ('stage') { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg> }
+                                @case ('pin') { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> }
+                                @case ('lock') { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> }
+                                @default { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></svg> }
+                              }
+                            </span>
+                            <dt class="font-semibold text-foreground">{{ row.label }}</dt>
+                            <dd class="col-start-2 text-foreground/80 sm:col-start-3">{{ row.value }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    </div>
+                  }
+                </aside>
+
+                @if (matchReasons().length > 0) {
+                  <div class="rounded-2xl border border-accent/15 bg-accent/5 p-5">
+                    <div class="mb-3 text-sm font-semibold text-accent">Pourquoi ça matche</div>
+                    <ul class="space-y-2">
+                      @for (reason of matchReasons(); track reason) {
+                        <li class="flex items-start gap-2 text-sm font-semibold text-primary">
+                          <span class="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary" aria-hidden="true"></span>{{ reason }}
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
+
+                  <div class="rounded-2xl border border-primary/15 bg-white p-6" aria-live="polite">
+                    <div class="mb-3 flex flex-wrap items-center gap-2">
+                      <svg class="text-primary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                      </svg>
+                      <h3 class="text-lg font-semibold">Partie confidentielle</h3>
+                      @if (publicProfile()?.ndaRequired) {
+                        <span class="rounded-full bg-primary px-2.5 py-0.5 text-sm font-semibold text-white">NDA requis</span>
+                      }
+                    </div>
+
+                    @switch (accessState()) {
+                      @case ('approved') {
+                        @if (publicProfile()?.ndaRequired && !myRequest()?.ndaAcceptedAt) {
+                          <p class="mb-4 text-sm leading-relaxed text-foreground/80">
+                            Le porteur de ce projet vous ouvre sa partie confidentielle. Acceptez d’abord son engagement de confidentialité pour la lire
+                          </p>
+                          <button type="button" (click)="startAccessRequest()" [disabled]="isRequestingAccess()" class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-wait disabled:opacity-70">
+                            Lire l'engagement et accéder au projet
+                          </button>
+                        } @else if (confidentialDetails()) {
+                          <p class="whitespace-pre-line text-sm leading-relaxed text-foreground/85">{{ confidentialDetails() }}</p>
+                        } @else {
+                          <p class="text-sm text-muted-foreground">Le porteur n'a pas encore rempli cette partie</p>
+                        }
+                        @if (myRequest()?.ndaAcceptedAt) {
+                          <button type="button" (click)="downloadMyNda()" class="mt-4 text-sm font-semibold text-accent hover:underline">
+                            Télécharger mon engagement de confidentialité
+                          </button>
+                        }
+                      }
+                      @case ('pending') {
+                        <p class="text-sm leading-relaxed text-foreground/80">
+                          Demande envoyée le {{ formatDate(myRequest()!.createdAt) }}. Le porteur de projet vous répondra depuis son espace
+                        </p>
+                      }
+                      @default {
+                        @if (!publicProfile()?.hasConfidential) {
+                          <p class="text-sm text-muted-foreground">Le porteur n'a pas encore ajouté de partie confidentielle à ce projet</p>
+                        } @else {
+                          <p class="mb-4 text-sm leading-relaxed text-foreground/80">
+                            @if (accessState() === 'refused') {
+                              Le porteur n'a pas donné suite à votre précédente demande. Vous pouvez la renouveler
+                            } @else if (publicProfile()?.ndaRequired) {
+                              Le porteur partage les détails sensibles de son projet aux associés qui acceptent un engagement de confidentialité, puis valide chaque demande
+                            } @else {
+                              Le porteur partage les détails sensibles de son projet après avoir validé votre demande
+                            }
+                          </p>
+                          <button type="button" (click)="startAccessRequest()" [disabled]="isRequestingAccess()" class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-wait disabled:opacity-70">
+                            Demander l'accès
+                          </button>
+                        }
+                      }
+                    }
+
+                    @if (accessMessage()) {
+                      <p class="mt-3 text-sm text-destructive" role="alert">{{ accessMessage() }}</p>
+                    }
+                  </div>
+
+                @if (openToEquity()) {
+                  <div class="rounded-2xl border border-accent/20 bg-accent/[0.04] p-6">
+                    <h3 class="mb-2 text-lg font-semibold">Ouvert à un associé avec apport</h3>
+                    <p class="text-sm leading-relaxed text-foreground/80">
+                      Le porteur de ce projet accepte d'accueillir un associé qui entrerait au capital en apportant aussi de l'argent
+                    </p>
+                    <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+                      GoFounders ne propose pas d'investissement. Les conditions d'entrée au capital se négocient directement entre les parties,
+                      avec l'aide d'un professionnel (avocat, expert-comptable)
+                    </p>
+                  </div>
+                }
+
+                <div class="text-right">
+                  <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="inline-flex items-center gap-2 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    Signaler ce projet
+                  </a>
+                </div>
+              </div>
+            </div>
+            }
           } @else {
           <div class="grid grid-cols-1 gap-8 2xl:grid-cols-12">
             <div class="2xl:col-span-8">
@@ -470,19 +715,6 @@ import { MessagingService } from '../../core/services/messaging.service';
                 </div>
               </div>
 
-              @if (openToEquity()) {
-                <div class="rounded-2xl border border-accent/20 bg-accent/[0.04] p-6">
-                  <h3 class="mb-2 text-lg font-semibold">Ouvert à un associé avec apport</h3>
-                  <p class="text-sm leading-relaxed text-foreground/80">
-                    Le porteur de ce projet accepte d'accueillir un associé qui entrerait au capital en apportant aussi de l'argent
-                  </p>
-                  <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    GoFounders ne propose pas d'investissement. Les conditions d'entrée au capital se négocient directement entre les parties,
-                    avec l'aide d'un professionnel (avocat, expert-comptable)
-                  </p>
-                </div>
-              }
-
               @if (socialLinks().length > 0) {
                 <div class="rounded-2xl bg-white shadow-lg ring-1 ring-border p-6">
                   <h3 class="mb-4 text-lg font-semibold">Liens professionnels</h3>
@@ -505,106 +737,6 @@ import { MessagingService } from '../../core/services/messaging.service';
                 </div>
               }
 
-              @if (isProjectProfile()) {
-                <div class="rounded-2xl border border-primary/15 bg-white p-6" aria-live="polite">
-                  <div class="mb-3 flex flex-wrap items-center gap-2">
-                    <svg class="text-primary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="3" y="11" width="18" height="11" rx="2"/>
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                    </svg>
-                    <h3 class="text-lg font-semibold">Partie confidentielle</h3>
-                    @if (publicProfile()?.ndaRequired) {
-                      <span class="rounded-full bg-primary px-2.5 py-0.5 text-sm font-semibold text-white">NDA requis</span>
-                    }
-                  </div>
-
-                  @switch (accessState()) {
-                    @case ('approved') {
-                      @if (publicProfile()?.ndaRequired && !myRequest()?.ndaAcceptedAt) {
-                        <p class="mb-4 text-sm leading-relaxed text-foreground/80">
-                          Le porteur de ce projet vous ouvre sa partie confidentielle. Acceptez d’abord son engagement de confidentialité pour la lire
-                        </p>
-                        <button type="button" (click)="startAccessRequest()" [disabled]="isRequestingAccess()" class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-wait disabled:opacity-70">
-                          Lire l'engagement et accéder au projet
-                        </button>
-                      } @else if (confidentialDetails()) {
-                        <p class="whitespace-pre-line text-sm leading-relaxed text-foreground/85">{{ confidentialDetails() }}</p>
-                      } @else {
-                        <p class="text-sm text-muted-foreground">Le porteur n'a pas encore rempli cette partie</p>
-                      }
-                      @if (myRequest()?.ndaAcceptedAt) {
-                        <button type="button" (click)="downloadMyNda()" class="mt-4 text-sm font-semibold text-accent hover:underline">
-                          Télécharger mon engagement de confidentialité
-                        </button>
-                      }
-                    }
-                    @case ('pending') {
-                      <p class="text-sm leading-relaxed text-foreground/80">
-                        Demande envoyée le {{ formatDate(myRequest()!.createdAt) }}. Le porteur de projet vous répondra depuis son espace
-                      </p>
-                    }
-                    @default {
-                      @if (!publicProfile()?.hasConfidential) {
-                        <p class="text-sm text-muted-foreground">Le porteur n'a pas encore ajouté de partie confidentielle à ce projet</p>
-                      } @else {
-                        <p class="mb-4 text-sm leading-relaxed text-foreground/80">
-                          @if (accessState() === 'refused') {
-                            Le porteur n'a pas donné suite à votre précédente demande. Vous pouvez la renouveler
-                          } @else if (publicProfile()?.ndaRequired) {
-                            Le porteur partage les détails sensibles de son projet aux associés qui acceptent un engagement de confidentialité, puis valide chaque demande
-                          } @else {
-                            Le porteur partage les détails sensibles de son projet après avoir validé votre demande
-                          }
-                        </p>
-                        <button type="button" (click)="startAccessRequest()" [disabled]="isRequestingAccess()" class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-wait disabled:opacity-70">
-                          Demander l'accès
-                        </button>
-                      }
-                    }
-                  }
-
-                  @if (accessMessage()) {
-                    <p class="mt-3 text-sm text-destructive" role="alert">{{ accessMessage() }}</p>
-                  }
-                </div>
-              }
-
-              @if (canInvite()) {
-                <div class="rounded-2xl border border-primary/15 bg-white p-6" aria-live="polite">
-                  <div class="mb-3 flex items-center gap-2">
-                    <svg class="text-primary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    <h3 class="text-lg font-semibold">Votre projet</h3>
-                  </div>
-                  @if (invited()) {
-                    <p class="text-sm leading-relaxed text-emerald-800">
-                      La partie confidentielle de votre projet est ouverte à cet associé{{ myProjectNda() ? ', après acceptation de l’engagement de confidentialité' : '' }}
-                    </p>
-                    <a routerLink="/mon-projet" class="mt-3 inline-block text-sm font-semibold text-accent hover:underline">Gérer les accès à mon projet</a>
-                  } @else {
-                    <p class="mb-4 text-sm leading-relaxed text-foreground/80">
-                      Ce profil vous intéresse ? Ouvrez-lui la partie confidentielle de votre projet{{ myProjectNda() ? ' : il devra d’abord accepter votre engagement de confidentialité' : '' }}. Il en est prévenu, et vous pouvez retirer l’accès à tout moment.
-                    </p>
-                    <button type="button" (click)="inviteToProject()" [disabled]="inviting()" class="w-full rounded-lg bg-primary px-4 py-3 font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-wait disabled:opacity-70">
-                      {{ inviting() ? 'Envoi…' : 'Ouvrir mon projet à cet associé' }}
-                    </button>
-                  }
-                  @if (inviteMessage()) {
-                    <p class="mt-3 text-sm text-destructive" role="alert">{{ inviteMessage() }}</p>
-                  }
-                </div>
-              }
-
-              @if (!isOwnProfile()) {
-                <div class="text-center">
-                  <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-destructive">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
-                      <line x1="4" y1="22" x2="4" y2="15"/>
-                    </svg>
-                    Signaler ce profil
-                  </a>
-                </div>
-              }
             </div>
           </div>
           }
@@ -923,6 +1055,33 @@ export class ProfilComponent implements OnInit {
       ...(profile.location ? [{ icon: 'pin', label: 'Localisation', value: profile.location }] : []),
       ...(mobility ? [{ icon: 'laptop', label: 'Mobilité', value: mobility }] : []),
       ...(investment ? [{ icon: 'coins', label: 'Apport financier', value: investment }] : []),
+    ];
+  });
+  // Fiche projet : porteur en « Prénom N. » (nom du porteur, sinon l'intitulé « Fondateur · Nom »).
+  private readonly projectOwnerName = computed(() => {
+    const project = this.isProjectProfile() ? this.publicProfile() : null;
+    return project ? (project.ownerName ?? project.title.split('·')[1]?.trim() ?? '') : '';
+  });
+  readonly projectOwnerShort = computed(() => this.projectOwnerName() ? shortDisplayName(this.projectOwnerName()) : '');
+  readonly projectOwnerFirst = computed(() => this.projectOwnerName().split(/\s+/)[0] ?? '');
+  readonly projectOwnerInitials = computed(() =>
+    this.projectOwnerName().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]?.toUpperCase() ?? '').join(''));
+  // Compétences recherchées, sans répéter les profils recherchés.
+  readonly projectSkills = computed(() => {
+    const project = this.isProjectProfile() ? this.publicProfile() : null;
+    const wanted = new Set((project?.lookingFor ?? []).map(item => item.toLowerCase()));
+    return (project?.skills ?? []).filter(skill => !wanted.has(skill.toLowerCase()));
+  });
+  readonly projectPracticalRows = computed(() => {
+    const project = this.isProjectProfile() ? this.publicProfile() : null;
+    if (!project) {
+      return [];
+    }
+    return [
+      ...(project.stage ? [{ icon: 'stage', label: 'Stade', value: project.stage }] : []),
+      ...(project.location ? [{ icon: 'pin', label: 'Localisation', value: project.location }] : []),
+      ...(project.openToEquity ? [{ icon: 'coins', label: 'Apport', value: 'Associé avec apport possible' }] : []),
+      ...(project.hasConfidential ? [{ icon: 'lock', label: 'Détails', value: project.ndaRequired ? 'Partagés après NDA' : 'Sur demande au porteur' }] : []),
     ];
   });
   readonly isProjectProfile = computed(() => !this.isOwnProfile() && this.publicProfile()?.profileType === 'entrepreneur');
