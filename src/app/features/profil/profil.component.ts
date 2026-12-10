@@ -6,7 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { MarketplaceProfile } from '../../core/data/mock-platform.data';
 import { associateMobilityLabel, associateRoleLabel, associateSectorLabels } from '../../core/config/associate-details';
-import { INVESTMENT_OPTIONS, shortDisplayName, canSeeMatchReasons, hasUsage, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
+import { INVESTMENT_OPTIONS, shortDisplayName, canSeeMatchReasons, hasUsage, hasRepriseSearch, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MatchingService } from '../../core/services/matching.service';
 import { StatsService } from '../../core/services/stats.service';
@@ -509,7 +509,7 @@ import { MessagingService } from '../../core/services/messaging.service';
             </header>
 
             <div class="mt-6 grid gap-6" [ngClass]="ownHasAside() ? 'lg:grid-cols-[minmax(0,1fr)_24rem]' : ''">
-              <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="own-about">
+              <section class="self-start rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="own-about">
                 <h2 id="own-about" class="text-xl font-bold text-primary sm:text-2xl">Présentation</h2>
                 @if (currentUser()?.bio?.trim()) {
                   <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ currentUser()?.bio }}</p>
@@ -522,6 +522,24 @@ import { MessagingService } from '../../core/services/messaging.service';
 
               @if (ownHasAside()) {
               <div class="space-y-4">
+                @if (ownRepriseRows(); as rows) {
+                  <aside class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border" aria-labelledby="own-reprise">
+                    <h2 id="own-reprise" class="text-lg font-bold text-primary">Ma recherche de reprise</h2>
+                    @if (rows.length > 0) {
+                      <dl class="mt-2 divide-y divide-border">
+                        @for (row of rows; track row.label) {
+                          <div class="py-3">
+                            <dt class="text-sm font-semibold text-muted-foreground">{{ row.label }}</dt>
+                            <dd class="mt-0.5 font-semibold text-foreground">{{ row.value }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    } @else {
+                      <p class="mt-1 text-muted-foreground">Pas encore précisée</p>
+                    }
+                    <a routerLink="/profil/modifier" class="mt-3 inline-block text-sm font-semibold text-accent hover:underline">{{ rows.length > 0 ? 'Modifier ma recherche' : 'Préciser ma recherche' }}</a>
+                  </aside>
+                }
                 @if (ownProfileTabs().projet) {
                   <aside class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border" aria-labelledby="own-project">
                     <h2 id="own-project" class="text-lg font-bold text-primary">Mon projet</h2>
@@ -833,7 +851,20 @@ export class ProfilComponent implements OnInit {
     }
     return 'Votre profil n’apparaît pas dans la recherche : ajoutez une photo';
   });
-  readonly ownHasAside = computed(() => this.ownProfileTabs().projet || this.socialLinks().length > 0);
+  readonly ownHasAside = computed(() => this.ownRepriseRows() !== null || this.ownProfileTabs().projet || this.socialLinks().length > 0);
+  // Recherche de reprise (texte libre de l'inscription ou de Mon profil) ; absente si les valeurs décrivent une société à céder.
+  readonly ownRepriseRows = computed<Array<{ label: string; value: string }> | null>(() => {
+    const user = this.currentUser();
+    if (!user || user.maFieldsPurpose === 'cession' || user.maFieldsPurpose === 'a_confirmer'
+      || !(hasUsage(user, 'reprise') || hasRepriseSearch(user))) {
+      return null;
+    }
+    return [
+      { label: 'Type d’entreprise', value: user.maSector?.trim() ?? '' },
+      { label: 'Budget indicatif', value: user.maBudget?.trim() ?? '' },
+      { label: 'Zone ou région', value: user.maRegion?.trim() ?? '' },
+    ].filter(row => row.value !== '');
+  });
   readonly ownTitle = computed(() => this.currentUser()?.profileTitle?.trim() ?? '');
   readonly isAssociateProfile = computed(() => this.associateView() !== null);
   private readonly associateDetailsOf = computed(() => this.associateView()?.associateDetails ?? null);

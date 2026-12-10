@@ -184,7 +184,8 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 ### `/profil/<mon id>` — Mon profil (lien « Mon profil »)
 - Associé (onglet « Profil d'associé ») : aperçu de sa fiche telle que la voient les porteurs, avec « Votre fiche »
   (visible ou non dans la recherche et pourquoi), « Modifier ma fiche d'associé » et « Modifier mon profil général »
-- Autres membres : en-tête (photo, nom, intitulé, localisation), présentation, « Mon projet » et liens s'il y en a ;
+- Autres membres : en-tête (photo, nom, intitulé, localisation), présentation, « Ma recherche de reprise » (repreneur,
+  valeurs `ma_*` sauf si elles décrivent une société à céder), « Mon projet » et liens s'il y en a ;
   pas d'onglets ni de texte de remplissage
 
 ### `/messages` — Messagerie
