@@ -181,6 +181,12 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Fiche associé ou fiche projet ; compatibilité avec ses raisons (PRO) ; « Envoyer un message » et favori
 - Partie confidentielle du projet sur autorisation du porteur (NDA si exigé)
 
+### `/profil/<mon id>` — Mon profil (lien « Mon profil »)
+- Associé (onglet « Profil d'associé ») : aperçu de sa fiche telle que la voient les porteurs, avec « Votre fiche »
+  (visible ou non dans la recherche et pourquoi), « Modifier ma fiche d'associé » et « Modifier mon profil général »
+- Autres membres : en-tête (photo, nom, intitulé, localisation), présentation, « Mon projet » et liens s'il y en a ;
+  pas d'onglets ni de texte de remplissage
+
 ### `/messages` — Messagerie
 - Liste des conversations et zone de conversation (une seule vue à la fois sur mobile)
 - Indicateur de lecture et horodatage ; conversations rattachées à un contexte (projet, annonce, pro)

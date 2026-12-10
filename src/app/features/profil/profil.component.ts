@@ -6,7 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { MarketplaceProfile } from '../../core/data/mock-platform.data';
 import { associateMobilityLabel, associateRoleLabel, associateSectorLabels } from '../../core/config/associate-details';
-import { INVESTMENT_OPTIONS, shortDisplayName, canSeeMatchReasons, hasUsage, investmentBadge, isAssociateProfileComplete, isProjectPresented, usageSummary } from '../../core/models/user.model';
+import { INVESTMENT_OPTIONS, shortDisplayName, canSeeMatchReasons, hasUsage, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MatchingService } from '../../core/services/matching.service';
 import { StatsService } from '../../core/services/stats.service';
@@ -43,7 +43,12 @@ import { MessagingService } from '../../core/services/messaging.service';
               <span aria-hidden="true">←</span> Retour aux résultats
             </a>
           }
-          @if (isAssociateProfile() && publicProfile(); as associate) {
+          @if (associateView(); as associate) {
+            @if (isOwnProfile()) {
+              <p class="mb-4 rounded-xl border border-accent/20 bg-accent/5 px-4 py-3 text-sm font-semibold text-accent">
+                Aperçu : c’est ainsi que les porteurs de projet voient votre fiche d’associé
+              </p>
+            }
             <!-- Fiche d'un associé : en-tête, ce qu'il apporte, le projet qu'il souhaite rejoindre, contact et repères pratiques. -->
             <header class="relative rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:p-7">
               <div class="flex flex-col gap-5 pr-12 sm:flex-row sm:items-center sm:gap-7">
@@ -93,7 +98,7 @@ import { MessagingService } from '../../core/services/messaging.service';
               <div class="space-y-6">
                 <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="associate-brings">
                   <h2 id="associate-brings" class="text-xl font-bold text-primary sm:text-2xl">Ce que je peux apporter</h2>
-                  <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ associate.about || associate.bio || 'Cet associé n’a pas encore rédigé sa présentation' }}</p>
+                  <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ associate.about || associate.bio || (isOwnProfile() ? 'Pas encore de présentation : ajoutez-la dans Mon profil d’associé' : 'Cet associé n’a pas encore rédigé sa présentation') }}</p>
                   @if (associate.skills.length > 0) {
                     <div class="mt-6 border-t border-border pt-6">
                       <h3 class="text-lg font-bold text-primary">Compétences</h3>
@@ -135,12 +140,26 @@ import { MessagingService } from '../../core/services/messaging.service';
 
               <div class="space-y-4">
                 <aside class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="associate-contact">
-                  <h2 id="associate-contact" class="text-xl font-bold text-primary sm:text-2xl">Construisons la suite ensemble</h2>
-                  <p class="mt-2 text-muted-foreground">Votre projet correspond à son profil ? Présentez-lui votre idée</p>
-                  <button type="button" (click)="openConversation()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                    Envoyer un message
-                  </button>
+                  @if (isOwnProfile()) {
+                    <h2 id="associate-contact" class="text-xl font-bold text-primary sm:text-2xl">Votre fiche</h2>
+                    @if (ownInSearch()) {
+                      <p class="mt-2 inline-flex items-center gap-2 font-semibold text-emerald-700"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500" aria-hidden="true"></span>Visible dans la recherche</p>
+                    } @else {
+                      <p class="mt-2 text-muted-foreground">{{ ownHiddenReason() }}</p>
+                    }
+                    <a routerLink="/profil/associe" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                      Modifier ma fiche d’associé
+                    </a>
+                    <a routerLink="/profil/modifier" class="mt-3 block text-center text-sm font-semibold text-accent hover:underline">Modifier mon profil général</a>
+                  } @else {
+                    <h2 id="associate-contact" class="text-xl font-bold text-primary sm:text-2xl">Construisons la suite ensemble</h2>
+                    <p class="mt-2 text-muted-foreground">Votre projet correspond à son profil ? Présentez-lui votre idée</p>
+                    <button type="button" (click)="openConversation()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                      Envoyer un message
+                    </button>
+                  }
 
                   @if (practicalRows().length > 0) {
                     <div class="mt-6 border-t border-border pt-5">
@@ -200,12 +219,14 @@ import { MessagingService } from '../../core/services/messaging.service';
                   </div>
                 }
 
-                <div class="text-right">
-                  <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="inline-flex items-center gap-2 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                    Signaler ce profil
-                  </a>
-                </div>
+                @if (!isOwnProfile()) {
+                  <div class="text-right">
+                    <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="inline-flex items-center gap-2 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                      Signaler ce profil
+                    </a>
+                  </div>
+                }
               </div>
             </div>
           } @else if (isProjectProfile()) {
@@ -431,7 +452,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                     }
                   </div>
 
-                @if (openToEquity()) {
+                @if (project.openToEquity) {
                   <div class="rounded-2xl border border-accent/20 bg-accent/[0.04] p-6">
                     <h3 class="mb-2 text-lg font-semibold">Ouvert à un associé avec apport</h3>
                     <p class="text-sm leading-relaxed text-foreground/80">
@@ -453,292 +474,79 @@ import { MessagingService } from '../../core/services/messaging.service';
               </div>
             </div>
             }
-          } @else {
-          <div class="grid grid-cols-1 gap-8 2xl:grid-cols-12">
-            <div class="2xl:col-span-8">
-              <div class="mb-5 rounded-2xl bg-white shadow-lg ring-1 ring-border p-5 sm:mb-6 sm:p-8">
-                <!-- Téléphones : photo à gauche, nom et actions à droite. -->
-                <div class="flex flex-col gap-4 max-sm:flex-row max-sm:flex-wrap max-sm:items-start sm:gap-6 lg:flex-row lg:items-start">
-                  <div class="relative lg:-mt-1">
-                    <div class="h-20 w-20 overflow-hidden rounded-2xl bg-primary text-2xl font-semibold text-white sm:h-32 sm:w-32 sm:text-4xl">
-                      @if (profilePhotoUrl()) {
-                        <img [src]="profilePhotoUrl()" [alt]="'Photo de profil de ' + profileName()" class="h-full w-full object-cover">
-                      } @else {
-                        <div class="flex h-full w-full items-center justify-center">
-                          {{ profileInitials() }}
-                        </div>
-                      }
-                    </div>
-                    @if (isVerified()) {
-                      <div class="absolute -bottom-2 -right-2 flex h-8 w-8 items-center sm:h-10 sm:w-10 justify-center rounded-full bg-primary" title="Profil vérifié par GoFounders">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié">
-                          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                          <polyline points="22 4 12 14.01 9 11.01"/>
-                        </svg>
-                      </div>
-                    }
-                  </div>
-
-                  <div class="min-w-0 flex-1 sm:pt-2">
-                    <div class="mb-3">
-                      <div class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <h1 class="text-2xl sm:text-3xl">{{ profileName() }}</h1>
-                        <span class="inline-flex whitespace-nowrap rounded-full bg-primary px-3 py-1 text-sm font-semibold text-white">{{ profileRole() }}</span>
-                      </div>
-                      <div class="mb-3 flex items-center gap-2 text-muted-foreground">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
-                        </svg>
-                        <span>{{ profileLocation() }}</span>
-                      </div>
-                      <div class="mb-3 flex flex-wrap gap-2">
-                        @for (signal of trustSignals(); track signal) {
-                          <span class="rounded-full border border-border bg-secondary px-3 py-1 text-sm font-semibold text-muted-foreground">
-                            {{ signal }}
-                          </span>
-                        }
-                      </div>
-                      @if (!isOwnProfile() && compatibilityScore() !== null) {
-                        <div>
-                          <div class="inline-flex items-center gap-2 text-accent">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3z"/>
-                            </svg>
-                            <span class="compatibility-score-shine whitespace-nowrap font-semibold">{{ compatibilityScore() }}% compatible</span>
-                          </div>
-                          @if (canSeeReasons()) {
-                            <div class="mt-1 text-sm font-medium text-muted-foreground">{{ compatibilityReasons() }}</div>
-                          }
-                        </div>
-                      }
-                    </div>
-
-                    <div class="mt-5 flex items-center gap-3 sm:mt-7 sm:flex-wrap">
-                      @if (isOwnProfile()) {
-                        <a routerLink="/profil/modifier" class="inline-flex items-center justify-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-5 py-2.5 text-sm font-semibold text-accent transition-all  hover:bg-accent hover:text-white  hover:shadow-accent/20 active:translate-y-0">
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                          </svg>
-                          Modifier mon profil
-                        </a>
-                      } @else {
-                        <button type="button" (click)="openConversation()" class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 py-3 sm:flex-none sm:px-6 font-semibold text-white transition-all hover:scale-105 hover:bg-primary/90 active:scale-95">
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                          </svg>
-                          Envoyer un message
-                        </button>
-                        @if (favoriteTarget(); as target) {
-                          <!-- Téléphones : cœur seul à côté du bouton. -->
-                          <app-favorite-button class="sm:hidden" [listingId]="target.id" [kind]="target.kind" [label]="publicProfile()?.displayName ?? 'ce profil'" />
-                          <app-favorite-button class="hidden sm:inline-flex" [listingId]="target.id" [kind]="target.kind" [label]="publicProfile()?.displayName ?? 'ce profil'" [withText]="true" />
-                        }
-                      }
-                    </div>
-                  </div>
-
-                  @if (!isOwnProfile() && matchReasons().length > 0) {
-                    <div class="rounded-2xl border border-accent/15 bg-accent/5 p-4 lg:w-60">
-                      <div class="mb-3 text-sm font-semibold text-accent">Pourquoi ça matche</div>
-                      <div class="space-y-2">
-                        @for (reason of matchReasons(); track reason) {
-                          <div class="flex items-start gap-2 text-sm font-semibold text-primary">
-                            <span class="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
-                            <span>{{ reason }}</span>
-                          </div>
-                        }
-                      </div>
-                    </div>
+          } @else if (isOwnProfile()) {
+            <!-- Mon profil (hors associé) : l'essentiel de ce que les autres membres voient, sans texte de remplissage. -->
+            <header class="rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:p-7">
+              <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+                <div class="relative h-24 w-24 flex-shrink-0 sm:h-28 sm:w-28">
+                  @if (profilePhotoUrl()) {
+                    <img [src]="profilePhotoUrl()" [alt]="'Photo de ' + profileName()" class="h-full w-full rounded-2xl object-cover object-[50%_25%]">
+                  } @else {
+                    <span class="flex h-full w-full items-center justify-center rounded-2xl bg-primary text-3xl font-semibold text-white" aria-hidden="true">{{ profileInitials() }}</span>
+                  }
+                  @if (isVerified()) {
+                    <span class="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary" title="Profil vérifié par GoFounders">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </span>
                   }
                 </div>
+                <div class="min-w-0 flex-1">
+                  <h1 class="text-2xl font-bold text-primary sm:text-4xl">{{ profileName() }}</h1>
+                  @if (ownTitle()) {
+                    <p class="mt-1 text-lg text-foreground/85 sm:text-xl">{{ ownTitle() }}</p>
+                  }
+                  @if (currentUser()?.location) {
+                    <p class="mt-2 inline-flex items-center gap-1.5 text-base text-foreground/80">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>{{ currentUser()?.location }}
+                    </p>
+                  }
+                </div>
+                <a routerLink="/profil/modifier" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  Modifier mon profil
+                </a>
               </div>
+            </header>
 
-              <div class="mb-6 rounded-2xl bg-white shadow-lg ring-1 ring-border">
-                <div class="border-b border-border px-2">
-                  <div class="flex flex-wrap gap-1">
-                    @for (tab of tabs; track tab.id) {
-                      <button
-                        type="button"
-                        (click)="activeTab.set(tab.id)"
-                        class="relative px-4 py-3.5 font-semibold transition-all sm:px-6 sm:py-4"
-                        [class.text-accent]="activeTab() === tab.id"
-                        [class.text-muted-foreground]="activeTab() !== tab.id"
-                        [class.hover:text-foreground]="activeTab() !== tab.id"
-                      >
-                        {{ tab.label }}
-                        @if (activeTab() === tab.id) {
-                          <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"></div>
-                        }
-                      </button>
-                    }
-                  </div>
-                </div>
+            <div class="mt-6 grid gap-6" [ngClass]="ownHasAside() ? 'lg:grid-cols-[minmax(0,1fr)_24rem]' : ''">
+              <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="own-about">
+                <h2 id="own-about" class="text-xl font-bold text-primary sm:text-2xl">Présentation</h2>
+                @if (currentUser()?.bio?.trim()) {
+                  <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ currentUser()?.bio }}</p>
+                } @else {
+                  <p class="mt-2 text-muted-foreground">
+                    Pas encore de présentation. <a routerLink="/profil/modifier" class="font-semibold text-accent hover:underline">Ajoutez quelques lignes</a> : c’est ce que les autres membres lisent en premier
+                  </p>
+                }
+              </section>
 
-                <div class="p-5 sm:p-8">
-                  @if (activeTab() === 'presentation') {
-                    <div class="space-y-8">
-                      <div>
-                        <h3 class="mb-4 text-xl font-semibold">À propos</h3>
-                        <p class="leading-relaxed text-foreground/80">{{ presentationText() }}</p>
-                      </div>
-
-                      @if (projectProgress(); as progress) {
-                        <!-- Avancement du projet : étapes franchies d'après le stade déclaré. -->
-                        <section aria-labelledby="progress-title">
-                          <h3 id="progress-title" class="mb-4 text-xl font-semibold">Avancement</h3>
-                          <ol class="flex items-start">
-                            @for (step of progress; track step.label; let last = $last) {
-                              <li class="flex flex-1 items-start" [class.flex-none]="last">
-                                <span class="flex w-20 flex-col items-center text-center sm:w-24">
-                                  <span class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold"
-                                        [class]="step.state === 'done' ? 'bg-accent text-white' : step.state === 'current' ? 'bg-white text-accent ring-2 ring-accent' : 'bg-white text-muted-foreground ring-1 ring-border'">
-                                    {{ step.state === 'done' ? '✓' : '' }}
-                                  </span>
-                                  <span class="mt-2 text-sm" [class]="step.state === 'current' ? 'font-semibold text-accent' : 'text-muted-foreground'">{{ step.label }}<span class="sr-only">{{ step.state === 'done' ? ' : franchie' : step.state === 'current' ? ' : étape actuelle' : ' : à venir' }}</span></span>
-                                </span>
-                                @if (!last) {
-                                  <span class="mt-4 h-0.5 flex-1" [class]="step.state === 'done' ? 'bg-accent' : 'bg-border'" aria-hidden="true"></span>
-                                }
-                              </li>
-                            }
-                          </ol>
-                        </section>
+              @if (ownHasAside()) {
+              <div class="space-y-4">
+                @if (ownProfileTabs().projet) {
+                  <aside class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border" aria-labelledby="own-project">
+                    <h2 id="own-project" class="text-lg font-bold text-primary">Mon projet</h2>
+                    <p class="mt-1 text-foreground/85">{{ ownProject()?.name || 'Pas encore présenté' }}</p>
+                    <a routerLink="/mon-projet" class="mt-3 inline-block text-sm font-semibold text-accent hover:underline">{{ ownProject() ? 'Gérer mon projet' : 'Présenter mon projet' }}</a>
+                  </aside>
+                }
+                @if (socialLinks().length > 0) {
+                  <aside class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border" aria-labelledby="own-links">
+                    <h2 id="own-links" class="text-lg font-bold text-primary">Liens professionnels</h2>
+                    <ul class="mt-3 space-y-2">
+                      @for (link of socialLinks(); track link.label) {
+                        <li>
+                          <a [href]="link.url" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-border px-4 py-2.5 text-sm font-semibold transition-colors hover:border-accent hover:text-accent">
+                            {{ link.label }}
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                          </a>
+                        </li>
                       }
-
-                      <div class="rounded-2xl border border-border bg-secondary/40 p-5">
-                        <div class="mb-3 text-sm font-semibold text-accent">Ce que {{ isOwnProfile() ? 'mon profil' : 'ce profil' }} apporte</div>
-                        <div class="grid gap-3 sm:grid-cols-3">
-                          @for (point of contributionPoints(); track point) {
-                            <div class="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-primary">
-                              {{ point }}
-                            </div>
-                          }
-                        </div>
-                      </div>
-
-                      <div>
-                        <h3 class="mb-4 text-xl font-semibold">Ce que {{ isOwnProfile() ? 'je' : 'ce profil' }} recherche</h3>
-                        <div class="flex flex-wrap gap-3">
-                          @for (item of searchingFor(); track item) {
-                            <span class="rounded-full bg-accent/10 px-3 py-1 text-sm font-semibold text-accent">{{ item }}</span>
-                          } @empty {
-                            <p class="text-sm text-muted-foreground">
-                              @if (isOwnProfile()) {
-                                Pas encore précisé. <a routerLink="/profil/modifier" class="font-semibold text-accent hover:underline">Indiquez ce que vous recherchez</a> pour être mieux mis en relation.
-                              } @else {
-                                Pas encore précisé
-                              }
-                            </p>
-                          }
-                        </div>
-                      </div>
-
-                      <div>
-                        <h3 class="mb-4 text-xl font-semibold">Compétences</h3>
-                        <div class="flex flex-wrap gap-2">
-                          @for (skill of skills(); track skill) {
-                            <span class="cursor-default rounded-lg bg-secondary px-4 py-2 font-medium text-foreground transition-colors hover:bg-accent/10 hover:text-accent">{{ skill }}</span>
-                          } @empty {
-                            <p class="text-sm text-muted-foreground">
-                              @if (isOwnProfile()) {
-                                Aucune compétence renseignée. <a routerLink="/profil/modifier" class="font-semibold text-accent hover:underline">Ajoutez-les</a> pour améliorer vos scores de compatibilité.
-                              } @else {
-                                Aucune compétence renseignée pour le moment
-                              }
-                            </p>
-                          }
-                        </div>
-                      </div>
-
-                      <div>
-                        <h3 class="mb-4 text-xl font-semibold">Disponibilité</h3>
-                        <div class="inline-flex items-center gap-2 rounded-lg bg-green-100 px-4 py-2 font-semibold text-green-700">
-                          <div class="h-2 w-2 rounded-full bg-green-500"></div>
-                          {{ availabilityText() }}
-                        </div>
-                      </div>
-                    </div>
-                  }
-
-                  @if (activeTab() === 'projet') {
-                    <div class="space-y-6">
-                      <div>
-                        <h3 class="mb-4 text-xl font-semibold">Projet</h3>
-                        <p class="leading-relaxed text-foreground/80">{{ projectText() }}</p>
-                      </div>
-                      <div class="grid gap-4 sm:grid-cols-2">
-                        @for (info of quickInfo(); track info.label) {
-                          <div class="rounded-xl border border-border bg-secondary/50 p-4">
-                            <div class="mb-1 text-sm font-semibold text-muted-foreground">{{ info.label }}</div>
-                            <div class="font-semibold text-foreground">{{ info.value }}</div>
-                          </div>
-                        }
-                      </div>
-                    </div>
-                  }
-
-                  @if (activeTab() === 'experience') {
-                    <div class="space-y-6">
-                      <div>
-                        <h3 class="mb-4 text-xl font-semibold">Expérience</h3>
-                        <p class="leading-relaxed text-foreground/80">{{ experienceText() }}</p>
-                      </div>
-                      <div class="rounded-2xl border border-border bg-secondary/60 p-5">
-                        <h4 class="mb-2 font-semibold text-primary">Points forts</h4>
-                        <ul class="space-y-2 text-sm text-foreground/80">
-                          @for (item of strengths(); track item) {
-                            <li class="flex items-start gap-2">
-                              <span class="mt-1 h-2 w-2 rounded-full bg-primary"></span>
-                              <span>{{ item }}</span>
-                            </li>
-                          }
-                        </ul>
-                      </div>
-                    </div>
-                  }
-
-                </div>
+                    </ul>
+                  </aside>
+                }
               </div>
-            </div>
-
-            <div class="space-y-6 2xl:col-span-4">
-              <div class="rounded-2xl bg-white shadow-lg ring-1 ring-border p-6">
-                <h3 class="mb-4 text-lg font-semibold">Informations clés</h3>
-                <div class="space-y-4">
-                  @for (info of quickInfo(); track info.label) {
-                    <div class="border-b border-border pb-4 last:border-0 last:pb-0">
-                      <div class="mb-1 text-sm font-semibold text-muted-foreground">{{ info.label }}</div>
-                      <div class="font-semibold text-foreground">{{ info.value }}</div>
-                    </div>
-                  }
-                </div>
-              </div>
-
-              @if (socialLinks().length > 0) {
-                <div class="rounded-2xl bg-white shadow-lg ring-1 ring-border p-6">
-                  <h3 class="mb-4 text-lg font-semibold">Liens professionnels</h3>
-                  <div class="space-y-3">
-                    @for (link of socialLinks(); track link.label) {
-                      <a
-                        [href]="link.url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="flex items-center justify-between rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm font-semibold transition-colors hover:border-accent hover:text-accent"
-                      >
-                        <span>{{ link.label }}</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M7 17 17 7"/>
-                          <path d="M7 7h10v10"/>
-                        </svg>
-                      </a>
-                    }
-                  </div>
-                </div>
               }
-
             </div>
-          </div>
           }
         </div>
       </div>
@@ -873,7 +681,6 @@ export class ProfilComponent implements OnInit {
   readonly isRequestingAccess = signal(false);
   readonly accessMessage = signal('');
 
-  readonly activeTab = signal('presentation');
   readonly loadedPublicProfile = signal<MarketplaceProfile | undefined>(undefined);
   // Profil absent ou masqué par Supabase (rôle non complémentaire, voir 2026-10-12-profils-par-role.sql).
   readonly isUnavailable = signal(false);
@@ -911,22 +718,6 @@ export class ProfilComponent implements OnInit {
   readonly profilePhotoUrl = computed(() =>
     this.isOwnProfile() ? (this.currentUser()?.photoURL ?? '') : (this.publicProfile()?.photoURL ?? '')
   );
-  readonly profileLocation = computed(() =>
-    this.isOwnProfile() ? (this.currentUser()?.location ?? 'Paris, France') : (this.publicProfile()?.location ?? 'France')
-  );
-  readonly profileRole = computed(() => {
-    if (this.isOwnProfile()) {
-      const profileTitle = this.currentUser()?.profileTitle?.trim();
-
-      if (profileTitle) {
-        return profileTitle;
-      }
-
-      return usageSummary(this.currentUser());
-    }
-
-    return this.publicProfile()?.title ?? 'Profil public';
-  });
   // Score calculé par core/matching/compatibility.ts ; absent entre deux profils non complémentaires.
   readonly compatibilityScore = computed(() => {
     const profile = this.publicProfile();
@@ -937,36 +728,6 @@ export class ProfilComponent implements OnInit {
     const reasons = this.publicProfile()?.matchReasons ?? [];
     return reasons.length > 0 ? reasons.join(' · ') : 'Peu de critères en commun pour le moment';
   });
-  readonly presentationText = computed(() =>
-    this.isOwnProfile()
-      ? (this.currentUser()?.bio || 'Vous n’avez pas encore de bio. Ajoutez quelques lignes depuis « Modifier mon profil » : c’est ce que les autres membres lisent en premier.')
-      : (this.publicProfile()?.about ?? "Ce profil n'est pas encore détaillé.")
-  );
-  readonly projectText = computed(() =>
-    this.isOwnProfile()
-      ? (this.ownProject()?.description || "Ajoutez une présentation à votre annonce depuis la modification du profil.")
-      : (this.publicProfile()?.projectSummary ?? 'Aucun détail de projet disponible pour le moment.')
-  );
-  readonly experienceText = computed(() =>
-    this.isOwnProfile()
-      ? "Votre expérience, vos réalisations et les éléments qui renforcent votre crédibilité apparaîtront ici."
-      : (this.publicProfile()?.experienceSummary ?? 'Aucune expérience détaillée pour le moment.')
-  );
-  readonly availabilityText = computed(() =>
-    this.isOwnProfile() ? (this.currentUser()?.availabilityLabel ?? 'Disponible pour échanger rapidement') : (this.publicProfile()?.availabilityLabel ?? 'Disponibilité à confirmer')
-  );
-  readonly searchingFor = computed(() =>
-    this.isOwnProfile()
-      ? (this.ownProject()?.lookingFor?.length
-          ? this.ownProject()?.lookingFor ?? []
-          : (this.currentUser()?.lookingFor ?? []))
-      : (this.publicProfile()?.lookingFor ?? [])
-  );
-  readonly skills = computed(() =>
-    this.isOwnProfile()
-      ? (this.currentUser()?.skills ?? [])
-      : (this.publicProfile()?.skills ?? [])
-  );
   // Seulement pour un porteur dont le projet a une partie confidentielle : sinon il n'y a rien à ouvrir.
   readonly canInvite = computed(() =>
     !this.isOwnProfile()
@@ -1020,11 +781,65 @@ export class ProfilComponent implements OnInit {
     }));
   });
   // Fiche d'un associé vue par un autre membre : une seule page (présentation, compétences, recherche, disponibilité).
-  readonly isAssociateProfile = computed(() => !this.isOwnProfile() && this.publicProfile()?.profileType === 'talent');
-  private readonly associateDetailsOf = computed(() => this.isAssociateProfile() ? this.publicProfile()?.associateDetails ?? null : null);
+  // Mon profil : aperçu de ma fiche d'associé quand j'en ai une (onglet « Profil d'associé »), sinon page générale.
+  readonly ownProfileTabs = computed(() => profileTabsFor(this.currentUser(), this.ownProject() !== null));
+  private readonly ownPreview = computed<MarketplaceProfile | null>(() => {
+    const user = this.currentUser();
+    if (!this.isOwnProfile() || !user || !this.ownProfileTabs().associe) {
+      return null;
+    }
+    return {
+      id: user.uid,
+      profileType: 'talent',
+      displayName: user.displayName?.trim() || 'Mon profil',
+      title: user.profileTitle?.trim() ?? '',
+      location: user.location ?? '',
+      stage: '',
+      sector: '',
+      bio: user.bio ?? '',
+      skills: user.skills ?? [],
+      match: 0,
+      initials: this.auth.initials(),
+      photoURL: user.photoURL,
+      availableNow: (user.availabilityLabel ?? '').toLowerCase().includes('disponible'),
+      availabilityLabel: user.availabilityLabel ?? '',
+      lookingFor: user.lookingFor ?? [],
+      about: user.bio ?? '',
+      projectSummary: '',
+      experienceSummary: '',
+      quickInfo: [],
+      verified: Boolean(user.profileVerifiedAt),
+      investmentReadiness: user.investmentReadiness ?? undefined,
+      associateDetails: user.associateDetails,
+    };
+  });
+  // Fiche d'associé : celle d'un autre membre, ou l'aperçu de la mienne.
+  readonly associateView = computed<MarketplaceProfile | null>(() => {
+    if (this.isOwnProfile()) {
+      return this.ownPreview();
+    }
+    const profile = this.publicProfile();
+    return profile?.profileType === 'talent' ? profile : null;
+  });
+  // Apparaître dans la recherche : profil proposé, compétences et photo (2026-12-10-photo-associes.sql).
+  readonly ownInSearch = computed(() => offersAssociateProfile(this.currentUser()) && !!this.currentUser()?.photoURL);
+  readonly ownHiddenReason = computed(() => {
+    const user = this.currentUser();
+    if (!user?.associateOfferedAt) {
+      return 'Votre profil n’apparaît pas dans la recherche : cochez « Proposer mon profil aux porteurs de projet »';
+    }
+    if ((user.skills?.length ?? 0) === 0) {
+      return 'Votre profil n’apparaît pas dans la recherche : ajoutez au moins une compétence';
+    }
+    return 'Votre profil n’apparaît pas dans la recherche : ajoutez une photo';
+  });
+  readonly ownHasAside = computed(() => this.ownProfileTabs().projet || this.socialLinks().length > 0);
+  readonly ownTitle = computed(() => this.currentUser()?.profileTitle?.trim() ?? '');
+  readonly isAssociateProfile = computed(() => this.associateView() !== null);
+  private readonly associateDetailsOf = computed(() => this.associateView()?.associateDetails ?? null);
   // Intitulé, suivi du rôle souhaité quand il apporte une information.
   readonly associateSubtitle = computed(() => {
-    const title = this.publicProfile()?.title ?? '';
+    const title = this.associateView()?.title ?? '';
     const role = associateRoleLabel(this.associateDetailsOf()?.role);
     return role && !title.toLowerCase().includes(role.toLowerCase()) ? `${title} · ${role}` : title;
   });
@@ -1036,7 +851,7 @@ export class ProfilComponent implements OnInit {
     const details = this.associateDetailsOf();
     const sectors = associateSectorLabels(details?.sectors);
     const role = associateRoleLabel(details?.role);
-    const lookingFor = this.isAssociateProfile() ? this.publicProfile()?.lookingFor ?? [] : [];
+    const lookingFor = this.associateView()?.lookingFor ?? [];
     return [
       ...(sectors.length > 0 ? [{ icon: 'sectors', label: 'Secteurs recherchés', value: sectors.join(' · ') }] : []),
       ...(role ? [{ icon: 'role', label: 'Rôle souhaité', value: role }] : []),
@@ -1044,7 +859,7 @@ export class ProfilComponent implements OnInit {
     ];
   });
   readonly practicalRows = computed(() => {
-    const profile = this.isAssociateProfile() ? this.publicProfile() : null;
+    const profile = this.associateView();
     if (!profile) {
       return [];
     }
@@ -1093,66 +908,13 @@ export class ProfilComponent implements OnInit {
   }));
   readonly ndaOptions = computed(() => this.publicProfile()?.ndaOptions ?? DEFAULT_NDA_OPTIONS);
   readonly ndaText = computed(() => ndaArticles(this.ndaParties(), this.ndaOptions()));
-  readonly openToEquity = computed(() => !this.isOwnProfile() && this.publicProfile()?.openToEquity === true);
-  readonly quickInfo = computed(() =>
-    this.isOwnProfile()
-      ? [
-          { label: 'Usages', value: usageSummary(this.currentUser()) },
-          { label: 'Plan', value: this.currentUser()?.plan ?? 'FREE' },
-          { label: 'Complétion', value: `${this.currentUser()?.profileComplete ?? 0}%` },
-          { label: 'Localisation', value: this.currentUser()?.location ?? 'France' },
-        ]
-      : (this.publicProfile()?.quickInfo ?? []).filter(info => !(this.isAssociateProfile() && info.label === 'Type de profil'))
-  );
-  readonly strengths = computed(() =>
-    this.isOwnProfile()
-      ? [
-          'Profil connecté à votre session actuelle',
-          'Accès direct à la modification de votre profil',
-          'Base prête pour brancher vos vraies données',
-        ]
-      : [
-          `${this.publicProfile()?.sector ?? 'Secteur non renseigné'} comme secteur principal`,
-          `${this.publicProfile()?.stage ?? 'Stade à préciser'} comme niveau de maturité`,
-          `${this.publicProfile()?.skills.slice(0, 2).join(' et ') || 'Compétences à préciser'} comme premiers points forts`,
-        ]
-  );
   // Badge réel : profil vérifié par un admin (pour un projet, celui de son porteur).
   readonly isVerified = computed(() =>
     this.isOwnProfile() ? Boolean(this.currentUser()?.profileVerifiedAt) : this.publicProfile()?.verified === true
   );
-  readonly trustSignals = computed(() => {
-    const verified = this.isVerified() ? ['Profil vérifié'] : [];
-
-    return this.isOwnProfile()
-      ? [...verified, 'Profil connecté', `Plan ${this.currentUser()?.plan ?? 'FREE'}`]
-      : [...verified, ...(this.investmentLabel() ? [this.investmentLabel()!] : [])];
-  });
-  // Associé : prêt à entrer au capital avec un apport (sans montant ; membres connectés uniquement).
-  readonly investmentLabel = computed(() =>
-    this.publicProfile()?.profileType === 'talent' ? investmentBadge(this.publicProfile()?.investmentReadiness) : null);
   // Raisons réelles du score (calcul par règles), réservées à l'offre PRO ; rien d'inventé sinon.
   readonly matchReasons = computed(() =>
     this.canSeeReasons() ? (this.publicProfile()?.matchReasons ?? []).slice(0, 4) : []);
-  readonly contributionPoints = computed(() => {
-    if (this.isOwnProfile()) {
-      const user = this.currentUser();
-      return [
-        usageSummary(user),
-        user?.skills?.[0] ? `Expertise ${user.skills[0]}` : 'Compétences à renseigner',
-        user?.availabilityLabel || user?.location || 'Disponibilité à préciser',
-      ];
-    }
-
-    const profile = this.publicProfile();
-    const firstSkill = profile?.skills?.[0];
-
-    return [
-      profile?.sector ? `${profile.sector} cadré` : 'Contexte cadré',
-      firstSkill ? `Expertise ${firstSkill}` : 'Expertise identifiable',
-      profile?.stage ? `Stade ${profile.stage}` : 'Objectif lisible',
-    ];
-  });
   readonly socialLinks = computed(() => {
     if (!this.isOwnProfile()) {
       return [];
@@ -1167,11 +929,6 @@ export class ProfilComponent implements OnInit {
     ].filter((link): link is { label: string; url: string } => Boolean(link.url));
   });
 
-  readonly tabs = [
-    { id: 'presentation', label: 'Présentation' },
-    { id: 'projet', label: 'Projet' },
-    { id: 'experience', label: 'Expérience' },
-  ];
 
   ngOnInit(): void {
     // Rechargé à chaque changement d'id : le composant est réutilisé d'un profil à l'autre.
