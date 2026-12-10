@@ -156,9 +156,10 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   Cession : un brouillon d'annonce est créé. Reprise + cession : deux blocs, la société à céder (facultative) part
   dans les métadonnées `cession_sector / cession_budget / cession_region` et ouvre un brouillon
   (`2026-12-06-inscription-reprise-et-cession.sql`)
-- Choix rapides facultatifs (listes fermées, `2026-12-10d-inscription-fiches.sql`) : associé → rôle souhaité et mobilité ;
-  pro → domaines d'intervention et « à distance et sur place ». Le reste de la fiche se complète ensuite, guidé par la
-  carte « Complétez votre fiche » du tableau de bord
+- Choix rapides obligatoires (listes fermées, `2026-12-10d-inscription-fiches.sql`) : associé → rôle souhaité et mobilité ;
+  pro → au moins un domaine d'intervention et « sur place » ou « à distance et sur place ». Ils restent obligatoires dans
+  Mon profil d'associé / Mon profil (pro). Le reste de la fiche se complète ensuite, guidé par la carte « Complétez votre
+  fiche » du tableau de bord
 - Barre de progression en haut ; pas de `<form>` natif
 
 ### `/dashboard` — Tableau de bord

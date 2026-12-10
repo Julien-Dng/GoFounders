@@ -290,7 +290,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 <!-- Projet souhaité : affiché sur la fiche d'associé, jamais sur la vitrine (2026-12-10c-fiche-associe.sql). -->
                 <fieldset class="rounded-2xl border border-border p-5 sm:p-6">
                   <legend class="px-1 font-semibold text-primary">Le projet que vous souhaitez rejoindre</legend>
-                  <p class="text-sm text-muted-foreground">Facultatif : chaque information renseignée apparaît sur votre fiche</p>
+                  <p class="text-sm text-muted-foreground">Le rôle souhaité et la mobilité sont obligatoires ; le reste apparaît sur votre fiche dès qu'il est renseigné</p>
 
                   <label for="associate-wanted" class="mb-2 mt-4 block text-sm font-semibold">En quelques mots</label>
                   <textarea id="associate-wanted" rows="3" [maxLength]="associateWantedMax" [value]="associateDetails().wantedProject" (input)="setAssociateWanted($any($event.target).value)"
@@ -302,7 +302,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                     <div>
                       <label for="associate-role" class="mb-2 block text-sm font-semibold">Rôle souhaité</label>
                       <select id="associate-role" [value]="associateDetails().role ?? ''" (change)="setAssociateRole($any($event.target).value)" class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent">
-                        <option value="">Non précisé</option>
+                        <option value="">Choisir…</option>
                         @for (role of associateRoles; track role.value) {
                           <option [value]="role.value">{{ role.label }}</option>
                         }
@@ -311,7 +311,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                     <div>
                       <label for="associate-mobility" class="mb-2 block text-sm font-semibold">Mobilité</label>
                       <select id="associate-mobility" [value]="associateDetails().mobility ?? ''" (change)="setAssociateMobility($any($event.target).value)" class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent">
-                        <option value="">Non précisée</option>
+                        <option value="">Choisir…</option>
                         @for (mobility of associateMobilities; track mobility.value) {
                           <option [value]="mobility.value">{{ mobility.label }}</option>
                         }
@@ -434,7 +434,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   <p class="mt-1 text-xs text-muted-foreground">{{ proDetails().tagline.length }} / {{ proTaglineMax }} caractères</p>
 
                   <fieldset class="mt-5">
-                    <legend class="mb-2 text-sm font-semibold">Domaines d'intervention</legend>
+                    <legend class="mb-2 text-sm font-semibold">Domaines d'intervention <span class="font-normal text-muted-foreground">(au moins un)</span></legend>
                     <div class="grid gap-2 sm:grid-cols-2">
                       @for (service of proServices; track service.value) {
                         <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-sm" [class.border-accent]="proDetails().services.includes(service.value)">
@@ -1303,6 +1303,16 @@ export class ModifierComponent implements OnInit {
 
     if (this.profileForm.invalid || (checkMa && this.maForm.invalid)) {
       this.errorMessage.set(`À compléter ou raccourcir : ${this.invalidFieldLabels().join(', ')}.`);
+      return;
+    }
+
+    // Fiches : informations demandées dès l'inscription, qui restent obligatoires.
+    if (this.mode === 'associe' && (!this.associateDetails().role || !this.associateDetails().mobility)) {
+      this.errorMessage.set('Indiquez le rôle souhaité et votre mobilité, dans « Le projet que vous souhaitez rejoindre ».');
+      return;
+    }
+    if (this.mode === 'profil' && this.isPro() && this.proDetails().services.length === 0) {
+      this.errorMessage.set('Choisissez au moins un domaine d’intervention pour votre fiche professionnelle.');
       return;
     }
 

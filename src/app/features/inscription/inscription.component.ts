@@ -334,9 +334,9 @@ interface ProfileOption {
                     <input type="checkbox" formControlName="talentAvailability" class="h-5 w-5 accent-accent">
                   </label>
 
-                  <!-- Choix rapides, facultatifs : ils remplissent la fiche d'associé (2026-12-10d-inscription-fiches.sql). -->
+                  <!-- Choix rapides obligatoires : ils remplissent la fiche d'associé (2026-12-10d-inscription-fiches.sql). -->
                   <div>
-                    <label class="mb-2 block text-sm font-semibold" for="talent-role">Rôle souhaité dans un projet <span class="font-normal text-muted-foreground">(facultatif)</span></label>
+                    <label class="mb-2 block text-sm font-semibold" for="talent-role">Rôle souhaité dans un projet</label>
                     <select id="talent-role" formControlName="talentRole" class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent">
                       <option value="">Choisir…</option>
                       @for (role of associateRoles; track role.value) {
@@ -346,7 +346,7 @@ interface ProfileOption {
                   </div>
 
                   <div>
-                    <label class="mb-2 block text-sm font-semibold" for="talent-mobility">Mobilité <span class="font-normal text-muted-foreground">(facultatif)</span></label>
+                    <label class="mb-2 block text-sm font-semibold" for="talent-mobility">Mobilité</label>
                     <select id="talent-mobility" formControlName="talentMobility" class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent">
                       <option value="">Choisir…</option>
                       @for (mobility of associateMobilities; track mobility.value) {
@@ -444,9 +444,9 @@ interface ProfileOption {
                     >
                   </div>
 
-                  <!-- Choix rapides, facultatifs : ils remplissent la fiche de l'annuaire (2026-12-10d-inscription-fiches.sql). -->
+                  <!-- Choix rapides obligatoires : ils remplissent la fiche de l'annuaire (2026-12-10d-inscription-fiches.sql). -->
                   <fieldset class="md:col-span-2">
-                    <legend class="mb-2 text-sm font-semibold">Vos domaines d'intervention <span class="font-normal text-muted-foreground">(facultatif)</span></legend>
+                    <legend class="mb-2 text-sm font-semibold">Vos domaines d'intervention <span class="font-normal text-muted-foreground">(au moins un)</span></legend>
                     <div class="grid gap-2 sm:grid-cols-2">
                       @for (service of proServiceOptions; track service.value) {
                         <label class="flex cursor-pointer items-center gap-3 rounded-lg border bg-secondary px-4 py-3 text-sm"
@@ -456,15 +456,23 @@ interface ProfileOption {
                         </label>
                       }
                     </div>
+                    @if (proServicesMissing()) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Choisissez au moins un domaine d'intervention</p>
+                    }
                   </fieldset>
 
-                  <label class="flex items-center justify-between gap-4 rounded-xl border border-border bg-secondary px-4 py-4 md:col-span-2">
-                    <span>
-                      <span class="block font-semibold text-primary">J'interviens à distance et sur place</span>
-                      <span class="text-sm text-muted-foreground">Affiché sur votre fiche, à côté de votre ville</span>
-                    </span>
-                    <input type="checkbox" formControlName="proRemote" class="h-5 w-5 accent-accent">
-                  </label>
+                  <fieldset class="md:col-span-2">
+                    <legend class="mb-2 text-sm font-semibold">Comment intervenez-vous ?</legend>
+                    <div class="grid gap-2 sm:grid-cols-2">
+                      @for (option of proWhereOptions; track option.value) {
+                        <label class="flex cursor-pointer items-center gap-3 rounded-lg border bg-secondary px-4 py-3 text-sm"
+                               [class]="detailsForm.controls.proWhere.value === option.value ? 'border-accent text-primary' : 'border-border'">
+                          <input type="radio" formControlName="proWhere" [value]="option.value" class="h-4 w-4 accent-accent">
+                          {{ option.label }}
+                        </label>
+                      }
+                    </div>
+                  </fieldset>
 
                   <p class="text-sm text-muted-foreground md:col-span-2">
                     Après l'inscription, activez votre fiche dans l'annuaire des professionnels depuis la page Tarifs : le premier mois est offert
@@ -510,7 +518,8 @@ interface ProfileOption {
               }
 
 
-              @if (detailsForm.invalid && detailsForm.touched) {
+              <!-- Affiché après un essai d'envoi seulement : apparu au départ d'un champ, il décalait le bouton sous le clic. -->
+              @if ((detailsForm.invalid && detailsSubmitted()) || proServicesMissing()) {
                 <p class="mt-5 text-sm text-destructive">
                   Complétez les informations demandées pour terminer l'inscription
                 </p>
@@ -630,13 +639,20 @@ export class InscriptionComponent {
     proCompany: [''],
     talentRole: [''],
     talentMobility: [''],
-    proRemote: [false],
+    proWhere: [''],
   });
 
   readonly associateRoles = ASSOCIATE_ROLES;
   readonly associateMobilities = ASSOCIATE_MOBILITIES;
   readonly proServiceOptions = PRO_SERVICES;
   readonly proServices = signal<ProService[]>([]);
+  readonly proServicesTouched = signal(false);
+  readonly detailsSubmitted = signal(false);
+  readonly proServicesMissing = computed(() => this.proServicesTouched() && this.isSelected('pro') && this.proServices().length === 0);
+  readonly proWhereOptions = [
+    { value: 'sur_place', label: 'Sur place' },
+    { value: 'mixte', label: 'À distance et sur place' },
+  ];
 
   toggleProService(value: ProService): void {
     this.proServices.update(list => list.includes(value) ? list.filter(item => item !== value) : [...list, value]);
@@ -650,8 +666,8 @@ export class InscriptionComponent {
   }
 
   private signupProDetails(): ProDetails | undefined {
-    const remote = this.detailsForm.controls.proRemote.getRawValue() === true;
-    return this.proServices().length > 0 || remote ? { ...EMPTY_PRO_DETAILS, services: this.proServices(), remote } : undefined;
+    const remote = this.detailsForm.controls.proWhere.getRawValue() === 'mixte';
+    return { ...EMPTY_PRO_DETAILS, services: this.proServices(), remote };
   }
 
   readonly proCategories = (Object.keys(PRO_CATEGORY_LABELS) as ProCategory[]).map(value => ({ value, label: PRO_CATEGORY_LABELS[value] }));
@@ -826,8 +842,10 @@ export class InscriptionComponent {
 
     this.errorMessage.set('');
     this.detailsForm.markAllAsTouched();
+    this.proServicesTouched.set(true);
+    this.detailsSubmitted.set(true);
 
-    if (this.detailsForm.invalid) {
+    if (this.detailsForm.invalid || (types.includes('pro') && this.proServices().length === 0)) {
       return;
     }
 
@@ -898,6 +916,9 @@ export class InscriptionComponent {
       maBudget,
       proCategory,
       proCompany,
+      talentRole,
+      talentMobility,
+      proWhere,
     } = this.detailsForm.controls;
 
     projectName.clearValidators();
@@ -908,6 +929,9 @@ export class InscriptionComponent {
     maBudget.clearValidators();
     proCategory.clearValidators();
     proCompany.clearValidators();
+    talentRole.clearValidators();
+    talentMobility.clearValidators();
+    proWhere.clearValidators();
 
     // Projet et compétences : nécessaires pour publier le projet et compléter le profil d'associé.
     // Reprise et cession : secteur et budget demandés seulement si c'est l'unique choix (personnalisation).
@@ -919,11 +943,16 @@ export class InscriptionComponent {
     if (types.includes('talent')) {
       talentHeadline.setValidators([Validators.required]);
       talentSkill.setValidators([Validators.required]);
+      // Fiche d'associé : rôle souhaité et mobilité demandés dès l'inscription.
+      talentRole.setValidators([Validators.required]);
+      talentMobility.setValidators([Validators.required]);
     }
 
     if (types.includes('pro')) {
       proCategory.setValidators([Validators.required]);
       proCompany.setValidators([Validators.required]);
+      // Fiche de l'annuaire : mode d'intervention demandé dès l'inscription (domaines vérifiés à l'envoi).
+      proWhere.setValidators([Validators.required]);
     }
 
     if (types.length === 1 && (types[0] === 'buyer' || types[0] === 'seller')) {
@@ -939,5 +968,8 @@ export class InscriptionComponent {
     maBudget.updateValueAndValidity({ emitEvent: false });
     proCategory.updateValueAndValidity({ emitEvent: false });
     proCompany.updateValueAndValidity({ emitEvent: false });
+    talentRole.updateValueAndValidity({ emitEvent: false });
+    talentMobility.updateValueAndValidity({ emitEvent: false });
+    proWhere.updateValueAndValidity({ emitEvent: false });
   }
 }
