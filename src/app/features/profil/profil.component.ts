@@ -5,7 +5,8 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { MarketplaceProfile } from '../../core/data/mock-platform.data';
-import { canSeeMatchReasons, hasUsage, investmentBadge, isAssociateProfileComplete, isProjectPresented, usageSummary } from '../../core/models/user.model';
+import { associateMobilityLabel, associateRoleLabel, associateSectorLabels } from '../../core/config/associate-details';
+import { INVESTMENT_OPTIONS, canSeeMatchReasons, hasUsage, investmentBadge, isAssociateProfileComplete, isProjectPresented, usageSummary } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MatchingService } from '../../core/services/matching.service';
 import { StatsService } from '../../core/services/stats.service';
@@ -42,6 +43,172 @@ import { MessagingService } from '../../core/services/messaging.service';
               <span aria-hidden="true">←</span> Retour aux résultats
             </a>
           }
+          @if (isAssociateProfile() && publicProfile(); as associate) {
+            <!-- Fiche d'un associé : en-tête, ce qu'il apporte, le projet qu'il souhaite rejoindre, contact et repères pratiques. -->
+            <header class="relative rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:p-7">
+              <div class="flex flex-col gap-5 pr-12 sm:flex-row sm:items-center sm:gap-7">
+                <div class="relative h-28 w-28 flex-shrink-0 sm:h-36 sm:w-36">
+                  @if (associate.photoURL) {
+                    <img [src]="associate.photoURL" [alt]="'Photo de ' + associate.displayName" class="h-full w-full rounded-2xl object-cover object-[50%_25%]">
+                  } @else {
+                    <span class="flex h-full w-full items-center justify-center rounded-2xl bg-primary text-4xl font-semibold text-white" aria-hidden="true">{{ associate.initials }}</span>
+                  }
+                  @if (isVerified()) {
+                    <span class="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary" title="Profil vérifié par GoFounders">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </span>
+                  }
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h1 class="text-2xl font-bold text-primary sm:text-4xl">{{ associate.displayName }}</h1>
+                  <p class="mt-1 text-lg text-foreground/85 sm:text-xl">{{ associateSubtitle() }}</p>
+                  <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-foreground/80">
+                    <span class="inline-flex items-center gap-1.5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>{{ associate.location }}</span>
+                    @if (remoteLabel()) {
+                      <span aria-hidden="true">·</span><span>{{ remoteLabel() }}</span>
+                    }
+                  </p>
+                  @if (associate.availabilityLabel) {
+                    <p class="mt-2 inline-flex items-center gap-2 font-semibold" [class]="associate.availableNow ? 'text-emerald-700' : 'text-amber-700'">
+                      <span class="h-2.5 w-2.5 rounded-full" [class]="associate.availableNow ? 'bg-emerald-500' : 'bg-amber-500'" aria-hidden="true"></span>
+                      {{ associate.availabilityLabel }}
+                    </p>
+                  }
+                  @if (compatibilityScore() !== null) {
+                    <p class="mt-2 text-sm font-semibold text-accent">
+                      <span class="compatibility-score-shine">{{ compatibilityScore() }}% compatible</span>
+                      @if (canSeeReasons()) {
+                        <span class="font-medium text-muted-foreground"> · {{ compatibilityReasons() }}</span>
+                      }
+                    </p>
+                  }
+                </div>
+              </div>
+              @if (favoriteTarget(); as target) {
+                <app-favorite-button class="absolute right-4 top-4 sm:right-6 sm:top-6" [listingId]="target.id" [kind]="target.kind" [label]="associate.displayName" />
+              }
+            </header>
+
+            <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+              <div class="space-y-6">
+                <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="associate-brings">
+                  <h2 id="associate-brings" class="text-xl font-bold text-primary sm:text-2xl">Ce que je peux apporter</h2>
+                  <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ associate.about || associate.bio || 'Cet associé n’a pas encore rédigé sa présentation' }}</p>
+                  @if (associate.skills.length > 0) {
+                    <div class="mt-6 border-t border-border pt-6">
+                      <h3 class="text-lg font-bold text-primary">Compétences</h3>
+                      <ul class="mt-3 flex flex-wrap gap-2">
+                        @for (skill of associate.skills; track skill) {
+                          <li class="rounded-lg bg-secondary px-4 py-2 font-medium text-foreground">{{ skill }}</li>
+                        }
+                      </ul>
+                    </div>
+                  }
+                </section>
+
+                @if (wantedRows().length > 0 || associate.associateDetails?.wantedProject) {
+                  <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="associate-wanted">
+                    <h2 id="associate-wanted" class="text-xl font-bold text-primary sm:text-2xl">Le projet que je souhaite rejoindre</h2>
+                    @if (associate.associateDetails?.wantedProject) {
+                      <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ associate.associateDetails?.wantedProject }}</p>
+                    }
+                    @if (wantedRows().length > 0) {
+                      <dl class="mt-5 divide-y divide-border border-t border-border">
+                        @for (row of wantedRows(); track row.label) {
+                          <div class="grid grid-cols-[1.75rem_1fr] items-start gap-x-3 gap-y-1 py-4 sm:grid-cols-[1.75rem_11rem_1fr]">
+                            <span class="mt-0.5 text-foreground/70" aria-hidden="true">
+                              @switch (row.icon) {
+                                @case ('sectors') { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg> }
+                                @case ('role') { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg> }
+                                @default { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> }
+                              }
+                            </span>
+                            <dt class="font-semibold text-foreground">{{ row.label }}</dt>
+                            <dd class="col-start-2 text-foreground/80 sm:col-start-3">{{ row.value }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    }
+                  </section>
+                }
+              </div>
+
+              <div class="space-y-4">
+                <aside class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="associate-contact">
+                  <h2 id="associate-contact" class="text-xl font-bold text-primary sm:text-2xl">Construisons la suite ensemble</h2>
+                  <p class="mt-2 text-muted-foreground">Votre projet correspond à son profil ? Présentez-lui votre idée</p>
+                  <button type="button" (click)="openConversation()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Envoyer un message
+                  </button>
+
+                  @if (practicalRows().length > 0) {
+                    <div class="mt-6 border-t border-border pt-5">
+                      <h3 class="text-lg font-bold text-primary">En pratique</h3>
+                      <dl class="mt-2 divide-y divide-border">
+                        @for (row of practicalRows(); track row.label) {
+                          <div class="grid grid-cols-[1.75rem_1fr] items-start gap-x-3 py-3.5 sm:grid-cols-[1.75rem_8.75rem_1fr]">
+                            <span class="mt-0.5 text-foreground/70" aria-hidden="true">
+                              @switch (row.icon) {
+                                @case ('calendar') { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> }
+                                @case ('pin') { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> }
+                                @case ('laptop') { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg> }
+                                @default { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></svg> }
+                              }
+                            </span>
+                            <dt class="font-semibold text-foreground">{{ row.label }}</dt>
+                            <dd class="col-start-2 text-foreground/80 sm:col-start-3">{{ row.value }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    </div>
+                  }
+                </aside>
+
+                @if (matchReasons().length > 0) {
+                  <div class="rounded-2xl border border-accent/15 bg-accent/5 p-5">
+                    <div class="mb-3 text-sm font-semibold text-accent">Pourquoi ça matche</div>
+                    <ul class="space-y-2">
+                      @for (reason of matchReasons(); track reason) {
+                        <li class="flex items-start gap-2 text-sm font-semibold text-primary">
+                          <span class="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary" aria-hidden="true"></span>{{ reason }}
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
+
+                @if (canInvite()) {
+                  <div class="rounded-2xl border border-primary/15 bg-white p-6" aria-live="polite">
+                    <h3 class="mb-3 text-lg font-semibold">Votre projet</h3>
+                    @if (invited()) {
+                      <p class="text-sm leading-relaxed text-emerald-800">
+                        La partie confidentielle de votre projet est ouverte à cet associé{{ myProjectNda() ? ', après acceptation de l’engagement de confidentialité' : '' }}
+                      </p>
+                      <a routerLink="/mon-projet" class="mt-3 inline-block text-sm font-semibold text-accent hover:underline">Gérer les accès à mon projet</a>
+                    } @else {
+                      <p class="mb-4 text-sm leading-relaxed text-foreground/80">
+                        Ce profil vous intéresse ? Ouvrez-lui la partie confidentielle de votre projet{{ myProjectNda() ? ' : il devra d’abord accepter votre engagement de confidentialité' : '' }}. Il en est prévenu, et vous pouvez retirer l’accès à tout moment.
+                      </p>
+                      <button type="button" (click)="inviteToProject()" [disabled]="inviting()" class="w-full rounded-lg bg-primary px-4 py-3 font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-wait disabled:opacity-70">
+                        {{ inviting() ? 'Envoi…' : 'Ouvrir mon projet à cet associé' }}
+                      </button>
+                    }
+                    @if (inviteMessage()) {
+                      <p class="mt-3 text-sm text-destructive" role="alert">{{ inviteMessage() }}</p>
+                    }
+                  </div>
+                }
+
+                <div class="text-right">
+                  <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="inline-flex items-center gap-2 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    Signaler ce profil
+                  </a>
+                </div>
+              </div>
+            </div>
+          } @else {
           <div class="grid grid-cols-1 gap-8 2xl:grid-cols-12">
             <div class="2xl:col-span-8">
               <div class="mb-5 rounded-2xl bg-white shadow-lg ring-1 ring-border p-5 sm:mb-6 sm:p-8">
@@ -143,8 +310,6 @@ import { MessagingService } from '../../core/services/messaging.service';
               </div>
 
               <div class="mb-6 rounded-2xl bg-white shadow-lg ring-1 ring-border">
-                <!-- Fiche d'associé : une seule page, sans onglets. -->
-                @if (!isAssociateProfile()) {
                 <div class="border-b border-border px-2">
                   <div class="flex flex-wrap gap-1">
                     @for (tab of tabs; track tab.id) {
@@ -164,7 +329,6 @@ import { MessagingService } from '../../core/services/messaging.service';
                     }
                   </div>
                 </div>
-                }
 
                 <div class="p-5 sm:p-8">
                   @if (activeTab() === 'presentation') {
@@ -197,7 +361,6 @@ import { MessagingService } from '../../core/services/messaging.service';
                         </section>
                       }
 
-                      @if (!isAssociateProfile()) {
                       <div class="rounded-2xl border border-border bg-secondary/40 p-5">
                         <div class="mb-3 text-sm font-semibold text-accent">Ce que {{ isOwnProfile() ? 'mon profil' : 'ce profil' }} apporte</div>
                         <div class="grid gap-3 sm:grid-cols-3">
@@ -208,7 +371,6 @@ import { MessagingService } from '../../core/services/messaging.service';
                           }
                         </div>
                       </div>
-                      }
 
                       <div>
                         <h3 class="mb-4 text-xl font-semibold">Ce que {{ isOwnProfile() ? 'je' : 'ce profil' }} recherche</h3>
@@ -445,6 +607,7 @@ import { MessagingService } from '../../core/services/messaging.service';
               }
             </div>
           </div>
+          }
         </div>
       </div>
     }
@@ -726,6 +889,42 @@ export class ProfilComponent implements OnInit {
   });
   // Fiche d'un associé vue par un autre membre : une seule page (présentation, compétences, recherche, disponibilité).
   readonly isAssociateProfile = computed(() => !this.isOwnProfile() && this.publicProfile()?.profileType === 'talent');
+  private readonly associateDetailsOf = computed(() => this.isAssociateProfile() ? this.publicProfile()?.associateDetails ?? null : null);
+  // Intitulé, suivi du rôle souhaité quand il apporte une information.
+  readonly associateSubtitle = computed(() => {
+    const title = this.publicProfile()?.title ?? '';
+    const role = associateRoleLabel(this.associateDetailsOf()?.role);
+    return role && !title.toLowerCase().includes(role.toLowerCase()) ? `${title} · ${role}` : title;
+  });
+  readonly remoteLabel = computed(() => {
+    const mobility = this.associateDetailsOf()?.mobility;
+    return mobility === 'distance' || mobility === 'mixte' ? 'Ouvert au travail à distance' : '';
+  });
+  readonly wantedRows = computed(() => {
+    const details = this.associateDetailsOf();
+    const sectors = associateSectorLabels(details?.sectors);
+    const role = associateRoleLabel(details?.role);
+    const lookingFor = this.isAssociateProfile() ? this.publicProfile()?.lookingFor ?? [] : [];
+    return [
+      ...(sectors.length > 0 ? [{ icon: 'sectors', label: 'Secteurs recherchés', value: sectors.join(' · ') }] : []),
+      ...(role ? [{ icon: 'role', label: 'Rôle souhaité', value: role }] : []),
+      ...(lookingFor.length > 0 ? [{ icon: 'search', label: 'Ce que je recherche', value: lookingFor.join(' · ') }] : []),
+    ];
+  });
+  readonly practicalRows = computed(() => {
+    const profile = this.isAssociateProfile() ? this.publicProfile() : null;
+    if (!profile) {
+      return [];
+    }
+    const mobility = associateMobilityLabel(profile.associateDetails?.mobility);
+    const investment = INVESTMENT_OPTIONS.find(option => option.value === profile.investmentReadiness)?.badge ?? '';
+    return [
+      ...(profile.availabilityLabel ? [{ icon: 'calendar', label: 'Disponibilité', value: profile.availabilityLabel }] : []),
+      ...(profile.location ? [{ icon: 'pin', label: 'Localisation', value: profile.location }] : []),
+      ...(mobility ? [{ icon: 'laptop', label: 'Mobilité', value: mobility }] : []),
+      ...(investment ? [{ icon: 'coins', label: 'Apport financier', value: investment }] : []),
+    ];
+  });
   readonly isProjectProfile = computed(() => !this.isOwnProfile() && this.publicProfile()?.profileType === 'entrepreneur');
   readonly accessState = computed(() => this.myRequest()?.status ?? 'none');
   private readonly ndaParties = computed(() => ({

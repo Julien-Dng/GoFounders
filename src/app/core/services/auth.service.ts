@@ -1,4 +1,5 @@
 import { ProDetails, parseProDetails, proDetailsToRow } from '../config/pro-details';
+import { AssociateDetails, associateDetailsToRow, parseAssociateDetails } from '../config/associate-details';
 import { SUPPORT_EMAIL } from '../config/offers';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Timestamp } from '@angular/fire/firestore';
@@ -44,6 +45,7 @@ interface StoredUserRecord {
   proAccountUntil?: string;
   proCategory?: ProCategory;
   proDetails?: ProDetails;
+  associateDetails?: AssociateDetails;
   isAdmin?: boolean;
   stripeCustomerId?: string;
   createdAt: string;
@@ -110,6 +112,7 @@ export interface UpdateProfilePayload {
   // Pros uniquement : métier affiché dans l'annuaire.
   proCategory?: ProCategory | '';
   proDetails?: ProDetails;
+  associateDetails?: AssociateDetails;
   githubUrl: string;
   linkedinUrl: string;
   websiteUrl: string;
@@ -736,6 +739,7 @@ export class AuthService {
         ...(payload.maFieldsPurpose ? { ma_fields_purpose: payload.maFieldsPurpose } : {}),
         ...(payload.proCategory !== undefined ? { pro_category: payload.proCategory || null } : {}),
         ...(payload.proDetails ? { pro_details: proDetailsToRow(payload.proDetails) } : {}),
+        ...(payload.associateDetails ? { associate_details: associateDetailsToRow(payload.associateDetails) } : {}),
         github_url: this.cleanOptionalText(payload.githubUrl) ?? null,
         linkedin_url: this.cleanOptionalText(payload.linkedinUrl) ?? null,
         website_url: this.cleanOptionalText(payload.websiteUrl) ?? null,
@@ -1026,6 +1030,7 @@ export class AuthService {
       ...(payload.maFieldsPurpose ? { maFieldsPurpose: payload.maFieldsPurpose } : {}),
       ...(payload.proCategory !== undefined ? { proCategory: payload.proCategory || undefined } : {}),
       ...(payload.proDetails ? { proDetails: payload.proDetails } : {}),
+      ...(payload.associateDetails ? { associateDetails: payload.associateDetails } : {}),
       githubUrl: this.cleanOptionalText(payload.githubUrl),
       linkedinUrl: this.cleanOptionalText(payload.linkedinUrl),
       websiteUrl: this.cleanOptionalText(payload.websiteUrl),
@@ -1246,6 +1251,7 @@ export class AuthService {
       proAccountUntil: user.proAccountUntil,
       proCategory: user.proCategory,
       proDetails: user.proDetails,
+      associateDetails: user.associateDetails,
       isAdmin: user.isAdmin ?? false,
       stripeCustomerId: user.stripeCustomerId,
       createdAt: Timestamp.fromDate(new Date(user.createdAt)),
@@ -1289,6 +1295,7 @@ export class AuthService {
       proAccountUntil: profile.pro_account_until ?? undefined,
       proCategory: profile.pro_category ?? undefined,
       proDetails: parseProDetails(profile.pro_details),
+      associateDetails: parseAssociateDetails(profile.associate_details),
       isAdmin: profile.is_admin ?? false,
       createdAt: Timestamp.fromDate(new Date(profile.created_at)),
       lastActive: Timestamp.fromDate(new Date(profile.updated_at)),

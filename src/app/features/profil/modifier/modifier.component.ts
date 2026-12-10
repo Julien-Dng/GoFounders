@@ -12,6 +12,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
 import { ProjectAccessStatus } from '../../../core/models/supabase-database.model';
 import { INVESTMENT_OPTIONS, InvestmentReadiness, MIN_PRESENTATION_LENGTH, PRO_CATEGORY_LABELS, ProCategory, hasUsage, hasRepriseSearch, isBuyerOnly, isProjectPresented, isSellerOnly, profileTabsFor, repriseSearchProgress, usagesOf } from '../../../core/models/user.model';
 import { isEnabled } from '../../../core/config/features';
+import { ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, ASSOCIATE_SECTORS, ASSOCIATE_SECTORS_MAX, ASSOCIATE_WANTED_PROJECT_MAX, AssociateDetails, AssociateSector, EMPTY_ASSOCIATE_DETAILS } from '../../../core/config/associate-details';
 import { EMPTY_PRO_DETAILS, PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, PRO_TAGLINE_MAX, ProClientType, ProCoverage, ProDetails, ProService } from '../../../core/config/pro-details';
 import { TagInputComponent } from '../../../shared/components/tag-input/tag-input.component';
 import { ProfileVerificationCardComponent } from '../../../shared/components/profile-verification-card/profile-verification-card.component';
@@ -286,6 +287,54 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               }
 
               @if (mode === 'associe') {
+                <!-- Projet souhaité : affiché sur la fiche d'associé, jamais sur la vitrine (2026-12-10c-fiche-associe.sql). -->
+                <fieldset class="rounded-2xl border border-border p-5 sm:p-6">
+                  <legend class="px-1 font-semibold text-primary">Le projet que vous souhaitez rejoindre</legend>
+                  <p class="text-sm text-muted-foreground">Facultatif : chaque information renseignée apparaît sur votre fiche</p>
+
+                  <label for="associate-wanted" class="mb-2 mt-4 block text-sm font-semibold">En quelques mots</label>
+                  <textarea id="associate-wanted" rows="3" [maxLength]="associateWantedMax" [value]="associateDetails().wantedProject" (input)="setAssociateWanted($any($event.target).value)"
+                            placeholder="Ex. un projet B2B avec un produit déjà lancé, pour construire la stratégie commerciale avec les fondateurs"
+                            class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent"></textarea>
+                  <p class="mt-1 text-xs text-muted-foreground">{{ associateDetails().wantedProject.length }} / {{ associateWantedMax }} caractères</p>
+
+                  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label for="associate-role" class="mb-2 block text-sm font-semibold">Rôle souhaité</label>
+                      <select id="associate-role" [value]="associateDetails().role ?? ''" (change)="setAssociateRole($any($event.target).value)" class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent">
+                        <option value="">Non précisé</option>
+                        @for (role of associateRoles; track role.value) {
+                          <option [value]="role.value">{{ role.label }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div>
+                      <label for="associate-mobility" class="mb-2 block text-sm font-semibold">Mobilité</label>
+                      <select id="associate-mobility" [value]="associateDetails().mobility ?? ''" (change)="setAssociateMobility($any($event.target).value)" class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent">
+                        <option value="">Non précisée</option>
+                        @for (mobility of associateMobilities; track mobility.value) {
+                          <option [value]="mobility.value">{{ mobility.label }}</option>
+                        }
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="mt-4">
+                    <p class="mb-2 text-sm font-semibold" id="associate-sectors-label">Secteurs recherchés <span class="font-normal text-muted-foreground">({{ associateSectorsMax }} au plus)</span></p>
+                    <div class="flex flex-wrap gap-2" role="group" aria-labelledby="associate-sectors-label">
+                      @for (sector of associateSectors; track sector.value) {
+                        <label class="flex cursor-pointer items-center gap-2 rounded-full border bg-white px-4 py-2 text-sm"
+                               [class]="associateDetails().sectors.includes(sector.value) ? 'border-accent text-primary' : 'border-border'">
+                          <input type="checkbox" class="h-4 w-4 accent-accent" [checked]="associateDetails().sectors.includes(sector.value)"
+                                 [disabled]="!associateDetails().sectors.includes(sector.value) && associateDetails().sectors.length >= associateSectorsMax"
+                                 (change)="toggleAssociateSector(sector.value)">
+                          {{ sector.label }}
+                        </label>
+                      }
+                    </div>
+                  </div>
+                </fieldset>
+
                 <!-- Profil complété : pour écrire aux porteurs (même sans être visible). Visible : choix explicite (set_associate_offer).
                      Vitrine : option en plus, seulement si le profil est visible (2026-11-17-visibilite-contact.sql). -->
                 <div class="rounded-2xl border border-border p-5 sm:p-6" aria-labelledby="associate-complete-title">
@@ -988,6 +1037,33 @@ export class ModifierComponent implements OnInit {
   readonly associateVitrine = signal(false);
   readonly investmentOptions = INVESTMENT_OPTIONS;
   readonly investment = signal<InvestmentReadiness | null>(this.auth.currentUser()?.investmentReadiness ?? null);
+  readonly associateRoles = ASSOCIATE_ROLES;
+  readonly associateSectors = ASSOCIATE_SECTORS;
+  readonly associateMobilities = ASSOCIATE_MOBILITIES;
+  readonly associateWantedMax = ASSOCIATE_WANTED_PROJECT_MAX;
+  readonly associateSectorsMax = ASSOCIATE_SECTORS_MAX;
+  readonly associateDetails = signal<AssociateDetails>(this.auth.currentUser()?.associateDetails ?? EMPTY_ASSOCIATE_DETAILS);
+
+  setAssociateWanted(value: string): void {
+    this.associateDetails.update(details => ({ ...details, wantedProject: value.slice(0, ASSOCIATE_WANTED_PROJECT_MAX) }));
+  }
+
+  setAssociateRole(value: string): void {
+    this.associateDetails.update(details => ({ ...details, role: ASSOCIATE_ROLES.find(option => option.value === value)?.value ?? null }));
+  }
+
+  setAssociateMobility(value: string): void {
+    this.associateDetails.update(details => ({ ...details, mobility: ASSOCIATE_MOBILITIES.find(option => option.value === value)?.value ?? null }));
+  }
+
+  toggleAssociateSector(value: AssociateSector): void {
+    this.associateDetails.update(details => ({
+      ...details,
+      sectors: details.sectors.includes(value)
+        ? details.sectors.filter(item => item !== value)
+        : details.sectors.length < ASSOCIATE_SECTORS_MAX ? [...details.sectors, value] : details.sectors,
+    }));
+  }
   private savedVitrine = false;
 
   setAssociateOfferDraft(checked: boolean): void {
@@ -1248,7 +1324,7 @@ export class ModifierComponent implements OnInit {
       location: value.location,
       profileTitle: value.profileTitle,
       availabilityLabel: value.availabilityLabel,
-      ...(this.mode === 'associe' ? { investmentReadiness: this.investment(), associateStarted: true } : {}),
+      ...(this.mode === 'associe' ? { investmentReadiness: this.investment(), associateStarted: true, associateDetails: { ...this.associateDetails(), wantedProject: this.associateDetails().wantedProject.trim() } } : {}),
       ...(checkMa ? { maSector: maValue.sector, maBudget: maValue.budget, maRegion: maValue.region, maFieldsPurpose: 'reprise' as const } : {}),
       ...(this.mode === 'profil' && this.isPro() ? { proCategory: this.proCategory(), proDetails: { ...this.proDetails(), tagline: this.proDetails().tagline.trim() } } : {}),
       bio: value.bio,

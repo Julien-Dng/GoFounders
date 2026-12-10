@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tests de sécurité du compte multi-usages (2026-11-13-compte-multi-usages.sql, 2026-11-15-objectifs-automatiques.sql,
 # 2026-11-16-favoris.sql, 2026-11-17-visibilite-contact.sql, 2026-11-24-favoris-membres.sql,
-# 2026-11-25-apport-associe.sql, 2026-11-26-profil-associe-commence.sql, 2026-12-10b-fiche-pro.sql), sur une base de test locale
+# 2026-11-25-apport-associe.sql, 2026-11-26-profil-associe-commence.sql, 2026-12-10b-fiche-pro.sql, 2026-12-10c-fiche-associe.sql), sur une base de test locale
 # avec comptes-test.sql, annonces-demo.sql et demo-complete.sql. Chaque cas est annulé (ROLLBACK).
 # Usage : D=<dossier du socket> bash supabase/tests/compte-multi-usages.sh
 D=${D:-/var/tmp/pgtest}
@@ -125,7 +125,7 @@ r "Le membre marque son profil d'associé commencé" $N  "update profiles set as
 r "Commencé n'ouvre aucun droit d'associé"        $N  "update profiles set associate_started_at = now(), skills = array['Vente'] where id='$N'; select public.is_associate('$N')" f
 r "Pas modifiable pour un autre membre"          $N  "update profiles set associate_started_at = now() where id='$A' and associate_started_at is null; select count(*) from profiles where id='$A' and associate_started_at > now() - interval '1 minute'" 0
 
-echo "== Fiche d'un pro (2026-12-10b-fiche-pro.sql) =="
+echo "== Fiche d'un pro (2026-12-10b-fiche-pro.sql, 2026-12-10c-fiche-associe.sql) =="
 P=$(psql -h $D -p 5499 -U postgres -d tr -qtA -c "select id from profiles where role = 'pro' order by id limit 1")
 FICHE="update profiles set pro_details = '{\"tagline\":\"Conseil en cession\",\"services\":[\"valoriser\",\"negociation\"],\"client_types\":[\"tpe\"],\"coverage\":\"national\",\"remote\":true}' where id='$P'"
 r "Le pro renseigne sa fiche"                    $P  "$FICHE; select pro_details->>'coverage' from profiles where id='$P'" national
@@ -134,3 +134,13 @@ r "Clé inconnue refusée"                         $P  "update profiles set pro_
 r "Accroche de plus de 90 caractères refusée"    $P  "update profiles set pro_details = jsonb_build_object('tagline', repeat('a', 91)) where id='$P'" "ERROR:  new row for relation \"profiles\" violates check"
 r "Pas modifiable pour un autre membre"          $A  "update profiles set pro_details = '{\"remote\":true}' where id='$P'; select count(*) from profiles where id='$P' and pro_details ? 'remote' and pro_details->>'tagline' is null" 0
 r "Renvoyée par l'annuaire"                      $P  "$FICHE; select count(*) from list_pro_directory(null) where pro_details->>'tagline' = 'Conseil en cession'" 1
+
+echo "== Fiche d'un associé (2026-12-10c-fiche-associe.sql) =="
+SOUHAIT="update profiles set associate_details = '{\"wanted_project\":\"Un projet B2B déjà lancé\",\"role\":\"commercial\",\"sectors\":[\"saas\",\"services_b2b\"],\"mobility\":\"mixte\"}' where id='$A'"
+r "L'associé décrit le projet souhaité"          $A  "$SOUHAIT; select associate_details->>'role' from profiles where id='$A'" commercial
+r "Lisible par un membre qui voit le profil"     $A  "$SOUHAIT; set local request.jwt.claim.sub = '$N'; select associate_details->>'mobility' from profiles where id='$A'" mixte
+r "Rôle hors liste refusé"                       $A  "update profiles set associate_details = '{\"role\":\"pdg\"}' where id='$A'" "ERROR:  new row for relation \"profiles\" violates check"
+r "Plus de 4 secteurs refusés"                   $A  "update profiles set associate_details = '{\"sectors\":[\"saas\",\"sante\",\"finance\",\"impact\",\"industrie\"]}' where id='$A'" "ERROR:  new row for relation \"profiles\" violates check"
+r "Texte de plus de 300 caractères refusé"       $A  "update profiles set associate_details = jsonb_build_object('wanted_project', repeat('a', 301)) where id='$A'" "ERROR:  new row for relation \"profiles\" violates check"
+r "Pas modifiable pour un autre membre"          $N  "update profiles set associate_details = '{\"role\":\"technique\"}' where id='$A'; select count(*) from profiles where id='$A' and associate_details->>'role' = 'technique'" 0
+r "Jamais sur la vitrine publique"               $A  "select count(*) from information_schema.routines where routine_name = 'list_public_marketplace' and routine_definition ilike '%associate_details%'" 0

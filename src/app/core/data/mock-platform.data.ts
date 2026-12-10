@@ -1,5 +1,6 @@
 import { NdaOptions } from '../legal/nda';
 import { ProfileType } from '../models/user.model';
+import { AssociateDetails } from '../config/associate-details';
 
 export interface MarketplaceProfile {
   id: string;
@@ -40,6 +41,8 @@ export interface MarketplaceProfile {
   projectId?: string;
   // Associés : prêt à entrer au capital avec un apport (yes, discuss, no ; absent = non précisé).
   investmentReadiness?: 'yes' | 'discuss' | 'no';
+  // Associés : projet souhaité, rôle, secteurs et mobilité (Mon profil d'associé ; rien d'affiché s'il est vide).
+  associateDetails?: AssociateDetails;
 }
 
 export interface ConversationMessage {
@@ -98,6 +101,7 @@ export interface MaListingData {
 export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   {
     id: 'talent-sophie-martin',
+    associateDetails: { wantedProject: "Je recherche des projets avec une vraie ambition produit, une vision claire du marché et une équipe prête à travailler de manière très pragmatique.", role: 'technique', sectors: ['saas', 'sante'], mobility: 'mixte' },
     photoURL: 'https://randomuser.me/api/portraits/women/44.jpg',
     investmentReadiness: 'yes',
     profileType: 'talent',
@@ -128,6 +132,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-thomas-dupont',
+    associateDetails: { wantedProject: "Je privilégie des équipes qui ont déjà clarifié le problème client et qui veulent tester vite sans bricoler durablement.", role: 'technique', sectors: ['saas', 'ecommerce'], mobility: 'distance' },
     photoURL: 'https://randomuser.me/api/portraits/men/32.jpg',
     profileType: 'talent',
     verified: true,
@@ -158,6 +163,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-claire-bernard',
+    associateDetails: { wantedProject: "Je cherche des projets qui ont déjà des retours utilisateurs ou une base clients à écouter pour structurer les prochaines priorités.", role: 'produit', sectors: ['saas', 'education'], mobility: 'mixte' },
     photoURL: 'https://randomuser.me/api/portraits/women/68.jpg',
     investmentReadiness: 'discuss',
     profileType: 'talent',
@@ -188,6 +194,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-marc-laurent',
+    associateDetails: { wantedProject: "Je cherche des équipes avec un produit déjà validé ou un début de traction, qui ont besoin d'accélérer côté acquisition et closing.", role: 'commercial', sectors: ['services_b2b', 'saas'], mobility: 'mixte' },
     investmentReadiness: 'yes',
     photoURL: 'https://randomuser.me/api/portraits/men/46.jpg',
     profileType: 'talent',
@@ -218,6 +225,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-emma-rousseau',
+    associateDetails: { wantedProject: "Je recherche des produits qui ont besoin de mieux raconter leur valeur et de rendre leurs parcours plus fluides.", role: 'produit', sectors: ['ecommerce', 'sante'], mobility: 'distance' },
     photoURL: 'https://randomuser.me/api/portraits/women/65.jpg',
     profileType: 'talent',
     displayName: 'Emma Rousseau',
@@ -247,6 +255,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-alexandre-petit',
+    associateDetails: { wantedProject: "Je privilégie les équipes prêtes à tester, mesurer et arbitrer sans se raconter d'histoires sur l'acquisition.", role: 'marketing', sectors: ['ecommerce', 'saas'], mobility: 'mixte' },
     investmentReadiness: 'yes',
     photoURL: 'https://randomuser.me/api/portraits/men/75.jpg',
     profileType: 'talent',
@@ -277,6 +286,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-julie-moreau',
+    associateDetails: { wantedProject: "Je recherche des projets avec une vraie matière métier, des données exploitables ou une hypothèse d'usage forte.", role: 'expert', sectors: ['sante', 'finance'], mobility: 'sur_place' },
     investmentReadiness: 'discuss',
     photoURL: 'https://randomuser.me/api/portraits/women/12.jpg',
     profileType: 'talent',

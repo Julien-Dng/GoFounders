@@ -36,6 +36,7 @@ from (values
   (26, '2026-12-09-conservation-donnees.sql',          exists (select 1 from pg_proc where proname = 'purge_expired_data')),
   (27, '2026-12-09b-options-nda.sql',                  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ma_listings' and column_name = 'nda_options')),
   (28, '2026-12-10-photo-associes.sql',                exists (select 1 from pg_proc where proname = 'has_profile_photo')),
-  (29, '2026-12-10b-fiche-pro.sql',                   exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'pro_details'))
+  (29, '2026-12-10b-fiche-pro.sql',                   exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'pro_details')),
+  (30, '2026-12-10c-fiche-associe.sql',               exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'associate_details'))
 ) as check_list(ordre, migration, passee)
 order by ordre;

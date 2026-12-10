@@ -1,5 +1,6 @@
 import { DEMO_PRO_DIRECTORY } from './ma.service';
 import { parseNdaOptions } from '../legal/nda';
+import { parseAssociateDetails } from '../config/associate-details';
 import { Injectable, inject } from '@angular/core';
 import { MARKETPLACE_PROFILES, MarketplaceProfile, findMarketplaceProfileById } from '../data/mock-platform.data';
 import { SupabaseProfileRow, SupabaseProjectRow, PROFILE_COLUMNS, PROJECT_COLUMNS } from '../models/supabase-database.model';
@@ -169,6 +170,7 @@ export class MatchingService {
       availableNow: (profile.availability_label ?? '').toLowerCase().includes('disponible'),
       availabilityLabel: profile.availability_label?.trim() ?? '',
       investmentReadiness: profile.investment_readiness ?? undefined,
+      associateDetails: parseAssociateDetails(profile.associate_details),
       lookingFor,
       about: profile.bio?.trim() ?? '',
       projectSummary: profile.role === 'talent'
