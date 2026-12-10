@@ -321,7 +321,7 @@ type SearchProfileType = ProfileType;
                     <div class="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-primary to-accent sm:aspect-[4/3]">
                       <span class="absolute inset-0 flex items-center justify-center text-5xl font-semibold text-white/90" aria-hidden="true">{{ profile.initials }}</span>
                       @if (profile.photoURL) {
-                        <img [src]="profile.photoURL" [alt]="'Photo de ' + shortName(profile.displayName)" (error)="hideBrokenImage($event)" class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+                        <img [src]="profile.photoURL" [alt]="'Photo de ' + shortName(profile.displayName)" (error)="hideBrokenImage($event)" class="absolute inset-0 h-full w-full object-cover object-[50%_25%] transition-transform duration-300 group-hover:scale-[1.03]">
                       }
                       <div class="absolute left-3 top-3 flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/95 px-3 py-1 text-accent shadow-sm" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

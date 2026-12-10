@@ -98,6 +98,7 @@ export interface MaListingData {
 export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   {
     id: 'talent-sophie-martin',
+    photoURL: 'https://randomuser.me/api/portraits/women/44.jpg',
     investmentReadiness: 'yes',
     profileType: 'talent',
     displayName: 'Sophie Martin',
@@ -127,6 +128,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-thomas-dupont',
+    photoURL: 'https://randomuser.me/api/portraits/men/32.jpg',
     profileType: 'talent',
     verified: true,
     displayName: 'Thomas Dupont',
@@ -156,6 +158,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-claire-bernard',
+    photoURL: 'https://randomuser.me/api/portraits/women/68.jpg',
     investmentReadiness: 'discuss',
     profileType: 'talent',
     displayName: 'Claire Bernard',
@@ -185,6 +188,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-marc-laurent',
+    photoURL: 'https://randomuser.me/api/portraits/men/46.jpg',
     profileType: 'talent',
     displayName: 'Marc Laurent',
     title: 'Commercial senior',
@@ -213,6 +217,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-emma-rousseau',
+    photoURL: 'https://randomuser.me/api/portraits/women/65.jpg',
     profileType: 'talent',
     displayName: 'Emma Rousseau',
     title: 'Designer UI/UX',
@@ -241,6 +246,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-alexandre-petit',
+    photoURL: 'https://randomuser.me/api/portraits/men/75.jpg',
     profileType: 'talent',
     displayName: 'Alexandre Petit',
     title: 'Growth marketer',
@@ -269,6 +275,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-julie-moreau',
+    photoURL: 'https://randomuser.me/api/portraits/women/12.jpg',
     profileType: 'talent',
     displayName: 'Julie Moreau',
     title: 'Data scientist',
