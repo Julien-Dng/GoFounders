@@ -177,7 +177,6 @@ export class MatchingService {
       experienceSummary: '',
       quickInfo: [
         { label: 'Type de profil', value: this.roleLabel(profile.role) },
-        { label: 'Plan', value: profile.plan },
         { label: 'Localisation', value: profile.location ?? 'France' },
         ...(profile.availability_label ? [{ label: 'Disponibilité', value: profile.availability_label }] : []),
         ...(profile.ma_sector ? [{ label: 'Secteur M&A', value: profile.ma_sector }] : []),

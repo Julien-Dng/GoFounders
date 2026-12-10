@@ -143,6 +143,8 @@ import { MessagingService } from '../../core/services/messaging.service';
               </div>
 
               <div class="mb-6 rounded-2xl bg-white shadow-lg ring-1 ring-border">
+                <!-- Fiche d'associé : une seule page, sans onglets. -->
+                @if (!isAssociateProfile()) {
                 <div class="border-b border-border px-2">
                   <div class="flex flex-wrap gap-1">
                     @for (tab of tabs; track tab.id) {
@@ -162,6 +164,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                     }
                   </div>
                 </div>
+                }
 
                 <div class="p-5 sm:p-8">
                   @if (activeTab() === 'presentation') {
@@ -194,6 +197,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                         </section>
                       }
 
+                      @if (!isAssociateProfile()) {
                       <div class="rounded-2xl border border-border bg-secondary/40 p-5">
                         <div class="mb-3 text-sm font-semibold text-accent">Ce que {{ isOwnProfile() ? 'mon profil' : 'ce profil' }} apporte</div>
                         <div class="grid gap-3 sm:grid-cols-3">
@@ -204,6 +208,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                           }
                         </div>
                       </div>
+                      }
 
                       <div>
                         <h3 class="mb-4 text-xl font-semibold">Ce que {{ isOwnProfile() ? 'je' : 'ce profil' }} recherche</h3>
@@ -719,6 +724,8 @@ export class ProfilComponent implements OnInit {
       state: position < index ? 'done' as const : position === index ? 'current' as const : 'todo' as const,
     }));
   });
+  // Fiche d'un associé vue par un autre membre : une seule page (présentation, compétences, recherche, disponibilité).
+  readonly isAssociateProfile = computed(() => !this.isOwnProfile() && this.publicProfile()?.profileType === 'talent');
   readonly isProjectProfile = computed(() => !this.isOwnProfile() && this.publicProfile()?.profileType === 'entrepreneur');
   readonly accessState = computed(() => this.myRequest()?.status ?? 'none');
   private readonly ndaParties = computed(() => ({
@@ -737,7 +744,7 @@ export class ProfilComponent implements OnInit {
           { label: 'Complétion', value: `${this.currentUser()?.profileComplete ?? 0}%` },
           { label: 'Localisation', value: this.currentUser()?.location ?? 'France' },
         ]
-      : (this.publicProfile()?.quickInfo ?? [])
+      : (this.publicProfile()?.quickInfo ?? []).filter(info => !(this.isAssociateProfile() && info.label === 'Type de profil'))
   );
   readonly strengths = computed(() =>
     this.isOwnProfile()
@@ -761,7 +768,7 @@ export class ProfilComponent implements OnInit {
 
     return this.isOwnProfile()
       ? [...verified, 'Profil connecté', `Plan ${this.currentUser()?.plan ?? 'FREE'}`]
-      : [...verified, ...(this.investmentLabel() ? [this.investmentLabel()!] : []), 'Actif récemment'];
+      : [...verified, ...(this.investmentLabel() ? [this.investmentLabel()!] : [])];
   });
   // Associé : prêt à entrer au capital avec un apport (sans montant ; membres connectés uniquement).
   readonly investmentLabel = computed(() =>
