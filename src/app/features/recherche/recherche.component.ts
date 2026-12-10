@@ -311,93 +311,155 @@ type SearchProfileType = ProfileType;
 
             <div class="relative grid grid-cols-1 gap-6 md:grid-cols-2 2xl:grid-cols-3">
               @for (profile of filteredProfiles(); track profile.id; let profileIndex = $index) {
-                <div
-                  #searchCard
-                  class="search-card-reveal flex flex-col rounded-2xl bg-white p-4 shadow-lg ring-1 transition-all hover:shadow-xl sm:min-h-[21.5rem] sm:p-6"
-                  [ngClass]="profile.featured ? 'ring-accent/50' : 'ring-border'"
-                  [style.--reveal-delay]="revealDelay(profileIndex)"
-                >
-                  <div class="mb-3 flex items-start justify-between sm:mb-4">
-                    <div class="flex items-center gap-3">
-                      <div class="relative flex h-12 w-12 sm:h-14 sm:w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-lg font-semibold text-white">
-                        <span>{{ profile.initials }}</span>
-                        @if (profile.photoURL) {
-                          <img [src]="profile.photoURL" [alt]="'Photo de ' + profile.displayName" (error)="hideBrokenImage($event)" class="absolute inset-0 h-full w-full object-cover">
-                        }
+                @if (profile.profileType === 'talent') {
+                  <!-- Carte d'associé façon place de marché : grande photo, puis l'essentiel ; toute la carte mène à la fiche. -->
+                  <div
+                    #searchCard
+                    class="search-card-reveal group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-border transition-all focus-within:ring-2 focus-within:ring-accent hover:-translate-y-0.5 hover:shadow-xl"
+                    [style.--reveal-delay]="revealDelay(profileIndex)"
+                  >
+                    <div class="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-primary to-accent sm:aspect-[4/3]">
+                      <span class="absolute inset-0 flex items-center justify-center text-5xl font-semibold text-white/90" aria-hidden="true">{{ profile.initials }}</span>
+                      @if (profile.photoURL) {
+                        <img [src]="profile.photoURL" [alt]="'Photo de ' + profile.displayName" (error)="hideBrokenImage($event)" class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+                      }
+                      <div class="absolute left-3 top-3 flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/95 px-3 py-1 text-accent shadow-sm" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3z"/>
+                        </svg>
+                        <span class="text-sm font-semibold">{{ profile.match }}% compatible</span>
                       </div>
-                      <div>
-                        <h3 class="flex items-center gap-1.5 text-lg font-semibold">
-                          {{ profile.displayName }}
-                          @if (profile.verified) {
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié">
-                              <title>{{ profile.profileType === 'entrepreneur' ? 'Porteur de projet vérifié par GoFounders' : 'Profil vérifié par GoFounders' }}</title>
-                              <circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>
-                            </svg>
+                      <div class="absolute right-2 top-2 z-10 rounded-full bg-white/95 shadow-sm">
+                        <app-favorite-button [listingId]="profile.id" kind="associate" [label]="profile.displayName" />
+                      </div>
+                      @if (profile.availableNow || profile.availabilityLabel) {
+                        <span class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-foreground shadow-sm">
+                          <span class="h-2 w-2 rounded-full" [ngClass]="profile.availableNow ? 'bg-emerald-500' : 'bg-amber-500'" aria-hidden="true"></span>
+                          {{ profile.availabilityLabel || 'Disponible' }}
+                        </span>
+                      }
+                    </div>
+
+                    <div class="flex flex-1 flex-col p-4 sm:p-5">
+                      <h3 class="flex items-center gap-1.5 text-lg font-bold leading-snug text-primary">
+                        <a [routerLink]="['/profil', profile.id]" class="truncate outline-none transition-colors after:absolute after:inset-0 after:content-[''] group-hover:text-accent">{{ profile.displayName }}</a>
+                        @if (profile.verified) {
+                          <svg class="flex-shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié">
+                            <title>Profil vérifié par GoFounders</title>
+                            <circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>
+                          </svg>
+                        }
+                      </h3>
+                      <p class="mt-0.5 line-clamp-1 text-base font-semibold text-foreground/85">{{ profile.title }}</p>
+                      <p class="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        {{ profile.location }}
+                      </p>
+
+                      @if (investmentBadge(profile.investmentReadiness); as badge) {
+                        <p class="mt-3 w-fit rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-sm font-semibold text-emerald-800">{{ badge }}</p>
+                      }
+
+                      @if (profile.skills.length > 0) {
+                        <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Compétences">
+                          @for (skill of profile.skills.slice(0, 4); track skill) {
+                            <li class="rounded-full border border-border px-2.5 py-0.5 text-sm font-medium text-foreground/85">{{ skill }}</li>
                           }
-                        </h3>
-                        <div class="mt-1 flex flex-wrap items-center gap-2">
-                          <span class="rounded-full bg-primary px-2.5 py-0.5 text-sm font-semibold text-white">{{ cardBadgeLabel() }}</span>
-                          @if (profile.featured) {
-                            <span class="whitespace-nowrap rounded-full bg-amber-500 px-2.5 py-0.5 text-sm font-semibold text-white" title="Projet d'un porteur PRO, affiché en priorité">Mis en avant</span>
+                          @if (profile.skills.length > 4) {
+                            <li class="rounded-full bg-secondary px-2.5 py-0.5 text-sm font-medium text-muted-foreground">+{{ profile.skills.length - 4 }}</li>
                           }
-                          @if (profile.ndaRequired) {
-                            <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2.5 py-0.5 text-sm font-semibold text-white" title="Détails partagés après engagement de confidentialité">
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="3" y="11" width="18" height="11" rx="2"/>
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                              </svg>
-                              NDA
-                            </span>
-                          }
-                          @if (profile.profileType === 'talent' && investmentBadge(profile.investmentReadiness); as badge) {
-                            <span class="whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-sm font-semibold text-emerald-800">{{ badge }}</span>
-                          }
-                          @if (profile.openToEquity) {
-                            <span class="whitespace-nowrap rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-sm font-semibold text-accent">Associé avec apport</span>
+                        </ul>
+                      }
+                    </div>
+                  </div>
+                } @else {
+                  <div
+                    #searchCard
+                    class="search-card-reveal flex flex-col rounded-2xl bg-white p-4 shadow-lg ring-1 transition-all hover:shadow-xl sm:min-h-[21.5rem] sm:p-6"
+                    [ngClass]="profile.featured ? 'ring-accent/50' : 'ring-border'"
+                    [style.--reveal-delay]="revealDelay(profileIndex)"
+                  >
+                    <div class="mb-3 flex items-start justify-between sm:mb-4">
+                      <div class="flex items-center gap-3">
+                        <div class="relative flex h-12 w-12 sm:h-14 sm:w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-lg font-semibold text-white">
+                          <span>{{ profile.initials }}</span>
+                          @if (profile.photoURL) {
+                            <img [src]="profile.photoURL" [alt]="'Photo de ' + profile.displayName" (error)="hideBrokenImage($event)" class="absolute inset-0 h-full w-full object-cover">
                           }
                         </div>
+                        <div>
+                          <h3 class="flex items-center gap-1.5 text-lg font-semibold">
+                            {{ profile.displayName }}
+                            @if (profile.verified) {
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié">
+                                <title>{{ profile.profileType === 'entrepreneur' ? 'Porteur de projet vérifié par GoFounders' : 'Profil vérifié par GoFounders' }}</title>
+                                <circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>
+                              </svg>
+                            }
+                          </h3>
+                          <div class="mt-1 flex flex-wrap items-center gap-2">
+                            <span class="rounded-full bg-primary px-2.5 py-0.5 text-sm font-semibold text-white">{{ cardBadgeLabel() }}</span>
+                            @if (profile.featured) {
+                              <span class="whitespace-nowrap rounded-full bg-amber-500 px-2.5 py-0.5 text-sm font-semibold text-white" title="Projet d'un porteur PRO, affiché en priorité">Mis en avant</span>
+                            }
+                            @if (profile.ndaRequired) {
+                              <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2.5 py-0.5 text-sm font-semibold text-white" title="Détails partagés après engagement de confidentialité">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                  <rect x="3" y="11" width="18" height="11" rx="2"/>
+                                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                </svg>
+                                NDA
+                              </span>
+                            }
+                            @if (profile.openToEquity) {
+                              <span class="whitespace-nowrap rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-sm font-semibold text-accent">Associé avec apport</span>
+                            }
+                          </div>
+                        </div>
                       </div>
+                      <app-favorite-button class="ml-2 flex-shrink-0" [listingId]="profile.id" kind="project" [label]="profile.displayName" />
                     </div>
-                    <app-favorite-button class="ml-2 flex-shrink-0" [listingId]="profile.id" [kind]="profile.profileType === 'talent' ? 'associate' : 'project'" [label]="profile.displayName" />
-                  </div>
 
-                  <div class="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                    <span class="flex items-center gap-2">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
-                      </svg>
-                      {{ profile.location }}
-                    </span>
-                    <span class="rounded bg-secondary px-2 py-0.5 text-sm font-medium">{{ profile.stage }}</span>
-                  </div>
-
-                  <div class="mb-2 text-sm font-semibold text-primary">{{ profile.title }}</div>
-                  <p class="mb-3 line-clamp-2 text-sm leading-relaxed text-foreground/80 sm:mb-4 sm:min-h-[2.75rem]" [ngClass]="profile.profileType === 'talent' ? 'max-sm:hidden' : ''">{{ profile.bio }}</p>
-
-                  <div class="mb-3 flex flex-wrap gap-2 sm:mb-4 sm:min-h-[2rem] max-sm:[&>*:nth-child(n+4)]:hidden">
-                    @for (skill of profile.skills; track skill) {
-                      <span class="rounded-lg bg-secondary px-3 py-1 text-sm font-medium text-foreground">{{ skill }}</span>
-                    }
-                  </div>
-
-                  <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 sm:pt-4">
-                    <div class="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-accent/10 px-3 py-1.5 text-accent" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3z"/>
-                      </svg>
-                      <span class="text-sm font-semibold">{{ profile.match }}% compatible</span>
+                    <div class="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                      <span class="flex items-center gap-2">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        {{ profile.location }}
+                      </span>
+                      <span class="rounded bg-secondary px-2 py-0.5 text-sm font-medium">{{ profile.stage }}</span>
                     </div>
-                    <a
-                      [routerLink]="['/profil', profile.id]"
-                      class="flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-                      </svg>
-                      {{ cardActionLabel() }}
-                    </a>
+
+                    <div class="mb-2 text-sm font-semibold text-primary">{{ profile.title }}</div>
+                    <p class="mb-3 line-clamp-2 text-sm leading-relaxed text-foreground/80 sm:mb-4 sm:min-h-[2.75rem]">{{ profile.bio }}</p>
+
+                    <div class="mb-3 flex flex-wrap gap-2 sm:mb-4 sm:min-h-[2rem] max-sm:[&>*:nth-child(n+4)]:hidden">
+                      @for (skill of profile.skills; track skill) {
+                        <span class="rounded-lg bg-secondary px-3 py-1 text-sm font-medium text-foreground">{{ skill }}</span>
+                      }
+                    </div>
+
+                    <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 sm:pt-4">
+                      <div class="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-accent/10 px-3 py-1.5 text-accent" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3z"/>
+                        </svg>
+                        <span class="text-sm font-semibold">{{ profile.match }}% compatible</span>
+                      </div>
+                      <a
+                        [routerLink]="['/profil', profile.id]"
+                        class="flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        {{ cardActionLabel() }}
+                      </a>
+                    </div>
                   </div>
-                </div>
+                }
               } @empty {
                 <div class="rounded-2xl bg-white p-12 text-center shadow-lg text-muted-foreground md:col-span-2 xl:col-span-3">
                   Aucun résultat avec ces filtres pour le moment
