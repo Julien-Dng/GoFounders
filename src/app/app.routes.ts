@@ -83,6 +83,12 @@ export const routes: Routes = [
         canActivate: [featureGuard('pros')],
         loadComponent: () => import('./features/pros/pros.component').then(m => m.ProsComponent)
       },
+      {
+        // Fiche d'un professionnel de l'annuaire : membres connectés (le visiteur passe par la connexion, puis revient ici).
+        path: 'pros/:id',
+        canActivate: [featureGuard('pros'), authGuard],
+        loadComponent: () => import('./features/pros/pro-fiche.component').then(m => m.ProFicheComponent)
+      },
       // Routes protégées (auth requise)
       {
         path: 'recherche',

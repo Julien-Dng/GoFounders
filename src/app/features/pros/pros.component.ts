@@ -62,10 +62,10 @@ import { MaService, ProDirectoryEntry } from '../../core/services/ma.service';
                 }
                 <div class="mt-5 flex flex-wrap gap-2">
                   @if (isAuthenticated()) {
-                    <a [routerLink]="['/profil', entry.id]" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">Voir la fiche</a>
+                    <a [routerLink]="['/pros', entry.id]" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">Voir la fiche</a>
                   } @else {
                     <!-- Visiteur : connexion ou inscription, puis retour sur la fiche de ce professionnel. -->
-                    <a routerLink="/connexion" [queryParams]="{ returnUrl: '/profil/' + entry.id }" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">Voir la fiche</a>
+                    <a routerLink="/connexion" [queryParams]="{ returnUrl: '/pros/' + entry.id }" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">Voir la fiche</a>
                   }
                 </div>
               </article>

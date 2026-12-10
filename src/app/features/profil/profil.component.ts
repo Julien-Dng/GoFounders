@@ -1,3 +1,4 @@
+import { MaService } from '../../core/services/ma.service';
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -530,6 +531,7 @@ export class ProfilComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly stats = inject(StatsService);
+  private readonly maService = inject(MaService);
   private readonly auth = inject(AuthService);
   private readonly matchingService = inject(MatchingService);
   private readonly projectService = inject(ProjectService);
@@ -833,6 +835,11 @@ export class ProfilComponent implements OnInit {
     this.isUnavailable.set(!profile);
 
     if (profile?.profileType === 'pro') {
+      // Pro de l'annuaire : sa fiche dédiée (/pros/:id), avec le retour vers l'annuaire.
+      if (await this.maService.getProDirectoryEntry(profile.id)) {
+        await this.router.navigate(['/pros', profile.id], { replaceUrl: true });
+        return;
+      }
       void this.stats.recordProEvent(profile.id, 'profile');
     }
 

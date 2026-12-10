@@ -175,6 +175,12 @@ export class MaService {
     return error ? [] : ((data ?? []) as ProDirectoryEntry[]);
   }
 
+  // Fiche d'un professionnel de l'annuaire (/pros/:id) : seulement les pros listés, comme l'annuaire.
+  async getProDirectoryEntry(proId: string): Promise<ProDirectoryEntry | null> {
+    const entries = await this.listProDirectory();
+    return entries.find(entry => entry.id === proId) ?? null;
+  }
+
   // Annonces du vendeur connecté, y compris les champs confidentiels.
   async getMyListings(): Promise<MaListing[]> {
     if (!this.supabase.isConfigured) {

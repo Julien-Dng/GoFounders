@@ -114,6 +114,7 @@ Membres (authGuard)
 /profil/associe            Mon profil d'associé — module associates
 /mon-projet                Mon projet — module associates
 /profil/:id                Profil d'un membre
+/pros/:id                  Fiche d'un pro de l'annuaire (visiteur : connexion puis retour ici ; /profil/:id d'un pro y redirige)
 /messages  /messages/:id   Messagerie (?conversation=… ouvre une conversation)
 /favoris                   Mes favoris (entreprises, projets, associés) ; /ma/favoris redirige ici
 /mes-entreprises           Redirige vers /ma/mes-annonces (objectif cession) ou /ma/dossiers

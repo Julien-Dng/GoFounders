@@ -188,6 +188,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-marc-laurent',
+    investmentReadiness: 'yes',
     photoURL: 'https://randomuser.me/api/portraits/men/46.jpg',
     profileType: 'talent',
     displayName: 'Marc Laurent',
@@ -246,6 +247,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-alexandre-petit',
+    investmentReadiness: 'yes',
     photoURL: 'https://randomuser.me/api/portraits/men/75.jpg',
     profileType: 'talent',
     displayName: 'Alexandre Petit',
@@ -275,6 +277,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   },
   {
     id: 'talent-julie-moreau',
+    investmentReadiness: 'discuss',
     photoURL: 'https://randomuser.me/api/portraits/women/12.jpg',
     profileType: 'talent',
     displayName: 'Julie Moreau',
