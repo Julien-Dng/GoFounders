@@ -182,11 +182,10 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Partie confidentielle du projet sur autorisation du porteur (NDA si exigé)
 
 ### `/profil/<mon id>` — Mon profil (lien « Mon profil »)
-- Associé (onglet « Profil d'associé ») : aperçu de sa fiche telle que la voient les porteurs, avec « Votre fiche »
-  (visible ou non dans la recherche et pourquoi), « Modifier ma fiche d'associé » et « Modifier mon profil général »
-- Autres membres : en-tête (photo, nom, intitulé, localisation), présentation, « Ma recherche de reprise » (repreneur,
-  valeurs `ma_*` sauf si elles décrivent une société à céder), « Mon projet » et liens s'il y en a ;
-  pas d'onglets ni de texte de remplissage
+- En-tête (photo, nom, intitulé, localisation, « Modifier mon profil »), puis un onglet par objectif choisi seulement :
+  Présentation (toujours), Profil d'associé (aperçu de la fiche vue par les porteurs, visibilité dans la recherche),
+  Mon projet (`profileTabsFor()`), Ma recherche de reprise (valeurs `ma_*` sauf société à céder), Ma cession (mes
+  annonces et leur état). Pas de texte de remplissage
 
 ### `/messages` — Messagerie
 - Liste des conversations et zone de conversation (une seule vue à la fois sur mobile)
