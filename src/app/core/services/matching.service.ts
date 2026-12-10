@@ -43,7 +43,7 @@ export class MatchingService {
 
       const me = this.auth.currentUser()?.uid;
       const associates = profileRows
-        .filter(profile => profile.id !== me && profile.role !== 'pro' && !!profile.associate_offered_at && (profile.skills?.length ?? 0) > 0)
+        .filter(profile => profile.id !== me && profile.role !== 'pro' && !!profile.associate_offered_at && !!profile.photo_url?.trim() && (profile.skills?.length ?? 0) > 0)
         .map(profile => ({ ...this.mapProfileRowToMarketplaceProfile(profile), profileType: 'talent' as ProfileType }));
       const projects = projectRows
         .filter(project => project.owner_id !== me)

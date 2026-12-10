@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, NgZone, OnInit, computed, effect, i
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService, UpdateProfilePayload } from '../../../core/services/auth.service';
+import { AuthService, PHOTO_REQUIRED_MESSAGE, UpdateProfilePayload } from '../../../core/services/auth.service';
 import { ProjectService } from '../../../core/services/project.service';
 import { MaService } from '../../../core/services/ma.service';
 import { ProjectAccessRequest, ProjectAccessService } from '../../../core/services/project-access.service';
@@ -327,6 +327,9 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       <span id="associate-offer-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
                         Les membres de GoFounders pourront voir votre profil dans la recherche et les recommandations, et vous écrire.
                         Sans cette case, vous pouvez quand même écrire aux porteurs de projet : seuls ceux à qui vous écrivez voient votre profil
+                      </span>
+                      <span class="mt-2 block text-sm font-semibold" [ngClass]="previewPhoto() ? 'text-emerald-700' : 'text-amber-700'">
+                        {{ previewPhoto() ? 'Photo ajoutée' : 'Photo obligatoire pour apparaître dans la recherche : ajoutez-la en haut de la page' }}
                       </span>
                     </span>
                   </label>
@@ -1152,6 +1155,11 @@ export class ModifierComponent implements OnInit {
       this.errorMessage.set(`Pour rendre votre profil visible, complétez-le : un intitulé, au moins une compétence et une présentation d'au moins ${MIN_PRESENTATION_LENGTH} caractères.`);
       return;
     }
+    // Profil d'associé visible : la photo ne se supprime pas sans d'abord le masquer.
+    if (this.mode === 'profil' && !this.previewPhoto() && !!this.currentUser()?.associateOfferedAt) {
+      this.errorMessage.set('Votre profil d’associé est visible dans la recherche, ce qui demande une photo. Pour la supprimer, décochez d’abord « Rendre mon profil visible » dans Mon profil d’associé.');
+      return;
+    }
 
     const maValue = this.maForm.getRawValue();
     const payload: UpdateProfilePayload = {
@@ -1184,6 +1192,10 @@ export class ModifierComponent implements OnInit {
       if (this.mode === 'associe') {
         const wasOffered = !!this.currentUser()?.associateOfferedAt;
         if (this.associateOffer() !== wasOffered) {
+          if (this.associateOffer() && !this.previewPhoto()) {
+            this.errorMessage.set(PHOTO_REQUIRED_MESSAGE);
+            return;
+          }
           const offerResult = await this.auth.setAssociateOffer(this.associateOffer());
           if (!offerResult.success) {
             this.errorMessage.set(offerResult.message ?? 'Impossible d’enregistrer ce choix pour le moment.');
@@ -1201,7 +1213,9 @@ export class ModifierComponent implements OnInit {
         }
         this.returnReady.set(this.associateChecklistDone());
         this.successMessage.set(this.associateOffer()
-          ? 'Profil d’associé enregistré et visible des membres.'
+          ? (this.previewPhoto()
+            ? 'Profil d’associé enregistré et visible des membres.'
+            : 'Profil d’associé enregistré. Ajoutez une photo de vous : sans elle, votre profil n’apparaît pas dans la recherche.')
           : this.associateChecklistDone()
             ? 'Profil d’associé enregistré. Il n’apparaît pas dans la recherche, mais vous pouvez écrire aux porteurs de projet.'
             : 'Profil d’associé enregistré. Complétez-le pour pouvoir écrire aux porteurs de projet.');

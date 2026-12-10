@@ -34,6 +34,7 @@ from (values
   (24, '2026-12-05b-recherche-reprise-cession.sql',  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'ma_fields_purpose')),
   (25, '2026-12-06-inscription-reprise-et-cession.sql', exists (select 1 from pg_proc where proname = 'route_signup_ma_fields' and prosrc like '%cession_sector%')),
   (26, '2026-12-09-conservation-donnees.sql',          exists (select 1 from pg_proc where proname = 'purge_expired_data')),
-  (27, '2026-12-09b-options-nda.sql',                  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ma_listings' and column_name = 'nda_options'))
+  (27, '2026-12-09b-options-nda.sql',                  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ma_listings' and column_name = 'nda_options')),
+  (28, '2026-12-10-photo-associes.sql',                exists (select 1 from pg_proc where proname = 'has_profile_photo'))
 ) as check_list(ordre, migration, passee)
 order by ordre;

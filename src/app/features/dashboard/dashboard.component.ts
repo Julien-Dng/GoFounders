@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { MaListingData, MarketplaceProfile } from '../../core/data/mock-platform.data';
 import { FEATURES } from '../../core/config/features';
-import { hasUsage, isAssociateProfileComplete, isBuyerOnly, isProjectPresented, isSellerOnly, repriseSearchProgress, usesTeamMarketplace, profileTabsFor } from '../../core/models/user.model';
+import { hasUsage, isAssociateProfileComplete, shortDisplayName, isBuyerOnly, isProjectPresented, isSellerOnly, repriseSearchProgress, usesTeamMarketplace, profileTabsFor } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { FavoritesService } from '../../core/services/favorites.service';
 import { StatsService } from '../../core/services/stats.service';
@@ -190,10 +190,10 @@ interface Tile {
               @for (profile of suggestedProfiles(); track profile.id) {
                 <li class="group relative min-w-0 rounded-2xl bg-white p-4 shadow-md ring-1 ring-border transition-shadow hover:shadow-lg sm:p-5">
                   <div class="flex items-start gap-3">
-                    <app-avatar class="h-11 w-11 flex-shrink-0" [photoUrl]="profile.photoURL" [initials]="profile.initials" [name]="profile.displayName" />
+                    <app-avatar class="h-11 w-11 flex-shrink-0" [photoUrl]="profile.photoURL" [initials]="profile.initials" [name]="profile.profileType === 'talent' ? shortName(profile.displayName) : profile.displayName" />
                     <div class="min-w-0 flex-1">
                       <h3 class="truncate font-bold text-primary group-hover:text-accent">
-                        <a [routerLink]="['/profil', profile.id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none">{{ profile.profileType === 'talent' ? (profile.title || profile.displayName) : profile.displayName }}</a>
+                        <a [routerLink]="['/profil', profile.id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none">{{ profile.profileType === 'talent' ? (profile.title || shortName(profile.displayName)) : profile.displayName }}</a>
                       </h3>
                       <p class="truncate text-sm text-muted-foreground">{{ profile.location }}</p>
                       @if (profile.availabilityLabel) {
@@ -302,6 +302,7 @@ export class DashboardComponent {
   readonly proListed = signal<boolean | null>(null);
 
   readonly currentUser = this.auth.currentUser;
+  readonly shortName = shortDisplayName;
   readonly firstName = computed(() => (this.currentUser()?.displayName ?? '').split(' ')[0] || 'et bienvenue');
   readonly profileComplete = computed(() => this.currentUser()?.profileComplete ?? 0);
   readonly activities = computed(() => this.notifications.notifications().slice(0, 3));

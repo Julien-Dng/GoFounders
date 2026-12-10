@@ -1,3 +1,4 @@
+import { shortDisplayName } from '../../core/models/user.model';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MaListingData, MarketplaceProfile } from '../../core/data/mock-platform.data';
@@ -53,10 +54,10 @@ export function buildFavoriteCards(
     if (profile) {
       cards.push({
         ...entry,
-        title: entry.kind === 'project' ? profile.displayName : profile.title || profile.displayName,
+        title: entry.kind === 'project' ? profile.displayName : profile.title || shortDisplayName(profile.displayName),
         subtitle: entry.kind === 'project'
           ? [profile.sector, profile.location].filter(Boolean).join(' · ')
-          : [profile.displayName, profile.location].filter(Boolean).join(' · '),
+          : [shortDisplayName(profile.displayName), profile.location].filter(Boolean).join(' · '),
         detail: entry.kind === 'project'
           ? (profile.lookingFor.length ? `Recherche : ${profile.lookingFor.slice(0, 2).join(', ')}` : '')
           : profile.availabilityLabel,

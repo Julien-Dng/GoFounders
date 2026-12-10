@@ -113,6 +113,9 @@ export interface UpdateProfilePayload {
   photoURL?: string;
 }
 
+// Photo obligatoire pour apparaître dans la recherche des associés (2026-12-10-photo-associes.sql).
+export const PHOTO_REQUIRED_MESSAGE = 'Ajoutez une photo de vous pour rendre votre profil visible : les porteurs de projet veulent savoir avec qui ils s’associent.';
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly router = inject(Router);
@@ -408,12 +411,18 @@ export class AuthService {
       return { success: false, message: 'Complétez votre profil d’associé (intitulé, compétence, présentation d’au moins 50 caractères) pour le rendre visible.' };
     }
 
+    if (offer && !user.photoURL?.trim()) {
+      return { success: false, message: PHOTO_REQUIRED_MESSAGE };
+    }
+
     if (this.supabase.isConfigured) {
       const { error } = await this.supabase.client.rpc('set_associate_offer', { p_offer: offer });
       if (error) {
         return { success: false, message: error.message.includes('PROFIL_ASSOCIE_INCOMPLET')
           ? 'Complétez votre profil d’associé (intitulé, compétence, présentation d’au moins 50 caractères) pour le rendre visible.'
-          : 'Impossible d’enregistrer ce choix pour le moment.' };
+          : error.message.includes('PHOTO_REQUISE')
+            ? PHOTO_REQUIRED_MESSAGE
+            : 'Impossible d’enregistrer ce choix pour le moment.' };
       }
       await this.reloadCurrentProfile();
     } else {

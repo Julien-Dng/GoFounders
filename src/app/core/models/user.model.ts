@@ -263,3 +263,12 @@ export interface User {
   profileComplete: number;
   verified: boolean;
 }
+
+// Nom affiché sur les cartes d'associés : prénom et initiale du nom (« Thomas D. »), le nom complet reste sur la fiche.
+export function shortDisplayName(name: string | null | undefined): string {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length < 2) {
+    return parts[0] ?? '';
+  }
+  return `${parts[0]} ${parts[parts.length - 1].charAt(0).toUpperCase()}.`;
+}

@@ -14,7 +14,7 @@ interface LegalSection {
 // Politique de confidentialité. PROJET à faire valider par un avocat avant la mise en ligne. Elle doit décrire ce que
 // le site fait réellement : toute nouvelle donnée collectée, tout nouveau prestataire ou toute nouvelle durée de
 // conservation = mise à jour de cette page et nouvelle PRIVACY_VERSION.
-const PRIVACY_VERSION = '9 décembre 2026';
+const PRIVACY_VERSION = '10 décembre 2026';
 
 const SECTIONS: readonly LegalSection[] = [
   {
@@ -29,7 +29,7 @@ const SECTIONS: readonly LegalSection[] = [
       'Nous ne collectons que les données utiles au service :',
       [
         'Compte : nom, adresse e-mail, mot de passe (enregistré sous forme chiffrée, nous ne le connaissons pas), localisation, objectifs choisis sur GoFounders',
-        'Profil : photo, présentation, intitulé, compétences, disponibilité, disposition à investir (sans montant), liens LinkedIn, site et GitHub, recherche de reprise (type d’entreprise, budget, région), selon ce que vous renseignez',
+        'Profil : photo, présentation, intitulé, compétences, disponibilité, disposition à investir (sans montant), liens LinkedIn, site et GitHub, recherche de reprise (type d’entreprise, budget, région), selon ce que vous renseignez. La photo est obligatoire pour apparaître comme associé dans la recherche ; sur les cartes de résultats, seuls le prénom et l’initiale du nom sont affichés',
         'Projet : description, secteur, stade, profils recherchés, partie confidentielle éventuelle',
         'Annonce de cession : informations et chiffres de l’entreprise, prix, partie confidentielle du dossier, coordonnées que vous choisissez de communiquer aux repreneurs, justificatifs indiqués pour le dossier vérifié',
         'Échanges : messages envoyés par la messagerie, favoris, notifications',

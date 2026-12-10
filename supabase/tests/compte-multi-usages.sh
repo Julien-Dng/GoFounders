@@ -16,7 +16,9 @@ r() { run "$1" "$2" "$3" "rollback" "$4"; }
 U=a1000000-0000-4000-8000-0000000000; L=c1000000-0000-4000-8000-0000000000
 N=${U}07; JU=${U}08; A=${U}10; IN=${U}11; BR=${U}12; CA=${U}13; T=${U}06; SA=${U}05; LU=${U}04; M=${U}01; K=${U}02
 BIO="Ancien directeur financier, j accompagne les petites entreprises dans leur croissance"
-COMPLET="update profiles set title='Directeur financier', skills=array['Finance'], bio='$BIO' where id='$LU'"
+COMPLET="update profiles set title='Directeur financier', skills=array['Finance'], bio='$BIO', photo_url='https://exemple.fr/lu.jpg' where id='$LU'"
+# Photo obligatoire pour apparaître comme associé (2026-12-10-photo-associes.sql) : les associés du jeu de test en ont une.
+psql -h $D -p 5499 -U postgres -d tr -qtA -c "update profiles set photo_url = 'https://exemple.fr/' || id || '.jpg' where associate_offered_at is not null and coalesce(photo_url, '') = ''" > /dev/null
 PROJET="insert into projects (owner_id, name, description, skills_needed, is_active) values ('$LU','Atelier','$BIO',array['Commerce'],false)"
 echo "== Consulter : tout membre voit les associés visibles et les projets publiés"
 r "Associé voit un porteur de projet"            $A  "select count(*) from profiles where id='$N'" 1
@@ -32,6 +34,11 @@ echo "== Visibilité : un seul réglage, la vitrine en option"
 r "Objectif « associé » + compétence : pas visible" $LU "update profiles set usages = array['reprise','associe'], skills = array['Finance'] where id='$LU'; select is_associate('$LU')" f
 r "Proposer un profil incomplet : refusé"        $LU "update profiles set skills = array['Finance'] where id='$LU'; select set_associate_offer(true)" "ERROR:  PROFIL_ASSOCIE_INCOMPLET"
 r "Proposer un profil complet : visible"         $LU "$COMPLET; select set_associate_offer(true) is not null; select 'associe' = any(usages), is_associate('$LU') from profiles where id='$LU'" "t t|t"
+r "Sans photo : proposer refusé"                 $LU "$COMPLET; update profiles set photo_url = null where id='$LU'; select set_associate_offer(true)" "ERROR:  PHOTO_REQUISE"
+r "Photo supprimée : plus visible"               $A  "update profiles set photo_url = null where id='$A'; set local request.jwt.claim.sub = '$LU'; select is_associate('$A'), count(*) from profiles where id='$A'" "f|0"
+r "Photo supprimée : absent de la vitrine"       $A  "update profiles set photo_url = null where id='$A'; select count(*) from list_public_marketplace() where profile_id='$A'" 0
+r "Photo remise : de nouveau visible"            $A  "update profiles set photo_url = null where id='$A'; update profiles set photo_url = 'https://exemple.fr/a.jpg' where id='$A'; select is_associate('$A')" t
+r "Sans photo : écrit quand même aux porteurs"   $A  "update profiles set photo_url = null where id='$A'; select associate_profile_complete('$A')" t
 r "Date de proposition non modifiable en direct" $LU "update profiles set associate_offered_at = now() where id='$LU'" "ERROR:  permission denied"
 r "Retirer l'objectif ne retire pas le profil"   $A  "update profiles set usages = array['reprise'] where id='$A'; select is_associate('$A')" t
 r "Retirer la proposition retire la vitrine"     $A  "select set_associate_offer(false) is null; select is_associate('$A'), public_listing from profiles where id='$A'" "t f|f"

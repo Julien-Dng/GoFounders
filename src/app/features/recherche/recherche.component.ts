@@ -17,7 +17,7 @@ import { FavoriteButtonComponent } from '../../shared/components/favorite-button
 import { BottomSheetComponent } from '../../shared/components/bottom-sheet/bottom-sheet.component';
 import { Subscription } from 'rxjs';
 import { MarketplaceProfile } from '../../core/data/mock-platform.data';
-import { ProfileType, MATCH_REASONS_UPSELL, canSeeMatchReasons, canUseAdvancedSearch, hasUsage, investmentBadge } from '../../core/models/user.model';
+import { ProfileType, MATCH_REASONS_UPSELL, canSeeMatchReasons, canUseAdvancedSearch, hasUsage, investmentBadge, shortDisplayName } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MatchingService } from '../../core/services/matching.service';
 
@@ -266,7 +266,7 @@ type SearchProfileType = ProfileType;
                           }
                         </div>
                         <div class="min-w-0 flex-1">
-                          <h3 class="truncate font-semibold">{{ profile.displayName }}</h3>
+                          <h3 class="truncate font-semibold">{{ profile.profileType === 'talent' ? shortName(profile.displayName) : profile.displayName }}</h3>
                           <div class="line-clamp-2 text-sm opacity-90">{{ profile.title }}</div>
                         </div>
                         <div class="flex flex-shrink-0 items-center gap-1 rounded-full bg-white/20 px-2.5 py-1">
@@ -321,7 +321,7 @@ type SearchProfileType = ProfileType;
                     <div class="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-primary to-accent sm:aspect-[4/3]">
                       <span class="absolute inset-0 flex items-center justify-center text-5xl font-semibold text-white/90" aria-hidden="true">{{ profile.initials }}</span>
                       @if (profile.photoURL) {
-                        <img [src]="profile.photoURL" [alt]="'Photo de ' + profile.displayName" (error)="hideBrokenImage($event)" class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+                        <img [src]="profile.photoURL" [alt]="'Photo de ' + shortName(profile.displayName)" (error)="hideBrokenImage($event)" class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
                       }
                       <div class="absolute left-3 top-3 flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/95 px-3 py-1 text-accent shadow-sm" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -330,7 +330,7 @@ type SearchProfileType = ProfileType;
                         <span class="text-sm font-semibold">{{ profile.match }}% compatible</span>
                       </div>
                       <div class="absolute right-2 top-2 z-10 rounded-full bg-white/95 shadow-sm">
-                        <app-favorite-button [listingId]="profile.id" kind="associate" [label]="profile.displayName" />
+                        <app-favorite-button [listingId]="profile.id" kind="associate" [label]="shortName(profile.displayName)" />
                       </div>
                       @if (profile.availableNow || profile.availabilityLabel) {
                         <span class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-foreground shadow-sm">
@@ -342,7 +342,7 @@ type SearchProfileType = ProfileType;
 
                     <div class="flex flex-1 flex-col p-4 sm:p-5">
                       <h3 class="flex items-center gap-1.5 text-lg font-bold leading-snug text-primary">
-                        <a [routerLink]="['/profil', profile.id]" class="truncate outline-none transition-colors after:absolute after:inset-0 after:content-[''] group-hover:text-accent">{{ profile.displayName }}</a>
+                        <a [routerLink]="['/profil', profile.id]" class="truncate outline-none transition-colors after:absolute after:inset-0 after:content-[''] group-hover:text-accent">{{ shortName(profile.displayName) }}</a>
                         @if (profile.verified) {
                           <svg class="flex-shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié">
                             <title>Profil vérifié par GoFounders</title>
@@ -477,6 +477,7 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly auth = inject(AuthService);
   readonly canSeeReasons = computed(() => canSeeMatchReasons(this.auth.plan()));
   readonly reasonsUpsell = MATCH_REASONS_UPSELL;
+  readonly shortName = shortDisplayName;
   private readonly matchingService = inject(MatchingService);
   private intersectionObserver: IntersectionObserver | null = null;
   private cardsChangesSubscription: Subscription | null = null;
