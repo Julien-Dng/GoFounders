@@ -172,6 +172,8 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Repreneur seul : progression de « Ma recherche de reprise »
 
 ### `/recherche` — Associés et projets
+- Onglet ouvert d'abord : « Projets qui recrutent » pour un associé, « Associés disponibles » pour un porteur qui a un
+  projet ; avec les deux (ou aucun), « Rejoindre un projet » seul ouvre les projets, sinon les associés
 - Filtres (panneau sur mobile) : type, secteur, stade, localisation, disponibilité, « Prêt à investir »
 - Cartes : nom, rôle, secteur, stade, présentation, compétences, score de compatibilité %
 - Profils illimités pour tous ; en FREE, le score s'affiche sans ses raisons (lien vers PRO) ; recherche avancée en PRO

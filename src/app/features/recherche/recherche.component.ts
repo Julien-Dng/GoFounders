@@ -17,9 +17,10 @@ import { FavoriteButtonComponent } from '../../shared/components/favorite-button
 import { BottomSheetComponent } from '../../shared/components/bottom-sheet/bottom-sheet.component';
 import { Subscription } from 'rxjs';
 import { MarketplaceProfile } from '../../core/data/mock-platform.data';
-import { ProfileType, MATCH_REASONS_UPSELL, canSeeMatchReasons, canUseAdvancedSearch, hasUsage, investmentBadge, shortDisplayName } from '../../core/models/user.model';
+import { ProfileType, MATCH_REASONS_UPSELL, canSeeMatchReasons, canUseAdvancedSearch, hasUsage, investmentBadge, profileTabsFor, shortDisplayName } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MatchingService } from '../../core/services/matching.service';
+import { ProjectService } from '../../core/services/project.service';
 
 type SearchProfileType = ProfileType;
 
@@ -457,6 +458,7 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly reasonsUpsell = MATCH_REASONS_UPSELL;
   readonly shortName = shortDisplayName;
   private readonly matchingService = inject(MatchingService);
+  private readonly projects = inject(ProjectService);
   private intersectionObserver: IntersectionObserver | null = null;
   private cardsChangesSubscription: Subscription | null = null;
 
@@ -738,8 +740,23 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   private async loadProfiles(): Promise<void> {
     await this.auth.ensureSessionReady();
     const user = this.auth.currentUser();
-    this.visibleProfileType.set(hasUsage(user, 'projet') || !hasUsage(user, 'associe') ? 'talent' : 'entrepreneur');
+    this.visibleProfileType.set(await this.defaultSide());
     const profiles = await this.matchingService.getMarketplaceProfilesForSearch();
     this.allProfiles.set(profiles);
+  }
+
+  // Onglet ouvert d'abord : un associé voit les projets, un porteur qui a un projet voit les associés. Avec les deux
+  // (ou aucun), l'objectif choisi départage : « Rejoindre un projet » seul → projets, sinon associés.
+  private async defaultSide(): Promise<SearchProfileType> {
+    const user = this.auth.currentUser();
+    if (!user) {
+      return 'talent';
+    }
+    const ownsProject = (await this.projects.getOwnedProject(user.uid)) !== null;
+    const isAssociate = profileTabsFor(user, ownsProject).associe;
+    if (isAssociate !== ownsProject) {
+      return isAssociate ? 'entrepreneur' : 'talent';
+    }
+    return hasUsage(user, 'associe') && !hasUsage(user, 'projet') ? 'entrepreneur' : 'talent';
   }
 }
