@@ -185,8 +185,10 @@ const STAGE_LABELS: Record<string, string> = {
                   @if (entry.kind === 'project') {
                   <!-- Carte de projet : secteur, avancement, qui il recherche (sans nom ni description, vitrine anonyme). -->
                   <app-sector-icon [sector]="entry.sector" />
-                  <p class="mt-5 text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">{{ entry.sector || 'Projet' }}</p>
-                  <h3 class="mt-1 text-2xl font-bold leading-tight text-primary transition-colors group-hover:text-accent">{{ entry.stage ? stageLabel(entry.stage) : 'Projet en recherche d’associé' }}</h3>
+                  <p class="mt-5 text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">{{ entry.sector || 'Projet' }}@if (entry.stage) { · {{ stageLabel(entry.stage) }}}</p>
+                  <!-- Vitrine anonyme : le besoin du projet sert de titre. -->
+                  <p class="mt-2 text-sm text-muted-foreground">Cherche</p>
+                  <h3 class="text-2xl font-bold leading-tight text-primary transition-colors group-hover:text-accent">{{ projectWanted(entry)[0] }}</h3>
                   @if (entry.open_to_equity || entry.nda_required) {
                     <p class="mt-2 text-sm text-muted-foreground">
                       {{ entry.open_to_equity ? 'Ouvert à un associé au capital' : '' }}{{ entry.open_to_equity && entry.nda_required ? ' · ' : '' }}{{ entry.nda_required ? 'Détails sous engagement de confidentialité' : '' }}
@@ -195,8 +197,12 @@ const STAGE_LABELS: Record<string, string> = {
                   <div class="mt-auto pt-5">
                     <div class="flex items-end justify-between gap-4 border-t border-border pt-4">
                       <div class="min-w-0">
-                        <p class="text-sm text-muted-foreground">Recherche</p>
-                        <p class="mt-0.5 line-clamp-2 text-lg font-bold leading-snug text-primary">{{ projectWanted(entry) }}</p>
+                        @if (projectWanted(entry).length > 1) {
+                          <p class="text-sm text-muted-foreground">Aussi</p>
+                          <p class="mt-0.5 font-bold leading-snug text-primary">{{ projectWanted(entry).slice(1).join(' · ') }}</p>
+                        } @else {
+                          <p class="font-semibold text-accent">{{ profileLink(entry).label }}</p>
+                        }
                       </div>
                       @if (profileLink(entry).path) {
                         <a [routerLink]="profileLink(entry).path" [queryParams]="profileLink(entry).params" [attr.aria-label]="profileLink(entry).label"
@@ -437,13 +443,10 @@ export class AssociesComponent implements OnInit {
     return this.auth.isAuthenticated();
   }
 
-  // Carte de projet : profils recherchés, sinon compétences recherchées (3 au plus).
-  projectWanted(entry: ShowcaseEntry): string {
+  // Carte de projet : profils recherchés, sinon compétences recherchées ; le premier sert de titre, 3 au plus.
+  projectWanted(entry: ShowcaseEntry): string[] {
     const wanted = entry.looking_for?.length ? entry.looking_for : entry.skills;
-    if (!wanted.length) {
-      return 'Un associé';
-    }
-    return wanted.length > 3 ? `${wanted.slice(0, 3).join(' · ')} +${wanted.length - 3}` : wanted.join(' · ');
+    return wanted.length ? wanted.slice(0, 3) : ['Un associé'];
   }
 
   stageLabel(stage: string | null): string {

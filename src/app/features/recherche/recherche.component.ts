@@ -382,13 +382,15 @@ type SearchProfileType = ProfileType;
                   <!-- Carte de projet : secteur, nom, qui il recherche ; toute la carte mène au projet. -->
                   <div
                     #searchCard
-                    class="search-card-reveal group relative flex flex-col rounded-2xl bg-white p-5 shadow-md ring-1 transition-all focus-within:ring-2 focus-within:ring-accent hover:-translate-y-0.5 hover:shadow-xl hover:ring-2 hover:ring-accent sm:p-6"
-                    [ngClass]="profile.featured ? 'ring-accent/40' : 'ring-border'"
+                    class="search-card-reveal group relative flex flex-col rounded-2xl bg-white p-5 shadow-md ring-1 transition-all focus-within:ring-2 focus-within:ring-accent ring-border hover:-translate-y-0.5 hover:shadow-xl hover:ring-2 hover:ring-accent sm:p-6"
                     [style.--reveal-delay]="revealDelay(profileIndex)"
                   >
                     <div class="flex items-start justify-between gap-3">
                       <app-sector-icon [sector]="profile.sector" />
-                      <app-favorite-button class="relative z-10 -mr-1 -mt-1 flex-shrink-0" [listingId]="profile.projectId ?? profile.id" kind="project" [label]="profile.displayName" />
+                      <div class="flex items-center gap-2">
+                        <span class="tabular rounded-full bg-accent/10 px-2.5 py-1 text-sm font-bold text-accent" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">{{ profile.match }}&nbsp;%<span class="sr-only"> de compatibilité</span></span>
+                        <app-favorite-button class="relative z-10 -mr-1 flex-shrink-0" [listingId]="profile.projectId ?? profile.id" kind="project" [label]="profile.displayName" />
+                      </div>
                     </div>
 
                     <p class="mt-5 text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">{{ profile.sector }}</p>
@@ -402,32 +404,28 @@ type SearchProfileType = ProfileType;
                       }
                     </h3>
                     @if (profile.bio) {
-                      <p class="mt-2 line-clamp-2 text-foreground/75">{{ profile.bio }}</p>
+                      <p class="mt-2 line-clamp-1 text-foreground/75">{{ profile.bio }}</p>
                     }
 
                     <p class="mt-3 text-sm text-muted-foreground">{{ projectMeta(profile) }}</p>
 
-                    <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Particularités du projet">
-                      <li class="flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-0.5 text-sm font-semibold text-accent" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">{{ profile.match }}% compatible</li>
-                      @if (profile.featured) {
-                        <li class="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-sm font-semibold text-accent" title="Projet d'un porteur PRO, affiché en priorité">Mis en avant</li>
-                      }
-                      @if (profile.openToEquity) {
-                        <li class="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-sm font-semibold text-emerald-800" title="Le porteur accepte un associé qui entrerait au capital avec un apport">Ouvert à un apport</li>
-                      }
-                      @if (profile.ndaRequired) {
-                        <li class="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-0.5 text-sm font-semibold text-foreground/85" title="Détails partagés après engagement de confidentialité">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                          NDA
-                        </li>
-                      }
-                    </ul>
+                    <!-- Une seule particularité, la plus importante : mise en avant, puis apport, puis NDA. -->
+                    @if (profile.featured) {
+                      <p class="mt-3 w-fit rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-sm font-semibold text-accent" title="Projet d'un porteur PRO, affiché en priorité">Mis en avant</p>
+                    } @else if (profile.openToEquity) {
+                      <p class="mt-3 w-fit rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-sm font-semibold text-emerald-800" title="Le porteur accepte un associé qui entrerait au capital avec un apport">Ouvert à un apport</p>
+                    } @else if (profile.ndaRequired) {
+                      <p class="mt-3 inline-flex w-fit items-center gap-1 rounded-full border border-border px-2.5 py-0.5 text-sm font-semibold text-foreground/85" title="Détails partagés après engagement de confidentialité">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        NDA
+                      </p>
+                    }
 
                     <div class="mt-auto pt-5">
                       <div class="flex items-end justify-between gap-4 border-t border-border pt-4">
                         <div class="min-w-0">
                           <p class="text-sm text-muted-foreground">Recherche</p>
-                          <p class="mt-0.5 line-clamp-2 text-lg font-bold leading-snug text-primary">{{ projectSearch(profile) || 'Un associé' }}</p>
+                          <p class="mt-0.5 text-lg font-bold leading-snug text-primary">{{ projectSearch(profile) || 'Un associé' }}</p>
                         </div>
                         <svg class="mb-1 flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
                       </div>
@@ -468,10 +466,10 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   // Associés prêts à investir (ou à en discuter).
   readonly investorsOnly = signal(false);
   investmentBadge = investmentBadge;
-  // Carte de projet : profils recherchés (sinon compétences recherchées), 3 au plus.
+  // Carte de projet : profils recherchés (sinon compétences recherchées), 2 au plus pour tenir sans être coupés.
   projectSearch(profile: MarketplaceProfile): string {
     const wanted = profile.lookingFor.length > 0 ? profile.lookingFor : profile.skills;
-    return wanted.length > 3 ? `${wanted.slice(0, 3).join(' · ')} +${wanted.length - 3}` : wanted.join(' · ');
+    return wanted.length > 2 ? `${wanted.slice(0, 2).join(' · ')} +${wanted.length - 2}` : wanted.join(' · ');
   }
   // Stade, lieu et porteur sur une ligne.
   projectMeta(profile: MarketplaceProfile): string {
