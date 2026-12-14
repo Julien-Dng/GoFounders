@@ -324,7 +324,7 @@ export class NavbarComponent {
     return uid ? `/profil/${uid}` : '/profil/modifier';
   });
   readonly memberItems = computed<MemberNavItem[]>(() =>
-    buildMemberNav({ profilePath: this.profilePath(), isAdmin: this.auth.isAdmin(), unread: this.messaging.unreadCount() }));
+    buildMemberNav({ profilePath: this.profilePath(), isAdmin: this.auth.isAdmin(), unread: this.messaging.unreadCount(), isPro: this.auth.currentUser()?.profileType === 'pro' }));
   readonly siteLinks = computed(() => {
     const memberPaths = new Set(this.memberItems().map(item => item.path));
     return this.navLinks().filter(link => !memberPaths.has(link.href));

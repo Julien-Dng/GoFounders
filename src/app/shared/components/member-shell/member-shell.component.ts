@@ -125,7 +125,7 @@ export class MemberShellComponent {
   });
 
   readonly items = computed<MemberNavItem[]>(() =>
-    buildMemberNav({ profilePath: this.profilePath(), isAdmin: this.auth.isAdmin(), unread: this.messaging.unreadCount() }));
+    buildMemberNav({ profilePath: this.profilePath(), isAdmin: this.auth.isAdmin(), unread: this.messaging.unreadCount(), isPro: this.auth.currentUser()?.profileType === 'pro' }));
 
   isActive(item: MemberNavItem): boolean {
     return isMemberNavActive(item, this.url(), this.profilePath());

@@ -18,10 +18,14 @@ export interface MemberNavContext {
   profilePath: string;
   isAdmin: boolean;
   unread: number;
+  // Compte pro : menu réduit à ce qui le concerne (les autres pages restent accessibles par un lien direct).
+  isPro?: boolean;
 }
 
-export function buildMemberNav({ profilePath, isAdmin, unread }: MemberNavContext): MemberNavItem[] {
-  const items: MemberNavItem[] = [
+const PRO_NAV_IDS = new Set(['dashboard', 'annuaire', 'messages', 'profil', 'facturation', 'parametres']);
+
+export function buildMemberNav({ profilePath, isAdmin, unread, isPro = false }: MemberNavContext): MemberNavItem[] {
+  const all: MemberNavItem[] = [
     { id: 'dashboard', label: 'Tableau de bord', icon: 'home', path: '/dashboard', match: ['/dashboard'] },
     { id: 'favoris', label: 'Mes favoris', icon: 'heart', path: '/favoris', match: ['/favoris', '/ma/favoris'] },
     ...(FEATURES.associates ? [{ id: 'associes', label: 'Associés & projets', icon: 'users' as const, path: '/recherche', match: ['/recherche'] }] : []),
@@ -33,6 +37,7 @@ export function buildMemberNav({ profilePath, isAdmin, unread }: MemberNavContex
     { id: 'facturation', label: 'Offre et facturation', icon: 'card', path: '/abonnement', match: ['/abonnement', '/paiement'] },
     { id: 'parametres', label: 'Paramètres', icon: 'settings', path: '/parametres', match: ['/parametres'] },
   ];
+  const items = isPro ? all.filter(item => PRO_NAV_IDS.has(item.id)) : all;
   if (isAdmin) {
     items.push({ id: 'admin', label: 'Administration', icon: 'shield', path: '/admin/annonces', match: ['/admin'] });
   }
