@@ -215,16 +215,40 @@ interface ProfileOption {
 
                 <div>
                   <label class="mb-2 block text-sm font-semibold" for="signup-password-confirm">Confirmer le mot de passe</label>
-                  <input
-                    id="signup-password-confirm"
-                    [type]="isPasswordVisible() ? 'text' : 'password'"
-                    formControlName="passwordConfirm"
-                    autocomplete="new-password"
-                    class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
-                    placeholder="Saisissez-le une seconde fois"
-                    [attr.aria-invalid]="passwordMismatch()"
-                    [attr.aria-describedby]="passwordMismatch() ? 'signup-password-confirm-error' : null"
-                  >
+                  <div class="relative">
+                    <input
+                      id="signup-password-confirm"
+                      [type]="isConfirmVisible() ? 'text' : 'password'"
+                      formControlName="passwordConfirm"
+                      autocomplete="new-password"
+                      class="w-full rounded-lg border border-border bg-secondary py-3 pl-4 pr-12 outline-none transition-colors focus:border-accent"
+                      placeholder="Saisissez-le une seconde fois"
+                      [attr.aria-invalid]="passwordMismatch()"
+                      [attr.aria-describedby]="passwordMismatch() ? 'signup-password-confirm-error' : null"
+                    >
+                    <button
+                      type="button"
+                      (click)="isConfirmVisible.set(!isConfirmVisible())"
+                      [attr.aria-label]="isConfirmVisible() ? 'Masquer la confirmation du mot de passe' : 'Afficher la confirmation du mot de passe'"
+                      [attr.aria-pressed]="isConfirmVisible()"
+                      aria-controls="signup-password-confirm"
+                      class="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                    >
+                      @if (isConfirmVisible()) {
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M3 3l18 18" />
+                          <path d="M10.6 10.7a2 2 0 0 0 2.7 2.7" />
+                          <path d="M9.9 4.2A10.7 10.7 0 0 1 12 4c5.5 0 9 5 9 5a15.7 15.7 0 0 1-2.1 2.7" />
+                          <path d="M6.6 6.6C4.3 8.1 3 10 3 10s3.5 5 9 5a9.8 9.8 0 0 0 3.4-.6" />
+                        </svg>
+                      } @else {
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M3 12s3.5-5 9-5 9 5 9 5-3.5 5-9 5-9-5-9-5Z" />
+                          <circle cx="12" cy="12" r="2.5" />
+                        </svg>
+                      }
+                    </button>
+                  </div>
                   @if (passwordMismatch()) {
                     <p id="signup-password-confirm-error" class="mt-2 text-sm text-destructive" role="alert">Les deux mots de passe ne sont pas identiques</p>
                   }
@@ -593,6 +617,8 @@ export class InscriptionComponent {
   );
   readonly returnUrl = signal<string | null>(this.route.snapshot.queryParamMap.get('returnUrl'));
   readonly isPasswordVisible = signal(false);
+  // Confirmation : son propre bouton « œil », indépendant de celui du mot de passe.
+  readonly isConfirmVisible = signal(false);
   readonly errorMessage = signal('');
   readonly isSubmitting = signal(false);
 
