@@ -181,6 +181,8 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Cartes : nom, rôle, secteur, stade, présentation, compétences, score de compatibilité %
 - Profils illimités pour tous ; en FREE, le score s'affiche sans ses raisons (lien vers PRO) ; recherche avancée en PRO
 - Projets mis en avant (plan du porteur) en tête avec le badge « Mis en avant »
+- Cartes de projets (ici et sur `/associes`) : icône du secteur (`SectorIconComponent`), secteur en capitales, nom,
+  puis « Recherche » et flèche en pied de carte
 
 ### `/profil/:id` — Fiche d'un membre
 - Fiche associé ou fiche projet ; compatibilité avec ses raisons (PRO) ; « Envoyer un message » et favori

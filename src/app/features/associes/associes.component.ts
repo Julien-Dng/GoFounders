@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnInit, c
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ShowcaseEntry, ShowcaseService } from '../../core/services/showcase.service';
+import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 import { FREE_CONTACTS_PER_MONTH } from '../../core/config/offers';
 
@@ -28,7 +29,7 @@ const STAGE_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-associes',
   standalone: true,
-  imports: [RouterLink, FooterComponent],
+  imports: [RouterLink, FooterComponent, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary">
@@ -181,43 +182,49 @@ const STAGE_LABELS: Record<string, string> = {
                 <!-- Toute la carte est cliquable : le lien « Voir le profil ↗ » s'étend sur la carte (clavier compris). -->
                 <li class="group relative flex flex-col rounded-2xl bg-white p-5 shadow-md ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent"
                     [class]="profileLink(entry).path ? 'hover:shadow-lg hover:ring-accent/50' : ''">
+                  @if (entry.kind === 'project') {
+                  <!-- Carte de projet : secteur, avancement, qui il recherche (sans nom ni description, vitrine anonyme). -->
+                  <app-sector-icon [sector]="entry.sector" />
+                  <p class="mt-5 text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">{{ entry.sector || 'Projet' }}</p>
+                  <h3 class="mt-1 text-2xl font-bold leading-tight text-primary transition-colors group-hover:text-accent">{{ entry.stage ? stageLabel(entry.stage) : 'Projet en recherche d’associé' }}</h3>
+                  @if (entry.open_to_equity || entry.nda_required) {
+                    <p class="mt-2 text-sm text-muted-foreground">
+                      {{ entry.open_to_equity ? 'Ouvert à un associé au capital' : '' }}{{ entry.open_to_equity && entry.nda_required ? ' · ' : '' }}{{ entry.nda_required ? 'Détails sous engagement de confidentialité' : '' }}
+                    </p>
+                  }
+                  <div class="mt-auto pt-5">
+                    <div class="flex items-end justify-between gap-4 border-t border-border pt-4">
+                      <div class="min-w-0">
+                        <p class="text-sm text-muted-foreground">Recherche</p>
+                        <p class="mt-0.5 line-clamp-2 text-lg font-bold leading-snug text-primary">{{ projectWanted(entry) }}</p>
+                      </div>
+                      @if (profileLink(entry).path) {
+                        <a [routerLink]="profileLink(entry).path" [queryParams]="profileLink(entry).params" [attr.aria-label]="profileLink(entry).label"
+                           class="mb-1 flex-shrink-0 text-accent outline-none transition-transform after:absolute after:inset-0 after:rounded-2xl after:content-[''] group-hover:translate-x-1">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+                        </a>
+                      }
+                    </div>
+                  </div>
+                  } @else {
                   <div class="flex items-start gap-4">
                     <span class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-secondary text-primary/60" aria-hidden="true">
-                      @if (entry.kind === 'talent') {
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-                      } @else {
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
-                      }
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
                     </span>
                     <div class="min-w-0">
-                      @if (entry.kind === 'talent') {
-                        <h3 class="text-lg font-bold leading-snug text-primary transition-colors group-hover:text-accent">{{ entry.title || 'Associé' }}</h3>
-                        @if (entry.availability) {
-                          <p class="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm font-semibold text-emerald-800">{{ entry.availability }}</p>
-                        }
-                      } @else {
-                        <h3 class="text-lg font-bold leading-snug text-primary transition-colors group-hover:text-accent">Projet {{ entry.sector || 'en recherche d’associé' }}</h3>
-                        <p class="mt-1 text-sm text-muted-foreground">{{ stageLabel(entry.stage) }}</p>
+                      <h3 class="text-lg font-bold leading-snug text-primary transition-colors group-hover:text-accent">{{ entry.title || 'Associé' }}</h3>
+                      @if (entry.availability) {
+                        <p class="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm font-semibold text-emerald-800">{{ entry.availability }}</p>
                       }
                     </div>
                   </div>
 
-                  @if (entry.kind === 'project' && entry.looking_for?.length) {
-                    <p class="mt-3 text-base text-foreground/85"><span class="font-semibold text-primary">Recherche :</span> {{ entry.looking_for!.join(', ') }}</p>
-                  }
-
                   @if (entry.skills.length > 0) {
-                    <ul class="mt-3 flex flex-wrap gap-2" [attr.aria-label]="entry.kind === 'talent' ? 'Compétences' : 'Compétences recherchées'">
+                    <ul class="mt-3 flex flex-wrap gap-2" aria-label="Compétences">
                       @for (skill of entry.skills.slice(0, 6); track skill) {
                         <li class="rounded-lg bg-secondary px-3 py-1 text-sm font-medium text-foreground">{{ skill }}</li>
                       }
                     </ul>
-                  }
-
-                  @if (entry.kind === 'project' && (entry.open_to_equity || entry.nda_required)) {
-                    <p class="mt-3 text-sm text-muted-foreground">
-                      {{ entry.open_to_equity ? 'Ouvert à un associé au capital' : '' }}{{ entry.open_to_equity && entry.nda_required ? ' · ' : '' }}{{ entry.nda_required ? 'Détails sous engagement de confidentialité' : '' }}
-                    </p>
                   }
 
                   <div class="mt-auto flex justify-end pt-4">
@@ -230,6 +237,7 @@ const STAGE_LABELS: Record<string, string> = {
                       <p class="text-sm text-muted-foreground">{{ profileLink(entry).label }}</p>
                     }
                   </div>
+                  }
                 </li>
               }
             </ul>
@@ -427,6 +435,15 @@ export class AssociesComponent implements OnInit {
   // ou un profil d'associé complété, indiqué sur le profil.
   private canOpen(): boolean {
     return this.auth.isAuthenticated();
+  }
+
+  // Carte de projet : profils recherchés, sinon compétences recherchées (3 au plus).
+  projectWanted(entry: ShowcaseEntry): string {
+    const wanted = entry.looking_for?.length ? entry.looking_for : entry.skills;
+    if (!wanted.length) {
+      return 'Un associé';
+    }
+    return wanted.length > 3 ? `${wanted.slice(0, 3).join(' · ')} +${wanted.length - 3}` : wanted.join(' · ');
   }
 
   stageLabel(stage: string | null): string {
