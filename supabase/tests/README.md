@@ -14,6 +14,7 @@ for f in supabase/2026-*.sql; do $P -f "$f" || break; done
 for f in comptes-test annonces-demo pros-demo demo-complete; do $P -f supabase/seed/$f.sql; done
 # Rattrapage des comptes existants (comme en production, où les comptes précèdent la migration) : rejouable.
 $P -f supabase/2026-12-05b-recherche-reprise-cession.sql
+$P -f supabase/2026-12-06-inscription-reprise-et-cession.sql  # 12-05b ci-dessus remet une version plus ancienne de route_signup_ma_fields
 bash supabase/tests/compte-multi-usages.sh   # chaque ligne doit commencer par « ok »
 bash supabase/tests/annonces-cycle-de-vie.sh # brouillons, corrections, refus, acheteurs, recherche / cession
 ```

@@ -26,11 +26,11 @@ where account.id = profile.id
 update public.profiles profile
 set pro_details = case account.email
   -- Complètes.
-  when 'pro.cession1@gofounders.test' then '{"tagline":"Conseil en cession et reprise de TPE et PME","services":["preparer_cession","valoriser","rechercher_repreneur","negociation"],"client_types":["tpe","pme","cession","reprise"],"coverage":"national","remote":true}'::jsonb
-  when 'pro.comptable1@gofounders.test' then '{"tagline":"Audit d’acquisition et accompagnement des repreneurs","services":["audit","valoriser","fiscalite","financement"],"client_types":["tpe","reprise","fonds_commerce"],"coverage":"regional","remote":false}'::jsonb
-  when 'pro.avocat1@gofounders.test' then '{"tagline":"Protocoles de cession et garanties d’actif et de passif","services":["juridique","negociation","audit"],"client_types":["pme","cession","reprise"],"coverage":"national","remote":true}'::jsonb
+  when 'pro.cession1@gofounders.test' then '{"tagline":"Conseil en cession et reprise de TPE et PME","services":["preparer_cession","valoriser","rechercher_repreneur","negociation"],"client_types":["tpe","pme","cession","reprise"],"coverage":"national","on_site":true,"remote":true}'::jsonb
+  when 'pro.comptable1@gofounders.test' then '{"tagline":"Audit d’acquisition et accompagnement des repreneurs","services":["audit","valoriser","fiscalite","financement"],"client_types":["tpe","reprise","fonds_commerce"],"coverage":"regional","on_site":true,"remote":false}'::jsonb
+  when 'pro.avocat1@gofounders.test' then '{"tagline":"Protocoles de cession et garanties d’actif et de passif","services":["juridique","negociation","audit"],"client_types":["pme","cession","reprise"],"coverage":"national","on_site":true,"remote":true}'::jsonb
   -- Inscription seulement.
-  when 'pro.cession2@gofounders.test' then '{"services":["rechercher_repreneur","negociation"],"remote":true}'::jsonb
+  when 'pro.cession2@gofounders.test' then '{"services":["rechercher_repreneur","negociation"],"on_site":true,"remote":true}'::jsonb
   when 'pro.comptable2@gofounders.test' then '{"services":["fiscalite","valoriser"]}'::jsonb
   -- Vides : pro.avocat2, pro.notaire1, pro.autre1.
   else '{}'::jsonb

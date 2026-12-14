@@ -38,6 +38,7 @@ from (values
   (28, '2026-12-10-photo-associes.sql',                exists (select 1 from pg_proc where proname = 'has_profile_photo')),
   (29, '2026-12-10b-fiche-pro.sql',                   exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'pro_details')),
   (30, '2026-12-10c-fiche-associe.sql',               exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'associate_details')),
-  (31, '2026-12-10d-inscription-fiches.sql',           exists (select 1 from pg_proc where proname = 'handle_new_auth_user' and prosrc like '%associate_details_valid%'))
+  (31, '2026-12-10d-inscription-fiches.sql',           exists (select 1 from pg_proc where proname = 'handle_new_auth_user' and prosrc like '%associate_details_valid%')),
+  (32, '2026-12-14-pro-modes-intervention.sql',       exists (select 1 from pg_proc where proname = 'pro_details_valid' and prosrc like '%on_site%'))
 ) as check_list(ordre, migration, passee)
 order by ordre;

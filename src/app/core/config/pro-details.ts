@@ -40,6 +40,8 @@ export interface ProDetails {
   services: ProService[];
   clientTypes: ProClientType[];
   coverage: ProCoverage | null;
+  // Modes d'intervention, cumulables : sur place, à distance (au moins un, demandé dès l'inscription).
+  onSite: boolean;
   remote: boolean;
 }
 
@@ -49,10 +51,11 @@ export interface ProDetailsRow {
   services?: string[];
   client_types?: string[];
   coverage?: string | null;
+  on_site?: boolean;
   remote?: boolean;
 }
 
-export const EMPTY_PRO_DETAILS: ProDetails = { tagline: '', services: [], clientTypes: [], coverage: null, remote: false };
+export const EMPTY_PRO_DETAILS: ProDetails = { tagline: '', services: [], clientTypes: [], coverage: null, onSite: false, remote: false };
 
 export function parseProDetails(row: ProDetailsRow | null | undefined): ProDetails {
   return {
@@ -60,6 +63,8 @@ export function parseProDetails(row: ProDetailsRow | null | undefined): ProDetai
     services: PRO_SERVICES.map(option => option.value).filter(value => row?.services?.includes(value)),
     clientTypes: PRO_CLIENT_TYPES.map(option => option.value).filter(value => row?.client_types?.includes(value)),
     coverage: PRO_COVERAGES.find(option => option.value === row?.coverage)?.value ?? null,
+    // Fiches antérieures à 2026-12-14 : « remote » seul voulait dire « sur place », ou « à distance et sur place ».
+    onSite: row?.on_site === true || (row?.on_site === undefined && typeof row?.remote === 'boolean'),
     remote: row?.remote === true,
   };
 }
@@ -70,6 +75,15 @@ export function proDetailsToRow(details: ProDetails): ProDetailsRow {
     services: details.services,
     client_types: details.clientTypes,
     coverage: details.coverage,
+    on_site: details.onSite,
     remote: details.remote,
   };
+}
+
+// « Sur place », « À distance » ou « Sur place et à distance » ; vide si rien n'est renseigné.
+export function proModesLabel(details: Pick<ProDetails, 'onSite' | 'remote'>): string {
+  return details.onSite && details.remote ? 'Sur place et à distance'
+    : details.onSite ? 'Sur place'
+    : details.remote ? 'À distance'
+    : '';
 }

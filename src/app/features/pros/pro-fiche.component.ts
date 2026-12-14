@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, parseProDetails } from '../../core/config/pro-details';
+import { PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, parseProDetails, proModesLabel } from '../../core/config/pro-details';
 import { PRO_CATEGORY_LABELS } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MaService, ProDirectoryEntry } from '../../core/services/ma.service';
@@ -51,10 +51,10 @@ import { StatsService } from '../../core/services/stats.service';
                       {{ entry.location }}
                     </span>
                   }
-                  @if (details().remote) {
+                  @if (modesLabel()) {
                     <span class="inline-flex items-center gap-1.5 sm:border-l sm:border-border sm:pl-4">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
-                      À distance et sur place
+                      {{ modesLabel() }}
                     </span>
                   }
                   @if (entry.has_pro_account) {
@@ -196,6 +196,7 @@ export class ProFicheComponent implements OnInit {
   readonly details = computed(() => parseProDetails(this.pro()?.pro_details));
   readonly services = computed(() => PRO_SERVICES.filter(option => this.details().services.includes(option.value)));
   readonly clientTypes = computed(() => PRO_CLIENT_TYPES.filter(option => this.details().clientTypes.includes(option.value)).map(option => option.label));
+  readonly modesLabel = computed(() => proModesLabel(this.details()));
   readonly coverageLabel = computed(() => PRO_COVERAGES.find(option => option.value === this.details().coverage)?.label ?? '');
   readonly firstName = computed(() => {
     const name = (this.pro()?.display_name ?? '').replace(/^Ma[iî]tre\s+/i, '').trim();

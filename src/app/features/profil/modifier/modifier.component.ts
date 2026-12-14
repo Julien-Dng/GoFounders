@@ -174,6 +174,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
           <section class="rounded-3xl bg-white shadow-lg ring-1 ring-border p-6 sm:p-8">
             <div [formGroup]="profileForm" class="space-y-8">
+              <p class="-mb-4 text-sm text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Champ obligatoire</p>
               @if (mode === 'associe') {
                 <!-- Photo : la même que sur le profil général. -->
                 <div class="flex items-center gap-5">
@@ -201,9 +202,10 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 <div class="mt-5 grid gap-5 md:grid-cols-2">
                   @if (mode === 'profil') {
                   <div>
-                    <label for="profile-name" class="mb-2 block text-sm font-semibold">Nom complet</label>
+                    <label for="profile-name" class="mb-2 block text-sm font-semibold">Nom complet<span class="text-destructive" aria-hidden="true"> *</span></label>
                     <input
                       id="profile-name"
+                      aria-required="true"
                       type="text"
                       formControlName="displayName"
                       class="w-full rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
@@ -212,9 +214,10 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   </div>
 
                   <div>
-                    <label for="profile-location" class="mb-2 block text-sm font-semibold">Localisation</label>
+                    <label for="profile-location" class="mb-2 block text-sm font-semibold">Localisation<span class="text-destructive" aria-hidden="true"> *</span></label>
                     <input
                       id="profile-location"
+                      aria-required="true"
                       type="text"
                       formControlName="location"
                       class="w-full rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
@@ -225,7 +228,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
                   @if (!(mode === 'profil' && sellerOnly())) {
                   <div [ngClass]="showTeamFields() ? '' : 'md:col-span-2'">
-                    <label for="profile-title" class="mb-2 block text-sm font-semibold">{{ mode === 'associe' ? 'Intitulé' : 'Titre du profil' }}</label>
+                    <label for="profile-title" class="mb-2 block text-sm font-semibold">{{ mode === 'associe' ? 'Intitulé' : 'Titre du profil' }}@if (mode === 'associe') {&nbsp;<span class="font-normal text-muted-foreground">(obligatoire pour apparaître dans la recherche)</span>}</label>
                     <input
                       id="profile-title"
                       type="text"
@@ -252,7 +255,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               </div>
 
               <div>
-                <label for="profile-bio" class="mb-2 block text-sm font-semibold">{{ mode === 'associe' ? 'Présentation' : 'Bio' }}</label>
+                <label for="profile-bio" class="mb-2 block text-sm font-semibold">{{ mode === 'associe' ? 'Présentation' : 'Bio' }}@if (mode === 'associe') {&nbsp;<span class="font-normal text-muted-foreground">(obligatoire pour apparaître dans la recherche)</span>}</label>
                 <textarea
                   id="profile-bio"
                   formControlName="bio"
@@ -272,7 +275,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               @if (showTeamFields()) {
               <div class="grid gap-5 md:grid-cols-2">
                 <div>
-                  <label for="profile-skills" class="mb-2 block text-sm font-semibold">Compétences</label>
+                  <label for="profile-skills" class="mb-2 block text-sm font-semibold">Compétences@if (mode === 'associe') {&nbsp;<span class="font-normal text-muted-foreground">(obligatoire pour apparaître dans la recherche)</span>}</label>
                   <app-tag-input inputId="profile-skills" formControlName="skills" placeholder="Angular, vente B2B, finance…" />
                   <p class="mt-2 text-sm text-muted-foreground">Appuyez sur Entrée ou tapez une virgule pour ajouter</p>
                 </div>
@@ -300,8 +303,8 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
                   <div class="mt-4 grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label for="associate-role" class="mb-2 block text-sm font-semibold">Rôle souhaité</label>
-                      <select id="associate-role" [value]="associateDetails().role ?? ''" (change)="setAssociateRole($any($event.target).value)" class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent">
+                      <label for="associate-role" class="mb-2 block text-sm font-semibold">Rôle souhaité<span class="text-destructive" aria-hidden="true"> *</span></label>
+                      <select id="associate-role" aria-required="true" [value]="associateDetails().role ?? ''" (change)="setAssociateRole($any($event.target).value)" class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent">
                         <option value="">Choisir…</option>
                         @for (role of associateRoles; track role.value) {
                           <option [value]="role.value">{{ role.label }}</option>
@@ -309,8 +312,8 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       </select>
                     </div>
                     <div>
-                      <label for="associate-mobility" class="mb-2 block text-sm font-semibold">Mobilité</label>
-                      <select id="associate-mobility" [value]="associateDetails().mobility ?? ''" (change)="setAssociateMobility($any($event.target).value)" class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent">
+                      <label for="associate-mobility" class="mb-2 block text-sm font-semibold">Mobilité<span class="text-destructive" aria-hidden="true"> *</span></label>
+                      <select id="associate-mobility" aria-required="true" [value]="associateDetails().mobility ?? ''" (change)="setAssociateMobility($any($event.target).value)" class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent">
                         <option value="">Choisir…</option>
                         @for (mobility of associateMobilities; track mobility.value) {
                           <option [value]="mobility.value">{{ mobility.label }}</option>
@@ -434,7 +437,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   <p class="mt-1 text-xs text-muted-foreground">{{ proDetails().tagline.length }} / {{ proTaglineMax }} caractères</p>
 
                   <fieldset class="mt-5">
-                    <legend class="mb-2 text-sm font-semibold">Domaines d'intervention <span class="font-normal text-muted-foreground">(au moins un)</span></legend>
+                    <legend class="mb-2 text-sm font-semibold">Domaines d'intervention<span class="text-destructive" aria-hidden="true"> *</span>&nbsp;<span class="font-normal text-muted-foreground">(au moins un)</span></legend>
                     <div class="grid gap-2 sm:grid-cols-2">
                       @for (service of proServices; track service.value) {
                         <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-sm" [class.border-accent]="proDetails().services.includes(service.value)">
@@ -471,10 +474,20 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                         </label>
                       }
                     </div>
-                    <label class="mt-3 flex cursor-pointer items-center gap-2 text-sm">
-                      <input type="checkbox" class="h-4 w-4 accent-accent" [checked]="proDetails().remote" (change)="toggleProRemote()">
-                      J'interviens à distance et sur place
-                    </label>
+                  </fieldset>
+
+                  <fieldset class="mt-5">
+                    <legend class="mb-2 text-sm font-semibold">Comment intervenez-vous ?<span class="text-destructive" aria-hidden="true"> *</span>&nbsp;<span class="font-normal text-muted-foreground">(l'un, l'autre ou les deux)</span></legend>
+                    <div class="flex flex-wrap gap-2">
+                      <label class="flex cursor-pointer items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm" [class.border-accent]="proDetails().onSite">
+                        <input type="checkbox" class="h-4 w-4 accent-accent" [checked]="proDetails().onSite" (change)="toggleProOnSite()">
+                        Sur place
+                      </label>
+                      <label class="flex cursor-pointer items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm" [class.border-accent]="proDetails().remote">
+                        <input type="checkbox" class="h-4 w-4 accent-accent" [checked]="proDetails().remote" (change)="toggleProRemote()">
+                        À distance
+                      </label>
+                    </div>
                   </fieldset>
 
                   <a routerLink="/tarifs" fragment="pros" class="mt-5 block text-sm font-semibold text-accent hover:underline">Gérer ma fiche annuaire</a>
@@ -587,9 +600,10 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   } @else {
                     <div class="mt-6 grid gap-5 md:grid-cols-2">
                       <div>
-                        <label for="project-name" class="mb-2 block text-sm font-semibold">Nom du projet</label>
+                        <label for="project-name" class="mb-2 block text-sm font-semibold">Nom du projet<span class="text-destructive" aria-hidden="true"> *</span></label>
                         <input
                           id="project-name"
+                          aria-required="true"
                           type="text"
                           formControlName="name"
                           class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
@@ -598,9 +612,10 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       </div>
 
                       <div>
-                        <label for="project-sector" class="mb-2 block text-sm font-semibold">Secteur</label>
+                        <label for="project-sector" class="mb-2 block text-sm font-semibold">Secteur<span class="text-destructive" aria-hidden="true"> *</span></label>
                         <input
                           id="project-sector"
+                          aria-required="true"
                           type="text"
                           formControlName="sector"
                           class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
@@ -609,7 +624,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       </div>
 
                       <div>
-                        <label for="project-stage" class="mb-2 block text-sm font-semibold">Stade du projet</label>
+                        <label for="project-stage" class="mb-2 block text-sm font-semibold">Stade du projet<span class="text-destructive" aria-hidden="true"> *</span></label>
                         <select
                           id="project-stage"
                           formControlName="stage"
@@ -655,7 +670,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       </div>
 
                       <div>
-                        <label for="project-skills" class="mb-2 block text-sm font-semibold">Compétences recherchées <span class="font-normal text-muted-foreground">(au moins une)</span></label>
+                        <label for="project-skills" class="mb-2 block text-sm font-semibold">Compétences recherchées <span class="font-normal text-muted-foreground">(au moins une pour publier)</span></label>
                         <app-tag-input inputId="project-skills" formControlName="skillsNeeded" placeholder="Angular, UX/UI, vente B2B…" />
                         <p class="mt-2 text-sm text-muted-foreground">Appuyez sur Entrée ou tapez une virgule pour ajouter</p>
                       </div>
@@ -1105,6 +1120,10 @@ export class ModifierComponent implements OnInit {
   toggleProRemote(): void {
     this.proDetails.update(details => ({ ...details, remote: !details.remote }));
   }
+
+  toggleProOnSite(): void {
+    this.proDetails.update(details => ({ ...details, onSite: !details.onSite }));
+  }
   readonly proCategories = (Object.keys(PRO_CATEGORY_LABELS) as ProCategory[]).map(value => ({ value, label: PRO_CATEGORY_LABELS[value] }));
   // Cédant seul / repreneur seul (user.model.ts) : profil général simplifié.
   readonly sellerOnly = computed(() => isSellerOnly(this.currentUser(), this.ownsProject()));
@@ -1313,6 +1332,10 @@ export class ModifierComponent implements OnInit {
     }
     if (this.mode === 'profil' && this.isPro() && this.proDetails().services.length === 0) {
       this.errorMessage.set('Choisissez au moins un domaine d’intervention pour votre fiche professionnelle.');
+      return;
+    }
+    if (this.mode === 'profil' && this.isPro() && !this.proDetails().onSite && !this.proDetails().remote) {
+      this.errorMessage.set('Indiquez si vous intervenez sur place, à distance ou les deux, pour votre fiche professionnelle.');
       return;
     }
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tests de sécurité du compte multi-usages (2026-11-13-compte-multi-usages.sql, 2026-11-15-objectifs-automatiques.sql,
 # 2026-11-16-favoris.sql, 2026-11-17-visibilite-contact.sql, 2026-11-24-favoris-membres.sql,
-# 2026-11-25-apport-associe.sql, 2026-11-26-profil-associe-commence.sql, 2026-12-10b-fiche-pro.sql, 2026-12-10c-fiche-associe.sql, 2026-12-10d-inscription-fiches.sql), sur une base de test locale
+# 2026-11-25-apport-associe.sql, 2026-11-26-profil-associe-commence.sql, 2026-12-10b-fiche-pro.sql, 2026-12-10c-fiche-associe.sql, 2026-12-10d-inscription-fiches.sql, 2026-12-14-pro-modes-intervention.sql), sur une base de test locale
 # avec comptes-test.sql, annonces-demo.sql et demo-complete.sql. Chaque cas est annulé (ROLLBACK).
 # Usage : D=<dossier du socket> bash supabase/tests/compte-multi-usages.sh
 D=${D:-/var/tmp/pgtest}
@@ -134,6 +134,8 @@ r "Clé inconnue refusée"                         $P  "update profiles set pro_
 r "Accroche de plus de 90 caractères refusée"    $P  "update profiles set pro_details = jsonb_build_object('tagline', repeat('a', 91)) where id='$P'" "ERROR:  new row for relation \"profiles\" violates check"
 r "Pas modifiable pour un autre membre"          $A  "update profiles set pro_details = '{\"remote\":true}' where id='$P'; select count(*) from profiles where id='$P' and pro_details ? 'remote' and pro_details->>'tagline' is null" 0
 r "Renvoyée par l'annuaire"                      $P  "$FICHE; select count(*) from list_pro_directory(null) where pro_details->>'tagline' = 'Conseil en cession'" 1
+r "Sur place et à distance à la fois (12-14)"    $P  "update profiles set pro_details = '{\"on_site\":true,\"remote\":true}' where id='$P'; select pro_details->>'on_site', pro_details->>'remote' from profiles where id='$P'" "true|true"
+r "Mode sur place non booléen refusé"            $P  "update profiles set pro_details = '{\"on_site\":\"oui\"}' where id='$P'" "ERROR:  new row for relation \"profiles\" violates check"
 
 echo "== Fiche d'un associé (2026-12-10c-fiche-associe.sql, 2026-12-10d-inscription-fiches.sql) =="
 SOUHAIT="update profiles set associate_details = '{\"wanted_project\":\"Un projet B2B déjà lancé\",\"role\":\"commercial\",\"sectors\":[\"saas\",\"services_b2b\"],\"mobility\":\"mixte\"}' where id='$A'"
@@ -152,5 +154,6 @@ NEW="insert into auth.users (id, email, raw_user_meta_data) values ('f0000000-00
 s "Associé : rôle et mobilité copiés"              "$NEW, '{\"display_name\":\"A\",\"usages\":[\"associe\"],\"associate_details\":{\"role\":\"commercial\",\"mobility\":\"mixte\"}}'); select associate_details->>'role', associate_details->>'mobility' from profiles where email = 'nouveau@test.fr'" "commercial|mixte"
 s "Associé : fiche de pro ignorée"                 "$NEW, '{\"display_name\":\"A\",\"usages\":[\"associe\"],\"pro_details\":{\"remote\":true}}'); select pro_details from profiles where email = 'nouveau@test.fr'" "{}"
 s "Pro : domaines copiés"                          "$NEW, '{\"display_name\":\"P\",\"profile_type\":\"pro\",\"pro_details\":{\"services\":[\"juridique\"],\"remote\":true}}'); select pro_details->'services'->>0, pro_details->>'remote' from profiles where email = 'nouveau@test.fr'" "juridique|true"
+s "Pro : modes sur place et à distance copiés"    "$NEW, '{\"display_name\":\"P\",\"profile_type\":\"pro\",\"pro_details\":{\"services\":[\"juridique\"],\"on_site\":true,\"remote\":true}}'); select pro_details->>'on_site', pro_details->>'remote' from profiles where email = 'nouveau@test.fr'" "true|true"
 s "Pro : fiche d'associé ignorée"                  "$NEW, '{\"display_name\":\"P\",\"profile_type\":\"pro\",\"associate_details\":{\"role\":\"commercial\"}}'); select associate_details from profiles where email = 'nouveau@test.fr'" "{}"
 s "Valeur hors liste : ignorée, compte créé"       "$NEW, '{\"display_name\":\"B\",\"usages\":[\"associe\"],\"associate_details\":{\"role\":\"pdg\"}}'); select count(*), max(associate_details::text) from profiles where email = 'nouveau@test.fr'" "1|{}"
