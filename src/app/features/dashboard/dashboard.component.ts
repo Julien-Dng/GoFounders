@@ -32,7 +32,8 @@ interface Tile {
   value: string;
   label: string;
   path: string;
-  icon: 'messages' | 'users' | 'heart' | 'file' | 'building';
+  fragment?: string;
+  icon: 'messages' | 'users' | 'heart' | 'file' | 'building' | 'eye';
 }
 
 // Tableau de bord : prochaine étape, chiffres utiles, derniers favoris, suggestions, activité et profil.
@@ -128,7 +129,7 @@ interface Tile {
 
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 max-sm:[&>*:nth-child(3)]:hidden">
           @for (tile of tiles(); track tile.label) {
-            <a [routerLink]="tile.path" class="flex items-start gap-3 rounded-2xl bg-white p-4 shadow-md sm:items-center sm:gap-4 sm:p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
+            <a [routerLink]="tile.path" [fragment]="tile.fragment" class="flex items-start gap-3 rounded-2xl bg-white p-4 shadow-md sm:items-center sm:gap-4 sm:p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
               <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent sm:h-11 sm:w-11" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   @switch (tile.icon) {
@@ -136,6 +137,7 @@ interface Tile {
                     @case ('users') { <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/> }
                     @case ('heart') { <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.8 1.3-1.7 2.9-2.8 4.9-2.8 3.5 0 5.6 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/> }
                     @case ('file') { <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/> }
+                    @case ('eye') { <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/> }
                     @case ('building') { <rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M10 21v-3h4v3"/> }
                   }
                 </svg>
@@ -148,6 +150,8 @@ interface Tile {
           }
         </div>
 
+        <!-- Compte pro : ni favoris ni suggestions (pages hors de son menu, member-nav.ts). -->
+        @if (!isPro()) {
         <section aria-labelledby="favorites-title">
           <div class="flex items-end justify-between gap-4">
             <h2 id="favorites-title" class="text-2xl text-primary">Vos derniers favoris</h2>
@@ -226,6 +230,7 @@ interface Tile {
             <p class="mt-3 rounded-2xl bg-white p-5 text-sm text-muted-foreground ring-1 ring-border">Rien à vous proposer pour le moment. Complétez votre profil pour affiner les suggestions</p>
           }
         </section>
+        }
 
         <div class="grid gap-5 sm:gap-6 lg:grid-cols-[3fr_2fr]">
           <section class="rounded-2xl bg-white p-4 shadow-md ring-1 ring-border sm:p-6" aria-labelledby="activity-title">
@@ -271,7 +276,7 @@ interface Tile {
               <div class="h-full rounded-full bg-accent" [style.width.%]="profileComplete()"></div>
             </div>
             <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
-              {{ profileComplete() >= 100 ? 'Votre profil est complet' : 'Ajoutez quelques informations (parcours, compétences, présentation) pour être davantage visible' }}
+              {{ profileComplete() >= 100 ? 'Votre profil est complet' : isPro() ? 'Ajoutez une présentation, une photo et vos domaines d’intervention pour être davantage visible' : 'Ajoutez quelques informations (parcours, compétences, présentation) pour être davantage visible' }}
             </p>
             <a routerLink="/profil/modifier" class="mt-3 inline-block text-sm font-semibold text-accent hover:underline">Compléter mon profil <span aria-hidden="true">→</span></a>
           </section>
@@ -300,8 +305,11 @@ export class DashboardComponent {
   private readonly statsService = inject(StatsService);
   // Compte pro : fiche visible dans l'annuaire (null tant que ce n'est pas chargé).
   readonly proListed = signal<boolean | null>(null);
+  // Compte pro : consultations de sa fiche sur 30 jours (null tant que ce n'est pas chargé).
+  private readonly proViews = signal<number | null>(null);
 
   readonly currentUser = this.auth.currentUser;
+  readonly isPro = computed(() => this.currentUser()?.profileType === 'pro');
   readonly shortName = shortDisplayName;
   readonly firstName = computed(() => (this.currentUser()?.displayName ?? '').split(' ')[0] || 'et bienvenue');
   readonly profileComplete = computed(() => this.currentUser()?.profileComplete ?? 0);
@@ -327,6 +335,9 @@ export class DashboardComponent {
 
   readonly subtitle = computed(() => {
     const user = this.currentUser();
+    if (user?.profileType === 'pro') {
+      return 'Votre fiche dans l’annuaire et vos échanges';
+    }
     if (hasUsage(user, 'projet')) {
       return 'Votre projet avance ici';
     }
@@ -496,6 +507,20 @@ export class DashboardComponent {
     const user = this.currentUser();
     const quota = this.messaging.quota();
     const tiles: Tile[] = [{ value: String(this.messaging.unreadCount()), label: 'messages non lus', path: '/messages', icon: 'messages' }];
+    // Compte pro : sa fiche dans l'annuaire (état, puis consultations), à la place des favoris et des dossiers.
+    if (user?.profileType === 'pro') {
+      if (FEATURES.pros) {
+        const listed = this.proListed();
+        const views = this.proViews();
+        tiles.push(listed
+          ? { value: 'Visible', label: 'ma fiche dans l’annuaire', path: `/pros/${user.uid}`, icon: 'file' }
+          : { value: listed === null ? '…' : 'À activer', label: 'ma fiche dans l’annuaire', path: '/tarifs', fragment: 'pros', icon: 'file' });
+        if (listed) {
+          tiles.push({ value: views === null ? '…' : String(views), label: 'consultations de ma fiche (30 jours)', path: `/pros/${user.uid}`, icon: 'eye' });
+        }
+      }
+      return tiles;
+    }
     if (quota?.contactsLimit !== null && quota?.contactsLimit !== undefined && hasUsage(user, 'projet')) {
       tiles.push({ value: String(Math.max(0, quota.contactsLimit - quota.contactsUsed)), label: 'contacts disponibles ce mois-ci', path: '/recherche', icon: 'users' });
     } else {
@@ -555,30 +580,34 @@ export class DashboardComponent {
     } catch {
       this.dismissedSteps.set([]);
     }
+    if (user.profileType === 'pro') {
+      // Compte pro : ni suggestions ni favoris, seulement l'état de sa fiche dans l'annuaire.
+      if (FEATURES.pros) {
+        const stats = await this.statsService.getProStats();
+        this.proListed.set(stats.is_listed);
+        this.proViews.set(stats.profile_views_period);
+      }
+      return;
+    }
     const [listings, profiles, project] = await Promise.all([
       this.maService.getListingCards(),
       // Profils et projets : suggestions, et cartes des favoris de projets et d'associés.
       FEATURES.associates ? this.matchingService.getMarketplaceProfilesForSearch() : Promise.resolve<MarketplaceProfile[]>([]),
       // Projet existant (brouillon compris) : la tuile « mon projet » reste, même sans l'objectif (profileTabsFor).
-      FEATURES.associates && user.profileType !== 'pro' ? this.projects.getOwnedProject(user.uid) : Promise.resolve(null),
+      FEATURES.associates ? this.projects.getOwnedProject(user.uid) : Promise.resolve(null),
       this.favorites.ensureLoaded(),
     ]);
     this.listings.set(listings);
     this.profiles.set(profiles);
     this.ownProject.set(project);
-    if (user.profileType === 'pro' && FEATURES.pros) {
-      this.proListed.set((await this.statsService.getProStats()).is_listed);
+    const [mine, received] = await Promise.all([this.maService.getMyListings(), this.listingAccess.listReceived()]);
+    this.myListings.set(mine);
+    this.myListingsCount.set(mine.filter(listing => listing.status === 'active' && !!listing.reviewedAt).length);
+    const counts = new Map<string, number>();
+    for (const request of received.filter(entry => entry.unlocked)) {
+      counts.set(request.listing_id, (counts.get(request.listing_id) ?? 0) + 1);
     }
-    if (user.profileType !== 'pro') {
-      const [mine, received] = await Promise.all([this.maService.getMyListings(), this.listingAccess.listReceived()]);
-      this.myListings.set(mine);
-      this.myListingsCount.set(mine.filter(listing => listing.status === 'active' && !!listing.reviewedAt).length);
-      const counts = new Map<string, number>();
-      for (const request of received.filter(entry => entry.unlocked)) {
-        counts.set(request.listing_id, (counts.get(request.listing_id) ?? 0) + 1);
-      }
-      this.unlocksByListing.set(counts);
-    }
+    this.unlocksByListing.set(counts);
     this.unlockedCount.set((await this.listingAccess.listMyUnlocked()).length);
   }
 }

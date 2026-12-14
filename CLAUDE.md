@@ -169,8 +169,9 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Carte « Mon annonce » : l'annonce qui demande une action d'abord, avec sa prochaine étape
 - « Complétez votre fiche » : associé proposé (photo, présentation, projet souhaité, secteurs et mobilité) et pro
   inscrit dans l'annuaire (présentation, photo, domaines, accroche et projets), tant qu'un bloc manque
-- Compte pro : « Apparaissez dans l'annuaire » (`/tarifs#pros`), puis « Complétez votre fiche » si la présentation
-  fait moins de 50 caractères
+- Compte pro : « Apparaissez dans l'annuaire » (`/tarifs#pros`), puis « Complétez votre fiche » ; chiffres : messages
+  non lus, état de la fiche (« Visible » / « À activer »), consultations sur 30 jours (`getProStats`) ; ni favoris, ni
+  dossiers, ni suggestions
 - Repreneur seul : progression de « Ma recherche de reprise »
 
 ### `/recherche` — Associés et projets
