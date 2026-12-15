@@ -194,28 +194,28 @@ import { ListingVisualComponent } from '../../../shared/components/listing-visua
                   @for (item of featuredVisible(); track item.listing.id) {
                     <li>
                       <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-border transition-shadow hover:shadow-xl" [attr.aria-labelledby]="'featured-' + item.listing.id">
-                        <app-listing-visual class="h-44 sm:h-52" [sector]="item.listing.sector" />
+                        <app-listing-visual class="h-32 sm:h-36" [sector]="item.listing.sector" />
                         <span class="absolute left-4 top-4 rounded-full border border-amber-500/40 bg-white px-2.5 py-0.5 text-sm font-medium text-amber-700">En vedette</span>
                         <app-favorite-button class="absolute right-3 top-3 z-10" [listingId]="item.listing.id" [label]="item.listing.title || item.listing.sector" />
-                        <div class="flex flex-1 flex-col gap-4 p-5 sm:p-6">
+                        <div class="flex flex-1 flex-col gap-3 p-5">
                           <div>
-                            <h3 [id]="'featured-' + item.listing.id" class="text-xl font-bold leading-snug text-primary group-hover:text-accent sm:text-2xl">
+                            <h3 [id]="'featured-' + item.listing.id" class="text-lg font-bold leading-snug text-primary group-hover:text-accent sm:text-xl">
                               <a [routerLink]="['/ma/annonce', item.listing.id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:underline">{{ item.listing.title || item.listing.sector }}</a>
-                              @if (item.listing.verified) { <app-verified-badge [size]="22" class="ml-1" /> }
+                              @if (item.listing.verified) { <app-verified-badge [size]="18" class="ml-1" /> }
                             </h3>
-                            <p class="mt-1.5 flex items-center gap-1.5 text-muted-foreground">
+                            <p class="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
                               {{ item.listing.region }}
                             </p>
                           </div>
-                          <div class="mt-auto flex items-end gap-5 border-t border-border pt-4">
+                          <div class="mt-auto flex items-end gap-5 border-t border-border pt-3">
                             <div class="tabular">
                               <p class="text-sm text-muted-foreground">CA annuel</p>
-                              <p class="text-xl font-bold text-primary">{{ euros(item.metrics.revenue) }}</p>
+                              <p class="text-lg font-bold text-primary">{{ euros(item.metrics.revenue) }}</p>
                             </div>
                             <div class="tabular border-l border-border pl-5">
                               <p class="text-sm text-muted-foreground">Prix demandé</p>
-                              <p class="text-xl font-bold text-amber-600">{{ priceRange(item.listing) }}</p>
+                              <p class="text-lg font-bold text-amber-600">{{ priceRange(item.listing) }}</p>
                             </div>
                             <svg class="mb-1 ml-auto flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
                           </div>

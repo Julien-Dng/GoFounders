@@ -321,7 +321,7 @@ type SearchProfileType = ProfileType;
     <!-- Carte de projet : visuel du secteur, nom, accroche et profil recherché ; toute la carte mène au projet. -->
     <ng-template #projectCard let-profile let-large="large">
       <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent hover:shadow-xl" [attr.aria-labelledby]="'project-' + profile.id">
-        <app-listing-visual [ngClass]="large ? 'h-44 sm:h-52' : 'h-32'" [sector]="profile.sector" />
+        <app-listing-visual [ngClass]="large ? 'h-32 sm:h-36' : 'h-32'" [sector]="profile.sector" />
         @if (large) {
           <span class="absolute left-4 top-4 rounded-full border border-amber-500/40 bg-white px-2.5 py-0.5 text-sm font-medium text-amber-700" title="Projet d'un porteur PRO, affiché en priorité">En vedette</span>
         }
@@ -329,9 +329,9 @@ type SearchProfileType = ProfileType;
           <span class="tabular rounded-full bg-white px-2.5 py-1 text-sm font-bold text-accent shadow-sm" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">{{ profile.match }}&nbsp;%<span class="sr-only"> de compatibilité</span></span>
           <app-favorite-button [listingId]="profile.projectId ?? profile.id" kind="project" [label]="profile.displayName" />
         </div>
-        <div class="flex flex-1 flex-col gap-3" [ngClass]="large ? 'p-5 sm:p-6' : 'p-5'">
+        <div class="flex flex-1 flex-col gap-3 p-5">
           <div>
-            <h3 [id]="'project-' + profile.id" class="flex items-center gap-1.5 font-bold leading-snug text-primary group-hover:text-accent" [ngClass]="large ? 'text-xl sm:text-2xl' : 'text-lg'">
+            <h3 [id]="'project-' + profile.id" class="flex items-center gap-1.5 font-bold leading-snug text-primary group-hover:text-accent" [ngClass]="large ? 'text-lg sm:text-xl' : 'text-lg'">
               <a [routerLink]="['/profil', profile.id]" class="line-clamp-1 outline-none after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:underline">{{ profile.displayName }}</a>
               @if (profile.verified) {
                 <svg class="flex-shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Porteur de projet vérifié">
@@ -343,7 +343,7 @@ type SearchProfileType = ProfileType;
             <p class="mt-1 line-clamp-1 text-muted-foreground">{{ profile.bio || profile.sector }}</p>
           </div>
           <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
-            <p class="min-w-0 truncate font-semibold text-accent" [ngClass]="large ? 'text-lg' : ''">{{ projectSearch(profile) }}</p>
+            <p class="min-w-0 truncate font-semibold text-accent">{{ projectSearch(profile) }}</p>
             <svg class="flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
           </div>
         </div>
