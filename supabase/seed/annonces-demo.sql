@@ -2,6 +2,7 @@
 -- À lancer dans le SQL Editor de Supabase, APRÈS comptes-test.sql et toutes les migrations (jusqu'à 2026-10-27).
 -- Relançable : les annonces sont recréées à l'identique (mêmes identifiants c0000000-…).
 -- Suppression : supabase/seed/supprimer-annonces-demo.sql (ou supprimer-comptes-test.sql, qui retire tout).
+-- Plus d'annonces et de projets en vedette (carrousel « À la une ») : supabase/seed/vedette-demo.sql.
 --
 -- Contenu :
 --   10 annonces fictives du compte vendeur.ma@gofounders.test (secteurs, prix et tailles variés), dont
