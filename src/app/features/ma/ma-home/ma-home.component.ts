@@ -123,47 +123,47 @@ import { ListingVisualComponent } from '../../../shared/components/listing-visua
               }
             </div>
 
-            @if (filtersOpen()) {
-              <div id="ma-filters" class="absolute inset-x-0 top-full z-10 mt-1 grid max-h-[65vh] overflow-y-auto gap-4 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:grid-cols-2 lg:grid-cols-3">
-                <div>
-                  <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-type">Type de cession</label>
-                  <select id="filter-type" [value]="selectedType()" (change)="selectedType.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
-                    <option value="">Tous les types</option>
-                    @for (type of types(); track type) {
-                      <option [value]="type" [selected]="type === selectedType()">{{ type }}</option>
-                    }
-                  </select>
-                </div>
-                <div>
-                  <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-revenue">Chiffre d'affaires</label>
-                  <select id="filter-revenue" [value]="selectedRevenue()" (change)="selectedRevenue.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
-                    @for (range of revenueRanges; track range.value) {
-                      <option [value]="range.value" [selected]="range.value === selectedRevenue()">{{ range.label }}</option>
-                    }
-                  </select>
-                </div>
-                <div>
-                  <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-margin">Marge nette</label>
-                  <select id="filter-margin" [value]="minMargin()" (change)="minMargin.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
-                    @for (option of marginOptions; track option.value) {
-                      <option [value]="option.value" [selected]="option.value === minMargin()">{{ option.label }}</option>
-                    }
-                  </select>
-                </div>
-                <div>
-                  <label for="ma-sort" class="mb-1.5 block text-sm font-medium text-foreground/85">Trier</label>
-                  <select id="ma-sort" [value]="sort()" (change)="sort.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
-                    @for (option of sortOptions; track option.value) {
-                      <option [value]="option.value" [selected]="option.value === sort()">{{ option.label }}</option>
-                    }
-                  </select>
-                </div>
-                <label class="flex cursor-pointer items-center gap-3 self-end pb-2.5 text-base text-foreground/85">
-                  <input type="checkbox" [checked]="verifiedOnly()" (change)="verifiedOnly.set($any($event.target).checked)" class="h-4 w-4 rounded border-input accent-[#1D4ED8]">
-                  Dossiers vérifiés uniquement
-                </label>
+            <div id="ma-filters" [attr.inert]="filtersOpen() ? null : ''" [attr.aria-hidden]="!filtersOpen()"
+               class="absolute inset-x-0 top-full z-10 mt-1 origin-top transition-[opacity,transform,visibility] duration-200 ease-out grid max-h-[65vh] overflow-y-auto gap-4 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:grid-cols-2 lg:grid-cols-3"
+               [ngClass]="filtersOpen() ? 'visible translate-y-0 opacity-100' : 'pointer-events-none invisible -translate-y-1 opacity-0'">
+              <div>
+                <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-type">Type de cession</label>
+                <select id="filter-type" [value]="selectedType()" (change)="selectedType.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
+                  <option value="">Tous les types</option>
+                  @for (type of types(); track type) {
+                    <option [value]="type" [selected]="type === selectedType()">{{ type }}</option>
+                  }
+                </select>
               </div>
-            }
+              <div>
+                <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-revenue">Chiffre d'affaires</label>
+                <select id="filter-revenue" [value]="selectedRevenue()" (change)="selectedRevenue.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
+                  @for (range of revenueRanges; track range.value) {
+                    <option [value]="range.value" [selected]="range.value === selectedRevenue()">{{ range.label }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-margin">Marge nette</label>
+                <select id="filter-margin" [value]="minMargin()" (change)="minMargin.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
+                  @for (option of marginOptions; track option.value) {
+                    <option [value]="option.value" [selected]="option.value === minMargin()">{{ option.label }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label for="ma-sort" class="mb-1.5 block text-sm font-medium text-foreground/85">Trier</label>
+                <select id="ma-sort" [value]="sort()" (change)="sort.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
+                  @for (option of sortOptions; track option.value) {
+                    <option [value]="option.value" [selected]="option.value === sort()">{{ option.label }}</option>
+                  }
+                </select>
+              </div>
+              <label class="flex cursor-pointer items-center gap-3 self-end pb-2.5 text-base text-foreground/85">
+                <input type="checkbox" [checked]="verifiedOnly()" (change)="verifiedOnly.set($any($event.target).checked)" class="h-4 w-4 rounded border-input accent-[#1D4ED8]">
+                Dossiers vérifiés uniquement
+              </label>
+            </div>
           </div>
 
           @if (filteredListings().length === 0) {

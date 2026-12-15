@@ -63,6 +63,7 @@ type SearchProfileType = ProfileType;
                 <span class="flex h-6 min-w-6 items-center justify-center rounded-full border border-primary px-1.5 text-sm font-bold">{{ moreFilterCount() }}<span class="sr-only"> actifs</span></span>
               }
             </button>
+            @if (visibleProfileType() === 'entrepreneur') {
             <div class="relative" [ngClass]="selectedSector() !== 'Tous' ? 'text-primary' : 'text-foreground/75'">
               <label for="search-sector" class="sr-only">Secteur</label>
               <select id="search-sector" [value]="selectedSector()" (change)="onSectorChange($event)"
@@ -74,6 +75,7 @@ type SearchProfileType = ProfileType;
               </select>
               <svg class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </div>
+            }
             <div class="relative" [ngClass]="selectedLocation() !== '' ? 'text-primary' : 'text-foreground/75'">
               <label for="search-location" class="sr-only">Localisation</label>
               <select id="search-location" [value]="selectedLocation()" (change)="onLocationInput($event)"
@@ -110,6 +112,10 @@ type SearchProfileType = ProfileType;
               </select>
               <svg class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </div>
+            <button type="button" (click)="investorsOnly.set(!investorsOnly())" [attr.aria-pressed]="investorsOnly()"
+                    title="Associés prêts à entrer au capital avec un apport, ou à en discuter. Les montants se discutent en privé ; GoFounders ne propose pas d'investissement"
+                    class="flex-shrink-0 whitespace-nowrap rounded-full border bg-white px-4 py-2.5 text-base transition-colors"
+                    [ngClass]="investorsOnly() ? 'border-primary font-semibold text-primary' : 'border-input text-foreground/75 hover:border-primary'">Prêt à investir</button>
             }
             @if (hasActiveFilters()) {
               <button type="button" (click)="resetFilters()" class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3 py-2.5 font-semibold text-accent transition-colors hover:bg-white">
@@ -119,8 +125,10 @@ type SearchProfileType = ProfileType;
             }
           </div>
 
-          @if (filtersOpen()) {
-            <div id="search-filters" class="absolute inset-x-0 top-full z-10 mt-1 grid max-h-[65vh] overflow-y-auto gap-5 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border md:grid-cols-2">
+          <div id="search-filters" [attr.inert]="filtersOpen() ? null : ''" [attr.aria-hidden]="!filtersOpen()"
+             class="absolute inset-x-0 top-full z-10 mt-1 origin-top transition-[opacity,transform,visibility] duration-200 ease-out grid max-h-[65vh] overflow-y-auto gap-5 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border md:grid-cols-2"
+             [ngClass]="filtersOpen() ? 'visible translate-y-0 opacity-100' : 'pointer-events-none invisible -translate-y-1 opacity-0'">
+            @if (visibleProfileType() === 'entrepreneur') {
               <div>
                 <span class="mb-2 block text-sm font-semibold" id="search-stage-label">Stade</span>
                 <div class="flex flex-wrap gap-2" role="group" aria-labelledby="search-stage-label">
@@ -133,69 +141,59 @@ type SearchProfileType = ProfileType;
               </div>
 
               <div class="space-y-4">
-                @if (visibleProfileType() === 'entrepreneur') {
-                  <label class="flex cursor-pointer items-center gap-3 text-base text-foreground/85">
-                    <input type="checkbox" [checked]="isAvailableNow()" (change)="isAvailableNow.set(!isAvailableNow())" class="h-4 w-4 rounded border-input accent-[#1D4ED8]">
-                    Démarrage immédiat
-                  </label>
-                  <label class="flex cursor-pointer items-start gap-3 text-base text-foreground/85">
-                    <input type="checkbox" [checked]="openToEquityOnly()" (change)="openToEquityOnly.set(!openToEquityOnly())" class="mt-1 h-4 w-4 flex-shrink-0 rounded border-input accent-[#1D4ED8]" aria-describedby="equity-filter-help">
-                    <span>
-                      Ouvert à un associé avec apport
-                      <span id="equity-filter-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">Les conditions se négocient en privé ; GoFounders ne propose pas d'investissement</span>
-                    </span>
-                  </label>
-                } @else {
-                  <label class="flex cursor-pointer items-start gap-3 text-base text-foreground/85">
-                    <input type="checkbox" [checked]="investorsOnly()" (change)="investorsOnly.set(!investorsOnly())" class="mt-1 h-4 w-4 flex-shrink-0 rounded border-input accent-[#1D4ED8]" aria-describedby="investor-filter-help">
-                    <span>
-                      Prêt à investir
-                      <span id="investor-filter-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">Associés prêts à entrer au capital avec un apport, ou à en discuter. Les montants se discutent en privé ; GoFounders ne propose pas d'investissement</span>
-                    </span>
-                  </label>
-                }
+                <label class="flex cursor-pointer items-center gap-3 text-base text-foreground/85">
+                  <input type="checkbox" [checked]="isAvailableNow()" (change)="isAvailableNow.set(!isAvailableNow())" class="h-4 w-4 rounded border-input accent-[#1D4ED8]">
+                  Démarrage immédiat
+                </label>
+                <label class="flex cursor-pointer items-start gap-3 text-base text-foreground/85">
+                  <input type="checkbox" [checked]="openToEquityOnly()" (change)="openToEquityOnly.set(!openToEquityOnly())" class="mt-1 h-4 w-4 flex-shrink-0 rounded border-input accent-[#1D4ED8]" aria-describedby="equity-filter-help">
+                  <span>
+                    Ouvert à un associé avec apport
+                    <span id="equity-filter-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">Les conditions se négocient en privé ; GoFounders ne propose pas d'investissement</span>
+                  </span>
+                </label>
               </div>
+            }
 
-              <div class="border-t border-border pt-5 md:col-span-2">
-                <div class="mb-3 flex items-center gap-2">
-                  <h2 class="text-sm font-semibold">Recherche avancée</h2>
-                  <span class="rounded-full bg-primary px-2 py-0.5 text-sm font-semibold text-white">PRO</span>
-                </div>
-                @if (canUseAdvanced()) {
-                  <div class="grid gap-5 md:grid-cols-2">
-                    <div>
-                      <label class="mb-2 block text-sm font-semibold text-foreground/80" for="search-keywords">Mots-clés</label>
-                      <input id="search-keywords" type="search" [value]="keywords()" (input)="onKeywordsInput($event)" placeholder="Ex. SaaS, fintech, growth"
-                             class="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-accent">
-                    </div>
-                    <div>
-                      <label class="mb-2 flex items-center justify-between text-sm font-semibold text-foreground/80" for="search-min-score">
-                        <span>Compatibilité minimale</span>
-                        <span class="text-accent">{{ minScore() === 0 ? 'Toutes' : minScore() + ' %' }}</span>
-                      </label>
-                      <input id="search-min-score" type="range" min="0" max="90" step="10" [value]="minScore()" (input)="onMinScoreInput($event)" class="w-full accent-[#1D4ED8]">
-                    </div>
-                    @if (skillOptions().length > 0) {
-                      <div class="md:col-span-2">
-                        <span class="mb-2 block text-sm font-semibold text-foreground/80" id="search-skills-label">{{ skillsFilterLabel() }}</span>
-                        <div class="flex flex-wrap gap-2" role="group" aria-labelledby="search-skills-label">
-                          @for (skill of skillOptions(); track skill) {
-                            <button type="button" (click)="toggleSkill(skill)" [attr.aria-pressed]="selectedSkills().includes(skill)"
-                                    class="rounded-lg px-2.5 py-1 text-sm font-semibold transition-all"
-                                    [ngClass]="selectedSkills().includes(skill) ? 'bg-primary text-white' : 'border border-border bg-white hover:border-accent'">{{ skill }}</button>
-                          }
-                        </div>
-                      </div>
-                    }
+            <div class="md:col-span-2" [ngClass]="visibleProfileType() === 'entrepreneur' ? 'border-t border-border pt-5' : ''">
+              <div class="mb-3 flex items-center gap-2">
+                <h2 class="text-sm font-semibold">Recherche avancée</h2>
+                <span class="rounded-full bg-primary px-2 py-0.5 text-sm font-semibold text-white">PRO</span>
+              </div>
+              @if (canUseAdvanced()) {
+                <div class="grid gap-5 md:grid-cols-2">
+                  <div>
+                    <label class="mb-2 block text-sm font-semibold text-foreground/80" for="search-keywords">Mots-clés</label>
+                    <input id="search-keywords" type="search" [value]="keywords()" (input)="onKeywordsInput($event)" placeholder="Ex. SaaS, fintech, growth"
+                           class="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-accent">
                   </div>
-                } @else {
-                  <p class="text-sm leading-relaxed text-muted-foreground">Mots-clés, compétences précises et compatibilité minimale pour aller droit aux profils qui comptent</p>
-                  <a routerLink="/tarifs" fragment="associes" class="mt-2 inline-block text-sm font-semibold text-accent hover:underline">Passer en PRO</a>
-                }
-              </div>
-
+                  <div>
+                    <label class="mb-2 flex items-center justify-between text-sm font-semibold text-foreground/80" for="search-min-score">
+                      <span>Compatibilité minimale</span>
+                      <span class="text-accent">{{ minScore() === 0 ? 'Toutes' : minScore() + ' %' }}</span>
+                    </label>
+                    <input id="search-min-score" type="range" min="0" max="90" step="10" [value]="minScore()" (input)="onMinScoreInput($event)" class="w-full accent-[#1D4ED8]">
+                  </div>
+                  @if (skillOptions().length > 0) {
+                    <div class="md:col-span-2">
+                      <span class="mb-2 block text-sm font-semibold text-foreground/80" id="search-skills-label">{{ skillsFilterLabel() }}</span>
+                      <div class="flex flex-wrap gap-2" role="group" aria-labelledby="search-skills-label">
+                        @for (skill of skillOptions(); track skill) {
+                          <button type="button" (click)="toggleSkill(skill)" [attr.aria-pressed]="selectedSkills().includes(skill)"
+                                  class="rounded-lg px-2.5 py-1 text-sm font-semibold transition-all"
+                                  [ngClass]="selectedSkills().includes(skill) ? 'bg-primary text-white' : 'border border-border bg-white hover:border-accent'">{{ skill }}</button>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <p class="text-sm leading-relaxed text-muted-foreground">Mots-clés, compétences précises et compatibilité minimale pour aller droit aux profils qui comptent</p>
+                <a routerLink="/tarifs" fragment="associes" class="mt-2 inline-block text-sm font-semibold text-accent hover:underline">Passer en PRO</a>
+              }
             </div>
-          }
+
+          </div>
         </div>
       </div>
 
@@ -397,8 +395,9 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly filteredProfiles = computed<MarketplaceProfile[]>(() => {
     const targetType = this.visibleProfileType();
-    const activeSector = this.selectedSector();
-    const activeStages = this.selectedStage();
+    const projects = targetType === 'entrepreneur';
+    const activeSector = projects ? this.selectedSector() : 'Tous';
+    const activeStages = projects ? this.selectedStage() : [];
     const location = this.selectedLocation();
     const role = targetType === 'entrepreneur' ? this.selectedRole() : '';
     const availableNowOnly = this.isAvailableNow();
@@ -493,13 +492,13 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
     this.visibleProfileType() === 'talent' ? 'Compétences (toutes requises)' : 'Compétences recherchées (toutes requises)'
   );
   readonly filtersOpen = signal(false);
-  // Filtres rangés sous « Plus de filtres » (la disponibilité des associés est en haut).
+  // Filtres rangés sous « Filtres » : stade, démarrage et apport (projets), recherche avancée (les deux onglets).
   readonly moreFilterCount = computed(() => {
     const projects = this.visibleProfileType() === 'entrepreneur';
     return [
-      this.selectedStage().length > 0,
+      projects && this.selectedStage().length > 0,
       projects && this.isAvailableNow(),
-      projects ? this.openToEquityOnly() : this.investorsOnly(),
+      projects && this.openToEquityOnly(),
       this.canUseAdvanced() && (this.keywords().trim().length > 0 || this.selectedSkills().length > 0 || this.minScore() > 0),
     ].filter(Boolean).length;
   });
@@ -524,9 +523,10 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   });
 
   showSide(side: SearchProfileType): void {
+    // Chaque onglet a ses propres filtres : on repart de zéro en changeant d'onglet.
     this.visibleProfileType.set(side);
-    this.selectedSkills.set([]);
-    this.selectedLocation.set('');
+    this.resetFilters();
+    this.filtersOpen.set(false);
     this.featuredPage.set(0);
   }
 

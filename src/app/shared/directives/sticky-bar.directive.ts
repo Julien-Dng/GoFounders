@@ -25,7 +25,31 @@ export class StickyBarDirective {
       element.style.top = `${top}px`;
       element.classList.toggle('is-stuck', element.getBoundingClientRect().top <= top + 0.5 && window.scrollY > 0);
     };
-    const onUserScroll = (event: Event) => {
+    // Un vrai défilement (environ 80 px de molette ou 40 px de doigt), pas un simple effleurement.
+    let wheelDistance = 0;
+    let touchStartY: number | null = null;
+    const onWheel = (event: WheelEvent) => {
+      if (!outside(event)) {
+        return;
+      }
+      wheelDistance += Math.abs(event.deltaY);
+      if (wheelDistance > 80) {
+        wheelDistance = 0;
+        this.dismiss.emit();
+      }
+    };
+    const onTouchStart = (event: TouchEvent) => {
+      touchStartY = outside(event) ? event.touches[0]?.clientY ?? null : null;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const y = event.touches[0]?.clientY;
+      if (touchStartY !== null && y !== undefined && Math.abs(y - touchStartY) > 40) {
+        touchStartY = null;
+        this.dismiss.emit();
+      }
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      wheelDistance = 0;
       if (outside(event)) {
         this.dismiss.emit();
       }
@@ -40,17 +64,19 @@ export class StickyBarDirective {
 
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
-    window.addEventListener('wheel', onUserScroll, { passive: true });
-    window.addEventListener('touchmove', onUserScroll, { passive: true });
-    document.addEventListener('pointerdown', onUserScroll, true);
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('keydown', onKeydown);
     queueMicrotask(update);
     inject(DestroyRef).onDestroy(() => {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
-      window.removeEventListener('wheel', onUserScroll);
-      window.removeEventListener('touchmove', onUserScroll);
-      document.removeEventListener('pointerdown', onUserScroll, true);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      document.removeEventListener('pointerdown', onPointerDown, true);
       document.removeEventListener('keydown', onKeydown);
     });
   }
