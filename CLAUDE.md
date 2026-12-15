@@ -206,7 +206,7 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Filtres : secteur, région et budget en haut, les autres sous « Plus de filtres » (mots-clés, type, CA, marge, tri,
   dossiers vérifiés) ; « À la une » : annonces en vedette en carrousel (2 sur ordinateur avec flèches, 1 sur mobile avec
   « Suivant ») ; puis « Les autres entreprises » en grille. Cartes anonymisées avec le visuel du secteur
-  (`ListingVisualComponent`, « Visuel illustratif », jamais de photo), titre, région, CA (à la une) et prix
+  (`ListingVisualComponent`, « Visuel illustratif », jamais de photo), titre, région, CA et prix
 - Fiche : chiffres publics et graphiques calculés à partir des chiffres déclarés ; dossier complet, coordonnées
   choisies par le cédant et messagerie après engagement de confidentialité et paiement de 50 €
 - Appel à déposer une annonce (gratuit)

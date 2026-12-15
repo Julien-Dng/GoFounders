@@ -232,7 +232,10 @@ import { ListingVisualComponent } from '../../../shared/components/listing-visua
                             </p>
                           </div>
                           <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
-                            <p class="tabular text-sm text-muted-foreground">Prix demandé : <span class="font-bold text-amber-600">{{ priceRange(item.listing) }}</span></p>
+                            <div class="tabular space-y-0.5 text-sm text-muted-foreground">
+                              <p>CA annuel : <span class="font-bold text-primary">{{ euros(item.metrics.revenue) }}</span></p>
+                              <p>Prix demandé : <span class="font-bold text-amber-600">{{ priceRange(item.listing) }}</span></p>
+                            </div>
                             <svg class="flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
                           </div>
                         </div>
