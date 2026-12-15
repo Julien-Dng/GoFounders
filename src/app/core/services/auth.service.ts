@@ -502,6 +502,33 @@ export class AuthService {
       : { success: true, message: enabled ? 'Votre profil apparaît de façon anonyme sur la page publique.' : 'Votre profil est retiré de la page publique.' };
   }
 
+  // Photo sur la vitrine publique /associes, seulement avec l'accord du membre
+  // (colonne public_photo, 2026-12-15b-photos-publiques.sql ; fausse par défaut).
+  async getPublicPhoto(): Promise<boolean | null> {
+    const user = this._currentUser();
+    if (!user || !this.supabase.isConfigured) {
+      return null;
+    }
+
+    const { data, error } = await this.supabase.client.from('profiles').select('public_photo').eq('id', user.uid).maybeSingle();
+    return error || !data ? null : (data as { public_photo: boolean }).public_photo;
+  }
+
+  async setPublicPhoto(enabled: boolean): Promise<AuthResult> {
+    const user = this._currentUser();
+    if (!user) {
+      return { success: false, message: 'Connectez-vous pour modifier ce réglage.' };
+    }
+    if (!this.supabase.isConfigured) {
+      return { success: true, message: 'Réglage enregistré (mode démo).' };
+    }
+
+    const { error } = await this.supabase.client.from('profiles').update({ public_photo: enabled }).eq('id', user.uid);
+    return error
+      ? { success: false, message: 'Impossible d’enregistrer le choix pour votre photo pour le moment.' }
+      : { success: true };
+  }
+
   // Suppression définitive du compte et de ses données (fonction Supabase delete_my_account).
   async deleteAccount(): Promise<AuthResult> {
     if (!this.supabase.isConfigured) {

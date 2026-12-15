@@ -238,7 +238,7 @@ Référence complète : **`docs/DESIGN.md`** (couleurs, typographie, rayons, rè
 - Pas de point final sur les titres et textes courts
 
 Composants partagés (`src/app/shared/components/`) : `navbar`, `footer`, `root-layout`, `member-shell`, `user-menu`,
-`notification-menu`, `avatar`, `listing-gallery`, `listing-cover`, `sector-icon`, `compatibility-badge`, `verified-badge`, `favorite-button`, `contact-gate-modal`,
+`notification-menu`, `avatar`, `listing-gallery`, `listing-cover`, `showcase-talent`, `sector-icon`, `compatibility-badge`, `verified-badge`, `favorite-button`, `contact-gate-modal`,
 `quota-limit-modal`, `password-criteria`, `bottom-sheet`, `tag-input`, `success-stories`, `profile-verification-card`…
 
 ---
@@ -379,7 +379,9 @@ Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 �
 - **Contact** (`2026-10-25-contact.sql`) : `send_contact_message` (visiteurs compris, 3 messages par email et par heure,
   300 par jour au total), lecture par les admins. Adresse affichée : `SUPPORT_EMAIL` dans `offers.ts`
 - **Vitrine /associes** (`2026-10-27-vitrine-associes.sql`) : `profiles.public_listing` (faux par défaut) ;
-  `list_public_marketplace()` ne renvoie jamais nom, photo, localisation, nom ni description de projet
+  `list_public_marketplace()` ne renvoie jamais nom, localisation, nom ni description de projet ; la photo d'un associé
+  seulement avec un accord distinct (`profiles.public_photo`, faux par défaut, case « Afficher aussi ma photo sur la vitrine
+  publique » sur Mon profil d'associé avec un aperçu de la carte, `ShowcaseTalentComponent`, `2026-12-15b-photos-publiques.sql`)
 - **Annonces enrichies** (`2026-10-26-annonces-enrichies.sql`) : historique de CA (4 années max), actifs inclus et canaux
   (listes fermées identiques à `core/ma/listing-options.ts`), équipe, heures du dirigeant ; bénéfice, multiple et
   croissance calculés côté appli à partir des chiffres déclarés

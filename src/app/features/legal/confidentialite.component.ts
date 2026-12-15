@@ -74,7 +74,7 @@ const SECTIONS: readonly LegalSection[] = [
   {
     title: '5. Page publique « Trouver un associé »',
     blocks: [
-      'Les porteurs de projet et les associés peuvent choisir d’apparaître de façon anonyme sur la page publique /associes, visible sans compte. Cet affichage n’a lieu qu’avec votre accord, donné à l’inscription ou dans vos réglages, et peut être retiré à tout moment. Pour un associé, seuls l’intitulé du profil, les compétences et la disponibilité sont affichés ; pour un projet, le secteur, le stade, les profils et compétences recherchés, la demande d’engagement de confidentialité et l’ouverture au capital. Le nom, la photo, la localisation, le nom et la description du projet ne sont jamais affichés. Un profil masqué de la recherche n’apparaît pas non plus sur cette page.',
+      'Les porteurs de projet et les associés peuvent choisir d’apparaître de façon anonyme sur la page publique /associes, visible sans compte. Cet affichage n’a lieu qu’avec votre accord, donné à l’inscription ou dans vos réglages, et peut être retiré à tout moment. Pour un associé, seuls l’intitulé du profil, les compétences et la disponibilité sont affichés ; pour un projet, le secteur, le stade, les profils et compétences recherchés, la demande d’engagement de confidentialité et l’ouverture au capital. Le nom, la localisation, le nom et la description du projet ne sont jamais affichés. La photo d’un associé ne l’est que s’il coche, en plus, « Afficher aussi ma photo sur la vitrine publique » (décochée par défaut, retirable à tout moment) ; elle permet alors de le reconnaître. Un profil masqué de la recherche n’apparaît pas non plus sur cette page.',
     ],
   },
   {

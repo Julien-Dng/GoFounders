@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ShowcaseEntry, ShowcaseService } from '../../core/services/showcase.service';
 import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
+import { ShowcaseTalentComponent } from '../../shared/components/showcase-talent/showcase-talent.component';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 import { FREE_CONTACTS_PER_MONTH } from '../../core/config/offers';
 
@@ -29,7 +30,7 @@ const STAGE_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-associes',
   standalone: true,
-  imports: [RouterLink, FooterComponent, SectorIconComponent],
+  imports: [RouterLink, FooterComponent, SectorIconComponent, ShowcaseTalentComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary">
@@ -213,25 +214,7 @@ const STAGE_LABELS: Record<string, string> = {
                     </div>
                   </div>
                   } @else {
-                  <div class="flex items-start gap-4">
-                    <span class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-secondary text-primary/60" aria-hidden="true">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-                    </span>
-                    <div class="min-w-0">
-                      <h3 class="text-lg font-bold leading-snug text-primary transition-colors group-hover:text-accent">{{ entry.title || 'Associé' }}</h3>
-                      @if (entry.availability) {
-                        <p class="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm font-semibold text-emerald-800">{{ entry.availability }}</p>
-                      }
-                    </div>
-                  </div>
-
-                  @if (entry.skills.length > 0) {
-                    <ul class="mt-3 flex flex-wrap gap-2" aria-label="Compétences">
-                      @for (skill of entry.skills.slice(0, 6); track skill) {
-                        <li class="rounded-lg bg-secondary px-3 py-1 text-sm font-medium text-foreground">{{ skill }}</li>
-                      }
-                    </ul>
-                  }
+                  <app-showcase-talent [title]="entry.title" [availability]="entry.availability" [skills]="entry.skills" [photo]="entry.photo_url" />
 
                   <div class="mt-auto flex justify-end pt-4">
                     @if (profileLink(entry).path) {

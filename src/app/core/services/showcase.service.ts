@@ -3,7 +3,8 @@ import { MARKETPLACE_PROFILES } from '../data/mock-platform.data';
 import { SupabaseService } from './supabase.service';
 
 // Vitrine publique /associes : profils anonymisés des membres qui l'ont accepté (list_public_marketplace,
-// supabase/2026-10-27-vitrine-associes.sql). Jamais de nom, de photo ni de localisation.
+// supabase/2026-10-27-vitrine-associes.sql). Jamais de nom ni de localisation ; la photo d'un associé seulement
+// s'il l'a accepté (profiles.public_photo, 2026-12-15b-photos-publiques.sql).
 export interface ShowcaseEntry {
   kind: 'talent' | 'project';
   profile_id: string;
@@ -15,6 +16,7 @@ export interface ShowcaseEntry {
   looking_for: string[] | null;
   nda_required: boolean | null;
   open_to_equity: boolean | null;
+  photo_url?: string | null;
   updated_at: string;
 }
 
@@ -45,6 +47,7 @@ export class ShowcaseService {
       looking_for: profile.profileType === 'entrepreneur' ? profile.lookingFor : null,
       nda_required: profile.profileType === 'entrepreneur' ? false : null,
       open_to_equity: profile.profileType === 'entrepreneur' ? !!profile.openToEquity : null,
+      photo_url: profile.profileType !== 'entrepreneur' && profile.publicPhoto ? profile.photoURL ?? null : null,
       updated_at: now,
     }));
   }

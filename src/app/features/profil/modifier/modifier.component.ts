@@ -15,12 +15,13 @@ import { isEnabled } from '../../../core/config/features';
 import { ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, ASSOCIATE_SECTORS, ASSOCIATE_SECTORS_MAX, ASSOCIATE_WANTED_PROJECT_MAX, AssociateDetails, AssociateSector, EMPTY_ASSOCIATE_DETAILS } from '../../../core/config/associate-details';
 import { EMPTY_PRO_DETAILS, PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, PRO_TAGLINE_MAX, ProClientType, ProCoverage, ProDetails, ProService } from '../../../core/config/pro-details';
 import { TagInputComponent } from '../../../shared/components/tag-input/tag-input.component';
+import { ShowcaseTalentComponent } from '../../../shared/components/showcase-talent/showcase-talent.component';
 import { ProfileVerificationCardComponent } from '../../../shared/components/profile-verification-card/profile-verification-card.component';
 
 @Component({
   selector: 'app-modifier-profil',
   standalone: true,
-  imports: [NgClass, ReactiveFormsModule, RouterLink, ProfileVerificationCardComponent, TagInputComponent, NdaOptionsComponent],
+  imports: [NgClass, ReactiveFormsModule, RouterLink, ProfileVerificationCardComponent, TagInputComponent, NdaOptionsComponent, ShowcaseTalentComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Champ invalide après une tentative d'enregistrement : bordure rouge.
   styles: [`
@@ -392,10 +393,33 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       <span class="block font-semibold text-primary">Autoriser un aperçu anonyme sur la vitrine publique</span>
                       <span id="associate-vitrine-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
                         Les visiteurs de la page <a routerLink="/associes" class="relative z-10 font-semibold text-accent hover:underline">Trouver un associé</a> voient votre intitulé,
-                        vos compétences et votre disponibilité, jamais votre nom, votre photo ni votre ville{{ associateOffer() ? '' : '. Disponible quand votre profil est visible' }}
+                        vos compétences et votre disponibilité, jamais votre nom ni votre ville. Votre photo seulement si vous le choisissez
+                        ci-dessous{{ associateOffer() ? '' : '. Disponible quand votre profil est visible' }}
                       </span>
                     </span>
                   </label>
+                  @if (associateOffer() && associateVitrine()) {
+                    <label for="associate-public-photo" class="mt-4 ml-7 flex items-start gap-3" [class]="previewPhoto() ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'">
+                      <input id="associate-public-photo" type="checkbox" class="mt-1 h-4 w-4 accent-accent" [checked]="!!previewPhoto() && associatePublicPhoto()" [disabled]="!previewPhoto()" (change)="associatePublicPhoto.set($any($event.target).checked)" aria-describedby="associate-public-photo-help">
+                      <span>
+                        <span class="block font-semibold text-primary">Afficher aussi ma photo sur la vitrine publique</span>
+                        <span id="associate-public-photo-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
+                          @if (previewPhoto()) {
+                            Votre photo permet de vous reconnaître : sur la vitrine, votre profil ne sera plus anonyme pour qui vous connaît
+                            ou retrouve cette photo ailleurs. Votre nom et votre ville restent masqués
+                          } @else {
+                            Ajoutez d’abord une photo en haut de la page
+                          }
+                        </span>
+                      </span>
+                    </label>
+                    <div class="mt-4 ml-7">
+                      <p class="text-sm font-semibold text-primary">Aperçu de votre carte sur la vitrine</p>
+                      <div class="mt-2 max-w-sm rounded-2xl bg-white p-5 shadow-md ring-1 ring-border" aria-label="Aperçu de la carte publique">
+                        <app-showcase-talent [title]="vitrinePreview().title" [availability]="vitrinePreview().availability" [skills]="vitrinePreview().skills" [photo]="vitrinePreview().photo" />
+                      </div>
+                    </div>
+                  }
                 </div>
               }
 
@@ -1050,6 +1074,8 @@ export class ModifierComponent implements OnInit {
   // Case « Rendre mon profil visible » : décochée tant que le membre ne l'a pas choisie. Vitrine : option en plus.
   readonly associateOffer = signal(!!this.auth.currentUser()?.associateOfferedAt);
   readonly associateVitrine = signal(false);
+  // Photo sur la vitrine publique : décochée par défaut, accord distinct de l'aperçu anonyme.
+  readonly associatePublicPhoto = signal(false);
   readonly investmentOptions = INVESTMENT_OPTIONS;
   readonly investment = signal<InvestmentReadiness | null>(this.auth.currentUser()?.investmentReadiness ?? null);
   readonly associateRoles = ASSOCIATE_ROLES;
@@ -1080,6 +1106,7 @@ export class ModifierComponent implements OnInit {
     }));
   }
   private savedVitrine = false;
+  private savedPublicPhoto = false;
 
   setAssociateOfferDraft(checked: boolean): void {
     this.associateOffer.set(checked);
@@ -1171,6 +1198,16 @@ export class ModifierComponent implements OnInit {
 
   // Profil complété (règle de Supabase), suivi en direct pendant la saisie.
   private readonly profileValues = toSignal(this.profileForm.valueChanges, { initialValue: this.profileForm.getRawValue() });
+  // Ce que verront les visiteurs de /associes, tel que le membre l'a saisi.
+  readonly vitrinePreview = computed(() => {
+    const value = this.profileValues();
+    return {
+      title: value.profileTitle?.trim() || null,
+      availability: value.availabilityLabel?.trim() || null,
+      skills: this.splitTags(value.skills ?? ''),
+      photo: this.associatePublicPhoto() && this.previewPhoto() ? this.previewPhoto() : null,
+    };
+  });
   readonly associateChecklist = computed(() => {
     const value = this.profileValues();
     return [
@@ -1243,6 +1280,10 @@ export class ModifierComponent implements OnInit {
       void this.auth.getPublicListing().then(value => {
         this.savedVitrine = !!value && this.associateOffer();
         this.associateVitrine.set(this.savedVitrine);
+      });
+      void this.auth.getPublicPhoto().then(value => {
+        this.savedPublicPhoto = !!value;
+        this.associatePublicPhoto.set(this.savedPublicPhoto);
       });
     }
   }
@@ -1400,6 +1441,15 @@ export class ModifierComponent implements OnInit {
             return;
           }
           this.savedVitrine = vitrine;
+        }
+        const publicPhoto = vitrine && !!this.previewPhoto() && this.associatePublicPhoto();
+        if (publicPhoto !== this.savedPublicPhoto) {
+          const photoResult = await this.auth.setPublicPhoto(publicPhoto);
+          if (!photoResult.success) {
+            this.errorMessage.set(photoResult.message ?? 'Impossible d’enregistrer le choix pour votre photo pour le moment.');
+            return;
+          }
+          this.savedPublicPhoto = publicPhoto;
         }
         this.returnReady.set(this.associateChecklistDone());
         this.successMessage.set(this.associateOffer()

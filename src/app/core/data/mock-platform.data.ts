@@ -17,6 +17,8 @@ export interface MarketplaceProfile {
   matchReasons?: string[];
   initials: string;
   photoURL?: string;
+  // Accord pour afficher la photo sur la vitrine publique /associes (associés seulement).
+  publicPhoto?: boolean;
   availableNow: boolean;
   availabilityLabel: string;
   lookingFor: string[];
@@ -107,6 +109,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     id: 'talent-sophie-martin',
     associateDetails: { wantedProject: "Je recherche des projets avec une vraie ambition produit, une vision claire du marché et une équipe prête à travailler de manière très pragmatique.", role: 'technique', sectors: ['saas', 'sante'], mobility: 'mixte' },
     photoURL: 'https://randomuser.me/api/portraits/women/44.jpg',
+    publicPhoto: true,
     investmentReadiness: 'yes',
     profileType: 'talent',
     displayName: 'Sophie Martin',
