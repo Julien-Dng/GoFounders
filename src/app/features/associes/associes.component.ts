@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { StickyBarDirective } from '../../shared/directives/sticky-bar.directive';
 import { AuthService } from '../../core/services/auth.service';
 import { ShowcaseEntry, ShowcaseService } from '../../core/services/showcase.service';
 import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
@@ -31,7 +32,7 @@ const STAGE_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-associes',
   standalone: true,
-  imports: [RouterLink, FavoriteButtonComponent, FooterComponent, SectorIconComponent, ShowcaseTalentComponent],
+  imports: [RouterLink, StickyBarDirective, FavoriteButtonComponent, FooterComponent, SectorIconComponent, ShowcaseTalentComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary">
@@ -102,45 +103,47 @@ const STAGE_LABELS: Record<string, string> = {
             }
           </div>
 
-          <!-- Recherche et filtres en pastilles, sur les seules informations affichées (aucun lieu, aucun nom). -->
-          <div class="relative mt-4" role="search">
-            <label for="associes-search" class="sr-only">{{ tab() === 'talent' ? 'Rechercher un métier, une compétence' : 'Rechercher un secteur, une compétence recherchée' }}</label>
-            <svg class="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-muted-foreground" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="associes-search" type="search" [value]="query()" (input)="query.set($any($event.target).value)"
-                   [placeholder]="tab() === 'talent' ? 'Un métier, une compétence…' : 'Un secteur, une compétence recherchée…'"
-                   class="w-full rounded-full border border-input bg-white py-3.5 pl-14 pr-12 text-base text-primary shadow-sm outline-none transition-colors hover:border-primary focus:border-primary focus:ring-2 focus:ring-accent/20 [&::-webkit-search-cancel-button]:hidden">
-            @if (query()) {
-              <button type="button" (click)="query.set('')" aria-label="Effacer la recherche" class="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-primary hover:bg-secondary">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-              </button>
-            }
-          </div>
-          <div class="mt-3 flex flex-wrap items-center gap-2.5">
-            @for (group of filterGroups(); track group.key) {
-              <div class="relative" [class]="filters()[group.key].length ? 'text-primary' : 'text-foreground/75'">
-                <label [for]="'associes-filter-' + group.key" class="sr-only">{{ group.label }}</label>
-                <select [id]="'associes-filter-' + group.key" (change)="setFilter(group.key, $any($event.target).value)"
-                        class="max-w-[15rem] cursor-pointer appearance-none truncate rounded-full border bg-white py-2.5 pl-4 pr-10 text-base outline-none transition-colors focus:ring-2 focus:ring-accent/20"
-                        [class]="filters()[group.key].length ? 'border-primary font-semibold' : 'border-input hover:border-primary'">
-                  <option value="" [selected]="!filters()[group.key].length">{{ group.label }}</option>
-                  @for (option of group.options; track option.value) {
-                    <option [value]="option.value" [selected]="isSelected(group.key, option.value)">{{ option.label }}</option>
-                  }
-                </select>
-                <svg class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-              </div>
-            }
-            @if (tab() === 'project') {
-              <button type="button" (click)="equityOnly.set(!equityOnly())" [attr.aria-pressed]="equityOnly()"
-                      class="rounded-full border bg-white px-4 py-2.5 text-base transition-colors"
-                      [class]="equityOnly() ? 'border-primary font-semibold text-primary' : 'border-input text-foreground/75 hover:border-primary'">Ouvert au capital</button>
-            }
-            @if (activeFilterCount() > 0) {
-              <button type="button" (click)="clearFilters()" class="px-2 text-sm font-medium text-accent underline-offset-4 hover:underline">Tout effacer</button>
-            }
-            @if (loaded() && visible().length > 0) {
-              <p class="tabular ml-auto text-muted-foreground" aria-live="polite">{{ results().length }} {{ tab() === 'talent' ? 'profil' : 'projet' }}{{ results().length > 1 ? 's' : '' }}</p>
-            }
+          <div appStickyBar class="mt-2">
+            <!-- Recherche et filtres en pastilles, sur les seules informations affichées (aucun lieu, aucun nom). -->
+            <div class="relative" role="search">
+              <label for="associes-search" class="sr-only">{{ tab() === 'talent' ? 'Rechercher un métier, une compétence' : 'Rechercher un secteur, une compétence recherchée' }}</label>
+              <svg class="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-muted-foreground" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="associes-search" type="search" [value]="query()" (input)="query.set($any($event.target).value)"
+                     [placeholder]="tab() === 'talent' ? 'Un métier, une compétence…' : 'Un secteur, une compétence recherchée…'"
+                     class="w-full rounded-full border border-input bg-white py-3.5 pl-14 pr-12 text-base text-primary shadow-sm outline-none transition-colors hover:border-primary focus:border-primary focus:ring-2 focus:ring-accent/20 [&::-webkit-search-cancel-button]:hidden">
+              @if (query()) {
+                <button type="button" (click)="query.set('')" aria-label="Effacer la recherche" class="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-primary hover:bg-secondary">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+              }
+            </div>
+            <div class="mt-3 scrollbar-none -mx-1 flex flex-nowrap items-center gap-2.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap sm:overflow-visible">
+              @for (group of filterGroups(); track group.key) {
+                <div class="relative" [class]="filters()[group.key].length ? 'text-primary' : 'text-foreground/75'">
+                  <label [for]="'associes-filter-' + group.key" class="sr-only">{{ group.label }}</label>
+                  <select [id]="'associes-filter-' + group.key" (change)="setFilter(group.key, $any($event.target).value)"
+                          class="max-w-[15rem] cursor-pointer appearance-none truncate rounded-full border bg-white py-2.5 pl-4 pr-10 text-base outline-none transition-colors focus:ring-2 focus:ring-accent/20"
+                          [class]="filters()[group.key].length ? 'border-primary font-semibold' : 'border-input hover:border-primary'">
+                    <option value="" [selected]="!filters()[group.key].length">{{ group.label }}</option>
+                    @for (option of group.options; track option.value) {
+                      <option [value]="option.value" [selected]="isSelected(group.key, option.value)">{{ option.label }}</option>
+                    }
+                  </select>
+                  <svg class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
+              }
+              @if (tab() === 'project') {
+                <button type="button" (click)="equityOnly.set(!equityOnly())" [attr.aria-pressed]="equityOnly()"
+                        class="rounded-full border bg-white px-4 py-2.5 text-base transition-colors"
+                        [class]="equityOnly() ? 'border-primary font-semibold text-primary' : 'border-input text-foreground/75 hover:border-primary'">Ouvert au capital</button>
+              }
+              @if (activeFilterCount() > 0) {
+                <button type="button" (click)="clearFilters()" class="px-2 text-sm font-medium text-accent underline-offset-4 hover:underline">Tout effacer</button>
+              }
+              @if (loaded() && visible().length > 0) {
+                <p class="tabular ml-auto text-muted-foreground" aria-live="polite">{{ results().length }} {{ tab() === 'talent' ? 'profil' : 'projet' }}{{ results().length > 1 ? 's' : '' }}</p>
+              }
+            </div>
           </div>
 
           @if (!loaded()) {

@@ -178,7 +178,10 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 ### `/recherche` — Associés et projets
 - Onglet ouvert d'abord : « Projets qui recrutent » pour un associé, « Associés disponibles » pour un porteur qui a un
   projet ; avec les deux (ou aucun), « Rejoindre un projet » seul ouvre les projets, sinon les associés
-- Cartes : nom, rôle, secteur, stade, présentation, compétences, score de compatibilité %
+- Cartes d'associés compactes (comme la vitrine) : photo carrée ou initiales, intitulé, « Prénom N. · lieu », deux
+  compétences, disponibilité, compatibilité %, favori et flèche
+- Barre de recherche et filtres fixés sous la barre du haut au défilement (`StickyBarDirective`, `.sticky-bar`), comme
+  sur `/ma` et `/associes` ; `html, body` en `overflow-x: clip` (pas `hidden`, qui casse `position: sticky`)
 - Profils illimités pour tous ; en FREE, le score s'affiche sans ses raisons (lien vers PRO) ; recherche avancée en PRO
 - Mise en page calquée sur `/ma` : titre de l'onglet, onglets Associés / Projets, filtres en pastilles (« Filtres (n) »
   ouvre stade, apport, recherche avancée ; puis secteur, localisation, « Rôle recherché » pour les projets ou

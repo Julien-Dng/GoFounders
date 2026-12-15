@@ -205,10 +205,12 @@ body {
   font-size: calc(1rem * var(--text-scale, 1));
 }
 
+/* clip plutôt que hidden : coupe le débordement horizontal sans faire de body un conteneur de défilement,
+   ce qui casserait les éléments fixés au défilement (position: sticky). */
 html,
 body {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1,
@@ -655,4 +657,21 @@ html.dark .bubble-me {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+}
+
+/* Barre de recherche et filtres fixée sous la barre du haut au défilement (/ma, /recherche, /associes).
+   Le fond déborde sur toute la largeur par une ombre (sans élargir la page) ; un filet apparaît une fois fixée
+   (classe is-stuck posée par StickyBarDirective). */
+.sticky-bar {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 40;
+  background: var(--sticky-bar-bg, var(--secondary));
+  box-shadow: 0 0 0 100vmax var(--sticky-bar-bg, var(--secondary)), 0 1px 0 100vmax var(--border);
+  clip-path: inset(0 -100vmax);
+  padding-block: 0.75rem;
+}
+
+.sticky-bar.is-stuck {
+  clip-path: inset(0 -100vmax -1px);
 }
