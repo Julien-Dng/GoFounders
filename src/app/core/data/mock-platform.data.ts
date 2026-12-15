@@ -323,6 +323,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     id: 'projet-healthpilot',
     profileType: 'entrepreneur',
     verified: true,
+    featured: true,
     displayName: 'HealthPilot',
     openToEquity: true,
     hasConfidential: true,

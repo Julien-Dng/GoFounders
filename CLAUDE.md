@@ -178,13 +178,16 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 ### `/recherche` — Associés et projets
 - Onglet ouvert d'abord : « Projets qui recrutent » pour un associé, « Associés disponibles » pour un porteur qui a un
   projet ; avec les deux (ou aucun), « Rejoindre un projet » seul ouvre les projets, sinon les associés
-- Filtres (panneau sur mobile) : type, secteur, stade, localisation, disponibilité, « Prêt à investir »
 - Cartes : nom, rôle, secteur, stade, présentation, compétences, score de compatibilité %
 - Profils illimités pour tous ; en FREE, le score s'affiche sans ses raisons (lien vers PRO) ; recherche avancée en PRO
-- Projets mis en avant (plan du porteur) en tête avec le badge « En vedette » (comme les annonces ; « Mise en avant » désigne seulement les offres)
-- Cartes de projets : icône du secteur (`SectorIconComponent`), compatibilité et favori en haut, secteur en capitales,
-  nom, une seule particularité (mis en avant, sinon apport, sinon NDA), « Recherche » (2 profils au plus) et flèche ;
-  sur `/associes` (anonyme), le premier profil recherché sert de titre (« Cherche… »), les autres en pied (« Aussi »)
+- Mise en page calquée sur `/ma` : titre de l'onglet, onglets Associés / Projets, filtres en pastilles (« Filtres (n) »
+  ouvre stade, apport, recherche avancée ; puis secteur, localisation, « Rôle recherché » pour les projets ou
+  « Disponibilité » pour les associés), appliqués aussitôt
+- Projets : « À la une » (projets en vedette, plan du porteur ; carrousel comme `/ma`, masqué s'il n'y en a pas), puis
+  « Les autres projets » en grille. Cartes : visuel du secteur (`ListingVisualComponent`), compatibilité et favori en
+  haut, nom, accroche, « Recherche : <premier profil> +n » et flèche ; « En vedette » pour le badge, « Mise en avant »
+  désigne seulement les offres
+- Sur `/associes` (anonyme), le premier profil recherché sert de titre (« Cherche… »), les autres en pied (« Aussi »)
 
 ### `/profil/:id` — Fiche d'un membre
 - Fiche associé ou fiche projet ; cédant, repreneur ou pro hors annuaire : fiche simple (photo, nom, intitulé renseigné,
@@ -203,8 +206,8 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - FREE (porteur de projet) : compteur des 5 nouveaux contacts du mois ; réponses illimitées
 
 ### `/ma` et `/ma/annonce/:id` — Annonces
-- Filtres : secteur, région et budget en haut, les autres sous « Plus de filtres » (mots-clés, type, CA, marge, tri,
-  dossiers vérifiés) ; « À la une » : annonces en vedette en carrousel (2 sur ordinateur avec flèches, 1 sur mobile avec
+- Barre de recherche arrondie (mots-clés), puis filtres en pastilles : « Filtres (n) » (type, CA, marge, tri, dossiers
+  vérifiés), secteur, région et budget ; pastille active au contour bleu encre ; « À la une » : annonces en vedette en carrousel (2 sur ordinateur avec flèches, 1 sur mobile avec
   « Suivant ») ; puis « Les autres entreprises » en grille. Cartes anonymisées avec le visuel du secteur
   (`ListingVisualComponent`, « Visuel illustratif », jamais de photo), titre, région, CA et prix
 - Fiche : chiffres publics et graphiques calculés à partir des chiffres déclarés ; dossier complet, coordonnées
