@@ -1,5 +1,6 @@
 import { NdaOptions } from '../legal/nda';
 import { VerifiedCheck } from '../ma/listing-options';
+import { ActivityKind, SectorMetrics } from '../ma/activity-kinds';
 import { ProfileType } from '../models/user.model';
 import { AssociateDetails } from '../config/associate-details';
 
@@ -97,6 +98,9 @@ export interface MaListingData {
   teamSize?: number | null;
   ownerHoursPerWeek?: number | null;
   growthNotes?: string;
+  // Type d'activité et indicateurs propres (activity-kinds.ts).
+  activityKind?: ActivityKind;
+  sectorMetrics?: SectorMetrics;
   // Dossier : statut, pour signaler une annonce qui n'est plus publiée (repreneur ayant déjà payé, propriétaire).
   listingStatus?: string;
   isPublished?: boolean;
@@ -536,6 +540,8 @@ export const MA_LISTINGS: MaListingData[] = [
   {
     id: 'MA-001',
     sector: 'E-commerce',
+    activityKind: 'ecommerce' as ActivityKind,
+    sectorMetrics: { orders_per_month: 950, average_basket: 31, repeat_customers_pct: 42 } as SectorMetrics,
     region: 'Île-de-France',
     type: 'Cession',
     revenue: '280 k€/an',
@@ -564,6 +570,8 @@ export const MA_LISTINGS: MaListingData[] = [
     id: 'MA-002',
     featured: true,
     sector: 'SaaS',
+    activityKind: 'abonnement' as ActivityKind,
+    sectorMetrics: { mrr: 37000, active_customers: 120, churn_pct: 1.5 } as SectorMetrics,
     region: 'Auvergne-Rhône-Alpes',
     type: 'Parts sociales',
     revenue: '450 k€/an',
@@ -593,6 +601,8 @@ export const MA_LISTINGS: MaListingData[] = [
     id: 'MA-003',
     featured: true,
     sector: 'Restauration',
+    activityKind: 'restauration' as ActivityKind,
+    sectorMetrics: { daily_covers: 85, licence: 'licence_iv', lease_years_left: 7, surface_m2: 140, monthly_rent: 3200, average_basket: 26 } as SectorMetrics,
     region: "Provence-Alpes-Côte d'Azur",
     type: 'Fonds de commerce',
     revenue: '320 k€/an',
@@ -610,6 +620,8 @@ export const MA_LISTINGS: MaListingData[] = [
   {
     id: 'MA-004',
     sector: 'Services B2B',
+    activityKind: 'services' as ActivityKind,
+    sectorMetrics: { contract_revenue_pct: 70, top_client_pct: 18, recurring_clients_pct: 80 } as SectorMetrics,
     region: 'Nouvelle-Aquitaine',
     type: 'Cession',
     revenue: '180 k€/an',
@@ -627,6 +639,8 @@ export const MA_LISTINGS: MaListingData[] = [
   {
     id: 'MA-005',
     sector: 'E-commerce',
+    activityKind: 'ecommerce' as ActivityKind,
+    sectorMetrics: { orders_per_month: 1400, average_basket: 46 } as SectorMetrics,
     region: 'Occitanie',
     type: 'Parts sociales',
     revenue: '520 k€/an',
@@ -644,6 +658,8 @@ export const MA_LISTINGS: MaListingData[] = [
   {
     id: 'MA-006',
     sector: 'Commerce de détail',
+    activityKind: 'commerce' as ActivityKind,
+    sectorMetrics: { lease_years_left: 6, surface_m2: 95, monthly_rent: 2100 } as SectorMetrics,
     region: 'Hauts-de-France',
     type: 'Fonds de commerce',
     revenue: '380 k€/an',
@@ -662,6 +678,8 @@ export const MA_LISTINGS: MaListingData[] = [
     id: 'MA-007',
     featured: true,
     sector: 'Boulangerie',
+    activityKind: 'commerce' as ActivityKind,
+    sectorMetrics: { lease_years_left: 8, surface_m2: 120, monthly_rent: 1900, average_basket: 9 } as SectorMetrics,
     region: 'Bretagne',
     type: 'Fonds de commerce',
     revenue: '520 k€/an',
@@ -680,6 +698,8 @@ export const MA_LISTINGS: MaListingData[] = [
     id: 'MA-008',
     featured: true,
     sector: 'Artisanat',
+    activityKind: 'artisanat' as ActivityKind,
+    sectorMetrics: { order_book_months: 5, recurring_clients_pct: 55, top_client_pct: 12 } as SectorMetrics,
     region: 'Nouvelle-Aquitaine',
     type: 'Parts sociales',
     revenue: '410 k€/an',
@@ -698,6 +718,8 @@ export const MA_LISTINGS: MaListingData[] = [
     id: 'MA-009',
     featured: true,
     sector: 'SaaS',
+    activityKind: 'abonnement' as ActivityKind,
+    sectorMetrics: { mrr: 21000, active_customers: 340, churn_pct: 2 } as SectorMetrics,
     region: 'Île-de-France',
     type: 'Parts sociales',
     revenue: '620 k€/an',
@@ -715,6 +737,8 @@ export const MA_LISTINGS: MaListingData[] = [
   {
     id: 'MA-010',
     sector: 'Services B2B',
+    activityKind: 'services' as ActivityKind,
+    sectorMetrics: { contract_revenue_pct: 60, top_client_pct: 22 } as SectorMetrics,
     region: 'Pays de la Loire',
     type: 'Cession',
     revenue: '690 k€/an',

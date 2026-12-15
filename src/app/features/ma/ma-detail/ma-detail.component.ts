@@ -13,6 +13,7 @@ import { MA_NDA_VERSION, maNdaArticles } from '../../../core/legal/nda';
 import { ListingAccessService, MyAccessRequest } from '../../../core/services/listing-access.service';
 import { FEATURES } from '../../../core/config/features';
 import { formatEuros, formatMultiple, listingMetrics, publishedLabel } from '../../../core/ma/listing-metrics';
+import { ACTIVITY_KINDS, guessActivityKind, metricFacts } from '../../../core/ma/activity-kinds';
 import { ACQUISITION_CHANNELS, AcquisitionChannel, INCLUDED_ASSETS, IncludedAsset, labelOf, lastGrowth, revenueSeries, VERIFIED_CHECKS } from '../../../core/ma/listing-options';
 import { FavoriteButtonComponent } from '../../../shared/components/favorite-button/favorite-button.component';
 import { VerifiedBadgeComponent } from '../../../shared/components/verified-badge/verified-badge.component';
@@ -136,6 +137,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
               @if (activityFacts().length > 0 || includedLabels().length > 0) {
                 <section class="mb-10 border-b border-border pb-8" aria-labelledby="activity-title">
                   <h2 id="activity-title" class="text-2xl text-primary">L'activité en bref</h2>
+                  <p class="mt-1 text-sm text-muted-foreground">{{ activityKindLabel() }} · chiffres déclarés par le cédant</p>
                   @if (activityFacts().length > 0) {
                     <dl class="tabular mt-5 grid gap-4 sm:grid-cols-2">
                       @for (fact of activityFacts(); track fact.label) {
@@ -516,6 +518,11 @@ export class MaDetailComponent implements OnInit {
   readonly seriesSummary = computed(() =>
     "Chiffre d'affaires annuel : " + this.series().map(point => `${point.year}, ${formatEuros(point.revenue)}`).join(' ; ')
   );
+  readonly activityKind = computed(() => {
+    const listing = this.listing();
+    return listing?.activityKind ?? guessActivityKind(listing?.sector);
+  });
+  readonly activityKindLabel = computed(() => ACTIVITY_KINDS.find(kind => kind.value === this.activityKind())?.label ?? '');
   readonly activityFacts = computed(() => {
     const listing = this.listing();
 
@@ -523,7 +530,9 @@ export class MaDetailComponent implements OnInit {
       return [];
     }
 
-    const facts: Array<{ label: string; value: string }> = [];
+    // Indicateurs propres au type d'activité d'abord (bail, couverts, MRR…).
+    const facts: Array<{ label: string; value: string }> = metricFacts(this.activityKind(), listing.sectorMetrics ?? {})
+      .map(fact => ({ label: fact.label, value: fact.value }));
 
     if (listing.teamSize !== null && listing.teamSize !== undefined) {
       facts.push({ label: 'Équipe (hors dirigeant)', value: listing.teamSize === 0 ? 'Aucune, le dirigeant seul' : `${listing.teamSize} ${listing.teamSize > 1 ? 'personnes' : 'personne'}` });

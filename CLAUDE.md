@@ -218,8 +218,8 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Barre de recherche arrondie (mots-clés), puis filtres en pastilles : « Filtres (n) » (type, CA, marge, tri, dossiers
   vérifiés), secteur, région et budget ; pastille active au contour bleu encre ; « À la une » : annonces en vedette en carrousel (2 sur ordinateur avec flèches, 1 sur mobile avec
   « Suivant ») ; puis « Les autres entreprises » en grille. Cartes anonymisées centrées sur les chiffres :
-  pictogramme du secteur (`SectorIconComponent`, jamais de photo), titre, secteur · région, « CA <année> » et prix, provenance
-  (« Déclaré par le cédant », « · justificatifs contrôlés » si vérifié)
+  pictogramme du secteur (`SectorIconComponent`, jamais de photo), titre, secteur · région, « CA <année> », prix et l'indicateur
+  du type d'activité le plus parlant (bail, couverts, MRR…)
 - Fiche : chiffres publics et graphiques calculés à partir des chiffres déclarés ; dossier vérifié rendu explicite
   (« Justificatifs contrôlés par GoFounders le <date> » et les points cochés par l'admin, `ma_listings.verified_checks`,
   liste fermée `VERIFIED_CHECKS`, `2026-12-15d-verification-explicite.sql`) ; dossier complet, coordonnées
@@ -228,6 +228,11 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 
 ### `/ma/deposer` — Déposer une annonce
 - Assistant en étapes : infos générales → chiffres → ce qui est vendu → prix → confidentialité → aperçu
+- Type d'activité (liste fermée, deviné à partir du secteur tant que le cédant ne le choisit pas) : il fixe les
+  indicateurs proposés à l'étape 3 (bail, surface, loyer, licence, couverts, carnet de commandes, part du 1er client,
+  MRR, désabonnement…), tous facultatifs et publics, repris sur la fiche (« L'activité en bref ») et, pour le premier
+  renseigné, sur les cartes (`core/ma/activity-kinds.ts`, `ma_listings.activity_kind / sector_metrics`,
+  `2026-12-15e-indicateurs-secteur.sql`) ; visiteurs du site seulement pour l'e-commerce, le SaaS et « Autre »
 - Enregistrée en brouillon, puis envoyée en relecture ; aucune étape de paiement
 
 ### `/coaching-ia` — Assistant IA (PRO, module masqué au lancement)

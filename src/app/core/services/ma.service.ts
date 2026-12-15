@@ -4,6 +4,7 @@ import { Timestamp } from '@angular/fire/firestore';
 import { MA_LISTINGS, MaListingData, findMaListingById } from '../data/mock-platform.data';
 import { NdaOptions, ndaOptionsToRow, parseNdaOptions } from '../legal/nda';
 import { VerifiedCheck, parseVerifiedChecks } from '../ma/listing-options';
+import { ActivityKind, SectorMetrics, guessActivityKind, isActivityKind, parseSectorMetrics } from '../ma/activity-kinds';
 import { MaListing } from '../models/ma-listing.model';
 import { SupabaseMaListingInsert, SupabaseMaListingRow } from '../models/supabase-database.model';
 import { ProCategory, canBuyMaDossier } from '../models/user.model';
@@ -16,8 +17,12 @@ const BASE_LISTING_COLUMNS =
   'id, sector, region, type, revenue, margin, age, price_min, price_max, public_summary, public_title, status, featured_until, verified, created_at, updated_at';
 const PUBLIC_LISTING_COLUMNS =
   'id, sector, region, type, revenue, margin, age, price_min, price_max, public_summary, public_title, status, featured_until, verified, created_at, updated_at, revenue_year, revenue_history, included_assets, monthly_visitors, acquisition_channels, team_size, owner_hours_per_week, nda_options';
-// Points contrôlés et date du contrôle (2026-12-15d-verification-explicite.sql).
+// Points contrôlés et date du contrôle (2026-12-15d-verification-explicite.sql), puis type d'activité et
+// indicateurs propres (2026-12-15e-indicateurs-secteur.sql).
 const VERIFIED_LISTING_COLUMNS = `${PUBLIC_LISTING_COLUMNS}, verified_at, verified_checks`;
+const SECTOR_LISTING_COLUMNS = `${VERIFIED_LISTING_COLUMNS}, activity_kind, sector_metrics`;
+// Du plus complet au plus ancien : repli si une migration n'est pas encore passée.
+const LISTING_COLUMN_SETS = [SECTOR_LISTING_COLUMNS, VERIFIED_LISTING_COLUMNS, PUBLIC_LISTING_COLUMNS, BASE_LISTING_COLUMNS];
 
 const EARLY_ACCESS_MS = 48 * 3600 * 1000;
 const LOCAL_MY_LISTINGS_KEY = 'gofounders.mock.my-listings';
@@ -34,6 +39,8 @@ export interface ListingEnrichment {
   teamSize: number | null;
   ownerHoursPerWeek: number | null;
   growthNotes: string;
+  activityKind?: ActivityKind;
+  sectorMetrics?: SectorMetrics;
 }
 
 type PublicListingRow = Omit<SupabaseMaListingRow, 'owner_id' | 'sale_reason' | 'confidential_description' | 'contact_info'>;
@@ -239,9 +246,7 @@ export class MaService {
     }
 
     // Repli sur les colonnes d'avant si la migration 2026-10-26 n'est pas encore passée.
-    const rows = (await this.fetchActiveRows(VERIFIED_LISTING_COLUMNS))
-      ?? (await this.fetchActiveRows(PUBLIC_LISTING_COLUMNS))
-      ?? (await this.fetchActiveRows(BASE_LISTING_COLUMNS));
+    const rows = await this.fetchActiveRowsWithFallback();
 
     if (!rows) {
       return [];
@@ -277,13 +282,21 @@ export class MaService {
       return listing ? { ...listing, description: listing.summary, reason: '', highlights: [], ownerId: undefined, contactInfo: undefined } : undefined;
     }
 
-    const rows = (await this.fetchActiveRows(VERIFIED_LISTING_COLUMNS, listingId))
-      ?? (await this.fetchActiveRows(PUBLIC_LISTING_COLUMNS, listingId))
-      ?? (await this.fetchActiveRows(BASE_LISTING_COLUMNS, listingId));
+    const rows = await this.fetchActiveRowsWithFallback(listingId);
     return rows?.[0] ? this.mapCardRow(rows[0]) : undefined;
   }
 
   // Annonces actives (colonnes anonymisées), toutes ou une seule ; null si la requête échoue.
+  private async fetchActiveRowsWithFallback(listingId?: string): Promise<PublicListingRow[] | null> {
+    for (const columns of LISTING_COLUMN_SETS) {
+      const rows = await this.fetchActiveRows(columns, listingId);
+      if (rows) {
+        return rows;
+      }
+    }
+    return null;
+  }
+
   private async fetchActiveRows(columns: string, listingId?: string): Promise<PublicListingRow[] | null> {
     let query = this.supabase.client.from('ma_listings').select(columns).eq('status', 'active');
 
@@ -340,10 +353,16 @@ export class MaService {
       return true;
     }
 
-    const { error } = await this.supabase.client
+    const update = async (values: typeof fields) => this.supabase.client
       .from('ma_listings')
-      .update({ ...fields, ...(status ? { status } : {}), updated_at: new Date().toISOString() })
+      .update({ ...values, ...(status ? { status } : {}), updated_at: new Date().toISOString() })
       .eq('id', listingId);
+    let { error } = await update(fields);
+
+    // Repli tant que 2026-12-15e-indicateurs-secteur.sql n'est pas passée.
+    if (error && 'activity_kind' in fields) {
+      ({ error } = await update(this.withoutSectorFields(fields)));
+    }
 
     return !error;
   }
@@ -371,7 +390,13 @@ export class MaService {
       return id;
     }
 
-    const { error } = await this.supabase.client.from('ma_listings').insert(insert);
+    let { error } = await this.supabase.client.from('ma_listings').insert(insert);
+
+    // Repli tant que 2026-12-15e-indicateurs-secteur.sql n'est pas passée.
+    if (error && 'activity_kind' in insert) {
+      ({ error } = await this.supabase.client.from('ma_listings').insert(this.withoutSectorFields(insert)));
+    }
+
     return error ? '' : id;
   }
 
@@ -425,6 +450,11 @@ export class MaService {
     return { success: true, message: 'Brouillon supprimé' };
   }
 
+  private withoutSectorFields<T extends { activity_kind?: string | null; sector_metrics?: Record<string, unknown> }>(fields: T): T {
+    const { activity_kind: _kind, sector_metrics: _metrics, ...rest } = fields;
+    return rest as T;
+  }
+
   private listingFields(data: ListingPayload): Omit<SupabaseMaListingInsert, 'id' | 'owner_id' | 'status'> {
     return {
       sector: data.sector,
@@ -448,6 +478,10 @@ export class MaService {
       team_size: data.enrichment?.teamSize ?? null,
       owner_hours_per_week: data.enrichment?.ownerHoursPerWeek ?? null,
       growth_notes: data.enrichment?.growthNotes || null,
+      // Envoyés seulement s'ils sont choisis (la migration 2026-12-15e doit être passée).
+      ...(data.enrichment?.activityKind
+        ? { activity_kind: data.enrichment.activityKind, sector_metrics: data.enrichment.sectorMetrics ?? {} }
+        : {}),
       ...(data.ndaOptions ? { nda_options: ndaOptionsToRow(data.ndaOptions) } : {}),
     };
   }
@@ -533,6 +567,8 @@ export class MaService {
       priceMaxValue: row.price_max ?? null,
       publishedAt: row.created_at ?? undefined,
       revenueYear: row.revenue_year ?? null,
+      activityKind: isActivityKind(row.activity_kind) ? row.activity_kind : guessActivityKind(row.sector),
+      sectorMetrics: parseSectorMetrics(row.sector_metrics),
       revenueHistory: row.revenue_history ?? [],
       includedAssets: row.included_assets ?? [],
       monthlyVisitors: row.monthly_visitors ?? null,

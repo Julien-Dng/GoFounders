@@ -15,6 +15,7 @@ type SortKey = 'pertinence' | 'recent' | 'prix-asc' | 'prix-desc' | 'ca-desc' | 
 import { FavoriteButtonComponent } from '../../../shared/components/favorite-button/favorite-button.component';
 import { VerifiedBadgeComponent } from '../../../shared/components/verified-badge/verified-badge.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
+import { MetricFact, guessActivityKind, metricFacts } from '../../../core/ma/activity-kinds';
 import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
 
 
@@ -217,7 +218,9 @@ import { SectorIconComponent } from '../../../shared/components/sector-icon/sect
                           </div>
                           <svg class="mb-1 ml-auto flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
                         </div>
-                        <p class="mt-2 text-sm text-muted-foreground">{{ provenance(item.listing) }}</p>
+                        @if (sectorFact(item.listing); as fact) {
+                          <p class="tabular mt-2 text-sm text-muted-foreground">{{ fact.shortLabel }} : <span class="font-semibold text-primary">{{ fact.value }}</span></p>
+                        }
                       </article>
                     </li>
                   }
@@ -259,7 +262,9 @@ import { SectorIconComponent } from '../../../shared/components/sector-icon/sect
                           <div class="tabular space-y-0.5 text-sm text-muted-foreground">
                             <p>{{ revenueLabel(item.listing) }} : <span class="font-bold text-primary">{{ euros(item.metrics.revenue) }}</span></p>
                             <p>Prix demandé : <span class="font-bold text-amber-600">{{ priceRange(item.listing) }}</span></p>
-                            <p class="pt-1">{{ provenance(item.listing) }}</p>
+                            @if (sectorFact(item.listing); as fact) {
+                              <p>{{ fact.shortLabel }} : <span class="font-semibold text-primary">{{ fact.value }}</span></p>
+                            }
                           </div>
                           <svg class="mb-0.5 flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
                         </div>
@@ -460,13 +465,15 @@ export class MaHomeComponent implements OnInit {
   }
 
   // « 350–420 k€ » quand les deux bornes ont la même unité, sinon « 800 k€–1,2 M€ ».
-  // Provenance des chiffres affichés sur les cartes : année du CA et source.
+  // Année du chiffre d'affaires affichée sur les cartes.
   revenueLabel(listing: MaListingData): string {
     return listing.revenueYear ? `CA ${listing.revenueYear}` : 'CA annuel';
   }
 
-  provenance(listing: MaListingData): string {
-    return listing.verified ? 'Déclaré par le cédant · justificatifs contrôlés' : 'Déclaré par le cédant';
+  // Indicateur le plus parlant pour le type d'activité (bail, couverts, MRR…), s'il est renseigné.
+  sectorFact(listing: MaListingData): MetricFact | null {
+    const kind = listing.activityKind ?? guessActivityKind(listing.sector);
+    return metricFacts(kind, listing.sectorMetrics ?? {})[0] ?? null;
   }
 
   priceRange(listing: MaListingData): string {

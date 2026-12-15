@@ -123,6 +123,9 @@ export interface SupabaseMaListingRow {
   growth_notes?: string | null;
   // Options du NDA choisies par le cédant (2026-12-09b-options-nda.sql).
   nda_options?: NdaOptionsRow | null;
+  // Type d'activité et indicateurs propres (2026-12-15e-indicateurs-secteur.sql).
+  activity_kind?: string | null;
+  sector_metrics?: Record<string, unknown> | null;
 }
 
 export interface SupabaseMaListingInsert {
@@ -152,6 +155,8 @@ export interface SupabaseMaListingInsert {
   owner_hours_per_week?: number | null;
   growth_notes?: string | null;
   nda_options?: NdaOptionsRow;
+  activity_kind?: string | null;
+  sector_metrics?: Record<string, unknown>;
   created_at?: string;
   updated_at?: string;
 }

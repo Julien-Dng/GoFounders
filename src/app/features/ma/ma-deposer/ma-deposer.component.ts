@@ -18,6 +18,21 @@ import {
   revenueSeries,
 } from '../../../core/ma/listing-options';
 import { formatMultiple } from '../../../core/ma/listing-metrics';
+import {
+  ACTIVITY_KINDS,
+  ActivityKind,
+  KIND_METRICS,
+  LICENCES,
+  LicenceKind,
+  METRIC_DEFS,
+  NumericMetricKey,
+  SectorMetrics,
+  guessActivityKind,
+  hasLicence,
+  isActivityKind,
+  parseSectorMetrics,
+  showsVisitors,
+} from '../../../core/ma/activity-kinds';
 import { DEFAULT_NDA_OPTIONS, NdaOptions, parseNdaOptions } from '../../../core/legal/nda';
 import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-options.component';
 
@@ -176,6 +191,14 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                         <span class="font-semibold">Région</span>
                         <input type="text" [value]="region()" (input)="region.set($any($event.target).value)" placeholder="Île-de-France, France entière…" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
                       </label>
+                      <label class="space-y-2 sm:col-span-2">
+                        <span class="font-semibold">Type d'activité <span class="font-normal text-muted-foreground">(adapte les indicateurs demandés à l'étape 3)</span></span>
+                        <select (change)="chooseKind($any($event.target).value)" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                          @for (kind of activityKinds; track kind.value) {
+                            <option [value]="kind.value" [selected]="kind.value === activityKind()">{{ kind.label }}</option>
+                          }
+                        </select>
+                      </label>
                       <fieldset class="sm:col-span-2">
                         <legend class="mb-2 font-semibold">Type de cession</legend>
                         <div class="grid gap-3 sm:grid-cols-3">
@@ -292,12 +315,37 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                       </div>
                     </fieldset>
 
-                    <div class="mt-8 grid gap-5 sm:grid-cols-2">
-                      <label class="space-y-2">
-                        <span class="font-semibold">Visiteurs du site par mois <span class="font-normal text-muted-foreground">(si votre activité est en ligne)</span></span>
-                        <input type="number" min="0" inputmode="numeric" [value]="monthlyVisitors()" (input)="monthlyVisitors.set($any($event.target).value)" placeholder="Ex. 12000" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
-                      </label>
-                    </div>
+                    @if (kindMetrics().length > 0 || withLicence() || withVisitors()) {
+                      <fieldset class="mt-8">
+                        <legend class="font-semibold">Indicateurs de votre activité <span class="font-normal text-muted-foreground">(facultatifs, visibles par tous)</span></legend>
+                        <p class="mt-1 text-sm text-muted-foreground">Ce que les repreneurs regardent pour « {{ activityKindLabel() }} ». Vous pouvez changer le type d'activité à l'étape 1</p>
+                        <div class="mt-3 grid gap-5 sm:grid-cols-2">
+                          @for (metric of kindMetrics(); track metric.key) {
+                            <label class="space-y-2">
+                              <span class="font-semibold">{{ metric.label }}</span>
+                              <input type="text" inputmode="decimal" [value]="metricValues()[metric.key] ?? ''" (input)="setMetric(metric.key, $any($event.target).value)" [placeholder]="metric.placeholder" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
+                            </label>
+                          }
+                          @if (withLicence()) {
+                            <label class="space-y-2">
+                              <span class="font-semibold">Licence</span>
+                              <select (change)="licence.set($any($event.target).value)" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                                <option value="" [selected]="licence() === ''">Non précisé</option>
+                                @for (option of licences; track option.value) {
+                                  <option [value]="option.value" [selected]="option.value === licence()">{{ option.label }}</option>
+                                }
+                              </select>
+                            </label>
+                          }
+                          @if (withVisitors()) {
+                            <label class="space-y-2">
+                              <span class="font-semibold">Visiteurs du site par mois</span>
+                              <input type="number" min="0" inputmode="numeric" [value]="monthlyVisitors()" (input)="monthlyVisitors.set($any($event.target).value)" placeholder="Ex. 12000" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
+                            </label>
+                          }
+                        </div>
+                      </fieldset>
+                    }
 
                     <label class="mt-8 block space-y-2">
                       <span class="font-semibold">Pistes de croissance <span class="font-normal text-muted-foreground">(réservées aux repreneurs avec un accès)</span></span>
@@ -536,6 +584,60 @@ export class MaDeposerComponent {
   readonly monthlyVisitors = signal('');
   readonly growthNotes = signal('');
 
+  // Type d'activité (choisi, sinon deviné à partir du secteur) et indicateurs propres (2026-12-15e-indicateurs-secteur.sql).
+  readonly activityKinds = ACTIVITY_KINDS;
+  readonly licences = LICENCES;
+  private readonly chosenKind = signal<ActivityKind | null>(null);
+  readonly activityKind = computed<ActivityKind>(() => this.chosenKind() ?? guessActivityKind(this.sector()));
+  readonly activityKindLabel = computed(() => ACTIVITY_KINDS.find(kind => kind.value === this.activityKind())?.label ?? '');
+  readonly kindMetrics = computed(() => KIND_METRICS[this.activityKind()].map(key => ({ key, ...METRIC_DEFS[key] })));
+  readonly withLicence = computed(() => hasLicence(this.activityKind()));
+  readonly withVisitors = computed(() => showsVisitors(this.activityKind()) || this.monthlyVisitors().trim() !== '');
+  readonly metricValues = signal<Partial<Record<NumericMetricKey, string>>>({});
+  readonly licence = signal<LicenceKind | ''>('');
+
+  chooseKind(value: string): void {
+    if (isActivityKind(value)) {
+      this.chosenKind.set(value);
+    }
+  }
+
+  setMetric(key: NumericMetricKey, value: string): void {
+    this.metricValues.update(values => ({ ...values, [key]: value }));
+  }
+
+  // Seuls les indicateurs du type d'activité retenu sont enregistrés.
+  private sectorMetricsPayload(): SectorMetrics {
+    const metrics: SectorMetrics = {};
+
+    for (const key of KIND_METRICS[this.activityKind()]) {
+      const raw = (this.metricValues()[key] ?? '').replace(/[\s\u00a0€%]/g, '').replace(',', '.');
+      const value = Number(raw);
+      if (raw !== '' && Number.isFinite(value) && value >= 0 && value <= METRIC_DEFS[key].max) {
+        metrics[key] = Math.round(value * 10) / 10;
+      }
+    }
+
+    if (this.withLicence() && this.licence()) {
+      metrics.licence = this.licence() as LicenceKind;
+    }
+
+    return metrics;
+  }
+
+  private loadSectorFields(kind: string | null | undefined, rawMetrics: unknown): void {
+    this.chosenKind.set(isActivityKind(kind) ? kind : null);
+    const metrics = parseSectorMetrics(rawMetrics);
+    const values: Partial<Record<NumericMetricKey, string>> = {};
+    for (const key of Object.keys(METRIC_DEFS) as NumericMetricKey[]) {
+      if (metrics[key] !== undefined) {
+        values[key] = String(metrics[key]).replace('.', ',');
+      }
+    }
+    this.metricValues.set(values);
+    this.licence.set(metrics.licence ?? '');
+  }
+
   readonly listingTypeLabel = computed(() => labelOf(LISTING_TYPES, this.listingType()));
   readonly includedLabels = computed(() => this.includedAssets().map(value => INCLUDED_ASSETS.find(asset => asset.value === value)?.label ?? value).join(', '));
   private readonly historyPoints = computed<RevenuePoint[]>(() =>
@@ -656,6 +758,7 @@ export class MaDeposerComponent {
     this.includedAssets.set(row.included_assets ?? []);
     this.channels.set(row.acquisition_channels ?? []);
     this.growthNotes.set(row.growth_notes ?? '');
+    this.loadSectorFields(row.activity_kind, row.sector_metrics);
     // Modification : toutes les étapes sont accessibles directement ; ?etape=… ouvre l'étape demandée (tableau de bord).
     this.maxStepReached.set(this.totalSteps);
     const step = Number(this.route.snapshot.queryParamMap.get('etape'));
@@ -739,11 +842,13 @@ export class MaDeposerComponent {
           revenueYear: this.revenue().trim() ? this.revenueYear() : null,
           revenueHistory: this.historyPoints(),
           includedAssets: this.includedAssets(),
-          monthlyVisitors: this.optionalInteger(this.monthlyVisitors(), 100_000_000),
+          monthlyVisitors: this.withVisitors() ? this.optionalInteger(this.monthlyVisitors(), 100_000_000) : null,
           acquisitionChannels: this.channels(),
           teamSize: this.optionalInteger(this.teamSize(), 10_000),
           ownerHoursPerWeek: this.optionalInteger(this.ownerHours(), 100),
           growthNotes: this.growthNotes().trim(),
+          activityKind: this.activityKind(),
+          sectorMetrics: this.sectorMetricsPayload(),
         },
       };
 
@@ -800,11 +905,13 @@ export class MaDeposerComponent {
           revenueYear: this.revenue().trim() ? this.revenueYear() : null,
           revenueHistory: this.historyPoints(),
           includedAssets: this.includedAssets(),
-          monthlyVisitors: this.optionalInteger(this.monthlyVisitors(), 100_000_000),
+          monthlyVisitors: this.withVisitors() ? this.optionalInteger(this.monthlyVisitors(), 100_000_000) : null,
           acquisitionChannels: this.channels(),
           teamSize: this.optionalInteger(this.teamSize(), 10_000),
           ownerHoursPerWeek: this.optionalInteger(this.ownerHours(), 100),
           growthNotes: this.growthNotes().trim(),
+          activityKind: this.activityKind(),
+          sectorMetrics: this.sectorMetricsPayload(),
         },
       };
       const editing = this.editingId();
