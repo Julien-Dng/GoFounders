@@ -227,6 +227,8 @@ Référence complète : **`docs/DESIGN.md`** (couleurs, typographie, rayons, rè
 - Espace membre : bandeau bleu à gauche (`MemberShellComponent`, entrées dans `core/config/member-nav.ts`)
 - En adaptant une maquette, garder les couleurs, polices et icônes du site
 - Pas de point final sur les titres et textes courts
+- Taille du texte : -10 % sur tout le site, accueil compris, par `--text-scale` (`styles.scss`, tailles de
+  `tailwind.config.js`) ; taille écrite à la main : `text-[length:calc(2rem*var(--text-scale,1))]`
 
 Composants partagés (`src/app/shared/components/`) : `navbar`, `footer`, `root-layout`, `member-shell`, `user-menu`,
 `notification-menu`, `avatar`, `showcase-talent`, `sector-icon`, `compatibility-badge`, `verified-badge`, `favorite-button`, `contact-gate-modal`,

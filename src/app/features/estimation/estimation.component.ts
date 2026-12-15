@@ -23,7 +23,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
       <section class="px-4 pb-12 pt-20 sm:px-6 sm:pb-16 sm:pt-24 lg:px-8 lg:pt-32">
         <div class="mx-auto max-w-[78rem]">
           <header class="max-w-[60ch]">
-            <h1 class="text-[1.9rem] leading-tight text-primary sm:text-5xl">Combien vaut votre entreprise&nbsp;?</h1>
+            <h1 class="text-[length:calc(1.9rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">Combien vaut votre entreprise&nbsp;?</h1>
             <p class="mt-2 text-base leading-relaxed text-muted-foreground sm:mt-4 sm:text-lg">
               Une première fourchette en deux minutes, gratuite et sans inscription. Le calcul est expliqué ligne par ligne
             </p>
@@ -100,7 +100,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
               <div class="rounded-xl border border-border bg-secondary p-5 sm:p-6 lg:sticky lg:top-24">
                 @if (result(); as estimate) {
                   <p class="text-muted-foreground">Valeur estimée de votre entreprise</p>
-                  <p class="tabular mt-2 text-[1.9rem] sm:text-[2.5rem] font-semibold leading-tight tracking-tight text-amber-600">{{ euros(estimate.valueLow) }} à {{ euros(estimate.valueHigh) }}</p>
+                  <p class="tabular mt-2 text-[length:calc(1.9rem*var(--text-scale,1))] sm:text-[length:calc(2.5rem*var(--text-scale,1))] font-semibold leading-tight tracking-tight text-amber-600">{{ euros(estimate.valueLow) }} à {{ euros(estimate.valueHigh) }}</p>
                   <p class="mt-2 text-sm text-muted-foreground">Estimation indicative, non contractuelle</p>
 
                   <dl class="tabular mt-6 space-y-2 border-t border-border pt-5 text-base">

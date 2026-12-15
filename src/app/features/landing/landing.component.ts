@@ -141,7 +141,7 @@ const EXAMPLE_TEAM_CARDS: TeamCard[] = [
 
         <div class="relative mx-auto grid max-w-[78rem] items-center gap-7 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-8">
           <div class="lg:col-span-6">
-            <h1 class="hero-enter text-[clamp(1.4rem,7.5vw,2.2rem)] leading-[1.15] text-white sm:max-w-[16ch] sm:text-[3.5rem] sm:leading-[1.08] lg:text-[3.75rem]">
+            <h1 class="hero-enter text-[clamp(1.4rem,7.5vw,2.2rem)] leading-[1.15] text-white sm:max-w-[16ch] sm:text-[length:calc(3.5rem*var(--text-scale,1))] sm:leading-[1.08] lg:text-[length:calc(3.75rem*var(--text-scale,1))]">
               @if (showAssociates) {
                 <!-- Téléphones : une phrase par ligne. -->
                 <span class="block whitespace-nowrap sm:inline sm:whitespace-normal">Reprenez une entreprise.</span> <span class="block whitespace-nowrap sm:inline sm:whitespace-normal">Trouvez vos associés</span>
@@ -396,7 +396,7 @@ const EXAMPLE_TEAM_CARDS: TeamCard[] = [
                 <li>
                   <a [routerLink]="associatesHref()" class="flex items-center gap-3 rounded-xl bg-white px-4 py-3 ring-1 ring-border transition-colors hover:ring-accent/40">
                     <span class="min-w-0 flex-1">
-                      <span class="block text-[0.7rem] font-bold uppercase tracking-wide" [class]="card.kind === 'project' ? 'text-accent' : 'text-primary/70'">{{ card.badge }}</span>
+                      <span class="block text-[length:calc(0.7rem*var(--text-scale,1))] font-bold uppercase tracking-wide" [class]="card.kind === 'project' ? 'text-accent' : 'text-primary/70'">{{ card.badge }}</span>
                       <span class="block truncate text-base font-bold text-primary">{{ card.name }}</span>
                       @if (card.subtitle) {
                         <span class="block truncate text-sm text-muted-foreground">{{ card.subtitle }}</span>
@@ -418,7 +418,7 @@ const EXAMPLE_TEAM_CARDS: TeamCard[] = [
                     <span class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-lg font-bold sm:h-14 sm:w-14"
                           [class]="card.kind === 'project' ? 'bg-accent/10 text-accent' : 'bg-primary/10 text-primary'" aria-hidden="true">{{ card.initial }}</span>
                     <span class="min-w-0 flex-1 border-l border-border pl-4 sm:pl-5">
-                      <span class="inline-block rounded-md px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-wide"
+                      <span class="inline-block rounded-md px-2 py-0.5 text-[length:calc(0.7rem*var(--text-scale,1))] font-bold uppercase tracking-wide"
                             [class]="card.kind === 'project' ? 'bg-accent/10 text-accent' : 'bg-primary/10 text-primary'">{{ card.badge }}</span>
                       <span class="mt-1 block text-base font-bold leading-snug text-primary group-hover:text-accent sm:text-lg">{{ card.name }}</span>
                       @if (card.subtitle) {

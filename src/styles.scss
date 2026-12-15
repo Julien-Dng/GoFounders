@@ -195,6 +195,16 @@ html {
   }
 }
 
+/* Taille du texte : -10 % sur tout le site, accueil compris. Seul le texte change, pas les marges ni les largeurs.
+   Tailles Tailwind dans tailwind.config.js ; taille écrite à la main : text-[length:calc(2rem*var(--text-scale,1))]. */
+html {
+  --text-scale: 0.9;
+}
+
+body {
+  font-size: calc(1rem * var(--text-scale, 1));
+}
+
 html,
 body {
   max-width: 100%;
@@ -317,7 +327,7 @@ select optgroup {
   outline: 1px solid currentColor;
   outline-offset: 2px;
   color: #A3341C;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--text-scale, 1));
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;

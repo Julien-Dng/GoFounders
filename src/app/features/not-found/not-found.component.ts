@@ -16,7 +16,7 @@ import { Router, RouterLink } from '@angular/router';
       </div>
       <div class="relative mx-auto w-full max-w-[78rem]">
         <p class="tabular text-lg font-bold text-white/50">Erreur 404</p>
-        <h1 class="mt-3 max-w-[18ch] text-[2.6rem] leading-[1.08] sm:text-6xl">Cette page n'existe pas ou n'existe plus</h1>
+        <h1 class="mt-3 max-w-[18ch] text-[length:calc(2.6rem*var(--text-scale,1))] leading-[1.08] sm:text-6xl">Cette page n'existe pas ou n'existe plus</h1>
         <p class="mt-5 max-w-[52ch] text-lg leading-relaxed text-white/70">
           L'adresse <span class="break-all font-semibold text-white">{{ path }}</span> ne mène nulle part. Si vous cherchiez une annonce, elle a peut-être été vendue ou retirée.
         </p>
