@@ -16,13 +16,12 @@ import { formatEuros, formatMultiple, listingMetrics, publishedLabel } from '../
 import { ACQUISITION_CHANNELS, AcquisitionChannel, INCLUDED_ASSETS, IncludedAsset, labelOf, lastGrowth, revenueSeries } from '../../../core/ma/listing-options';
 import { FavoriteButtonComponent } from '../../../shared/components/favorite-button/favorite-button.component';
 import { VerifiedBadgeComponent } from '../../../shared/components/verified-badge/verified-badge.component';
-import { ListingGalleryComponent } from '../../../shared/components/listing-gallery/listing-gallery.component';
 import { canBuyMaDossier } from '../../../core/models/user.model';
 
 @Component({
   selector: 'app-ma-detail',
   standalone: true,
-  imports: [RouterLink, VerifiedBadgeComponent, FavoriteButtonComponent, ListingGalleryComponent],
+  imports: [RouterLink, VerifiedBadgeComponent, FavoriteButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary pb-28 pt-20 lg:pb-16">
@@ -64,13 +63,6 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
             <p class="mt-4 text-lg leading-relaxed text-foreground/80">{{ item.summary }}</p>
             <app-favorite-button class="mt-5 inline-block" [listingId]="item.id" [label]="item.title || item.sector" [withText]="true" />
           </header>
-
-          @if (item.publicPhotos?.length) {
-            <!-- Photos publiques choisies par le cédant ; celles du dossier restent réservées. -->
-            <div class="mt-6 max-w-3xl">
-              <app-listing-gallery [photos]="item.publicPhotos!" label="Photos de l’activité" />
-            </div>
-          }
 
           <dl class="tabular mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-border shadow-lg ring-1 ring-border sm:grid-cols-3 lg:grid-cols-6">
             @for (figure of figures(); track figure.label) {
@@ -150,14 +142,6 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
               }
 
               @if (hasDossier()) {
-              @if (item.photos?.length) {
-                <section class="mb-10 border-b border-border pb-8" aria-labelledby="photos-title">
-                  <h2 id="photos-title" class="text-2xl text-primary">Photos du dossier</h2>
-                  <div class="mt-4">
-                    <app-listing-gallery [photos]="item.photos!" />
-                  </div>
-                </section>
-              }
               <section aria-labelledby="presentation-title">
                 <h2 id="presentation-title" class="text-2xl text-primary">Présentation de l'activité</h2>
                 <p class="mt-3 whitespace-pre-line text-lg leading-relaxed text-foreground/85">{{ item.description }}</p>
@@ -570,7 +554,6 @@ export class MaDetailComponent implements OnInit {
   readonly skeleton = [92, 100, 85, 96, 70, 0, 88, 100, 64, 0, 95, 82, 100, 58];
   readonly dossierContents = [
     "La présentation détaillée de l'activité",
-    "Les photos du dossier, si le cédant en a ajouté",
     'Le motif de la cession et les pistes de croissance',
     'Les coordonnées du cédant et la messagerie',
     "L'analyse du dossier (points forts, vigilance, questions)",

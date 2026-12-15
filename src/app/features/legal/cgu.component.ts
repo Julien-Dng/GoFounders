@@ -91,7 +91,7 @@ const CGU: readonly LegalSection[] = [
     title: '9. Responsabilité',
     blocks: [
       'GoFounders fait ses meilleurs efforts pour assurer l’accès au service et la sécurité des données, sans pouvoir garantir une disponibilité ininterrompue. Des interruptions pour maintenance peuvent avoir lieu.',
-      'Les contenus publiés (annonces, chiffres, photos, profils, messages) le sont sous la seule responsabilité de leurs auteurs. Il appartient à chaque membre de procéder à ses propres vérifications et de se faire conseiller (expert-comptable, avocat, notaire) avant toute décision. GoFounders n’est responsable ni de l’exactitude des informations déclarées par les membres, ni de l’issue de leurs échanges ou de leurs transactions.',
+      'Les contenus publiés (annonces, chiffres, profils, messages) le sont sous la seule responsabilité de leurs auteurs. Il appartient à chaque membre de procéder à ses propres vérifications et de se faire conseiller (expert-comptable, avocat, notaire) avant toute décision. GoFounders n’est responsable ni de l’exactitude des informations déclarées par les membres, ni de l’issue de leurs échanges ou de leurs transactions.',
       'Ces limites ne s’appliquent pas en cas de faute lourde ou intentionnelle de GoFounders.',
     ],
   },

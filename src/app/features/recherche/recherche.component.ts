@@ -48,9 +48,6 @@ type SearchProfileType = ProfileType;
         </div>
         <div class="flex flex-col gap-8 xl:flex-row">
           <ng-template #filtersPanel let-inSheet>
-              <!-- Compte multi-usages : on passe des associés aux projets ; ce qui s'affiche dépend de ses actions. -->
-              <p class="mb-6 text-sm leading-relaxed text-muted-foreground">{{ audiencePanelDescription() }}</p>
-
               @if (!inSheet) {
                 <div class="mb-6 flex items-center justify-between">
                   <h2 class="text-xl font-semibold">Filtres</h2>
@@ -550,11 +547,6 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   );
   readonly sortLabel = computed(() =>
     this.visibleProfileType() === 'entrepreneur' ? 'Projets mis en avant, puis par compatibilité' : 'Triés par compatibilité'
-  );
-  readonly audiencePanelDescription = computed(() =>
-    this.visibleProfileType() === 'talent'
-      ? 'Les associés sont visibles une fois votre projet publié.'
-      : 'Les projets sont visibles une fois votre profil d’associé complété (compétences).'
   );
   readonly searchResultLabel = computed(() =>
     this.visibleProfileType() === 'talent' ? 'associés disponibles' : 'projets disponibles'

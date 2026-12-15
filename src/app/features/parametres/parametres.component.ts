@@ -5,7 +5,6 @@ import { FEATURES } from '../../core/config/features';
 import { AuthService } from '../../core/services/auth.service';
 import { USAGE_OPTIONS, Usage, profileTabsFor, usagesOf } from '../../core/models/user.model';
 import { ProjectService } from '../../core/services/project.service';
-import { MaService } from '../../core/services/ma.service';
 import { passwordPolicyValidator } from '../../core/validators/password-policy.validator';
 import { PasswordCriteriaComponent } from '../../shared/components/password-criteria/password-criteria.component';
 
@@ -289,7 +288,6 @@ export class ParametresComponent implements OnInit {
   readonly usageOptions = USAGE_OPTIONS;
   // Rubriques qui concernent le membre : objectif enregistré ou contenu déjà commencé (profileTabsFor).
   private readonly projects = inject(ProjectService);
-  private readonly maService = inject(MaService);
   private readonly ownsProject = signal(false);
   readonly tabFlags = computed(() => profileTabsFor(this.auth.currentUser(), this.ownsProject()));
   readonly usages = signal<Usage[]>(usagesOf(this.auth.currentUser()));
@@ -400,8 +398,6 @@ export class ParametresComponent implements OnInit {
     }
 
     await this.run(async () => {
-      // Photos des annonces effacées avec le compte : avant, tant que la session donne accès au stockage.
-      await this.maService.removePhotosBeforeAccountDeletion();
       const result = await this.auth.deleteAccount();
       if (!result.success) {
         this.deleteError.set(result.message ?? 'La suppression a échoué.');
