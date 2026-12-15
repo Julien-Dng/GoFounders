@@ -12,7 +12,7 @@ export const FEATURES = {
   assistant: false,
   // Accès repreneur Plus (390 €/an : analyses illimitées, alertes).
   buyerPlus: false,
-  // Offres cédant payantes : mise en avant (14 € ou 49 €) et dossier vérifié (199 €).
+  // Offres cédant payantes : mise en avant (14 € ou 49 €) et dossier vérifié (79 €).
   sellerPaidOffers: true,
 } as const;
 

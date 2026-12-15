@@ -80,7 +80,7 @@ PREMIUM = accompagnement humain. Les associés n'ont pas besoin de payer.
 - Le générateur de pitch a été retiré (hors promesse de mise en relation)
 
 ### Reprise et cession (indépendant de l'abonnement, ouvert à tout membre)
-- **Cédant** : publication **gratuite** de son annonce anonymisée (offre de lancement). Offres payantes facultatives (`sellerPaidOffers`) : mise en avant 14 € / 7 jours ou 49 € / 30 jours, dossier vérifié 199 € (demandé depuis Mes annonces avec un lien vers les justificatifs ; après un refus, une nouvelle demande gratuite par paiement, pas de remboursement : `2026-12-15c-verification-nouvel-essai.sql`, CGU et FAQ)
+- **Cédant** : publication **gratuite** de son annonce anonymisée (offre de lancement). Offres payantes facultatives (`sellerPaidOffers`) : mise en avant 14 € / 7 jours ou 49 € / 30 jours, dossier vérifié 79 € (demandé depuis Mes annonces avec un lien vers les justificatifs ; après un refus, une nouvelle demande gratuite par paiement, pas de remboursement : `2026-12-15c-verification-nouvel-essai.sql`, CGU et FAQ)
 - **Repreneur** : **50 € par entreprise** (produit `INTRO`, `2026-11-05b-mise-en-relation.sql` puis `2026-11-05e-mise-en-relation-directe.sql`) : engagement de confidentialité accepté (preuve conservée, message facultatif) → paiement → dossier complet, coordonnées choisies par le cédant et messagerie ouverts aussitôt (`contact_unlocked_at`), **sans accord du cédant** ; le cédant est prévenu à chaque ouverture et voit la liste dans « Mes annonces ». L'ancien accès 149 €/12 mois (`ma_access_expires_at`) n'est plus vendu ; un accès encore en cours débloque les demandes acceptées jusqu'à son échéance. Accès Plus masqué
 - Sans paiement : annonces **anonymisées** uniquement, pour tout le monde (visiteurs compris)
 - Prix : `OFFER_PRICES` dans `core/config/offers.ts`, source unique des montants affichés ; texte de la mise en relation : `INTRO_SUMMARY`
@@ -351,7 +351,7 @@ Implémenté dans `backend/app/payments.py` (migration `2026-10-24-paiements-str
 4. Gestion de l'abonnement : portail client (`POST /api/paiements/portail`) depuis `/abonnement`
 
 Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 € par entreprise, `FEATURE_7D` 14 €,
-`FEATURE_30D` 49 €, `VERIFICATION` 199 €, `PRO_DIRECTORY` 19 €/mois et `PRO_ACCOUNT` 199 €/mois (1 mois d'essai gratuit).
+`FEATURE_30D` 49 €, `VERIFICATION` 79 €, `PRO_DIRECTORY` 19 €/mois et `PRO_ACCOUNT` 199 €/mois (1 mois d'essai gratuit).
 `MA_ACCESS` (149 €/an) et `MA_PLUS` (390 €/an) ne sont plus vendus ; les accès déjà payés restent valables jusqu'à échéance.
 **À la mise en ligne : exécuter `supabase/production/supprimer-paiements-simules.sql`.**
 

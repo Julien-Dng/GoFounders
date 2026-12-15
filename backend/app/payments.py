@@ -45,7 +45,7 @@ OFFERS: dict[str, Offer] = {
     # Options d'annonce : réservées au propriétaire de l'annonce (vérifié à la création du paiement).
     "FEATURE_7D": Offer("Mise en avant de l'annonce (7 jours)", 1400, "payment", None, True),
     "FEATURE_30D": Offer("Mise en avant de l'annonce (30 jours)", 4900, "payment", None, True),
-    "VERIFICATION": Offer("Dossier vérifié", 19900, "payment", None, True),
+    "VERIFICATION": Offer("Dossier vérifié", 7900, "payment", None, True),
 }
 
 
