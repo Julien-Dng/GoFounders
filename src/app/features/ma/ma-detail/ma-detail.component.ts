@@ -347,7 +347,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                   <a routerLink="/ma/statistiques" class="mt-4 block rounded bg-primary px-5 py-3 text-center font-medium text-white transition-colors hover:bg-primary/90">Voir les statistiques</a>
                   <a routerLink="/ma/mes-annonces" class="mt-3 block text-center font-medium text-accent underline-offset-4 hover:underline">Gérer mes annonces</a>
                 } @else if (canContact()) {
-                  <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId }" class="mt-5 block rounded-lg bg-accent px-5 py-3.5 font-semibold text-center font-medium text-white transition-colors hover:bg-accent/90">Contacter le cédant</a>
+                  <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="mt-5 block rounded-lg bg-accent px-5 py-3.5 font-semibold text-center font-medium text-white transition-colors hover:bg-accent/90">Contacter le cédant</a>
                   @if (item.contactInfo) {
                     <div class="mt-5 border-t border-border pt-5">
                       <p class="text-sm text-muted-foreground">Coordonnées transmises par le cédant</p>
@@ -418,7 +418,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                 <p class="tabular truncate text-lg font-semibold text-amber-600">{{ item.priceMin }} à {{ item.priceMax }}</p>
               </div>
               @if (canContact()) {
-                <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId }" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white">Contacter</a>
+                <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white">Contacter</a>
               } @else if (needsCommitment()) {
                 <button type="button" (click)="scrollToRequest()" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white">Débloquer · {{ introPrice }}</button>
               } @else if (needsUnlock()) {

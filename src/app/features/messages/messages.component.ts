@@ -16,6 +16,7 @@ import { AvatarComponent } from '../../shared/components/avatar/avatar.component
 import { ContactGateModalComponent } from '../../shared/components/contact-gate-modal/contact-gate-modal.component';
 import { QuotaLimitModalComponent } from '../../shared/components/quota-limit-modal/quota-limit-modal.component';
 import { ProjectService } from '../../core/services/project.service';
+import { MaService } from '../../core/services/ma.service';
 import { ProjectAccessService } from '../../core/services/project-access.service';
 import { ConversationThread, MessagingService } from '../../core/services/messaging.service';
 
@@ -91,7 +92,10 @@ interface ConversationPreview {
                 <div class="truncate text-sm text-muted-foreground">{{ selectedProfile()!.title }}</div>
               }
             </div>
-            @if (!partnerProject() && selectedConv()!.participantProfileId) {
+            @if (!selectedProfile() && selectedConv()!.topic?.link) {
+              <!-- Brouillon avec un cédant dont la fiche n'est pas encore lisible : retour à l'annonce. -->
+              <a [routerLink]="selectedConv()!.topic!.link" class="flex-shrink-0 text-sm font-semibold text-accent hover:underline">Voir l'annonce</a>
+            } @else if (!partnerProject() && selectedConv()!.participantProfileId) {
               <a [routerLink]="['/profil', selectedConv()!.participantProfileId]" class="flex-shrink-0 text-sm font-semibold text-accent hover:underline 2xl:hidden">Voir le profil</a>
             }
           } @else {
@@ -331,7 +335,9 @@ interface ConversationPreview {
                 </section>
               }
 
-              @if (selectedConv()!.participantProfileId) {
+              @if (!selectedProfile() && selectedConv()!.topic?.link) {
+                <a [routerLink]="selectedConv()!.topic!.link" class="mt-4 block rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-primary/90">Voir l'annonce</a>
+              } @else if (selectedConv()!.participantProfileId) {
                 <a [routerLink]="['/profil', selectedConv()!.participantProfileId]" class="mt-4 block rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-primary/90">Voir le profil complet</a>
               }
             </div>
@@ -420,6 +426,7 @@ export class MessagesComponent implements OnInit {
   private readonly matchingService = inject(MatchingService);
   private readonly projects = inject(ProjectService);
   private readonly projectAccess = inject(ProjectAccessService);
+  private readonly maService = inject(MaService);
 
   readonly conversations = signal<ConversationPreview[]>([]);
   readonly conversationsLoaded = signal(false);
@@ -557,6 +564,16 @@ export class MessagesComponent implements OnInit {
         return;
       }
 
+      // Mode démo : rien n'est créé côté serveur, le message reste affiché dans le brouillon.
+      if (createdId === activeId) {
+        const local = await this.messagingService.sendThreadMessage(activeId, user.uid, content);
+        if (local) {
+          this.localMessages.update(messagesByConversation => ({ ...messagesByConversation, [activeId]: [...(messagesByConversation[activeId] ?? []), local] }));
+          this.newMessage.set('');
+        }
+        return;
+      }
+
       const sent = await this.messagingService.sendThreadMessage(createdId, user.uid, content);
 
       if (!sent) {
@@ -672,8 +689,30 @@ export class MessagesComponent implements OnInit {
         });
       } else if (participantId !== user.uid) {
         const profile = await this.matchingService.getMarketplaceProfileById(participantId, false);
+        // Depuis une annonce débloquée (?annonce=<id>) : la fiche du cédant n'est lisible qu'une fois la conversation
+        // ouverte, le brouillon se présente donc avec l'entreprise.
+        const listingId = this.route.snapshot.queryParamMap.get('annonce');
+        // Dossier débloqué d'abord : il reste lisible si l'annonce a été retirée ou vendue depuis.
+        const listing = listingId
+          ? (await this.maService.getListingDetail(listingId)) ?? (await this.maService.getPublicListing(listingId))
+          : undefined;
 
-        if (profile) {
+        if (listing) {
+          const title = listing.title || [listing.sector, listing.region].filter(Boolean).join(', ');
+          draft = {
+            id: requestedConversationOrProfileId,
+            participantProfileId: participantId,
+            name: profile?.displayName ?? 'Cédant',
+            initials: profile?.initials ?? 'C',
+            lastMessage: 'Nouvelle conversation',
+            time: '',
+            unread: 0,
+            profile,
+            messages: [],
+            topic: { label: `Entreprise : ${title}`, link: `/ma/annonce/${listing.id}` },
+            draft: true,
+          };
+        } else if (profile) {
           draft = {
             id: requestedConversationOrProfileId,
             participantProfileId: participantId,

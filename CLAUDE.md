@@ -116,7 +116,8 @@ Membres (authGuard)
 /profil/:id                Profil d'un membre
 /pros/:id                  Fiche d'un pro de l'annuaire (visiteur : connexion puis retour ici ; /profil/:id d'un pro y redirige ;
                            accroche, domaines, projets, zone en listes fermées : core/config/pro-details.ts, 2026-12-10b-fiche-pro.sql)
-/messages  /messages/:id   Messagerie (?conversation=… ouvre une conversation)
+/messages  /messages/:id   Messagerie (?conversation=… ouvre une conversation ; &annonce=<id> depuis un dossier débloqué :
+                           brouillon présenté avec l'entreprise, la fiche du cédant n'étant lisible qu'après le 1er message)
 /favoris                   Mes favoris (entreprises, projets, associés) ; /ma/favoris redirige ici
 /mes-entreprises           Redirige vers /ma/mes-annonces (objectif cession) ou /ma/dossiers
 /ma/dossiers               Dossiers débloqués
