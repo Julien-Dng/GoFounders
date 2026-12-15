@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ModeratedListing, ModerationAction, ModerationFilter, ModerationService } from '../../core/services/moderation.service';
-import { MaService } from '../../core/services/ma.service';
+import { ListingPhotoSet, MaService } from '../../core/services/ma.service';
 import { ListingGalleryComponent } from '../../shared/components/listing-gallery/listing-gallery.component';
 
 // Admins : relecture des annonces M&A publiées (elles sont en ligne dès leur publication).
@@ -94,11 +94,20 @@ import { ListingGalleryComponent } from '../../shared/components/listing-gallery
                         <p class="mt-1 text-foreground/80">{{ listing.contact_info || '–' }}</p>
                       </div>
                     </div>
-                    @if (photos()[listing.id]?.length) {
+                    @if (photos()[listing.id]?.public?.length) {
                       <div>
-                        <div class="text-sm font-semibold text-muted-foreground">Photos du dossier ({{ photos()[listing.id]!.length }})</div>
+                        <div class="text-sm font-semibold text-muted-foreground">Photos publiques ({{ photos()[listing.id]!.public.length }}), visibles par tous</div>
+                        <p class="mt-1 text-sm text-amber-800">À refuser si on voit une façade, une enseigne, une rue, un logo, un visage, un nom de domaine, ou une photo déjà publiée ailleurs (fiche Google, site, réseaux)</p>
                         <div class="mt-2">
-                          <app-listing-gallery [photos]="photos()[listing.id]!" label="Photos du dossier" />
+                          <app-listing-gallery [photos]="photos()[listing.id]!.public" label="Photos publiques" />
+                        </div>
+                      </div>
+                    }
+                    @if (photos()[listing.id]?.dossier?.length) {
+                      <div>
+                        <div class="text-sm font-semibold text-muted-foreground">Photos du dossier ({{ photos()[listing.id]!.dossier.length }}), après déblocage</div>
+                        <div class="mt-2">
+                          <app-listing-gallery [photos]="photos()[listing.id]!.dossier" label="Photos du dossier" />
                         </div>
                       </div>
                     }
@@ -160,7 +169,7 @@ export class AdminAnnoncesComponent implements OnInit {
   readonly listings = signal<ModeratedListing[]>([]);
   readonly notes = signal<Record<string, string | undefined>>({});
   // Photos du dossier, par annonce (adresses temporaires).
-  readonly photos = signal<Record<string, string[] | undefined>>({});
+  readonly photos = signal<Record<string, ListingPhotoSet<string[]> | undefined>>({});
   readonly isLoading = signal(true);
   readonly busy = signal(false);
   readonly message = signal('');

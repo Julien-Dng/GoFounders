@@ -12,13 +12,14 @@ import { lastGrowth, revenueSeries } from '../../../core/ma/listing-options';
 type SortKey = 'pertinence' | 'recent' | 'prix-asc' | 'prix-desc' | 'ca-desc' | 'benefice-desc' | 'multiple-asc';
 import { FavoriteButtonComponent } from '../../../shared/components/favorite-button/favorite-button.component';
 import { VerifiedBadgeComponent } from '../../../shared/components/verified-badge/verified-badge.component';
+import { ListingCoverComponent } from '../../../shared/components/listing-cover/listing-cover.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 
 
 @Component({
   selector: 'app-ma-home',
   standalone: true,
-  imports: [RouterLink, VerifiedBadgeComponent, RevealDirective, FavoriteButtonComponent],
+  imports: [RouterLink, VerifiedBadgeComponent, RevealDirective, FavoriteButtonComponent, ListingCoverComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary">
@@ -163,7 +164,8 @@ import { RevealDirective } from '../../../shared/directives/reveal.directive';
                 <ul class="mt-5 space-y-4">
                   @for (item of filteredListings(); track item.listing.id; let i = $index) {
                     <li>
-                      <article appReveal [revealDelay]="(i % 4) * 80" class="lift group relative grid rounded-2xl bg-white shadow-lg ring-1 ring-border hover:shadow-xl md:grid-cols-[1fr,15rem]" [attr.aria-labelledby]="'listing-' + item.listing.id">
+                      <article appReveal [revealDelay]="(i % 4) * 80" class="lift group relative grid overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-border hover:shadow-xl md:grid-cols-[13rem,1fr,15rem]" [attr.aria-labelledby]="'listing-' + item.listing.id">
+                        <app-listing-cover class="aspect-[16/9] md:aspect-auto md:h-full" [photo]="item.listing.publicPhotos?.[0]" [sector]="item.listing.sector" />
                         <div class="p-5 sm:p-6">
                           <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
                             <span>{{ item.listing.type }}</span>

@@ -16,11 +16,15 @@ const BASE_LISTING_COLUMNS =
 const PUBLIC_LISTING_COLUMNS =
   'id, sector, region, type, revenue, margin, age, price_min, price_max, public_summary, public_title, status, featured_until, verified, created_at, updated_at, revenue_year, revenue_history, included_assets, monthly_visitors, acquisition_channels, team_size, owner_hours_per_week, nda_options';
 
+// Photos publiques (2026-12-15b-photos-publiques.sql) ; repli sans elles tant que la migration n'est pas passée.
+const PHOTO_LISTING_COLUMNS = `${PUBLIC_LISTING_COLUMNS}, public_photo_paths`;
+
 const EARLY_ACCESS_MS = 48 * 3600 * 1000;
 // Photos du dossier confidentiel (2026-12-15-photos-annonces.sql) : bucket privé, adresses signées pour une heure.
 const PHOTO_BUCKET = 'listing-photos';
 const PHOTO_URL_SECONDS = 3600;
 export const LISTING_PHOTOS_MAX = 8;
+export const LISTING_PUBLIC_PHOTOS_MAX = 3;
 
 // Photo du formulaire de dépôt : déjà enregistrée (path) ou nouvelle (blob, envoyée à l'enregistrement).
 export interface ListingPhoto {
@@ -28,6 +32,12 @@ export interface ListingPhoto {
   url: string;
   path?: string;
   blob?: Blob;
+}
+
+// Photos d'une annonce : publiques (vues par tous une fois l'annonce publiée) et du dossier (après déblocage).
+export interface ListingPhotoSet<T> {
+  public: T;
+  dossier: T;
 }
 const LOCAL_MY_LISTINGS_KEY = 'gofounders.mock.my-listings';
 
@@ -220,16 +230,26 @@ export class MaService {
       return MA_LISTINGS.map(listing => ({ ...listing, photos: undefined }));
     }
 
-    // Repli sur les colonnes d'avant si la migration 2026-10-26 n'est pas encore passée.
-    const rows = (await this.fetchActiveRows(PUBLIC_LISTING_COLUMNS)) ?? (await this.fetchActiveRows(BASE_LISTING_COLUMNS));
+    // Repli sur les colonnes d'avant si une migration (2026-10-26, 2026-12-15b) n'est pas encore passée.
+    const rows = (await this.fetchActiveRows(PHOTO_LISTING_COLUMNS))
+      ?? (await this.fetchActiveRows(PUBLIC_LISTING_COLUMNS))
+      ?? (await this.fetchActiveRows(BASE_LISTING_COLUMNS));
 
     if (!rows) {
       return [];
     }
 
+    // Couverture des cartes : la première photo publique, en un seul appel pour toutes les annonces.
+    const covers = await this.photoUrls(rows.map(row => row.public_photo_paths?.[0] ?? '').filter(Boolean));
+    let coverIndex = 0;
+
     // Annonces en vedette d'abord, puis les plus récentes.
     const listings = rows
-      .map(row => this.mapCardRow(row))
+      .map(row => {
+        const card = this.mapCardRow(row);
+        const cover = row.public_photo_paths?.[0] ? covers[coverIndex++] : '';
+        return cover ? { ...card, publicPhotos: [cover] } : card;
+      })
       .sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false));
     return listings.length === 0 && this.auth.isAdmin() ? MA_LISTINGS.map(listing => ({ ...listing, photos: undefined })) : listings;
   }
@@ -247,7 +267,8 @@ export class MaService {
       return this.auth.isAdmin() ? findMaListingById(listingId) : undefined;
     }
 
-    return { ...this.mapDetailRow(row), photos: await this.photoUrls(row.photo_paths ?? []) };
+    const [photos, publicPhotos] = await Promise.all([this.photoUrls(row.photo_paths ?? []), this.photoUrls(row.public_photo_paths ?? [])]);
+    return { ...this.mapDetailRow(row), photos: photos.filter(Boolean), publicPhotos: publicPhotos.filter(Boolean) };
   }
 
   // --- Photos du dossier ---------------------------------------------------------------------------------------
@@ -258,26 +279,36 @@ export class MaService {
   }
 
   // Photos enregistrées d'une annonce de l'utilisateur, pour le formulaire de dépôt.
-  async getMyListingPhotos(row: SupabaseMaListingRow): Promise<ListingPhoto[]> {
-    const paths = row.photo_paths ?? [];
-    const urls = await this.photoUrls(paths);
-    return paths.map((path, index) => ({ key: path, path, url: urls[index] ?? '' })).filter(photo => photo.url);
+  async getMyListingPhotos(row: SupabaseMaListingRow): Promise<ListingPhotoSet<ListingPhoto[]>> {
+    const load = async (paths: string[]): Promise<ListingPhoto[]> => {
+      const urls = await this.photoUrls(paths);
+      return paths.map((path, index) => ({ key: path, path, url: urls[index] ?? '' })).filter(photo => photo.url);
+    };
+    const [publicPhotos, dossier] = await Promise.all([load(row.public_photo_paths ?? []), load(row.photo_paths ?? [])]);
+    return { public: publicPhotos, dossier };
   }
 
-  // Envoie les nouvelles photos, enregistre la liste dans l'annonce (nouvelle relecture si elle change) et efface
-  // les fichiers qui ne servent plus. Mode démo : les photos sont gardées dans le navigateur.
-  async saveListingPhotos(listingId: string, photos: ListingPhoto[], previousPaths: string[]): Promise<string[] | null> {
-    const kept = photos.slice(0, LISTING_PHOTOS_MAX);
+  // Envoie les nouvelles photos, enregistre les deux listes dans l'annonce (nouvelle relecture si elles changent) et
+  // efface les fichiers qui ne servent plus. Mode démo : les photos sont gardées dans le navigateur.
+  async saveListingPhotos(
+    listingId: string,
+    photos: ListingPhotoSet<ListingPhoto[]>,
+    previous: ListingPhotoSet<string[]>,
+  ): Promise<ListingPhotoSet<string[]> | null> {
+    const kept = { public: photos.public.slice(0, LISTING_PUBLIC_PHOTOS_MAX), dossier: photos.dossier.slice(0, LISTING_PHOTOS_MAX) };
+    const changed = (paths: ListingPhotoSet<string[]>): boolean =>
+      paths.public.join('|') !== previous.public.join('|') || paths.dossier.join('|') !== previous.dossier.join('|');
 
     if (!this.supabase.isConfigured) {
-      const paths = kept.map(photo => photo.path ?? photo.url);
+      const paths = { public: kept.public.map(photo => photo.path ?? photo.url), dossier: kept.dossier.map(photo => photo.path ?? photo.url) };
       const rows = this.readLocalListings();
       const row = rows.find(entry => entry.id === listingId && entry.owner_id === this.auth.currentUser()?.uid);
       if (!row) {
         return null;
       }
-      if (paths.join('|') !== previousPaths.join('|')) {
-        row.photo_paths = paths;
+      if (changed(paths)) {
+        row.public_photo_paths = paths.public;
+        row.photo_paths = paths.dossier;
         row.reviewed_at = null;
         row.updated_at = new Date().toISOString();
       }
@@ -285,39 +316,52 @@ export class MaService {
     }
 
     const bucket = this.supabase.client.storage.from(PHOTO_BUCKET);
-    const paths: string[] = [];
-    for (const photo of kept) {
-      if (photo.path) {
-        paths.push(photo.path);
-        continue;
+    const upload = async (list: ListingPhoto[]): Promise<string[] | null> => {
+      const paths: string[] = [];
+      for (const photo of list) {
+        if (photo.path) {
+          paths.push(photo.path);
+          continue;
+        }
+        if (!photo.blob) {
+          continue;
+        }
+        const path = `${listingId}/${crypto.randomUUID()}.jpg`;
+        const { error } = await bucket.upload(path, photo.blob, { contentType: 'image/jpeg', upsert: false });
+        if (error) {
+          return null;
+        }
+        paths.push(path);
       }
-      if (!photo.blob) {
-        continue;
-      }
-      const path = `${listingId}/${crypto.randomUUID()}.jpg`;
-      const { error } = await bucket.upload(path, photo.blob, { contentType: 'image/jpeg', upsert: false });
-      if (error) {
-        return null;
-      }
-      paths.push(path);
+      return paths;
+    };
+    const publicPaths = await upload(kept.public);
+    const dossierPaths = publicPaths ? await upload(kept.dossier) : null;
+    if (!publicPaths || !dossierPaths) {
+      return null;
     }
+    const paths = { public: publicPaths, dossier: dossierPaths };
 
-    if (paths.join('|') !== previousPaths.join('|')) {
+    if (changed(paths)) {
+      // Sans la migration 2026-12-15b, seules les photos du dossier peuvent être enregistrées.
+      const update = paths.public.length || previous.public.length
+        ? { photo_paths: paths.dossier, public_photo_paths: paths.public }
+        : { photo_paths: paths.dossier };
       const { error } = await this.supabase.client
         .from('ma_listings')
-        .update({ photo_paths: paths, updated_at: new Date().toISOString() })
+        .update({ ...update, updated_at: new Date().toISOString() })
         .eq('id', listingId);
       if (error) {
         return null;
       }
     }
 
-    await this.removeListingFiles(listingId, paths);
+    await this.removeListingFiles(listingId, [...paths.public, ...paths.dossier]);
     return paths;
   }
 
   // Admins : photos des annonces de la page de modération, en un appel.
-  async getAdminListingPhotos(listingIds: string[]): Promise<Record<string, string[]>> {
+  async getAdminListingPhotos(listingIds: string[]): Promise<Record<string, ListingPhotoSet<string[]>>> {
     if (!this.supabase.isConfigured || listingIds.length === 0) {
       return {};
     }
@@ -325,13 +369,18 @@ export class MaService {
     if (error || !data) {
       return {};
     }
-    const rows = data as Array<{ listing_id: string; photo_paths: string[] }>;
-    const urls = await this.photoUrls(rows.flatMap(row => row.photo_paths));
-    const result: Record<string, string[]> = {};
+    const rows = data as Array<{ listing_id: string; photo_paths: string[]; public_photo_paths?: string[] }>;
+    const all = rows.flatMap(row => [...(row.public_photo_paths ?? []), ...row.photo_paths]);
+    const urls = await this.photoUrls(all);
+    const result: Record<string, ListingPhotoSet<string[]>> = {};
     let index = 0;
     for (const row of rows) {
-      result[row.listing_id] = urls.slice(index, index + row.photo_paths.length).filter(Boolean);
-      index += row.photo_paths.length;
+      const publicCount = row.public_photo_paths?.length ?? 0;
+      result[row.listing_id] = {
+        public: urls.slice(index, index + publicCount).filter(Boolean),
+        dossier: urls.slice(index + publicCount, index + publicCount + row.photo_paths.length).filter(Boolean),
+      };
+      index += publicCount + row.photo_paths.length;
     }
     return result;
   }
@@ -388,8 +437,14 @@ export class MaService {
       return listing ? { ...listing, description: listing.summary, reason: '', highlights: [], ownerId: undefined, contactInfo: undefined, photos: undefined } : undefined;
     }
 
-    const rows = (await this.fetchActiveRows(PUBLIC_LISTING_COLUMNS, listingId)) ?? (await this.fetchActiveRows(BASE_LISTING_COLUMNS, listingId));
-    return rows?.[0] ? this.mapCardRow(rows[0]) : undefined;
+    const rows = (await this.fetchActiveRows(PHOTO_LISTING_COLUMNS, listingId))
+      ?? (await this.fetchActiveRows(PUBLIC_LISTING_COLUMNS, listingId))
+      ?? (await this.fetchActiveRows(BASE_LISTING_COLUMNS, listingId));
+    if (!rows?.[0]) {
+      return undefined;
+    }
+    const publicPhotos = (await this.photoUrls(rows[0].public_photo_paths ?? [])).filter(Boolean);
+    return { ...this.mapCardRow(rows[0]), publicPhotos };
   }
 
   // Annonces actives (colonnes anonymisées), toutes ou une seule ; null si la requête échoue.

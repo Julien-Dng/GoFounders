@@ -215,6 +215,10 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   `listing-photos` (`<id annonce>/<uuid>.jpg`), liste dans `ma_listings.photo_paths` (modifiée = nouvelle relecture),
   adresses signées d'une heure ; vues par le propriétaire, les admins (aussi sur `/admin/annonces`) et les repreneurs
   qui ont débloqué le dossier (`ListingGalleryComponent`)
+- Photos publiques (`2026-12-15b-photos-publiques.sql`) : 3 au plus, facultatives, distinctes de celles du dossier
+  (`ma_listings.public_photo_paths`, lisible de tous), relues par un admin (façade, enseigne, logo, visage, photo déjà
+  publiée ailleurs = refus), servies même aux visiteurs tant que l'annonce est publiée ; la première sert de couverture
+  sur `/ma` (`ListingCoverComponent`), sans photo : visuel du secteur marqué « Visuel illustratif »
 - Enregistrée en brouillon, puis envoyée en relecture ; aucune étape de paiement
 
 ### `/coaching-ia` — Assistant IA (PRO, module masqué au lancement)
@@ -234,7 +238,7 @@ Référence complète : **`docs/DESIGN.md`** (couleurs, typographie, rayons, rè
 - Pas de point final sur les titres et textes courts
 
 Composants partagés (`src/app/shared/components/`) : `navbar`, `footer`, `root-layout`, `member-shell`, `user-menu`,
-`notification-menu`, `avatar`, `listing-gallery`, `sector-icon`, `compatibility-badge`, `verified-badge`, `favorite-button`, `contact-gate-modal`,
+`notification-menu`, `avatar`, `listing-gallery`, `listing-cover`, `sector-icon`, `compatibility-badge`, `verified-badge`, `favorite-button`, `contact-gate-modal`,
 `quota-limit-modal`, `password-criteria`, `bottom-sheet`, `tag-input`, `success-stories`, `profile-verification-card`…
 
 ---
@@ -344,7 +348,7 @@ Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 �
 
 ## 🔒 Règles de sécurité importantes
 
-- Les détails des annonces (`confidential_description`, `contact_info`, `sale_reason`, `owner_id`, `photo_paths`…) ne sont **jamais**
+- Les détails des annonces (`confidential_description`, `contact_info`, `sale_reason`, `owner_id`, `photo_paths` ; `public_photo_paths` est publique)…) ne sont **jamais**
   lisibles directement : seules les colonnes anonymisées sont accordées en `select`, le dossier passe par
   `get_ma_listing_detail` (repreneur ayant payé, propriétaire ou admin)
 - `plan`, `ma_access`, `role` et `is_admin` ne sont modifiables que côté serveur (trigger `enforce_profile_entitlements`)

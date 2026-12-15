@@ -123,6 +123,8 @@ export interface SupabaseMaListingRow {
   nda_options?: NdaOptionsRow | null;
   // Photos du dossier confidentiel (2026-12-15-photos-annonces.sql) : chemins dans le bucket privé listing-photos.
   photo_paths?: string[] | null;
+  // Photos publiques (2026-12-15b-photos-publiques.sql), 3 au plus, vues par tous une fois l'annonce publiée.
+  public_photo_paths?: string[] | null;
 }
 
 export interface SupabaseMaListingInsert {
