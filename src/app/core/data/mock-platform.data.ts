@@ -553,6 +553,7 @@ export const MA_LISTINGS: MaListingData[] = [
   },
   {
     id: 'MA-002',
+    featured: true,
     sector: 'SaaS',
     region: 'Auvergne-Rhône-Alpes',
     type: 'Parts sociales',
@@ -579,6 +580,7 @@ export const MA_LISTINGS: MaListingData[] = [
   },
   {
     id: 'MA-003',
+    featured: true,
     sector: 'Restauration',
     region: "Provence-Alpes-Côte d'Azur",
     type: 'Fonds de commerce',

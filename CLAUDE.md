@@ -203,7 +203,10 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - FREE (porteur de projet) : compteur des 5 nouveaux contacts du mois ; réponses illimitées
 
 ### `/ma` et `/ma/annonce/:id` — Annonces
-- Filtres : secteur, CA, prix, région, type ; cartes anonymisées (secteur · région, chiffres clés, prix)
+- Filtres : secteur, région et budget en haut, les autres sous « Plus de filtres » (mots-clés, type, CA, marge, tri,
+  dossiers vérifiés) ; « À la une » : annonces en vedette en carrousel (2 sur ordinateur avec flèches, 1 sur mobile avec
+  « Suivant ») ; puis « Les autres entreprises » en grille. Cartes anonymisées avec le visuel du secteur
+  (`ListingVisualComponent`, « Visuel illustratif », jamais de photo), titre, région, CA (à la une) et prix
 - Fiche : chiffres publics et graphiques calculés à partir des chiffres déclarés ; dossier complet, coordonnées
   choisies par le cédant et messagerie après engagement de confidentialité et paiement de 50 €
 - Appel à déposer une annonce (gratuit)
@@ -231,7 +234,7 @@ Référence complète : **`docs/DESIGN.md`** (couleurs, typographie, rayons, rè
   `tailwind.config.js`) ; taille écrite à la main : `text-[length:calc(2rem*var(--text-scale,1))]`
 
 Composants partagés (`src/app/shared/components/`) : `navbar`, `footer`, `root-layout`, `member-shell`, `user-menu`,
-`notification-menu`, `avatar`, `showcase-talent`, `sector-icon`, `compatibility-badge`, `verified-badge`, `favorite-button`, `contact-gate-modal`,
+`notification-menu`, `avatar`, `listing-visual`, `showcase-talent`, `sector-icon`, `compatibility-badge`, `verified-badge`, `favorite-button`, `contact-gate-modal`,
 `quota-limit-modal`, `password-criteria`, `bottom-sheet`, `tag-input`, `success-stories`, `profile-verification-card`…
 
 ---

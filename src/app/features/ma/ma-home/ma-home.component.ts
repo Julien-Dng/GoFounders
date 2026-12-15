@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MaListingData } from '../../../core/data/mock-platform.data';
 import { INTRO_SUMMARY, OFFER_PRICES } from '../../../core/config/offers';
@@ -13,12 +13,13 @@ type SortKey = 'pertinence' | 'recent' | 'prix-asc' | 'prix-desc' | 'ca-desc' | 
 import { FavoriteButtonComponent } from '../../../shared/components/favorite-button/favorite-button.component';
 import { VerifiedBadgeComponent } from '../../../shared/components/verified-badge/verified-badge.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
+import { ListingVisualComponent } from '../../../shared/components/listing-visual/listing-visual.component';
 
 
 @Component({
   selector: 'app-ma-home',
   standalone: true,
-  imports: [RouterLink, VerifiedBadgeComponent, RevealDirective, FavoriteButtonComponent],
+  imports: [RouterLink, VerifiedBadgeComponent, RevealDirective, FavoriteButtonComponent, ListingVisualComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary">
@@ -52,189 +53,196 @@ import { RevealDirective } from '../../../shared/directives/reveal.directive';
         </div>
       </section>
       }
-      <section id="ma-listings" class="scroll-mt-20 px-4 pb-16 pt-5 sm:pt-8 sm:px-6 lg:px-8">
+      <section id="ma-listings" class="scroll-mt-20 px-4 pb-16 pt-5 sm:px-6 sm:pt-8 lg:px-8">
         <div class="mx-auto max-w-[78rem]">
-          <label for="ma-search" class="sr-only">Rechercher une entreprise</label>
-          <div class="relative">
-            <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input
-              id="ma-search"
-              type="search"
-              [value]="query()"
-              (input)="query.set($any($event.target).value)"
-              placeholder="Boulangerie, BTP, e-commerce, Lyon…"
-              class="w-full rounded-xl border border-input bg-white py-3.5 pl-12 pr-4 shadow-sm text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
-            >
+          <!-- Filtres principaux (appliqués aussitôt) ; les autres sous « Plus de filtres ». -->
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr,1fr,1fr,auto]">
+            <div>
+              <label for="filter-sector" class="sr-only">Secteur</label>
+              <select id="filter-sector" [value]="selectedSector()" (change)="selectedSector.set($any($event.target).value)" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base text-primary shadow-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                <option value="">Secteur</option>
+                @for (sector of sectors(); track sector) {
+                  <option [value]="sector" [selected]="sector === selectedSector()">{{ sector }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label for="filter-region" class="sr-only">Région</label>
+              <select id="filter-region" [value]="region()" (change)="region.set($any($event.target).value)" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base text-primary shadow-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                <option value="">Région</option>
+                @for (item of regions(); track item) {
+                  <option [value]="item" [selected]="item === region()">{{ item }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label for="filter-price" class="sr-only">Budget</label>
+              <select id="filter-price" [value]="selectedPrice()" (change)="selectedPrice.set($any($event.target).value)" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base text-primary shadow-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                @for (range of priceRanges; track range.value) {
+                  <option [value]="range.value" [selected]="range.value === selectedPrice()">{{ range.value ? range.label : 'Budget' }}</option>
+                }
+              </select>
+            </div>
+            <button type="button" (click)="filtersOpen.set(!filtersOpen())" [attr.aria-expanded]="filtersOpen()" aria-controls="ma-filters"
+                    class="rounded-lg bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent/90 sm:col-span-2 lg:col-span-1">
+              Plus de filtres{{ moreFilterCount() > 0 ? ' (' + moreFilterCount() + ')' : '' }}
+            </button>
           </div>
 
-          @if (sectors().length > 1) {
-            <div class="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Secteurs">
-              <button type="button" (click)="selectedSector.set('')" [attr.aria-pressed]="!selectedSector()" class="flex-shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors" [class]="!selectedSector() ? 'border-primary bg-primary text-white' : 'border-border bg-white text-foreground/85 hover:border-primary/40'">Tous</button>
-              @for (sector of sectors(); track sector) {
-                <button type="button" (click)="selectedSector.set(selectedSector() === sector ? '' : sector)" [attr.aria-pressed]="selectedSector() === sector" class="flex-shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors" [class]="selectedSector() === sector ? 'border-primary bg-primary text-white' : 'border-border bg-white text-foreground/85 hover:border-primary/40'">{{ sector }}</button>
+          @if (filtersOpen()) {
+            <div id="ma-filters" class="mt-3 grid gap-4 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:grid-cols-2 lg:grid-cols-3">
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label for="ma-search" class="mb-1.5 block text-sm font-medium text-foreground/85">Mots-clés</label>
+                <input id="ma-search" type="search" [value]="query()" (input)="query.set($any($event.target).value)" placeholder="Boulangerie, BTP, e-commerce, Lyon…" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
+              </div>
+              <div>
+                <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-type">Type de cession</label>
+                <select id="filter-type" [value]="selectedType()" (change)="selectedType.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
+                  <option value="">Tous les types</option>
+                  @for (type of types(); track type) {
+                    <option [value]="type" [selected]="type === selectedType()">{{ type }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-revenue">Chiffre d'affaires</label>
+                <select id="filter-revenue" [value]="selectedRevenue()" (change)="selectedRevenue.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
+                  @for (range of revenueRanges; track range.value) {
+                    <option [value]="range.value" [selected]="range.value === selectedRevenue()">{{ range.label }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-margin">Marge nette</label>
+                <select id="filter-margin" [value]="minMargin()" (change)="minMargin.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
+                  @for (option of marginOptions; track option.value) {
+                    <option [value]="option.value" [selected]="option.value === minMargin()">{{ option.label }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label for="ma-sort" class="mb-1.5 block text-sm font-medium text-foreground/85">Trier</label>
+                <select id="ma-sort" [value]="sort()" (change)="sort.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
+                  @for (option of sortOptions; track option.value) {
+                    <option [value]="option.value" [selected]="option.value === sort()">{{ option.label }}</option>
+                  }
+                </select>
+              </div>
+              <label class="flex cursor-pointer items-center gap-3 self-end pb-2.5 text-base text-foreground/85">
+                <input type="checkbox" [checked]="verifiedOnly()" (change)="verifiedOnly.set($any($event.target).checked)" class="h-4 w-4 rounded border-input accent-[#1D4ED8]">
+                Dossiers vérifiés uniquement
+              </label>
+              @if (activeFilterCount() > 0) {
+                <button type="button" (click)="resetFilters()" class="self-end pb-2.5 text-left text-sm font-medium text-accent underline-offset-4 hover:underline">Tout effacer</button>
               }
             </div>
           }
 
-          <div class="mt-5 grid gap-6 sm:mt-8 lg:grid-cols-[16.5rem,1fr] lg:gap-8">
-            <aside id="ma-filters" aria-label="Filtres" class="lg:block" [class.hidden]="!filtersOpen()">
-              <div class="space-y-5 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border lg:sticky lg:top-24">
-                <div class="flex items-center justify-between">
-                  <p class="font-semibold text-primary">Filtres</p>
-                  @if (activeFilterCount() > 0) {
-                    <button type="button" (click)="resetFilters()" class="text-sm font-medium text-accent underline-offset-4 hover:underline">Tout effacer</button>
+          @if (filteredListings().length === 0) {
+            <div class="py-16 text-center">
+              <p class="text-base text-muted-foreground">Aucune annonce ne correspond à ces critères</p>
+              @if (activeFilterCount() > 0) {
+                <button type="button" (click)="resetFilters()" class="mt-3 font-medium text-accent underline-offset-4 hover:underline">Effacer les filtres</button>
+              }
+            </div>
+          } @else {
+            @if (featured().length > 0) {
+              <!-- À la une : annonces en vedette, 2 à la fois sur ordinateur, 1 sur mobile. -->
+              <section class="mt-8" aria-labelledby="ma-featured-title" aria-roledescription="carrousel">
+                <div class="flex items-center justify-between gap-4">
+                  <h2 id="ma-featured-title" class="text-2xl text-primary sm:text-3xl">À la une</h2>
+                  @if (featuredPages() > 1) {
+                    <div class="hidden items-center gap-2 lg:flex">
+                      <button type="button" (click)="moveFeatured(-1)" aria-label="Annonces à la une précédentes" class="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-primary transition-colors hover:border-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+                      </button>
+                      <button type="button" (click)="moveFeatured(1)" aria-label="Annonces à la une suivantes" class="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-primary transition-colors hover:border-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+                      </button>
+                    </div>
                   }
                 </div>
-                <div>
-                  <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-type">Type de cession</label>
-                  <select id="filter-type" [value]="selectedType()" (change)="selectedType.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
-                    <option value="">Tous les types</option>
-                    @for (type of types(); track type) {
-                      <option [value]="type">{{ type }}</option>
-                    }
-                  </select>
-                </div>
-                <div>
-                  <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-revenue">Chiffre d'affaires</label>
-                  <select id="filter-revenue" [value]="selectedRevenue()" (change)="selectedRevenue.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
-                    @for (range of revenueRanges; track range.value) {
-                      <option [value]="range.value" [selected]="range.value === selectedRevenue()">{{ range.label }}</option>
-                    }
-                  </select>
-                </div>
-                <div>
-                  <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-price">Prix demandé</label>
-                  <select id="filter-price" [value]="selectedPrice()" (change)="selectedPrice.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
-                    @for (range of priceRanges; track range.value) {
-                      <option [value]="range.value" [selected]="range.value === selectedPrice()">{{ range.label }}</option>
-                    }
-                  </select>
-                </div>
-                <div>
-                  <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-margin">Marge nette</label>
-                  <select id="filter-margin" [value]="minMargin()" (change)="minMargin.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
-                    @for (option of marginOptions; track option.value) {
-                      <option [value]="option.value">{{ option.label }}</option>
-                    }
-                  </select>
-                </div>
-                <div>
-                  <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-region">Région</label>
-                  <input id="filter-region" type="search" [value]="region()" (input)="region.set($any($event.target).value)" placeholder="Toute la France" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
-                </div>
-                <label class="flex cursor-pointer items-center gap-3 border-t border-border pt-5 text-base text-foreground/85">
-                  <input type="checkbox" [checked]="verifiedOnly()" (change)="verifiedOnly.set($any($event.target).checked)" class="h-4 w-4 rounded border-input accent-[#1D4ED8]">
-                  Dossiers vérifiés uniquement
-                </label>
-              </div>
-            </aside>
-
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-                <p class="text-base text-foreground/85" aria-live="polite">
-                  <span class="tabular font-semibold text-primary">{{ filteredListings().length }}</span>
-                  {{ filteredListings().length > 1 ? 'entreprises à reprendre' : 'entreprise à reprendre' }}
-                </p>
-                <div class="flex items-center gap-2">
-                  <button
-                    type="button"
-                    (click)="filtersOpen.set(!filtersOpen())"
-                    [attr.aria-expanded]="filtersOpen()"
-                    aria-controls="ma-filters"
-                    class="rounded border border-input px-4 py-2 text-sm font-medium text-primary lg:hidden"
-                  >Filtrer{{ activeFilterCount() > 0 ? ' (' + activeFilterCount() + ')' : '' }}</button>
-                  <label for="ma-sort" class="sr-only">Trier</label>
-                  <select id="ma-sort" [value]="sort()" (change)="sort.set($any($event.target).value)" class="rounded border border-input bg-white px-3 py-2 text-sm font-medium text-primary outline-none focus:border-primary">
-                    @for (option of sortOptions; track option.value) {
-                      <option [value]="option.value">{{ option.label }}</option>
-                    }
-                  </select>
-                </div>
-              </div>
-
-              @if (filteredListings().length === 0) {
-                <div class="py-16 text-center">
-                  <p class="text-base text-muted-foreground">Aucune annonce ne correspond à ces critères</p>
-                  @if (activeFilterCount() > 0) {
-                    <button type="button" (click)="resetFilters()" class="mt-3 font-medium text-accent underline-offset-4 hover:underline">Effacer les filtres</button>
-                  }
-                </div>
-              } @else {
-                <ul class="mt-5 space-y-4">
-                  @for (item of filteredListings(); track item.listing.id; let i = $index) {
+                <ul class="mt-4 grid gap-5 lg:grid-cols-2" aria-live="polite">
+                  @for (item of featuredVisible(); track item.listing.id) {
                     <li>
-                      <article appReveal [revealDelay]="(i % 4) * 80" class="lift group relative grid rounded-2xl bg-white shadow-lg ring-1 ring-border hover:shadow-xl md:grid-cols-[1fr,15rem]" [attr.aria-labelledby]="'listing-' + item.listing.id">
-                        <div class="p-5 sm:p-6">
-                          <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
-                            <span>{{ item.listing.type }}</span>
-                            @if (item.published) {
-                              <span aria-hidden="true">·</span>
-                              <span>{{ item.published }}</span>
-                            }
-                            @if (item.listing.featured) {
-                              <span class="rounded-full border border-amber-500/40 px-2 py-0.5 font-medium text-amber-700">En vedette</span>
-                            }
-                            @if (item.listing.verified) {
-                              <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 font-semibold text-sky-700"><app-verified-badge [size]="16" />Dossier vérifié</span>
-                            }
-                            @if (item.listing.isNew) {
-                              <span class="rounded-full border border-accent/30 px-2 py-0.5 font-medium text-accent">Nouvelle</span>
-                            }
-                            <app-favorite-button class="ml-auto" [listingId]="item.listing.id" [label]="item.listing.title || item.listing.sector" />
-                          </div>
-                          <h2 [id]="'listing-' + item.listing.id" class="mt-2 text-xl font-bold leading-snug text-primary group-hover:text-accent sm:text-2xl">
-                            <a [routerLink]="['/ma/annonce', item.listing.id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:underline">{{ item.listing.title || item.listing.sector + ', ' + item.listing.region }}</a>
-                            @if (item.listing.verified) { <app-verified-badge [size]="24" class="ml-1.5" /> }
-                          </h2>
-                          @if (item.listing.title) {
-                            <p class="mt-1 text-sm font-medium text-muted-foreground">{{ item.listing.sector }} · {{ item.listing.region }}</p>
-                          }
-                          <p class="mt-2 line-clamp-2 text-base leading-relaxed text-foreground/80">{{ item.listing.summary }}</p>
-
-                          <dl class="tabular mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 lg:grid-cols-2 2xl:grid-cols-4">
-                            <div>
-                              <dt class="text-sm text-muted-foreground">Chiffre d'affaires</dt>
-                              <dd class="mt-0.5 text-lg font-semibold text-primary">
-                                {{ euros(item.metrics.revenue) }}
-                                @if (item.growth !== null) {
-                                  <span class="ml-1 text-sm font-bold" [class]="item.growth >= 0 ? 'text-emerald-700' : 'text-destructive'">{{ item.growth >= 0 ? '+' : '' }}{{ item.growth }} %</span>
-                                }
-                              </dd>
-                            </div>
-                            <div>
-                              <dt class="text-sm text-muted-foreground">Bénéfice net</dt>
-                              <dd class="mt-0.5 text-lg font-semibold text-primary">{{ euros(item.metrics.netProfit) }}</dd>
-                            </div>
-                            <div>
-                              <dt class="text-sm text-muted-foreground">Marge nette</dt>
-                              <dd class="mt-0.5 text-lg font-semibold text-primary">{{ item.listing.margin }}</dd>
-                            </div>
-                            <div>
-                              <dt class="text-sm text-muted-foreground">Ancienneté</dt>
-                              <dd class="mt-0.5 text-lg font-semibold text-primary">{{ item.listing.age }}</dd>
-                            </div>
-                          </dl>
-                        </div>
-
-                        <div class="flex flex-col justify-between gap-4 p-5 pt-0 sm:p-6 md:pl-0">
-                          <div class="flex flex-1 flex-col justify-between gap-4 rounded-xl bg-secondary p-4">
+                      <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-border transition-shadow hover:shadow-xl" [attr.aria-labelledby]="'featured-' + item.listing.id">
+                        <app-listing-visual class="h-44 sm:h-52" [sector]="item.listing.sector" />
+                        <span class="absolute left-4 top-4 rounded-full border border-amber-500/40 bg-white px-2.5 py-0.5 text-sm font-medium text-amber-700">En vedette</span>
+                        <app-favorite-button class="absolute right-3 top-3 z-10" [listingId]="item.listing.id" [label]="item.listing.title || item.listing.sector" />
+                        <div class="flex flex-1 flex-col gap-4 p-5 sm:p-6">
                           <div>
-                            <p class="text-sm text-muted-foreground">Prix demandé</p>
-                            <p class="tabular mt-0.5 text-2xl font-semibold leading-tight text-amber-600"><span class="whitespace-nowrap">{{ item.listing.priceMin }}</span> à <span class="whitespace-nowrap">{{ item.listing.priceMax }}</span></p>
-                            @if (item.metrics.multiple !== null) {
-                              <p class="tabular mt-1 text-sm text-muted-foreground">Soit {{ multiple(item.metrics.multiple) }} le bénéfice annuel</p>
-                            }
+                            <h3 [id]="'featured-' + item.listing.id" class="text-xl font-bold leading-snug text-primary group-hover:text-accent sm:text-2xl">
+                              <a [routerLink]="['/ma/annonce', item.listing.id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:underline">{{ item.listing.title || item.listing.sector }}</a>
+                              @if (item.listing.verified) { <app-verified-badge [size]="22" class="ml-1" /> }
+                            </h3>
+                            <p class="mt-1.5 flex items-center gap-1.5 text-muted-foreground">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                              {{ item.listing.region }}
+                            </p>
                           </div>
-                          <span class="rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors group-hover:bg-accent" aria-hidden="true">Voir l'annonce</span>
+                          <div class="mt-auto flex items-end gap-5 border-t border-border pt-4">
+                            <div class="tabular">
+                              <p class="text-sm text-muted-foreground">CA annuel</p>
+                              <p class="text-xl font-bold text-primary">{{ euros(item.metrics.revenue) }}</p>
+                            </div>
+                            <div class="tabular border-l border-border pl-5">
+                              <p class="text-sm text-muted-foreground">Prix demandé</p>
+                              <p class="text-xl font-bold text-amber-600">{{ priceRange(item.listing) }}</p>
+                            </div>
+                            <svg class="mb-1 ml-auto flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
                           </div>
                         </div>
                       </article>
                     </li>
                   }
                 </ul>
-              }
-            </div>
-          </div>
+                @if (featuredPages() > 1) {
+                  <div class="mt-4 flex items-center justify-between lg:hidden">
+                    <p class="tabular text-sm text-muted-foreground">{{ featuredPage() + 1 }} / {{ featuredPages() }}</p>
+                    <button type="button" (click)="moveFeatured(1)" class="flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-primary">
+                      Suivant
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+                    </button>
+                  </div>
+                }
+              </section>
+            }
+
+            @if (others().length > 0) {
+              <section class="mt-10" aria-labelledby="ma-others-title">
+                <div class="flex items-end justify-between gap-4">
+                  <h2 id="ma-others-title" class="text-2xl text-primary sm:text-3xl">{{ featured().length > 0 ? 'Les autres entreprises' : 'Les entreprises' }}</h2>
+                  <p class="tabular text-muted-foreground" aria-live="polite">{{ filteredListings().length }} annonce{{ filteredListings().length > 1 ? 's' : '' }}</p>
+                </div>
+                <ul class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  @for (item of others(); track item.listing.id; let i = $index) {
+                    <li>
+                      <article appReveal [revealDelay]="(i % 3) * 80" class="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-border transition-shadow hover:shadow-xl" [attr.aria-labelledby]="'listing-' + item.listing.id">
+                        <app-listing-visual class="h-32" [sector]="item.listing.sector" />
+                        <app-favorite-button class="absolute right-3 top-3 z-10" [listingId]="item.listing.id" [label]="item.listing.title || item.listing.sector" />
+                        <div class="flex flex-1 flex-col gap-3 p-5">
+                          <div>
+                            <h3 [id]="'listing-' + item.listing.id" class="text-lg font-bold leading-snug text-primary group-hover:text-accent">
+                              <a [routerLink]="['/ma/annonce', item.listing.id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:underline">{{ item.listing.title || item.listing.sector }}</a>
+                              @if (item.listing.verified) { <app-verified-badge [size]="18" class="ml-1" /> }
+                            </h3>
+                            <p class="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                              {{ item.listing.region }}
+                            </p>
+                          </div>
+                          <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
+                            <p class="tabular text-sm text-muted-foreground">Prix demandé : <span class="font-bold text-amber-600">{{ priceRange(item.listing) }}</span></p>
+                            <svg class="flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+                          </div>
+                        </div>
+                      </article>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          }
         </div>
       </section>
 
@@ -390,6 +398,52 @@ export class MaHomeComponent implements OnInit {
         return items;
     }
   });
+
+  readonly regions = computed(() => [...new Set(this.listings().map(listing => listing.region).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr')));
+  // Filtres rangés sous « Plus de filtres » (le compteur du bouton).
+  readonly moreFilterCount = computed(() =>
+    [this.selectedType(), this.selectedRevenue(), this.minMargin(), this.verifiedOnly(), this.query().trim()].filter(Boolean).length
+  );
+
+  // À la une : annonces en vedette parmi les résultats ; 2 par page sur ordinateur, 1 sur mobile.
+  private readonly wideQuery = window.matchMedia('(min-width: 1024px)');
+  private readonly wide = signal(this.wideQuery.matches);
+  private readonly onWideChange = (event: MediaQueryListEvent) => this.wide.set(event.matches);
+  readonly featuredPage = signal(0);
+  readonly featured = computed(() => this.filteredListings().filter(item => item.listing.featured));
+  readonly others = computed(() => this.filteredListings().filter(item => !item.listing.featured));
+  private readonly perPage = computed(() => (this.wide() ? 2 : 1));
+  readonly featuredPages = computed(() => Math.ceil(this.featured().length / this.perPage()));
+  readonly featuredVisible = computed(() => {
+    const page = Math.min(this.featuredPage(), Math.max(this.featuredPages() - 1, 0));
+    return this.featured().slice(page * this.perPage(), (page + 1) * this.perPage());
+  });
+
+  constructor() {
+    this.wideQuery.addEventListener('change', this.onWideChange);
+    inject(DestroyRef).onDestroy(() => this.wideQuery.removeEventListener('change', this.onWideChange));
+  }
+
+  // Page suivante ou précédente, en boucle.
+  moveFeatured(step: 1 | -1): void {
+    const pages = this.featuredPages();
+    if (pages > 1) {
+      this.featuredPage.set((Math.min(this.featuredPage(), pages - 1) + step + pages) % pages);
+    }
+  }
+
+  // « 350–420 k€ » quand les deux bornes ont la même unité, sinon « 800 k€–1,2 M€ ».
+  priceRange(listing: MaListingData): string {
+    const min = (listing.priceMin ?? '').trim();
+    const max = (listing.priceMax ?? '').trim();
+    if (!max || min === max) {
+      return min || max;
+    }
+    const unit = /\s*(k€|M€|€)$/;
+    const minUnit = min.match(unit)?.[1];
+    const maxUnit = max.match(unit)?.[1];
+    return minUnit && minUnit === maxUnit ? `${min.replace(unit, '')}–${max}` : `${min}–${max}`;
+  }
 
   ngOnInit(): void {
     const params = this.route.snapshot.queryParamMap;
