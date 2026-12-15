@@ -56,7 +56,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                 <span class="rounded-full border border-amber-500/40 px-2.5 py-0.5 text-sm font-medium text-amber-700">En vedette</span>
               }
             </div>
-            <h1 class="mt-3 text-[length:calc(2rem*var(--text-scale,1))] leading-tight text-primary sm:text-[length:calc(2.75rem*var(--text-scale,1))]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="32" class="ml-2" /> }</h1>
+            <h1 class="mt-3 text-[2rem] leading-tight text-primary sm:text-[2.75rem]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="32" class="ml-2" /> }</h1>
             @if (item.title) {
               <p class="mt-2 text-base font-medium text-muted-foreground">{{ item.sector }} · {{ item.region }}</p>
             }
@@ -328,7 +328,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
             <aside class="lg:order-none" aria-label="Contacter le cédant">
               <div class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border lg:sticky lg:top-24">
                 <p class="text-sm text-muted-foreground">Prix demandé</p>
-                <p class="tabular mt-1 text-[length:calc(1.75rem*var(--text-scale,1))] font-semibold leading-tight text-amber-600"><span class="whitespace-nowrap">{{ item.priceMin }}</span> à <span class="whitespace-nowrap">{{ item.priceMax }}</span></p>
+                <p class="tabular mt-1 text-[1.75rem] font-semibold leading-tight text-amber-600"><span class="whitespace-nowrap">{{ item.priceMin }}</span> à <span class="whitespace-nowrap">{{ item.priceMax }}</span></p>
                 @if (metrics()?.multiple !== null && metrics()?.multiple !== undefined) {
                   <p class="tabular mt-1 text-base text-muted-foreground">Soit {{ multipleLabel(metrics()!.multiple) }} le bénéfice annuel</p>
                 }

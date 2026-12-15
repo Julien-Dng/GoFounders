@@ -82,7 +82,7 @@ import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.compo
       <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Navigation de l'espace membre">
         @for (item of items(); track item.id) {
           <a [routerLink]="item.path" (click)="drawerOpen.set(false)" [attr.aria-current]="isActive(item) ? 'page' : null"
-             class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[length:calc(0.95rem*var(--text-scale,1))] font-medium transition-colors"
+             class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.95rem] font-medium transition-colors"
              [class]="isActive(item) ? 'bg-accent text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'">
             <app-member-nav-icon [icon]="item.icon" />
             <span class="flex-1">{{ item.label }}</span>

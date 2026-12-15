@@ -51,7 +51,7 @@ interface PricingFeature {
     <div class="min-h-screen bg-secondary px-4 pb-20 pt-20 sm:px-6 lg:px-8 lg:pt-32">
       <div class="mx-auto max-w-[78rem]">
         <header class="mx-auto hidden max-w-[62ch] text-center sm:block">
-          <h1 class="text-[length:calc(2.25rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">Des offres adaptées à votre projet</h1>
+          <h1 class="text-[2.25rem] leading-tight text-primary sm:text-5xl">Des offres adaptées à votre projet</h1>
           <p class="mt-4 text-lg leading-relaxed text-muted-foreground">
             @if (features.associates) {
               Vous cherchez une entreprise à reprendre ou des personnes avec qui entreprendre ? Un seul compte, et les offres qui correspondent à votre objectif
@@ -152,7 +152,7 @@ interface PricingFeature {
               <div [id]="first ? 'cedants' : null" class="flex scroll-mt-24">
                 <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-2xl bg-white p-7 shadow-lg" [class]="first ? 'w-full ring-1 ring-border' : 'w-full ring-2 ring-accent'">
                   <h3 class="text-lg font-bold text-primary">{{ offer.title }}</h3>
-                  <p class="tabular mt-3 text-[length:calc(2rem*var(--text-scale,1))] font-extrabold leading-tight tracking-tight text-primary">{{ offer.price }}</p>
+                  <p class="tabular mt-3 text-[2rem] font-extrabold leading-tight tracking-tight text-primary">{{ offer.price }}</p>
                   <p class="mt-2 text-base text-muted-foreground">{{ offer.description }}</p>
                   @if (offer.benefit) {
                     <p class="mt-2 text-base font-semibold text-primary">{{ offer.benefit }}</p>
@@ -233,7 +233,7 @@ interface PricingFeature {
               @for (plan of plans; track plan.name; let i = $index) {
                 <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-2xl bg-white p-7 shadow-lg" [class]="plan.variant === 'pro' ? 'ring-2 ring-accent' : 'ring-1 ring-border'">
                   <h3 class="text-lg font-bold text-primary">{{ plan.name }}</h3>
-                  <p class="tabular mt-3 text-[length:calc(2rem*var(--text-scale,1))] font-extrabold leading-tight tracking-tight text-primary">{{ plan.price }}<span class="text-base font-normal text-muted-foreground">{{ plan.period === '/mois' ? ' par mois' : '' }}</span></p>
+                  <p class="tabular mt-3 text-[2rem] font-extrabold leading-tight tracking-tight text-primary">{{ plan.price }}<span class="text-base font-normal text-muted-foreground">{{ plan.period === '/mois' ? ' par mois' : '' }}</span></p>
                   <p class="mt-2 text-base text-muted-foreground">{{ plan.description }}</p>
                   <ul class="mt-5 flex-1 space-y-2.5 border-t border-border pt-5 text-base text-foreground/85">
                     @for (feature of plan.highlights; track feature) {
@@ -268,7 +268,7 @@ interface PricingFeature {
                     role="tab"
                     [attr.aria-selected]="detailPlan() === index"
                     (click)="detailPlan.set(index)"
-                    class="rounded-lg px-1 py-2.5 text-[length:calc(0.8rem*var(--text-scale,1))] font-semibold leading-tight transition-colors min-[400px]:text-sm"
+                    class="rounded-lg px-1 py-2.5 text-[0.8rem] font-semibold leading-tight transition-colors min-[400px]:text-sm"
                     [class]="detailPlan() === index ? 'bg-primary text-white' : 'text-primary'"
                   >{{ plan.name }}</button>
                 }
@@ -400,7 +400,7 @@ interface PricingFeature {
               @for (offer of group.offers; track offer.title; let i = $index) {
                 <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-2xl bg-white p-7 shadow-lg ring-1 ring-border">
                   <h3 class="text-lg font-bold text-primary">{{ offer.title }}</h3>
-                  <p class="tabular mt-3 text-[length:calc(2rem*var(--text-scale,1))] font-extrabold leading-tight tracking-tight text-primary">{{ offer.price }}</p>
+                  <p class="tabular mt-3 text-[2rem] font-extrabold leading-tight tracking-tight text-primary">{{ offer.price }}</p>
                   <p class="mt-2 text-base text-muted-foreground">{{ offer.description }}</p>
                   @if (offer.benefit) {
                     <p class="mt-2 text-base font-semibold text-primary">{{ offer.benefit }}</p>

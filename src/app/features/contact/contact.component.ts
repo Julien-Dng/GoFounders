@@ -17,7 +17,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
       <section class="px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-36">
         <div class="mx-auto max-w-[78rem]">
           <header class="mx-auto max-w-[60ch] text-center">
-            <h1 class="text-[length:calc(2.25rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">Contactez-nous</h1>
+            <h1 class="text-[2.25rem] leading-tight text-primary sm:text-5xl">Contactez-nous</h1>
             <p class="mt-4 text-lg leading-relaxed text-muted-foreground">
               Une question sur une annonce, un paiement ou la vente de votre entreprise ? Écrivez-nous, nous vous répondons par email
             </p>

@@ -1,9 +1,6 @@
 import { animate, style, transition, trigger } from '@angular/animations';
-import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { filter } from 'rxjs';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { scrollToTopOnPageChange } from './core/routing/scroll-to-top';
 
 @Component({
@@ -26,21 +23,8 @@ import { scrollToTopOnPageChange } from './core/routing/scroll-to-top';
   `
 })
 export class AppComponent {
-  private readonly router = inject(Router);
-  private readonly document = inject(DOCUMENT);
-
   constructor() {
     scrollToTopOnPageChange();
-    // Texte réduit de 20 % partout sauf sur l'accueil (--text-scale, styles.scss).
-    this.markHomePage(this.router.url);
-    this.router.events
-      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd), takeUntilDestroyed())
-      .subscribe(event => this.markHomePage(event.urlAfterRedirects));
-  }
-
-  private markHomePage(url: string): void {
-    const path = url.split(/[?#]/)[0];
-    this.document.documentElement.classList.toggle('home-page', path === '/' || path === '');
   }
 
   protected routeAnimationState(outlet: RouterOutlet): string {

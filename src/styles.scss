@@ -195,27 +195,6 @@ html {
   }
 }
 
-/* Taille du texte : -20 % sur tout le site sauf l'accueil (classe home-page posée par AppComponent).
-   Sur téléphone, -10 % seulement : en dessous, les petits textes deviendraient illisibles. Seul le texte change,
-   pas les marges ni les largeurs. */
-html {
-  --text-scale: 0.8;
-}
-
-@media (max-width: 639px) {
-  html {
-    --text-scale: 0.9;
-  }
-}
-
-html.home-page {
-  --text-scale: 1;
-}
-
-body {
-  font-size: calc(1rem * var(--text-scale, 1));
-}
-
 html,
 body {
   max-width: 100%;
@@ -338,7 +317,7 @@ select optgroup {
   outline: 1px solid currentColor;
   outline-offset: 2px;
   color: #A3341C;
-  font-size: calc(0.8rem * var(--text-scale, 1));
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;

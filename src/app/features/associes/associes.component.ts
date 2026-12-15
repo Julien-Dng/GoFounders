@@ -37,7 +37,7 @@ const STAGE_LABELS: Record<string, string> = {
       <section class="relative overflow-hidden bg-primary px-4 pb-14 pt-28 text-white sm:px-6 lg:px-8 lg:pb-16 lg:pt-36">
         <div class="relative mx-auto grid max-w-[78rem] items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
           <div>
-            <h1 class="max-w-[18ch] text-[length:calc(2.4rem*var(--text-scale,1))] leading-[1.08] sm:text-[length:calc(3.25rem*var(--text-scale,1))]">Trouvez l'associé qui complète votre projet</h1>
+            <h1 class="max-w-[18ch] text-[2.4rem] leading-[1.08] sm:text-[3.25rem]">Trouvez l'associé qui complète votre projet</h1>
             <p class="mt-5 max-w-[56ch] text-lg leading-relaxed text-white/70">
               Trouvez un associé ou rejoignez un projet. Inscrivez-vous pour découvrir les profils et entrer en contact
             </p>
