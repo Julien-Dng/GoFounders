@@ -1,7 +1,7 @@
 import { DestroyRef, Directive, ElementRef, inject, output } from '@angular/core';
 
 // Barre fixée au défilement (classe .sticky-bar) : pose is-stuck quand elle colle au haut de l'écran, pour afficher
-// le filet de séparation. Émet dismiss quand l'utilisateur fait défiler la page (molette ou doigt hors de la barre),
+// le filet de séparation. Émet dismiss quand l'utilisateur fait défiler la page (molette ou doigt, y compris au-dessus du panneau),
 // clique ailleurs ou appuie sur Échap, pour refermer le panneau des filtres qu'elle contient. Les décalages de la page
 // dus à la mise en page (liste filtrée plus courte, panneau ouvert) ne referment rien.
 @Directive({
@@ -28,8 +28,22 @@ export class StickyBarDirective {
     // Un vrai défilement (environ 80 px de molette ou 40 px de doigt), pas un simple effleurement.
     let wheelDistance = 0;
     let touchStartY: number | null = null;
+    // Défilement qui fait bouger un élément de la barre (panneau des filtres plus haut que l'écran) : on le laisse faire.
+    const scrollsInside = (target: EventTarget | null, deltaY: number) => {
+      for (let node = target as HTMLElement | null; node && node !== element; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+          const atTop = node.scrollTop <= 0;
+          const atBottom = node.scrollTop + node.clientHeight >= node.scrollHeight - 1;
+          if ((deltaY < 0 && !atTop) || (deltaY > 0 && !atBottom)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    };
     const onWheel = (event: WheelEvent) => {
-      if (!outside(event)) {
+      if (!outside(event) && scrollsInside(event.target, event.deltaY)) {
         return;
       }
       wheelDistance += Math.abs(event.deltaY);
@@ -38,12 +52,20 @@ export class StickyBarDirective {
         this.dismiss.emit();
       }
     };
+    let touchTarget: EventTarget | null = null;
     const onTouchStart = (event: TouchEvent) => {
-      touchStartY = outside(event) ? event.touches[0]?.clientY ?? null : null;
+      touchStartY = event.touches[0]?.clientY ?? null;
+      touchTarget = outside(event) ? null : event.target;
     };
     const onTouchMove = (event: TouchEvent) => {
       const y = event.touches[0]?.clientY;
-      if (touchStartY !== null && y !== undefined && Math.abs(y - touchStartY) > 40) {
+      if (touchStartY === null || y === undefined) {
+        return;
+      }
+      if (touchTarget && scrollsInside(touchTarget, touchStartY - y)) {
+        return;
+      }
+      if (Math.abs(y - touchStartY) > 40) {
         touchStartY = null;
         this.dismiss.emit();
       }
