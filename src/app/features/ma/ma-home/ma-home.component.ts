@@ -57,7 +57,7 @@ import { ListingVisualComponent } from '../../../shared/components/listing-visua
       }
       <section id="ma-listings" class="scroll-mt-20 px-4 pb-16 pt-2 sm:px-6 sm:pt-4 lg:px-8">
         <div class="mx-auto max-w-[78rem]">
-          <div appStickyBar>
+          <div appStickyBar (dismiss)="filtersOpen.set(false)">
             <!-- Barre de recherche, puis filtres en pastilles (appliqués aussitôt) ; « Filtres » ouvre les autres critères. -->
             <div class="relative">
               <label for="ma-search" class="sr-only">Rechercher une entreprise</label>

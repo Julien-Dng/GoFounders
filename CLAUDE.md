@@ -181,7 +181,8 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Cartes d'associés compactes (comme la vitrine) : photo carrée ou initiales, intitulé, « Prénom N. · lieu », deux
   compétences, disponibilité, compatibilité %, favori et flèche
 - Barre de recherche et filtres fixés sous la barre du haut au défilement (`StickyBarDirective`, `.sticky-bar`), comme
-  sur `/ma` et `/associes` ; `html, body` en `overflow-x: clip` (pas `hidden`, qui casse `position: sticky`)
+  sur `/ma` et `/associes` ; le panneau « Filtres » se ferme au défilement, au clic ailleurs et avec Échap
+  (sortie `dismiss`) ; `html, body` en `overflow-x: clip` (pas `hidden`, qui casse `position: sticky`)
 - Profils illimités pour tous ; en FREE, le score s'affiche sans ses raisons (lien vers PRO) ; recherche avancée en PRO
 - Mise en page calquée sur `/ma` : titre de l'onglet, onglets Associés / Projets, filtres en pastilles (« Filtres (n) »
   ouvre stade, apport, recherche avancée ; puis secteur, localisation, « Rôle recherché » pour les projets ou

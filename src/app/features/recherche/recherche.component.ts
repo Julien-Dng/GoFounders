@@ -51,7 +51,7 @@ type SearchProfileType = ProfileType;
       </div>
 
       <!-- Filtres en pastilles, appliqués aussitôt ; « Filtres » ouvre les autres critères. Fixés au défilement. -->
-      <div appStickyBar class="px-4 sm:px-6 lg:px-8">
+      <div appStickyBar (dismiss)="filtersOpen.set(false)" class="px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-[78rem]">
           <div class="scrollbar-none -mx-1 flex flex-nowrap items-center gap-2.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap sm:overflow-visible">
             <button type="button" (click)="filtersOpen.set(!filtersOpen())" [attr.aria-expanded]="filtersOpen()" aria-controls="search-filters"
