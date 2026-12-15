@@ -56,7 +56,7 @@ import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.compo
           </div>
         }
       </div>
-      <a routerLink="/" class="ml-auto hidden text-sm font-semibold text-muted-foreground transition-colors hover:text-primary lg:inline">Voir le site</a>
+      <a routerLink="/" class="ml-auto hidden text-sm font-semibold text-muted-foreground transition-colors hover:text-primary lg:inline">Accueil</a>
       <div class="ml-auto flex items-center gap-3 sm:ml-4">
         <app-notification-menu />
         <app-user-menu avatarClass="h-10 w-10" />
