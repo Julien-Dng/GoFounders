@@ -1,35 +1,36 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-// Haut d'une carte d'associé de la vitrine publique /associes : photo (seulement avec l'accord du membre),
-// intitulé, disponibilité et compétences. Repris tel quel dans l'aperçu de « Mon profil d'associé ».
+// Carte d'associé de la vitrine publique /associes : photo (seulement avec l'accord du membre), intitulé, deux
+// compétences et disponibilité ; le lien vers le profil se place en bas à droite (contenu projeté).
+// Reprise telle quelle dans l'aperçu de « Mon profil d'associé ».
 @Component({
   selector: 'app-showcase-talent',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'flex h-full flex-col' },
   template: `
-    <div class="flex items-start gap-4">
-      @if (photo()) {
-        <img [src]="photo()" alt="" class="h-14 w-14 flex-shrink-0 rounded-full object-cover ring-1 ring-border" loading="lazy" referrerpolicy="no-referrer" />
-      } @else {
-        <span class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-secondary text-primary/60" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-        </span>
-      }
-      <div class="min-w-0">
-        <h3 class="text-lg font-bold leading-snug text-primary transition-colors group-hover:text-accent">{{ title() || 'Associé' }}</h3>
-        @if (availability()) {
-          <p class="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm font-semibold text-emerald-800">{{ availability() }}</p>
-        }
-      </div>
-    </div>
-
-    @if (skills().length > 0) {
-      <ul class="mt-3 flex flex-wrap gap-2" aria-label="Compétences">
-        @for (skill of skills().slice(0, 6); track skill) {
-          <li class="rounded-lg bg-secondary px-3 py-1 text-sm font-medium text-foreground">{{ skill }}</li>
-        }
-      </ul>
+    @if (photo()) {
+      <img [src]="photo()" alt="" class="h-20 w-20 flex-shrink-0 rounded-xl object-cover ring-1 ring-border" loading="lazy" referrerpolicy="no-referrer" />
+    } @else {
+      <span class="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      </span>
     }
+    <h3 class="mt-4 text-xl font-bold leading-snug text-primary transition-colors group-hover:text-accent">{{ title() || 'Associé' }}</h3>
+    @if (skillLine()) {
+      <p class="mt-1 line-clamp-1 text-muted-foreground"><span class="sr-only">Compétences : </span>{{ skillLine() }}</p>
+    }
+    <div class="mt-auto flex items-center justify-between gap-3 pt-4">
+      @if (availability()) {
+        <p class="flex min-w-0 items-center gap-2 text-foreground/85">
+          <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span>
+          <span class="truncate">{{ availability() }}</span>
+        </p>
+      } @else {
+        <span></span>
+      }
+      <ng-content />
+    </div>
   `,
 })
 export class ShowcaseTalentComponent {
@@ -37,4 +38,5 @@ export class ShowcaseTalentComponent {
   readonly availability = input<string | null>(null);
   readonly skills = input<string[]>([]);
   readonly photo = input<string | null | undefined>(null);
+  readonly skillLine = computed(() => this.skills().slice(0, 2).join(' · '));
 }

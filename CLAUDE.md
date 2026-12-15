@@ -188,6 +188,10 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   haut, nom, accroche, « Recherche : <premier profil> +n » et flèche ; « En vedette » pour le badge, « Mise en avant »
   désigne seulement les offres
 - Sur `/associes` (anonyme), le premier profil recherché sert de titre (« Cherche… »), les autres en pied (« Aussi »)
+- `/associes` (vitrine) : « Rencontrez votre prochain associé », onglets Associés / Projets, barre de recherche et
+  filtres en pastilles (compétence, disponibilité ; secteur, stade, compétence recherchée, « Ouvert au capital ») ;
+  cartes d'associés (`ShowcaseTalentComponent`) : photo carrée ou pictogramme, intitulé, 2 compétences, disponibilité,
+  favori et flèche
 
 ### `/profil/:id` — Fiche d'un membre
 - Fiche associé ou fiche projet ; cédant, repreneur ou pro hors annuaire : fiche simple (photo, nom, intitulé renseigné,
