@@ -216,7 +216,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                       @if (canRequest()) {
                         <p class="mt-4 text-base font-semibold" [class]="requestStatusCss()">{{ requestStatusText() }}</p>
                         @if (needsCommitment()) {
-                          <button type="button" (click)="scrollToRequest()" class="mt-4 block w-full rounded-lg border border-primary px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-primary hover:text-white">Débloquer le dossier · {{ introPrice }}</button>
+                          <button type="button" (click)="scrollToRequest()" class="mt-4 block w-full rounded-lg border border-primary px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-primary hover:text-white">Débloquer le dossier</button>
                         } @else if (needsUnlock()) {
                           <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-lg bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : unlockLabel }}</button>
                           @if (buyError()) {
@@ -376,7 +376,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                   <div class="mt-5 border-t border-border pt-5">
                     <p class="text-base font-semibold" [class]="requestStatusCss()">{{ requestStatusText() }}</p>
                     @if (needsCommitment()) {
-                      <button type="button" (click)="scrollToRequest()" class="mt-4 block w-full rounded-lg bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-accent/90">Débloquer le dossier · {{ introPrice }}</button>
+                      <button type="button" (click)="scrollToRequest()" class="mt-4 block w-full rounded-lg bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-accent/90">Débloquer le dossier</button>
                     } @else if (needsUnlock()) {
                       <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-lg bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : unlockLabel }}</button>
                       @if (buyError()) {
@@ -430,9 +430,9 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
               @if (canContact()) {
                 <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white">Contacter</a>
               } @else if (needsCommitment()) {
-                <button type="button" (click)="scrollToRequest()" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white">Débloquer · {{ introPrice }}</button>
+                <button type="button" (click)="scrollToRequest()" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white">Débloquer le dossier</button>
               } @else if (needsUnlock()) {
-                <button type="button" (click)="buyAccess()" [disabled]="buying()" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white disabled:opacity-60">{{ buying() ? 'Ouverture…' : 'Débloquer · ' + introPrice }}</button>
+                <button type="button" (click)="buyAccess()" [disabled]="buying()" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white disabled:opacity-60">{{ buying() ? 'Ouverture…' : 'Débloquer le dossier' }}</button>
               } @else if (cta()) {
                 @if (cta()!.buy) {
                   <button type="button" (click)="buyAccess()" [disabled]="buying()" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white disabled:opacity-60">{{ buying() ? 'Ouverture…' : cta()!.short }}</button>
@@ -584,7 +584,7 @@ export class MaDetailComponent implements OnInit {
   ];
   // Mise en relation à l'unité : engagement de confidentialité puis paiement, sans accord du cédant.
   readonly introPrice = OFFER_PRICES.INTRO.label.replace(/ /g, '\u00a0');
-  readonly unlockLabel = `Débloquer le dossier et le contact · ${this.introPrice}`;
+  readonly unlockLabel = "Débloquer le dossier";
   readonly pricingNote = `Paiement unique de ${this.introPrice} pour cette entreprise, sans abonnement.`;
   readonly lockedMessage = computed(() => {
     if (!this.isAuthenticated()) {

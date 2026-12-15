@@ -144,7 +144,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                   </div>
 
                   <div class="rounded-xl bg-secondary/60 p-4">
-                    <h3 class="font-semibold">Dossier vérifié · {{ prices.VERIFICATION.amount }} €</h3>
+                    <h3 class="font-semibold">Vérifier le dossier</h3>
                     @if (listing.verified) {
                       <p class="mt-1 text-sm text-emerald-700">Votre annonce affiche le badge « Dossier vérifié »</p>
                     } @else if (pendingRequest(listing.id)) {
@@ -158,7 +158,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                       }
                       <p class="mt-1 text-sm text-muted-foreground">
                         Indiquez où trouver vos justificatifs : captures de votre tableau de bord Stripe ou Shopify sur 12 mois, derniers bilans
-                        (par exemple un lien de partage Drive). Un membre de l'équipe les contrôle sous 3 jours ouvrés.
+                        (par exemple un lien de partage Drive). Un membre de l'équipe les contrôle sous 3 jours ouvrés. Paiement unique de {{ prices.VERIFICATION.amount }} €
                       </p>
                       <label class="sr-only" [attr.for]="'evidence-' + listing.id">Justificatifs</label>
                       <textarea [id]="'evidence-' + listing.id" rows="3" maxlength="3000" [value]="evidence()[listing.id] ?? ''" (input)="setEvidence(listing.id, $any($event.target).value)" class="mt-2 w-full resize-y rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-accent" placeholder="Lien vers vos justificatifs et précisions utiles"></textarea>
