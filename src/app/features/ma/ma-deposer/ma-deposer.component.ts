@@ -4,7 +4,8 @@ import { Location } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MaListingStatus } from '../../../core/models/ma-listing.model';
 import { AuthService } from '../../../core/services/auth.service';
-import { MaService } from '../../../core/services/ma.service';
+import { LISTING_PHOTOS_MAX, ListingPhoto, MaService } from '../../../core/services/ma.service';
+import { PHOTO_ACCEPT, blobToDataUrl, compressImage } from '../../../core/media/compress-image';
 import { canPublishMa } from '../../../core/models/user.model';
 import { AiService, MaListingDraft } from '../../../core/services/ai.service';
 import {
@@ -303,6 +304,34 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                       <span class="font-semibold">Pistes de croissance <span class="font-normal text-muted-foreground">(réservées aux repreneurs avec un accès)</span></span>
                       <textarea rows="4" maxlength="1500" [value]="growthNotes()" (input)="growthNotes.set($any($event.target).value)" placeholder="Ce que vous n'avez pas eu le temps de faire : nouveaux marchés, publicité, nouvelles offres…" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-y"></textarea>
                     </label>
+
+                    <section class="mt-8" aria-labelledby="photos-title">
+                      <h3 id="photos-title" class="font-semibold">Photos <span class="font-normal text-muted-foreground">(facultatives, {{ maxPhotos }} au plus, réservées aux repreneurs qui débloquent le dossier)</span></h3>
+                      <p class="mt-1 text-sm text-muted-foreground">Local, salle, atelier, matériel, stock : ce que le repreneur achète. Elles ne sont jamais montrées sur l'annonce publique, et les informations cachées dans le fichier (lieu, appareil) sont retirées à l'envoi</p>
+                      <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        @for (photo of photos(); track photo.key; let index = $index) {
+                          <li class="relative">
+                            <img [src]="photo.url" [alt]="'Photo ' + (index + 1)" class="aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-border">
+                            <button type="button" (click)="removePhoto(photo.key)" [attr.aria-label]="'Retirer la photo ' + (index + 1)" class="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-primary shadow ring-1 ring-border transition-colors hover:text-destructive">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                            </button>
+                          </li>
+                        }
+                        @if (photos().length < maxPhotos) {
+                          <li>
+                            <label class="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border bg-secondary/60 px-2 text-center text-sm font-semibold text-accent transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20 hover:border-accent" [class.opacity-60]="photosBusy()">
+                              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>
+                              {{ photosBusy() ? 'Préparation…' : 'Ajouter des photos' }}
+                              <span class="tabular text-xs font-normal text-muted-foreground">{{ photos().length }}&nbsp;/&nbsp;{{ maxPhotos }}</span>
+                              <input type="file" [accept]="photoAccept" multiple class="sr-only" [disabled]="photosBusy()" (change)="addPhotos($event)">
+                            </label>
+                          </li>
+                        }
+                      </ul>
+                      @if (photoError()) {
+                        <p class="mt-3 text-sm font-medium text-destructive" role="alert">{{ photoError() }}</p>
+                      }
+                    </section>
                   </div>
                 }
                 @case (4) {
@@ -343,6 +372,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                         <p class="font-semibold">Réservé aux repreneurs qui débloquent votre dossier</p>
                         <ul class="mt-2 space-y-1.5 text-base text-white/80">
                           <li>Description détaillée</li>
+                          <li>Photos de l'entreprise</li>
                           <li>Raison de la cession et pistes de croissance</li>
                           <li>Vos coordonnées et la messagerie</li>
                         </ul>
@@ -393,7 +423,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                         </span>
                         <button type="button" (click)="goToStep(5)" class="text-sm font-semibold text-accent hover:underline">Modifier</button>
                       </div>
-                      <p class="mt-2 font-semibold text-primary">Description détaillée, raison de la cession et coordonnées</p>
+                      <p class="mt-2 font-semibold text-primary">Description détaillée, {{ photos().length ? photosLabel() + ', ' : '' }}raison de la cession et coordonnées</p>
                       <p class="mt-1 text-sm text-muted-foreground">Visibles seulement des repreneurs qui acceptent l'engagement de confidentialité et débloquent votre dossier</p>
                     </div>
                     <section class="mt-5 rounded-2xl bg-white p-4 ring-1 ring-border sm:p-5" aria-labelledby="recap-title">
@@ -451,6 +481,12 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                   </svg>
                 </div>
                 <h2 class="mb-3 text-3xl font-semibold">{{ submittedTitle() }}</h2>
+                @if (photoSaveFailed()) {
+                  <p class="mx-auto mb-4 max-w-xl rounded-lg bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800" role="alert">
+                    Vos photos n'ont pas pu être envoyées.
+                    <button type="button" (click)="retryPhotos()" [disabled]="photosBusy()" class="font-semibold underline disabled:opacity-60">{{ photosBusy() ? 'Envoi…' : 'Réessayer' }}</button>
+                  </p>
+                }
                 <p class="mx-auto mb-8 max-w-xl leading-relaxed text-muted-foreground">
                   Notre équipe relit votre annonce avant {{ editingId() ? 'de la remettre en ligne' : 'sa mise en ligne' }}, en général sous 24 h ouvrées :
                   nous vérifions qu'elle est sérieuse et qu'elle ne permet pas de vous reconnaître. Vous serez prévenu dès qu'elle sera visible
@@ -618,6 +654,84 @@ export class MaDeposerComponent {
   readonly contactInfo = signal('');
   // Options de l'engagement de confidentialité que tout repreneur accepte avant de débloquer le dossier.
   readonly ndaOptions = signal<NdaOptions>(DEFAULT_NDA_OPTIONS);
+  // Photos du dossier : envoyées à l'enregistrement de l'annonce (2026-12-15-photos-annonces.sql).
+  readonly maxPhotos = LISTING_PHOTOS_MAX;
+  readonly photoAccept = PHOTO_ACCEPT;
+  readonly photos = signal<ListingPhoto[]>([]);
+  private readonly savedPhotoPaths = signal<string[]>([]);
+  readonly photosBusy = signal(false);
+  readonly photoError = signal('');
+  readonly photoSaveFailed = signal(false);
+  readonly photosLabel = computed(() => `${this.photos().length} photo${this.photos().length > 1 ? 's' : ''}`);
+
+  async addPhotos(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    const room = this.maxPhotos - this.photos().length;
+    if (files.length === 0 || room <= 0) {
+      return;
+    }
+    this.photoError.set('');
+    this.photosBusy.set(true);
+    const size = this.maService.photoSize();
+    let rejected = 0;
+    try {
+      for (const file of files.slice(0, room)) {
+        try {
+          const blob = await compressImage(file, size.maxSide, size.quality);
+          const url = await blobToDataUrl(blob);
+          this.photos.update(list => [...list, { key: crypto.randomUUID(), url, blob }]);
+        } catch {
+          rejected++;
+        }
+      }
+    } finally {
+      this.photosBusy.set(false);
+    }
+    const messages: string[] = [];
+    if (rejected > 0) {
+      messages.push(rejected > 1 ? `${rejected} fichiers n’ont pas pu être lus (JPEG, PNG ou WebP de 15 Mo au plus)` : 'Un fichier n’a pas pu être lu (JPEG, PNG ou WebP de 15 Mo au plus)');
+    }
+    if (files.length > room) {
+      messages.push(`${this.maxPhotos} photos au plus : les suivantes n’ont pas été ajoutées`);
+    }
+    this.photoError.set(messages.join('. '));
+  }
+
+  async retryPhotos(): Promise<void> {
+    const id = this.createdListingId();
+    if (!id || this.photosBusy()) {
+      return;
+    }
+    this.photosBusy.set(true);
+    try {
+      this.photoSaveFailed.set(!(await this.persistPhotos(id)));
+    } finally {
+      this.photosBusy.set(false);
+    }
+  }
+
+    removePhoto(key: string): void {
+    this.photos.update(list => list.filter(photo => photo.key !== key));
+    this.photoError.set('');
+  }
+
+  // Envoie les photos si elles ont changé depuis le dernier enregistrement ; false si l'envoi échoue.
+  private async persistPhotos(listingId: string): Promise<boolean> {
+    const photos = this.photos();
+    const unchanged = photos.every(photo => !!photo.path) && photos.map(photo => photo.path).join('|') === this.savedPhotoPaths().join('|');
+    if (unchanged) {
+      return true;
+    }
+    const paths = await this.maService.saveListingPhotos(listingId, photos, this.savedPhotoPaths());
+    if (!paths) {
+      return false;
+    }
+    this.savedPhotoPaths.set(paths);
+    this.photos.update(list => list.slice(0, paths.length).map((photo, index) => ({ ...photo, path: paths[index], blob: undefined })));
+    return true;
+  }
 
   private async loadForEdit(listingId: string): Promise<void> {
     const row = await this.maService.getMyListingRow(listingId);
@@ -631,6 +745,8 @@ export class MaDeposerComponent {
     this.moderationNote.set(row.moderation_note ?? null);
     this.contactInfo.set(row.contact_info ?? '');
     this.ndaOptions.set(parseNdaOptions(row.nda_options));
+    this.savedPhotoPaths.set(row.photo_paths ?? []);
+    this.photos.set(await this.maService.getMyListingPhotos(row));
     this.sector.set(row.sector);
     this.region.set(row.region);
     this.listingType.set(row.type);
@@ -670,7 +786,7 @@ export class MaDeposerComponent {
   readonly recap = computed(() => [
     { step: 1, label: 'Activité', value: [this.sector(), this.region()].filter(Boolean).join(' · ') || 'À compléter' },
     { step: 2, label: 'Chiffres', value: this.revenue() ? `CA ${this.revenue()}${this.margin() ? ' · marge ' + this.margin() : ''}` : 'À compléter' },
-    { step: 3, label: 'Ce qui est vendu', value: this.includedAssets().length ? this.includedLabels() : 'À préciser' },
+    { step: 3, label: 'Ce qui est vendu', value: [this.includedAssets().length ? this.includedLabels() : 'À préciser', this.photos().length ? this.photosLabel() : ''].filter(Boolean).join(' · ') },
     { step: 4, label: 'Prix', value: this.priceMin() || this.priceMax() ? `${this.priceMin() || '…'} à ${this.priceMax() || '…'}` : 'À compléter' },
     { step: 5, label: 'Confidentialité', value: 'Dossier réservé aux repreneurs qui le débloquent' },
   ]);
@@ -752,6 +868,7 @@ export class MaDeposerComponent {
         const submit = status === 'draft' || status === 'changes_requested';
         if (await this.maService.updateListing(editing, payload, submit ? 'active' : undefined)) {
           this.createdListingId.set(editing);
+          this.photoSaveFailed.set(!(await this.persistPhotos(editing)));
           if (status === 'draft') {
             await this.auth.noteActionUsage('cession');
           }
@@ -761,6 +878,7 @@ export class MaDeposerComponent {
 
         if (listingId) {
           this.createdListingId.set(listingId);
+          this.photoSaveFailed.set(!(await this.persistPhotos(listingId)));
           await this.auth.noteActionUsage('cession');
         }
       }
@@ -810,6 +928,10 @@ export class MaDeposerComponent {
       const editing = this.editingId();
       if (editing) {
         if (await this.maService.updateListing(editing, payload)) {
+          if (!(await this.persistPhotos(editing))) {
+            this.draftMessage.set('Enregistré, mais les photos n’ont pas pu être envoyées. Réessayez dans un instant');
+            return;
+          }
           this.draftMessage.set(this.listingStatus() === 'changes_requested' ? 'Modifications enregistrées. Renvoyez l’annonce en relecture quand elle est prête' : 'Brouillon enregistré. Retrouvez-le dans « Mes annonces »');
         } else {
           this.draftMessage.set('Impossible d’enregistrer pour le moment. Vérifiez votre connexion puis réessayez');
@@ -825,7 +947,11 @@ export class MaDeposerComponent {
       this.listingStatus.set('draft');
       // Adresse mise à jour sans recharger la page (le brouillon reste ouvert à la même étape).
       this.location.replaceState(this.router.createUrlTree([], { relativeTo: this.route, queryParams: { modifier: id } }).toString());
-      this.draftMessage.set('Brouillon enregistré. Retrouvez-le dans « Mes annonces »');
+      this.draftMessage.set(
+        (await this.persistPhotos(id))
+          ? 'Brouillon enregistré. Retrouvez-le dans « Mes annonces »'
+          : 'Brouillon enregistré, mais les photos n’ont pas pu être envoyées. Réessayez dans un instant',
+      );
     } finally {
       this.isSubmitting.set(false);
     }

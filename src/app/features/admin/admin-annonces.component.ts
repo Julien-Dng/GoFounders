@@ -2,13 +2,15 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ModeratedListing, ModerationAction, ModerationFilter, ModerationService } from '../../core/services/moderation.service';
+import { MaService } from '../../core/services/ma.service';
+import { ListingGalleryComponent } from '../../shared/components/listing-gallery/listing-gallery.component';
 
 // Admins : relecture des annonces M&A publiées (elles sont en ligne dès leur publication).
 // Les droits sont contrôlés par Supabase, cette page ne fait qu'afficher et transmettre les décisions.
 @Component({
   selector: 'app-admin-annonces',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, ListingGalleryComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
@@ -92,6 +94,14 @@ import { ModeratedListing, ModerationAction, ModerationFilter, ModerationService
                         <p class="mt-1 text-foreground/80">{{ listing.contact_info || '–' }}</p>
                       </div>
                     </div>
+                    @if (photos()[listing.id]?.length) {
+                      <div>
+                        <div class="text-sm font-semibold text-muted-foreground">Photos du dossier ({{ photos()[listing.id]!.length }})</div>
+                        <div class="mt-2">
+                          <app-listing-gallery [photos]="photos()[listing.id]!" label="Photos du dossier" />
+                        </div>
+                      </div>
+                    }
                     @if (listing.moderation_note) {
                       <p class="rounded-lg bg-secondary/70 px-3 py-2 text-sm"><span class="font-semibold">Note de modération :</span> {{ listing.moderation_note }}</p>
                     }
@@ -135,6 +145,7 @@ import { ModeratedListing, ModerationAction, ModerationFilter, ModerationService
 export class AdminAnnoncesComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly moderation = inject(ModerationService);
+  private readonly maService = inject(MaService);
 
   readonly tabs: Array<{ value: ModerationFilter; label: string }> = [
     { value: 'to_review', label: 'À relire' },
@@ -148,6 +159,8 @@ export class AdminAnnoncesComponent implements OnInit {
   readonly filter = signal<ModerationFilter>('to_review');
   readonly listings = signal<ModeratedListing[]>([]);
   readonly notes = signal<Record<string, string | undefined>>({});
+  // Photos du dossier, par annonce (adresses temporaires).
+  readonly photos = signal<Record<string, string[] | undefined>>({});
   readonly isLoading = signal(true);
   readonly busy = signal(false);
   readonly message = signal('');
@@ -226,7 +239,9 @@ export class AdminAnnoncesComponent implements OnInit {
     }
 
     this.isLoading.set(true);
-    this.listings.set(await this.moderation.list(this.filter()));
+    const listings = await this.moderation.list(this.filter());
+    this.listings.set(listings);
+    this.photos.set(await this.maService.getAdminListingPhotos(listings.map(listing => listing.id)));
     this.isLoading.set(false);
   }
 }

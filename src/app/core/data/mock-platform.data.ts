@@ -96,6 +96,8 @@ export interface MaListingData {
   isPublished?: boolean;
   // Options du NDA choisies par le cédant.
   ndaOptions?: NdaOptions;
+  // Dossier : photos de l'entreprise (adresses temporaires, jamais pour les visiteurs).
+  photos?: string[];
 }
 
 export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
@@ -547,6 +549,8 @@ export const MA_LISTINGS: MaListingData[] = [
     acquisitionChannels: ['seo', 'reseaux', 'email'],
     teamSize: 1,
     ownerHoursPerWeek: 30,
+    // Mode démo : images quelconques, pour voir la galerie du dossier.
+    photos: [1, 2, 3, 4].map(index => `https://picsum.photos/seed/gofounders-ma001-${index}/1200/800`),
   },
   {
     id: 'MA-002',

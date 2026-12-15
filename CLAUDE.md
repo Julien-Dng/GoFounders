@@ -202,12 +202,17 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 
 ### `/ma` et `/ma/annonce/:id` — Annonces
 - Filtres : secteur, CA, prix, région, type ; cartes anonymisées (secteur · région, chiffres clés, prix)
-- Fiche : chiffres publics et graphiques calculés à partir des chiffres déclarés ; dossier complet, coordonnées
-  choisies par le cédant et messagerie après engagement de confidentialité et paiement de 50 €
+- Fiche : chiffres publics et graphiques calculés à partir des chiffres déclarés ; dossier complet (photos comprises),
+  coordonnées choisies par le cédant et messagerie après engagement de confidentialité et paiement de 50 €
 - Appel à déposer une annonce (gratuit)
 
 ### `/ma/deposer` — Déposer une annonce
-- Assistant en étapes : infos générales → chiffres → prix → confidentialité → aperçu
+- Assistant en étapes : infos générales → chiffres → ce qui est vendu (photos comprises) → prix → confidentialité → aperçu
+- Photos du dossier (`2026-12-15-photos-annonces.sql`) : 8 au plus, facultatives, jamais sur l'annonce publique ;
+  réencodées dans le navigateur (`core/media/compress-image.ts`, sans lieu GPS ni appareil), bucket privé
+  `listing-photos` (`<id annonce>/<uuid>.jpg`), liste dans `ma_listings.photo_paths` (modifiée = nouvelle relecture),
+  adresses signées d'une heure ; vues par le propriétaire, les admins (aussi sur `/admin/annonces`) et les repreneurs
+  qui ont débloqué le dossier (`ListingGalleryComponent`)
 - Enregistrée en brouillon, puis envoyée en relecture ; aucune étape de paiement
 
 ### `/coaching-ia` — Assistant IA (PRO, module masqué au lancement)
@@ -227,7 +232,7 @@ Référence complète : **`docs/DESIGN.md`** (couleurs, typographie, rayons, rè
 - Pas de point final sur les titres et textes courts
 
 Composants partagés (`src/app/shared/components/`) : `navbar`, `footer`, `root-layout`, `member-shell`, `user-menu`,
-`notification-menu`, `avatar`, `compatibility-badge`, `verified-badge`, `favorite-button`, `contact-gate-modal`,
+`notification-menu`, `avatar`, `listing-gallery`, `sector-icon`, `compatibility-badge`, `verified-badge`, `favorite-button`, `contact-gate-modal`,
 `quota-limit-modal`, `password-criteria`, `bottom-sheet`, `tag-input`, `success-stories`, `profile-verification-card`…
 
 ---
@@ -337,15 +342,16 @@ Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 �
 
 ## 🔒 Règles de sécurité importantes
 
-- Les détails des annonces (`confidential_description`, `contact_info`, `sale_reason`, `owner_id`…) ne sont **jamais**
+- Les détails des annonces (`confidential_description`, `contact_info`, `sale_reason`, `owner_id`, `photo_paths`…) ne sont **jamais**
   lisibles directement : seules les colonnes anonymisées sont accordées en `select`, le dossier passe par
   `get_ma_listing_detail` (repreneur ayant payé, propriétaire ou admin)
 - `plan`, `ma_access`, `role` et `is_admin` ne sont modifiables que côté serveur (trigger `enforce_profile_entitlements`)
 - **Les usages n'ouvrent aucun droit** : voir « Compte multi-usages ». Visibilité et contact entre membres :
   `2026-11-17-visibilite-contact.sql` (remplace l'ancienne séparation stricte par rôle)
 - Profil masqué (`is_visible = false`) : absent de la recherche, visible seulement par soi, ses interlocuteurs et les
-  admins. Suppression du compte : photos du bucket `avatars` effacées par l'appli, puis `delete_my_account()` (RGPD).
-  Une seule photo conservée par utilisateur
+  admins. Suppression du compte : photos du bucket `avatars` et photos des annonces effacées
+  (`my_deletable_listing_ids`, celles débloquées par un repreneur restent) par l'appli, puis `delete_my_account()` (RGPD).
+  Une seule photo de profil conservée par utilisateur
 - **L'email n'est pas lisible dans `profiles`** : jamais de `select('*')`, utiliser `PROFILE_COLUMNS`
 - **Partie confidentielle des projets** (`2026-10-19-projets-confidentiels-nda.sql`) : jamais de `select('*')` sur
   `projects` (utiliser `PROJECT_COLUMNS`) ; lecture par `get_project_confidential()` (propriétaire, admins, associés

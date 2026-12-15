@@ -14,7 +14,7 @@ interface LegalSection {
 // Politique de confidentialité. PROJET à faire valider par un avocat avant la mise en ligne. Elle doit décrire ce que
 // le site fait réellement : toute nouvelle donnée collectée, tout nouveau prestataire ou toute nouvelle durée de
 // conservation = mise à jour de cette page et nouvelle PRIVACY_VERSION.
-const PRIVACY_VERSION = '10 décembre 2026';
+const PRIVACY_VERSION = '15 décembre 2026';
 
 const SECTIONS: readonly LegalSection[] = [
   {
@@ -31,7 +31,7 @@ const SECTIONS: readonly LegalSection[] = [
         'Compte : nom, adresse e-mail, mot de passe (enregistré sous forme chiffrée, nous ne le connaissons pas), localisation, objectifs choisis sur GoFounders',
         'Profil : photo, présentation, intitulé, compétences, disponibilité, disposition à investir (sans montant), liens LinkedIn, site et GitHub, recherche de reprise (type d’entreprise, budget, région), selon ce que vous renseignez. La photo est obligatoire pour apparaître comme associé dans la recherche ; sur les cartes de résultats, seuls le prénom et l’initiale du nom sont affichés',
         'Projet : description, secteur, stade, profils recherchés, partie confidentielle éventuelle',
-        'Annonce de cession : informations et chiffres de l’entreprise, prix, partie confidentielle du dossier, coordonnées que vous choisissez de communiquer aux repreneurs, justificatifs indiqués pour le dossier vérifié',
+        'Annonce de cession : informations et chiffres de l’entreprise, prix, partie confidentielle du dossier, photos de l’entreprise si vous en ajoutez (réencodées avant l’envoi : le lieu de prise de vue et l’appareil enregistrés dans le fichier ne sont pas transmis), coordonnées que vous choisissez de communiquer aux repreneurs, justificatifs indiqués pour le dossier vérifié',
         'Échanges : messages envoyés par la messagerie, favoris, notifications',
         'Engagements de confidentialité : version du texte accepté, date et heure, adresse IP, navigateur et noms des parties au moment de l’acceptation',
         'Paiements : produit acheté, montant, date, identifiant client chez Stripe ; nous n’avons jamais accès au numéro de carte',
@@ -63,7 +63,7 @@ const SECTIONS: readonly LegalSection[] = [
     blocks: [
       [
         'Les annonces de cession sont publiques sous une forme anonymisée : ni le nom de l’entreprise ni celui du cédant n’y figurent',
-        'Le dossier complet d’une annonce et les coordonnées choisies par le cédant ne sont accessibles qu’aux repreneurs qui ont accepté l’engagement de confidentialité et payé la mise en relation',
+        'Le dossier complet d’une annonce, ses photos et les coordonnées choisies par le cédant ne sont accessibles qu’aux repreneurs qui ont accepté l’engagement de confidentialité et payé la mise en relation',
         'Les profils et projets sont visibles par les membres connectés selon vos réglages de visibilité ; un profil masqué n’apparaît pas dans la recherche. La partie confidentielle d’un projet n’est ouverte qu’aux personnes que son porteur autorise',
         'Votre adresse e-mail n’est jamais affichée aux autres membres',
         'L’équipe GoFounders accède aux données nécessaires à la relecture des annonces, au traitement des signalements et à l’assistance',
@@ -81,7 +81,7 @@ const SECTIONS: readonly LegalSection[] = [
     title: '6. Prestataires et transferts hors de l’Union européenne',
     blocks: [
       [
-        'Supabase : base de données, comptes et stockage des photos',
+        'Supabase : base de données, comptes et stockage des photos (photos de profil et photos des annonces, ces dernières dans un espace privé)',
         'Vercel : hébergement du site et des services applicatifs',
         'Stripe : paiements (Stripe traite également certaines données pour son propre compte, notamment pour lutter contre la fraude)',
         'Resend : envoi des e-mails',

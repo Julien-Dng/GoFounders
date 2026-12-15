@@ -17,6 +17,7 @@ $P -f supabase/2026-12-05b-recherche-reprise-cession.sql
 $P -f supabase/2026-12-06-inscription-reprise-et-cession.sql  # 12-05b ci-dessus remet une version plus ancienne de route_signup_ma_fields
 bash supabase/tests/compte-multi-usages.sh   # chaque ligne doit commencer par « ok »
 bash supabase/tests/annonces-cycle-de-vie.sh # brouillons, corrections, refus, acheteurs, recherche / cession
+bash supabase/tests/photos-annonces.sh       # photos du dossier : envoi, lecture, relecture, suppression
 ```
 
 `socle-local.sql` ajoute aussi les droits par défaut que Supabase accorde et qui ne figurent pas dans les migrations

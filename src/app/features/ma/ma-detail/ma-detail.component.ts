@@ -16,12 +16,13 @@ import { formatEuros, formatMultiple, listingMetrics, publishedLabel } from '../
 import { ACQUISITION_CHANNELS, AcquisitionChannel, INCLUDED_ASSETS, IncludedAsset, labelOf, lastGrowth, revenueSeries } from '../../../core/ma/listing-options';
 import { FavoriteButtonComponent } from '../../../shared/components/favorite-button/favorite-button.component';
 import { VerifiedBadgeComponent } from '../../../shared/components/verified-badge/verified-badge.component';
+import { ListingGalleryComponent } from '../../../shared/components/listing-gallery/listing-gallery.component';
 import { canBuyMaDossier } from '../../../core/models/user.model';
 
 @Component({
   selector: 'app-ma-detail',
   standalone: true,
-  imports: [RouterLink, VerifiedBadgeComponent, FavoriteButtonComponent],
+  imports: [RouterLink, VerifiedBadgeComponent, FavoriteButtonComponent, ListingGalleryComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary pb-28 pt-20 lg:pb-16">
@@ -142,6 +143,14 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
               }
 
               @if (hasDossier()) {
+              @if (item.photos?.length) {
+                <section class="mb-10 border-b border-border pb-8" aria-labelledby="photos-title">
+                  <h2 id="photos-title" class="text-2xl text-primary">Photos</h2>
+                  <div class="mt-4">
+                    <app-listing-gallery [photos]="item.photos!" />
+                  </div>
+                </section>
+              }
               <section aria-labelledby="presentation-title">
                 <h2 id="presentation-title" class="text-2xl text-primary">Présentation de l'activité</h2>
                 <p class="mt-3 whitespace-pre-line text-lg leading-relaxed text-foreground/85">{{ item.description }}</p>
@@ -554,6 +563,7 @@ export class MaDetailComponent implements OnInit {
   readonly skeleton = [92, 100, 85, 96, 70, 0, 88, 100, 64, 0, 95, 82, 100, 58];
   readonly dossierContents = [
     "La présentation détaillée de l'activité",
+    "Les photos de l'entreprise, si le cédant en a ajouté",
     'Le motif de la cession et les pistes de croissance',
     'Les coordonnées du cédant et la messagerie',
     "L'analyse du dossier (points forts, vigilance, questions)",

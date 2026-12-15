@@ -17,6 +17,18 @@ const PUBLIC_LISTING_COLUMNS =
   'id, sector, region, type, revenue, margin, age, price_min, price_max, public_summary, public_title, status, featured_until, verified, created_at, updated_at, revenue_year, revenue_history, included_assets, monthly_visitors, acquisition_channels, team_size, owner_hours_per_week, nda_options';
 
 const EARLY_ACCESS_MS = 48 * 3600 * 1000;
+// Photos du dossier confidentiel (2026-12-15-photos-annonces.sql) : bucket privé, adresses signées pour une heure.
+const PHOTO_BUCKET = 'listing-photos';
+const PHOTO_URL_SECONDS = 3600;
+export const LISTING_PHOTOS_MAX = 8;
+
+// Photo du formulaire de dépôt : déjà enregistrée (path) ou nouvelle (blob, envoyée à l'enregistrement).
+export interface ListingPhoto {
+  key: string;
+  url: string;
+  path?: string;
+  blob?: Blob;
+}
 const LOCAL_MY_LISTINGS_KEY = 'gofounders.mock.my-listings';
 
 type ListingPayload = Omit<MaListing, 'id' | 'createdAt' | 'ownerId' | 'status'> & { publicSummary?: string; publicTitle?: string; enrichment?: ListingEnrichment };
@@ -205,7 +217,7 @@ export class MaService {
 
   async getListingCards(): Promise<MaListingData[]> {
     if (!this.supabase.isConfigured) {
-      return MA_LISTINGS;
+      return MA_LISTINGS.map(listing => ({ ...listing, photos: undefined }));
     }
 
     // Repli sur les colonnes d'avant si la migration 2026-10-26 n'est pas encore passée.
@@ -219,7 +231,7 @@ export class MaService {
     const listings = rows
       .map(row => this.mapCardRow(row))
       .sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false));
-    return listings.length === 0 && this.auth.isAdmin() ? MA_LISTINGS : listings;
+    return listings.length === 0 && this.auth.isAdmin() ? MA_LISTINGS.map(listing => ({ ...listing, photos: undefined })) : listings;
   }
 
   async getListingDetail(listingId: string): Promise<MaListingData | undefined> {
@@ -235,14 +247,145 @@ export class MaService {
       return this.auth.isAdmin() ? findMaListingById(listingId) : undefined;
     }
 
-    return this.mapDetailRow(row);
+    return { ...this.mapDetailRow(row), photos: await this.photoUrls(row.photo_paths ?? []) };
+  }
+
+  // --- Photos du dossier ---------------------------------------------------------------------------------------
+
+  // Réencodage avant l'envoi : plus léger en mode démo, où les photos restent dans le navigateur.
+  photoSize(): { maxSide: number; quality: number } {
+    return this.supabase.isConfigured ? { maxSide: 1600, quality: 0.82 } : { maxSide: 900, quality: 0.7 };
+  }
+
+  // Photos enregistrées d'une annonce de l'utilisateur, pour le formulaire de dépôt.
+  async getMyListingPhotos(row: SupabaseMaListingRow): Promise<ListingPhoto[]> {
+    const paths = row.photo_paths ?? [];
+    const urls = await this.photoUrls(paths);
+    return paths.map((path, index) => ({ key: path, path, url: urls[index] ?? '' })).filter(photo => photo.url);
+  }
+
+  // Envoie les nouvelles photos, enregistre la liste dans l'annonce (nouvelle relecture si elle change) et efface
+  // les fichiers qui ne servent plus. Mode démo : les photos sont gardées dans le navigateur.
+  async saveListingPhotos(listingId: string, photos: ListingPhoto[], previousPaths: string[]): Promise<string[] | null> {
+    const kept = photos.slice(0, LISTING_PHOTOS_MAX);
+
+    if (!this.supabase.isConfigured) {
+      const paths = kept.map(photo => photo.path ?? photo.url);
+      const rows = this.readLocalListings();
+      const row = rows.find(entry => entry.id === listingId && entry.owner_id === this.auth.currentUser()?.uid);
+      if (!row) {
+        return null;
+      }
+      if (paths.join('|') !== previousPaths.join('|')) {
+        row.photo_paths = paths;
+        row.reviewed_at = null;
+        row.updated_at = new Date().toISOString();
+      }
+      return this.writeLocalListings(rows) ? paths : null;
+    }
+
+    const bucket = this.supabase.client.storage.from(PHOTO_BUCKET);
+    const paths: string[] = [];
+    for (const photo of kept) {
+      if (photo.path) {
+        paths.push(photo.path);
+        continue;
+      }
+      if (!photo.blob) {
+        continue;
+      }
+      const path = `${listingId}/${crypto.randomUUID()}.jpg`;
+      const { error } = await bucket.upload(path, photo.blob, { contentType: 'image/jpeg', upsert: false });
+      if (error) {
+        return null;
+      }
+      paths.push(path);
+    }
+
+    if (paths.join('|') !== previousPaths.join('|')) {
+      const { error } = await this.supabase.client
+        .from('ma_listings')
+        .update({ photo_paths: paths, updated_at: new Date().toISOString() })
+        .eq('id', listingId);
+      if (error) {
+        return null;
+      }
+    }
+
+    await this.removeListingFiles(listingId, paths);
+    return paths;
+  }
+
+  // Admins : photos des annonces de la page de modération, en un appel.
+  async getAdminListingPhotos(listingIds: string[]): Promise<Record<string, string[]>> {
+    if (!this.supabase.isConfigured || listingIds.length === 0) {
+      return {};
+    }
+    const { data, error } = await this.supabase.client.rpc('admin_listing_photo_paths', { p_ids: listingIds });
+    if (error || !data) {
+      return {};
+    }
+    const rows = data as Array<{ listing_id: string; photo_paths: string[] }>;
+    const urls = await this.photoUrls(rows.flatMap(row => row.photo_paths));
+    const result: Record<string, string[]> = {};
+    let index = 0;
+    for (const row of rows) {
+      result[row.listing_id] = urls.slice(index, index + row.photo_paths.length).filter(Boolean);
+      index += row.photo_paths.length;
+    }
+    return result;
+  }
+
+  // Suppression du compte : photos des annonces qui seront effacées (celles débloquées par un repreneur restent).
+  async removePhotosBeforeAccountDeletion(): Promise<void> {
+    if (!this.supabase.isConfigured) {
+      return;
+    }
+    const { data, error } = await this.supabase.client.rpc('my_deletable_listing_ids');
+    if (error || !data) {
+      return;
+    }
+    for (const listingId of data as string[]) {
+      await this.removeListingFiles(listingId, []);
+    }
+  }
+
+  // Adresses affichables, dans l'ordre ; '' pour une photo illisible. Mode démo : les adresses sont déjà utilisables.
+  private async photoUrls(paths: string[]): Promise<string[]> {
+    if (paths.length === 0) {
+      return [];
+    }
+    if (!this.supabase.isConfigured) {
+      return paths;
+    }
+    const { data, error } = await this.supabase.client.storage.from(PHOTO_BUCKET).createSignedUrls(paths, PHOTO_URL_SECONDS);
+    if (error || !data) {
+      return paths.map(() => '');
+    }
+    return paths.map(path => data.find(entry => entry.path === path)?.signedUrl ?? '');
+  }
+
+  // Efface les fichiers du dossier de l'annonce qui ne sont pas dans keep ; un échec n'empêche pas l'action en cours.
+  private async removeListingFiles(listingId: string, keep: string[]): Promise<void> {
+    const bucket = this.supabase.client.storage.from(PHOTO_BUCKET);
+    const { data, error } = await bucket.list(listingId, { limit: 100 });
+    if (error || !data) {
+      return;
+    }
+    const unused = data.map(file => `${listingId}/${file.name}`).filter(path => !keep.includes(path));
+    if (unused.length > 0) {
+      const { error: removeError } = await bucket.remove(unused);
+      if (removeError) {
+        console.warn('Photos d’annonce non supprimées :', removeError.message);
+      }
+    }
   }
 
   // Partie anonymisée d'une annonce, lisible par tous (y compris les visiteurs).
   async getPublicListing(listingId: string): Promise<MaListingData | undefined> {
     if (!this.supabase.isConfigured) {
       const listing = findMaListingById(listingId);
-      return listing ? { ...listing, description: listing.summary, reason: '', highlights: [], ownerId: undefined, contactInfo: undefined } : undefined;
+      return listing ? { ...listing, description: listing.summary, reason: '', highlights: [], ownerId: undefined, contactInfo: undefined, photos: undefined } : undefined;
     }
 
     const rows = (await this.fetchActiveRows(PUBLIC_LISTING_COLUMNS, listingId)) ?? (await this.fetchActiveRows(BASE_LISTING_COLUMNS, listingId));
@@ -379,6 +522,8 @@ export class MaService {
       this.writeLocalListings(this.readLocalListings().filter(row => row.id !== listingId));
       return { success: true, message: 'Brouillon supprimé' };
     }
+    // Brouillon : jamais débloqué, ses photos partent avec lui (avant, tant que l'annonce rattache les fichiers au cédant).
+    await this.removeListingFiles(listingId, []);
     const { error } = await this.supabase.client.from('ma_listings').delete().eq('id', listingId);
     if (error) {
       return {
@@ -427,8 +572,14 @@ export class MaService {
     }
   }
 
-  private writeLocalListings(rows: Array<SupabaseMaListingRow & { owner_id: string }>): void {
-    localStorage.setItem(LOCAL_MY_LISTINGS_KEY, JSON.stringify(rows));
+  // false si le navigateur manque de place (photos du mode démo).
+  private writeLocalListings(rows: Array<SupabaseMaListingRow & { owner_id: string }>): boolean {
+    try {
+      localStorage.setItem(LOCAL_MY_LISTINGS_KEY, JSON.stringify(rows));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   // Mode démo : brouillon créé à l'inscription d'un cédant (en base, route_signup_ma_fields s'en charge).
