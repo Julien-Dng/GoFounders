@@ -71,7 +71,7 @@ export class MatchingService {
 
   private async loadMarketplaceProfileById(profileId: string): Promise<MarketplaceProfile | undefined> {
     if (!this.supabase.isConfigured) {
-      return findMarketplaceProfileById(profileId) ?? this.demoProProfile(profileId);
+      return findMarketplaceProfileById(profileId) ?? this.demoProProfile(profileId) ?? this.demoSellerProfile(profileId);
     }
 
     try {
@@ -141,6 +141,19 @@ export class MatchingService {
         { label: 'Activité', value: category },
         { label: 'Localisation', value: pro.location ?? 'France' },
       ],
+    };
+  }
+
+  // Mode démo : cédant fictif des annonces d'exemple (ownerId « demo-seller »), sans profil d'associé ni projet.
+  private demoSellerProfile(profileId: string): MarketplaceProfile | undefined {
+    if (profileId !== 'demo-seller') {
+      return undefined;
+    }
+    const bio = 'Dirigeant depuis 2012, je cède mon entreprise pour me consacrer à un nouveau projet';
+    return {
+      id: profileId, profileType: 'seller', displayName: 'Claire Martin', title: '', location: 'Lyon', stage: '', sector: '',
+      bio, skills: [], match: 0, initials: 'CM', availableNow: false, availabilityLabel: '', lookingFor: [], about: bio,
+      projectSummary: '', experienceSummary: '', quickInfo: [{ label: 'Localisation', value: 'Lyon' }],
     };
   }
 

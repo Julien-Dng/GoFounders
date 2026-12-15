@@ -8,7 +8,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { MarketplaceProfile } from '../../core/data/mock-platform.data';
 import { associateMobilityLabel, associateRoleLabel, associateSectorLabels } from '../../core/config/associate-details';
-import { INVESTMENT_OPTIONS, shortDisplayName, canSeeMatchReasons, hasUsage, hasRepriseSearch, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
+import { INVESTMENT_OPTIONS, PROFILE_TYPE_LABELS, shortDisplayName, canSeeMatchReasons, hasUsage, hasRepriseSearch, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MatchingService } from '../../core/services/matching.service';
 import { StatsService } from '../../core/services/stats.service';
@@ -40,7 +40,13 @@ import { MessagingService } from '../../core/services/messaging.service';
     } @else {
       <div class="min-h-screen bg-secondary pt-20 sm:pt-24">
         <div class="relative z-10 mx-auto max-w-[78rem] px-4 pb-12 sm:px-6 lg:px-8">
-          @if (!isOwnProfile()) {
+          @if (memberProfile()) {
+            <div class="mx-auto max-w-3xl">
+              <a routerLink="/messages" [queryParams]="{ conversation: memberProfile()!.id }" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
+                <span aria-hidden="true">←</span> Retour à la conversation
+              </a>
+            </div>
+          } @else if (!isOwnProfile()) {
             <a routerLink="/recherche" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
               <span aria-hidden="true">←</span> Retour aux résultats
             </a>
@@ -336,6 +342,46 @@ import { MessagingService } from '../../core/services/messaging.service';
                 </div>
               </div>
             </div>
+            }
+          } @else if (memberProfile()) {
+            @if (memberProfile(); as member) {
+            <!-- Membre sans profil d'associé ni projet (cédant, repreneur) : visible de ses interlocuteurs seulement.
+                 Seulement ce qu'il a renseigné : nom, photo, intitulé, localisation, présentation. -->
+            <header class="mx-auto max-w-3xl rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:p-7">
+              <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+                <div class="relative h-24 w-24 flex-shrink-0 sm:h-28 sm:w-28">
+                  @if (member.photoURL) {
+                    <img [src]="member.photoURL" [alt]="'Photo de ' + member.displayName" class="h-full w-full rounded-2xl object-cover object-[50%_25%]">
+                  } @else {
+                    <span class="flex h-full w-full items-center justify-center rounded-2xl bg-primary text-3xl font-semibold text-white" aria-hidden="true">{{ member.initials }}</span>
+                  }
+                  @if (isVerified()) {
+                    <span class="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary" title="Profil vérifié par GoFounders">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </span>
+                  }
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h1 class="text-2xl font-bold text-primary sm:text-3xl">{{ member.displayName }}</h1>
+                  @if (memberTitle()) {
+                    <p class="mt-1 text-lg text-foreground/85">{{ memberTitle() }}</p>
+                  }
+                  @if (member.location) {
+                    <p class="mt-2 inline-flex items-center gap-1.5 text-base text-foreground/80"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>{{ member.location }}</p>
+                  }
+                </div>
+                <a routerLink="/messages" [queryParams]="{ conversation: member.id }" class="flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  Écrire un message
+                </a>
+              </div>
+              @if (member.bio) {
+                <div class="mt-6 border-t border-border pt-5">
+                  <h2 class="text-lg font-bold text-primary">Présentation</h2>
+                  <p class="mt-2 whitespace-pre-line text-base leading-relaxed text-foreground/85">{{ member.bio }}</p>
+                </div>
+              }
+            </header>
             }
           } @else if (isOwnProfile()) {
             <!-- Mon profil : en-tête, puis un onglet par objectif choisi (Paramètres > Mes objectifs). -->
@@ -1020,6 +1066,16 @@ export class ProfilComponent implements OnInit {
     ];
   });
   readonly isProjectProfile = computed(() => !this.isOwnProfile() && this.publicProfile()?.profileType === 'entrepreneur');
+  // Cédant, repreneur ou pro hors annuaire (ni associé, ni projet) : fiche simple, pour ses interlocuteurs.
+  readonly memberProfile = computed(() => {
+    const profile = this.isOwnProfile() ? null : this.publicProfile();
+    return profile && profile.profileType !== 'talent' && profile.profileType !== 'entrepreneur' ? profile : null;
+  });
+  // Intitulé renseigné seulement (le site met sinon le type de compte, qui n'apprend rien).
+  readonly memberTitle = computed(() => {
+    const title = this.memberProfile()?.title?.trim() ?? '';
+    return Object.values(PROFILE_TYPE_LABELS).includes(title) ? '' : title;
+  });
   readonly accessState = computed(() => this.myRequest()?.status ?? 'none');
   private readonly ndaParties = computed(() => ({
     ownerName: this.publicProfile()?.ownerName ?? 'le porteur de projet',

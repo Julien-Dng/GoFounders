@@ -187,7 +187,8 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   sur `/associes` (anonyme), le premier profil recherché sert de titre (« Cherche… »), les autres en pied (« Aussi »)
 
 ### `/profil/:id` — Fiche d'un membre
-- Fiche associé ou fiche projet ; compatibilité avec ses raisons (PRO) ; « Envoyer un message » et favori
+- Fiche associé ou fiche projet ; cédant, repreneur ou pro hors annuaire : fiche simple (photo, nom, intitulé renseigné,
+  localisation, présentation, « Écrire un message »), lisible seulement de ses interlocuteurs ; compatibilité avec ses raisons (PRO) ; « Envoyer un message » et favori
 - Partie confidentielle du projet sur autorisation du porteur (NDA si exigé)
 
 ### `/profil/<mon id>` — Mon profil (lien « Mon profil »)
