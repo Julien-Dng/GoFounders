@@ -43,7 +43,8 @@ const CATEGORIES: FaqCategory[] = [
     title: 'Reprendre une entreprise',
     entries: [
       { question: 'Combien coûte une mise en relation ?', answer: `${INTRO_SUMMARY} Le paiement est unique pour cette entreprise et inclut l’analyse du dossier par l’IA (jusqu’à ${FREE_AI_ANALYSES_PER_MONTH} analyses par mois).` },
-      { question: 'Comment ouvrir le dossier d’une annonce ?', answer: 'Sur la fiche de l’annonce, cliquez sur « Demander l’accès au dossier » : présentez-vous en quelques phrases et acceptez l’engagement de confidentialité. Le cédant reçoit votre demande et vous êtes prévenu de sa réponse. S’il accepte, le dossier complet et ses coordonnées s’affichent.' },
+      { question: 'Comment ouvrir le dossier d’une annonce ?', answer: `Sur la fiche de l’annonce, cliquez sur « Débloquer le dossier et le contact ». Acceptez l’engagement de confidentialité, ajoutez si vous le souhaitez un mot pour le cédant, puis payez ${price('INTRO')}. Le dossier complet, les coordonnées choisies par le cédant et la messagerie s’ouvrent aussitôt, sans attendre son accord. Le cédant est prévenu et voit votre nom, votre profil et votre message.` },
+
       { question: 'Quelle différence avec l’accès Plus ?', answer: `L’accès Plus (${price('MA_PLUS')}) ajoute les analyses de dossier illimitées et les alertes sur les nouvelles annonces qui correspondent à votre recherche.`, feature: 'buyerPlus' },
       { question: 'Puis-je voir les annonces sans payer ?', answer: 'Oui. Toutes les annonces sont visibles gratuitement dans leur version anonymisée : secteur, région, chiffre d’affaires, marge, bénéfice, ancienneté et prix demandé.' },
       { question: 'Les chiffres des annonces sont-ils fiables ?', answer: `Ils sont déclarés par les cédants${FEATURES.sellerPaidOffers ? ' ; sauf mention « Dossier vérifié », GoFounders ne les a pas contrôlés' : ' et GoFounders ne les contrôle pas'}. Demandez toujours les justificatifs (bilans, relevés, accès aux outils) et faites vérifier le dossier par un expert-comptable avant toute offre.` },
@@ -66,9 +67,9 @@ const CATEGORIES: FaqCategory[] = [
     id: 'confidentialite',
     title: 'Confidentialité et sécurité',
     entries: [
-      { question: 'Qui peut voir mes coordonnées ?', answer: 'Votre adresse email n’est jamais affichée sur votre profil. Les coordonnées d’un cédant ne sont visibles que par les repreneurs qu’il a acceptés.' },
+      { question: 'Qui peut voir mes coordonnées ?', answer: 'Votre adresse email n’est jamais affichée sur votre profil. Les coordonnées d’un cédant ne sont visibles que par les repreneurs qui ont accepté l’engagement de confidentialité et payé l’accès à son dossier.' },
       { question: 'Puis-je cacher mon profil ?', answer: 'Oui. Dans les paramètres, vous pouvez retirer votre profil de la recherche. Vos conversations en cours continuent normalement.' },
-      { question: 'Comment fonctionne l’engagement de confidentialité (NDA) ?', answer: 'Avant de demander un dossier, le repreneur accepte en ligne un engagement de confidentialité envers le cédant. La preuve d’acceptation (date, version du texte) est conservée. Le texte est un modèle mis à disposition : GoFounders n’est pas partie à l’engagement et n’assure pas de conseil juridique.' },
+      { question: 'Comment fonctionne l’engagement de confidentialité (NDA) ?', answer: 'Avant de débloquer un dossier, le repreneur accepte en ligne un engagement de confidentialité envers le cédant. La preuve d’acceptation (date, version du texte) est conservée. Le texte est un modèle mis à disposition : GoFounders n’est pas partie à l’engagement et n’assure pas de conseil juridique.' },
       { question: 'Comment supprimer mon compte ?', answer: 'Depuis les paramètres, rubrique « Zone de danger ». La suppression efface votre profil, vos photos, vos annonces et vos conversations.' },
     ],
   },
