@@ -660,18 +660,25 @@ html.dark .bubble-me {
 }
 
 /* Barre de recherche et filtres fixée sous la barre du haut au défilement (/ma, /recherche, /associes).
-   Le fond déborde sur toute la largeur par une ombre (sans élargir la page) ; un filet apparaît une fois fixée
-   (classe is-stuck posée par StickyBarDirective). */
+   Le fond déborde sur toute la largeur par un pseudo-élément (html et body coupent le débordement horizontal) ;
+   un filet apparaît une fois fixée (classe is-stuck posée par StickyBarDirective). Rien n'est coupé en bas :
+   le panneau « Filtres » flotte sous la barre. */
 .sticky-bar {
   position: sticky;
   top: 3.5rem;
   z-index: 40;
-  background: var(--sticky-bar-bg, var(--secondary));
-  box-shadow: 0 0 0 100vmax var(--sticky-bar-bg, var(--secondary)), 0 1px 0 100vmax var(--border);
-  clip-path: inset(0 -100vmax);
   padding-block: 0.75rem;
 }
 
-.sticky-bar.is-stuck {
-  clip-path: inset(0 -100vmax -1px);
+.sticky-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 -100vmax;
+  z-index: -1;
+  background: var(--sticky-bar-bg, var(--secondary));
+  border-bottom: 1px solid transparent;
+}
+
+.sticky-bar.is-stuck::before {
+  border-bottom-color: var(--border);
 }

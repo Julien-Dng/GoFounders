@@ -52,7 +52,7 @@ type SearchProfileType = ProfileType;
 
       <!-- Filtres en pastilles, appliqués aussitôt ; « Filtres » ouvre les autres critères. Fixés au défilement. -->
       <div appStickyBar (dismiss)="filtersOpen.set(false)" class="px-4 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-[78rem]">
+        <div class="relative mx-auto max-w-[78rem]">
           <div class="scrollbar-none -mx-1 flex flex-nowrap items-center gap-2.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap sm:overflow-visible">
             <button type="button" (click)="filtersOpen.set(!filtersOpen())" [attr.aria-expanded]="filtersOpen()" aria-controls="search-filters"
                     class="inline-flex items-center gap-2 rounded-full border bg-white py-2.5 pl-4 font-semibold text-primary transition-colors hover:border-primary"
@@ -111,10 +111,16 @@ type SearchProfileType = ProfileType;
               <svg class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </div>
             }
+            @if (hasActiveFilters()) {
+              <button type="button" (click)="resetFilters()" class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3 py-2.5 font-semibold text-accent transition-colors hover:bg-white">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                Réinitialiser
+              </button>
+            }
           </div>
 
           @if (filtersOpen()) {
-            <div id="search-filters" class="mt-3 grid max-h-[60vh] overflow-y-auto gap-5 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border md:grid-cols-2">
+            <div id="search-filters" class="absolute inset-x-0 top-full z-10 mt-1 grid max-h-[65vh] overflow-y-auto gap-5 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border md:grid-cols-2">
               <div>
                 <span class="mb-2 block text-sm font-semibold" id="search-stage-label">Stade</span>
                 <div class="flex flex-wrap gap-2" role="group" aria-labelledby="search-stage-label">
@@ -188,9 +194,6 @@ type SearchProfileType = ProfileType;
                 }
               </div>
 
-              @if (hasActiveFilters()) {
-                <button type="button" (click)="resetFilters()" class="w-fit text-left text-sm font-medium text-accent underline-offset-4 hover:underline md:col-span-2">Tout effacer</button>
-              }
             </div>
           }
         </div>

@@ -1,8 +1,9 @@
 import { DestroyRef, Directive, ElementRef, inject, output } from '@angular/core';
 
 // Barre fixée au défilement (classe .sticky-bar) : pose is-stuck quand elle colle au haut de l'écran, pour afficher
-// le filet de séparation. Émet dismiss au défilement de la page, à un clic hors de la barre et avec Échap, pour
-// refermer le panneau des filtres qu'elle contient.
+// le filet de séparation. Émet dismiss quand l'utilisateur fait défiler la page (molette ou doigt hors de la barre),
+// clique ailleurs ou appuie sur Échap, pour refermer le panneau des filtres qu'elle contient. Les décalages de la page
+// dus à la mise en page (liste filtrée plus courte, panneau ouvert) ne referment rien.
 @Directive({
   selector: '[appStickyBar]',
   standalone: true,
@@ -13,8 +14,7 @@ export class StickyBarDirective {
 
   constructor() {
     const element = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
-    // Position de la page au dernier geste dans la barre : un petit tressautement ne ferme rien.
-    let anchorY = window.scrollY;
+    const outside = (event: Event) => !element.contains(event.target as Node);
 
     // Colle juste sous la barre du haut fixe (site ou espace membre), dont la hauteur varie selon l'écran.
     const update = () => {
@@ -25,35 +25,32 @@ export class StickyBarDirective {
       element.style.top = `${top}px`;
       element.classList.toggle('is-stuck', element.getBoundingClientRect().top <= top + 0.5 && window.scrollY > 0);
     };
-    const onScroll = () => {
-      update();
-      if (Math.abs(window.scrollY - anchorY) > 12) {
-        anchorY = window.scrollY;
-        this.dismiss.emit();
-      }
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      if (element.contains(event.target as Node)) {
-        anchorY = window.scrollY;
-      } else {
+    const onUserScroll = (event: Event) => {
+      if (outside(event)) {
         this.dismiss.emit();
       }
     };
     const onKeydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         this.dismiss.emit();
+      } else if (['PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key) && outside(event)) {
+        this.dismiss.emit();
       }
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
-    document.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('wheel', onUserScroll, { passive: true });
+    window.addEventListener('touchmove', onUserScroll, { passive: true });
+    document.addEventListener('pointerdown', onUserScroll, true);
     document.addEventListener('keydown', onKeydown);
     queueMicrotask(update);
     inject(DestroyRef).onDestroy(() => {
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
-      document.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('wheel', onUserScroll);
+      window.removeEventListener('touchmove', onUserScroll);
+      document.removeEventListener('pointerdown', onUserScroll, true);
       document.removeEventListener('keydown', onKeydown);
     });
   }

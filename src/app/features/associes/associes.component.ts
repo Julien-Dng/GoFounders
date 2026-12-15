@@ -137,8 +137,11 @@ const STAGE_LABELS: Record<string, string> = {
                         class="rounded-full border bg-white px-4 py-2.5 text-base transition-colors"
                         [class]="equityOnly() ? 'border-primary font-semibold text-primary' : 'border-input text-foreground/75 hover:border-primary'">Ouvert au capital</button>
               }
-              @if (activeFilterCount() > 0) {
-                <button type="button" (click)="clearFilters()" class="px-2 text-sm font-medium text-accent underline-offset-4 hover:underline">Tout effacer</button>
+              @if (activeFilterCount() > 0 || query().trim()) {
+                <button type="button" (click)="resetSearch()" class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3 py-2.5 font-semibold text-accent transition-colors hover:bg-white">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                  Réinitialiser
+                </button>
               }
               @if (loaded() && visible().length > 0) {
                 <p class="tabular ml-auto text-muted-foreground" aria-live="polite">{{ results().length }} {{ tab() === 'talent' ? 'profil' : 'projet' }}{{ results().length > 1 ? 's' : '' }}</p>

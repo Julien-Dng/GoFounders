@@ -115,10 +115,16 @@ import { ListingVisualComponent } from '../../../shared/components/listing-visua
                 </select>
                 <svg class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </div>
+              @if (activeFilterCount() > 0) {
+                <button type="button" (click)="resetFilters()" class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3 py-2.5 font-semibold text-accent transition-colors hover:bg-white">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                  Réinitialiser
+                </button>
+              }
             </div>
 
             @if (filtersOpen()) {
-              <div id="ma-filters" class="mt-3 max-h-[60vh] overflow-y-auto grid gap-4 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:grid-cols-2 lg:grid-cols-3">
+              <div id="ma-filters" class="absolute inset-x-0 top-full z-10 mt-1 grid max-h-[65vh] overflow-y-auto gap-4 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                   <label class="mb-1.5 block text-sm font-medium text-foreground/85" for="filter-type">Type de cession</label>
                   <select id="filter-type" [value]="selectedType()" (change)="selectedType.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
@@ -156,9 +162,6 @@ import { ListingVisualComponent } from '../../../shared/components/listing-visua
                   <input type="checkbox" [checked]="verifiedOnly()" (change)="verifiedOnly.set($any($event.target).checked)" class="h-4 w-4 rounded border-input accent-[#1D4ED8]">
                   Dossiers vérifiés uniquement
                 </label>
-                @if (activeFilterCount() > 0) {
-                  <button type="button" (click)="resetFilters()" class="self-end pb-2.5 text-left text-sm font-medium text-accent underline-offset-4 hover:underline">Tout effacer</button>
-                }
               </div>
             }
           </div>
