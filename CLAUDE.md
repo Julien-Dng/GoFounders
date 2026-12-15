@@ -76,7 +76,7 @@ PREMIUM = accompagnement humain. Les associés n'ont pas besoin de payer.
 - Quotas vérifiés par Supabase (`free_quota_limits`, `2026-11-05-associes-offres.sql`) : 5 nouveaux contacts par mois pour les porteurs de projet en FREE (`FREE_CONTACTS_PER_MONTH` dans `offers.ts`), aucune limite de messages
 - Page `/tarifs` à deux onglets (« Reprendre ou céder une entreprise » / « Trouver un associé / créer une équipe », fragment `#associes`) : un seul compte, les onglets ne font que présenter les offres. Offres pros en bas de page (« Vous êtes un professionnel ? »), masquées au lancement
 - Raisons du score : `canSeeMatchReasons()` dans `user.model.ts` (PRO et PREMIUM)
-- Recherche avancée : `canUseAdvancedSearch()` ; projets mis en avant : `isFeaturedProjectPlan()` (plan du porteur), triés en tête de `/recherche` avec le badge « Mis en avant »
+- Recherche avancée : `canUseAdvancedSearch()` ; projets mis en avant : `isFeaturedProjectPlan()` (plan du porteur), triés en tête de `/recherche` avec le badge « En vedette » (comme les annonces ; « Mise en avant » désigne seulement les offres)
 - Le générateur de pitch a été retiré (hors promesse de mise en relation)
 
 ### Reprise et cession (indépendant de l'abonnement, ouvert à tout membre)
@@ -181,7 +181,7 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Filtres (panneau sur mobile) : type, secteur, stade, localisation, disponibilité, « Prêt à investir »
 - Cartes : nom, rôle, secteur, stade, présentation, compétences, score de compatibilité %
 - Profils illimités pour tous ; en FREE, le score s'affiche sans ses raisons (lien vers PRO) ; recherche avancée en PRO
-- Projets mis en avant (plan du porteur) en tête avec le badge « Mis en avant »
+- Projets mis en avant (plan du porteur) en tête avec le badge « En vedette » (comme les annonces ; « Mise en avant » désigne seulement les offres)
 - Cartes de projets : icône du secteur (`SectorIconComponent`), compatibilité et favori en haut, secteur en capitales,
   nom, une seule particularité (mis en avant, sinon apport, sinon NDA), « Recherche » (2 profils au plus) et flèche ;
   sur `/associes` (anonyme), le premier profil recherché sert de titre (« Cherche… »), les autres en pied (« Aussi »)

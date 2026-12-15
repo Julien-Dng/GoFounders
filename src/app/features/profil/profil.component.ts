@@ -119,7 +119,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                 @if (project.featured || project.openToEquity || project.ndaRequired) {
                   <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Particularités du projet">
                     @if (project.featured) {
-                      <li class="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-sm font-semibold text-accent">Mis en avant</li>
+                      <li class="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-sm font-semibold text-accent">En vedette</li>
                     }
                     @if (project.openToEquity) {
                       <li class="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-sm font-semibold text-emerald-800">Ouvert à un apport</li>

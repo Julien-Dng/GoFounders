@@ -408,7 +408,7 @@ type SearchProfileType = ProfileType;
 
                     <!-- Une seule particularité, la plus importante : mise en avant, puis apport, puis NDA. -->
                     @if (profile.featured) {
-                      <p class="mt-3 w-fit rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-sm font-semibold text-accent" title="Projet d'un porteur PRO, affiché en priorité">Mis en avant</p>
+                      <p class="mt-3 w-fit rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-sm font-semibold text-accent" title="Projet d'un porteur PRO, affiché en priorité">En vedette</p>
                     } @else if (profile.openToEquity) {
                       <p class="mt-3 w-fit rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-sm font-semibold text-emerald-800" title="Le porteur accepte un associé qui entrerait au capital avec un apport">Ouvert à un apport</p>
                     } @else if (profile.ndaRequired) {
@@ -546,7 +546,7 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
     this.visibleProfileType() === 'talent' ? 'Compétences (toutes requises)' : 'Compétences recherchées (toutes requises)'
   );
   readonly sortLabel = computed(() =>
-    this.visibleProfileType() === 'entrepreneur' ? 'Projets mis en avant, puis par compatibilité' : 'Triés par compatibilité'
+    this.visibleProfileType() === 'entrepreneur' ? 'Projets en vedette, puis par compatibilité' : 'Triés par compatibilité'
   );
   readonly searchResultLabel = computed(() =>
     this.visibleProfileType() === 'talent' ? 'associés disponibles' : 'projets disponibles'
