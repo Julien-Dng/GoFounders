@@ -15,7 +15,7 @@ interface LegalSection {
 // Conditions générales d'utilisation et de vente. PROJET à faire valider par un avocat avant la mise en ligne
 // (avec le NDA de core/legal/nda.ts). Les prix viennent de OFFER_PRICES : ne jamais écrire un montant en dur ici.
 // Toute modification de fond = nouvelle LEGAL_VERSION et information des membres.
-const LEGAL_VERSION = '9 décembre 2026';
+const LEGAL_VERSION = '15 décembre 2026';
 const P = OFFER_PRICES;
 
 const CGU: readonly LegalSection[] = [
@@ -170,7 +170,7 @@ const CGV: readonly LegalSection[] = [
     title: '18. Options des cédants',
     blocks: [
       'La mise en avant place l’annonce en tête des résultats pendant la durée achetée, à compter de son activation, tant que l’annonce est en ligne.',
-      'Le dossier vérifié consiste à rapprocher les chiffres annoncés des justificatifs fournis par le cédant. Le badge n’est attribué que si les justificatifs le permettent ; à défaut, le cédant en est informé et peut les compléter.',
+      'Le dossier vérifié consiste à rapprocher les chiffres annoncés des justificatifs fournis par le cédant. Le badge n’est attribué que si les justificatifs le permettent. À défaut, le cédant en est informé avec le motif et peut envoyer une fois, gratuitement, une nouvelle demande avec des justificatifs corrigés ou complétés ; si elle n’aboutit pas non plus, une nouvelle demande est de nouveau payante. Le prix payé rémunère l’examen du dossier et n’est pas remboursé en cas de refus.',
     ],
   },
   {

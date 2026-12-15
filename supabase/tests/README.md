@@ -18,6 +18,7 @@ $P -f supabase/2026-12-06-inscription-reprise-et-cession.sql  # 12-05b ci-dessus
 bash supabase/tests/compte-multi-usages.sh   # chaque ligne doit commencer par « ok »
 bash supabase/tests/annonces-cycle-de-vie.sh # brouillons, corrections, refus, acheteurs, recherche / cession
 bash supabase/tests/photo-vitrine-associes.sh # photo des associés sur la vitrine, avec leur accord
+bash supabase/tests/verification-nouvel-essai.sh # dossier vérifié : nouvel essai gratuit après un refus
 ```
 
 `socle-local.sql` ajoute aussi les droits par défaut que Supabase accorde et qui ne figurent pas dans les migrations

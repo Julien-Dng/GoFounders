@@ -43,6 +43,8 @@ export interface VerificationRequest {
   admin_note: string | null;
   created_at: string;
   decided_at: string | null;
+  // Nouvelle demande gratuite après un refus (2026-12-15c-verification-nouvel-essai.sql).
+  free_retry?: boolean;
 }
 
 export interface ProDirectoryEntry {
@@ -135,12 +137,36 @@ export class MaService {
       return [];
     }
 
-    const { data, error } = await this.supabase.client
+    const columns = 'id, listing_id, status, evidence, admin_note, created_at, decided_at';
+    const read = (select: string) => this.supabase.client
       .from('ma_verification_requests')
-      .select('id, listing_id, status, evidence, admin_note, created_at, decided_at')
+      .select(select)
       .order('created_at', { ascending: false });
+    // free_retry vient de 2026-12-15c ; sans elle, on lit les demandes sans le nouvel essai.
+    let { data, error } = await read(columns + ', free_retry');
+    if (error) {
+      ({ data, error } = await read(columns));
+    }
 
-    return error ? [] : ((data ?? []) as VerificationRequest[]);
+    return error ? [] : ((data ?? []) as unknown as VerificationRequest[]);
+  }
+
+  // Après un refus : une nouvelle demande gratuite avec des justificatifs corrigés (une fois par paiement).
+  async resubmitVerification(listingId: string, evidence: string): Promise<{ success: boolean; message: string }> {
+    if (!this.supabase.isConfigured) {
+      return { success: true, message: 'Nouvelle demande envoyée (mode démo)' };
+    }
+
+    const { error } = await this.supabase.client.rpc('resubmit_listing_verification', { p_listing_id: listingId, p_evidence: evidence });
+    if (!error) {
+      return { success: true, message: 'Nouvelle demande envoyée : un membre de l’équipe examine vos justificatifs' };
+    }
+    return {
+      success: false,
+      message: error.message.includes('NOUVEL_ESSAI_INDISPONIBLE')
+        ? 'Le nouvel essai gratuit a déjà été utilisé pour cette annonce'
+        : 'Impossible d’envoyer la demande pour le moment',
+    };
   }
 
   // Admins : demandes en attente, avec le secteur et la région de l'annonce.

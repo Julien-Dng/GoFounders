@@ -151,7 +151,10 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                       <p class="mt-1 text-sm text-foreground/80">Demande envoyée le {{ formatDate(pendingRequest(listing.id)!.created_at) }}, en cours d'examen par l'équipe</p>
                     } @else {
                       @if (lastRejected(listing.id); as rejected) {
-                        <p class="mt-1 text-sm text-destructive">Précédente demande non validée{{ rejected.admin_note ? ' : ' + rejected.admin_note : '.' }}</p>
+                        <p class="mt-1 text-sm text-destructive">Précédente demande non validée{{ rejected.admin_note ? ' : ' + rejected.admin_note : '' }}</p>
+                      }
+                      @if (canRetryFree(listing.id)) {
+                        <p class="mt-1 text-sm font-semibold text-emerald-700">Nouvelle demande gratuite : corrigez vos justificatifs et renvoyez-les</p>
                       }
                       <p class="mt-1 text-sm text-muted-foreground">
                         Indiquez où trouver vos justificatifs : captures de votre tableau de bord Stripe ou Shopify sur 12 mois, derniers bilans
@@ -159,7 +162,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                       </p>
                       <label class="sr-only" [attr.for]="'evidence-' + listing.id">Justificatifs</label>
                       <textarea [id]="'evidence-' + listing.id" rows="3" maxlength="3000" [value]="evidence()[listing.id] ?? ''" (input)="setEvidence(listing.id, $any($event.target).value)" class="mt-2 w-full resize-y rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-accent" placeholder="Lien vers vos justificatifs et précisions utiles"></textarea>
-                      <button type="button" (click)="requestVerification(listing)" [disabled]="busy() || (evidence()[listing.id] ?? '').trim().length < 20" class="mt-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50">Demander la vérification</button>
+                      <button type="button" (click)="requestVerification(listing)" [disabled]="busy() || (evidence()[listing.id] ?? '').trim().length < 20" class="mt-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50">{{ canRetryFree(listing.id) ? 'Renvoyer gratuitement' : 'Demander la vérification' }}</button>
                     }
                   </div>
                 </div>
@@ -247,8 +250,16 @@ export class MaMesAnnoncesComponent implements OnInit {
     return this.requests().find(request => request.listing_id === listingId && request.status === 'pending');
   }
 
+  // Dernière demande de l'annonce, si elle a été refusée (les demandes arrivent des plus récentes aux plus anciennes).
   lastRejected(listingId: string): VerificationRequest | undefined {
-    return this.requests().find(request => request.listing_id === listingId && request.status === 'rejected');
+    const latest = this.requests().find(request => request.listing_id === listingId);
+    return latest?.status === 'rejected' ? latest : undefined;
+  }
+
+  // Après le refus d'une demande payée : un nouvel essai gratuit (2026-12-15c-verification-nouvel-essai.sql).
+  canRetryFree(listingId: string): boolean {
+    const rejected = this.lastRejected(listingId);
+    return !!rejected && rejected.free_retry === false;
   }
 
   setEvidence(listingId: string, value: string): void {
@@ -260,7 +271,12 @@ export class MaMesAnnoncesComponent implements OnInit {
   }
 
   async requestVerification(listing: MaListing): Promise<void> {
-    await this.run(() => this.payment.purchaseForListing('VERIFICATION', listing.id, this.evidence()[listing.id]?.trim()));
+    const evidence = this.evidence()[listing.id]?.trim() ?? '';
+    if (this.canRetryFree(listing.id)) {
+      await this.run(() => this.maService.resubmitVerification(listing.id, evidence));
+      return;
+    }
+    await this.run(() => this.payment.purchaseForListing('VERIFICATION', listing.id, evidence));
   }
 
   formatDate(value: string): string {

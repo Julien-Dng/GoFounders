@@ -41,6 +41,7 @@ from (values
   (31, '2026-12-10d-inscription-fiches.sql',           exists (select 1 from pg_proc where proname = 'handle_new_auth_user' and prosrc like '%associate_details_valid%')),
   (32, '2026-12-14-pro-modes-intervention.sql',       exists (select 1 from pg_proc where proname = 'pro_details_valid' and prosrc like '%on_site%')),
   (33, '2026-12-15-photo-vitrine-associes.sql',       exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'public_photo')),
-  (34, '2026-12-15b-retrait-photos-annonces.sql (si besoin)', not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ma_listings' and column_name in ('photo_paths', 'public_photo_paths')))
+  (34, '2026-12-15b-retrait-photos-annonces.sql (si besoin)', not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ma_listings' and column_name in ('photo_paths', 'public_photo_paths'))),
+  (35, '2026-12-15c-verification-nouvel-essai.sql',   exists (select 1 from pg_proc where proname = 'resubmit_listing_verification'))
 ) as check_list(ordre, migration, passee)
 order by ordre;
