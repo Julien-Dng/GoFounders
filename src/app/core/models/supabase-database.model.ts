@@ -108,6 +108,8 @@ export interface SupabaseMaListingRow {
   // Offres « reprise » : mise en avant payante et badge « dossier vérifié » (posés côté serveur).
   featured_until?: string | null;
   verified?: boolean | null;
+  verified_at?: string | null;
+  verified_checks?: string[] | null;
   created_at: string;
   updated_at: string;
   // Annonces enrichies (2026-10-26-annonces-enrichies.sql) ; growth_notes uniquement dans le dossier.

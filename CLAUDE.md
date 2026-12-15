@@ -217,9 +217,12 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 ### `/ma` et `/ma/annonce/:id` — Annonces
 - Barre de recherche arrondie (mots-clés), puis filtres en pastilles : « Filtres (n) » (type, CA, marge, tri, dossiers
   vérifiés), secteur, région et budget ; pastille active au contour bleu encre ; « À la une » : annonces en vedette en carrousel (2 sur ordinateur avec flèches, 1 sur mobile avec
-  « Suivant ») ; puis « Les autres entreprises » en grille. Cartes anonymisées avec le visuel du secteur
-  (`ListingVisualComponent`, « Visuel illustratif », jamais de photo), titre, région, CA et prix
-- Fiche : chiffres publics et graphiques calculés à partir des chiffres déclarés ; dossier complet, coordonnées
+  « Suivant ») ; puis « Les autres entreprises » en grille. Cartes anonymisées centrées sur les chiffres :
+  pictogramme du secteur (`SectorIconComponent`, jamais de photo), titre, secteur · région, « CA <année> » et prix, provenance
+  (« Déclaré par le cédant », « · justificatifs contrôlés » si vérifié)
+- Fiche : chiffres publics et graphiques calculés à partir des chiffres déclarés ; dossier vérifié rendu explicite
+  (« Justificatifs contrôlés par GoFounders le <date> » et les points cochés par l'admin, `ma_listings.verified_checks`,
+  liste fermée `VERIFIED_CHECKS`, `2026-12-15d-verification-explicite.sql`) ; dossier complet, coordonnées
   choisies par le cédant et messagerie après engagement de confidentialité et paiement de 50 €
 - Appel à déposer une annonce (gratuit)
 

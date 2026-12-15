@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Timestamp } from '@angular/fire/firestore';
 import { MA_LISTINGS, MaListingData, findMaListingById } from '../data/mock-platform.data';
 import { NdaOptions, ndaOptionsToRow, parseNdaOptions } from '../legal/nda';
+import { VerifiedCheck, parseVerifiedChecks } from '../ma/listing-options';
 import { MaListing } from '../models/ma-listing.model';
 import { SupabaseMaListingInsert, SupabaseMaListingRow } from '../models/supabase-database.model';
 import { ProCategory, canBuyMaDossier } from '../models/user.model';
@@ -15,6 +16,8 @@ const BASE_LISTING_COLUMNS =
   'id, sector, region, type, revenue, margin, age, price_min, price_max, public_summary, public_title, status, featured_until, verified, created_at, updated_at';
 const PUBLIC_LISTING_COLUMNS =
   'id, sector, region, type, revenue, margin, age, price_min, price_max, public_summary, public_title, status, featured_until, verified, created_at, updated_at, revenue_year, revenue_history, included_assets, monthly_visitors, acquisition_channels, team_size, owner_hours_per_week, nda_options';
+// Points contrôlés et date du contrôle (2026-12-15d-verification-explicite.sql).
+const VERIFIED_LISTING_COLUMNS = `${PUBLIC_LISTING_COLUMNS}, verified_at, verified_checks`;
 
 const EARLY_ACCESS_MS = 48 * 3600 * 1000;
 const LOCAL_MY_LISTINGS_KEY = 'gofounders.mock.my-listings';
@@ -189,11 +192,12 @@ export class MaService {
     return Promise.all(requests.map(async request => ({ ...request, listing: await this.getListingDetail(request.listing_id) })));
   }
 
-  async decideVerification(requestId: string, approve: boolean, note: string): Promise<boolean> {
+  async decideVerification(requestId: string, approve: boolean, note: string, checks: VerifiedCheck[]): Promise<boolean> {
     const { error } = await this.supabase.client.rpc('decide_listing_verification', {
       p_request_id: requestId,
       p_approve: approve,
       p_note: note.trim() || null,
+      p_checks: approve ? checks : null,
     });
     return !error;
   }
@@ -235,7 +239,9 @@ export class MaService {
     }
 
     // Repli sur les colonnes d'avant si la migration 2026-10-26 n'est pas encore passée.
-    const rows = (await this.fetchActiveRows(PUBLIC_LISTING_COLUMNS)) ?? (await this.fetchActiveRows(BASE_LISTING_COLUMNS));
+    const rows = (await this.fetchActiveRows(VERIFIED_LISTING_COLUMNS))
+      ?? (await this.fetchActiveRows(PUBLIC_LISTING_COLUMNS))
+      ?? (await this.fetchActiveRows(BASE_LISTING_COLUMNS));
 
     if (!rows) {
       return [];
@@ -271,7 +277,9 @@ export class MaService {
       return listing ? { ...listing, description: listing.summary, reason: '', highlights: [], ownerId: undefined, contactInfo: undefined } : undefined;
     }
 
-    const rows = (await this.fetchActiveRows(PUBLIC_LISTING_COLUMNS, listingId)) ?? (await this.fetchActiveRows(BASE_LISTING_COLUMNS, listingId));
+    const rows = (await this.fetchActiveRows(VERIFIED_LISTING_COLUMNS, listingId))
+      ?? (await this.fetchActiveRows(PUBLIC_LISTING_COLUMNS, listingId))
+      ?? (await this.fetchActiveRows(BASE_LISTING_COLUMNS, listingId));
     return rows?.[0] ? this.mapCardRow(rows[0]) : undefined;
   }
 
@@ -515,6 +523,8 @@ export class MaService {
       highlights: [],
       featured: !!row.featured_until && new Date(row.featured_until).getTime() > Date.now(),
       verified: row.verified ?? false,
+      verifiedAt: row.verified_at ?? null,
+      verifiedChecks: parseVerifiedChecks(row.verified_checks),
       isNew: !!row.created_at && Date.now() - new Date(row.created_at).getTime() < EARLY_ACCESS_MS,
       revenueValue: row.revenue ?? null,
       marginValue: row.margin ?? null,

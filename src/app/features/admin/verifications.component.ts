@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MaListingData } from '../../core/data/mock-platform.data';
+import { VERIFIED_CHECKS, VerifiedCheck } from '../../core/ma/listing-options';
 import { AuthService } from '../../core/services/auth.service';
 import { MaService, VerificationRequest } from '../../core/services/ma.service';
 
@@ -20,7 +21,7 @@ import { MaService, VerificationRequest } from '../../core/services/ma.service';
           <p class="mt-4 text-muted-foreground">Page réservée aux administrateurs</p>
         } @else {
           <p class="mt-2 text-sm text-muted-foreground">
-            Contrôlez la cohérence des justificatifs (chiffre d'affaires, marge, ancienneté) avec l'annonce avant de poser le badge
+            Contrôlez la cohérence des justificatifs avec l'annonce, puis cochez ce que vous avez réellement contrôlé : la fiche l'affiche avec la date
           </p>
 
           @if (requests().length === 0) {
@@ -42,10 +43,21 @@ import { MaService, VerificationRequest } from '../../core/services/ma.service';
                     </p>
                   }
                   <div class="mt-3 whitespace-pre-line rounded-lg bg-secondary/60 p-3 text-sm">{{ request.evidence }}</div>
+                  <fieldset class="mt-4">
+                    <legend class="mb-1 text-sm font-semibold">Points contrôlés (affichés sur la fiche, au moins un pour valider)</legend>
+                    <div class="grid gap-1.5 sm:grid-cols-2">
+                      @for (check of checkOptions; track check.value) {
+                        <label class="flex cursor-pointer items-center gap-2 text-sm">
+                          <input type="checkbox" [checked]="isChecked(request.id, check.value)" (change)="toggleCheck(request.id, check.value)" class="h-4 w-4 rounded border-input accent-[#1D4ED8]">
+                          {{ check.label }}
+                        </label>
+                      }
+                    </div>
+                  </fieldset>
                   <label class="mb-1 mt-4 block text-sm font-semibold" [attr.for]="'note-' + request.id">Note au cédant (facultatif, obligatoire en cas de refus)</label>
                   <input [id]="'note-' + request.id" type="text" maxlength="300" [value]="notes()[request.id] ?? ''" (input)="setNote(request.id, $any($event.target).value)" class="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-accent">
                   <div class="mt-3 flex gap-2">
-                    <button type="button" (click)="decide(request, true)" [disabled]="busy()" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Valider le dossier</button>
+                    <button type="button" (click)="decide(request, true)" [disabled]="busy() || checksOf(request.id).length === 0" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Valider le dossier</button>
                     <button type="button" (click)="decide(request, false)" [disabled]="busy() || !(notes()[request.id] ?? '').trim()" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-destructive hover:text-destructive disabled:opacity-50">Refuser</button>
                   </div>
                 </li>
@@ -65,6 +77,23 @@ export class VerificationsComponent implements OnInit {
   readonly requests = signal<Array<VerificationRequest & { listing?: MaListingData }>>([]);
   readonly notes = signal<Record<string, string | undefined>>({});
   readonly busy = signal(false);
+  readonly checkOptions = VERIFIED_CHECKS;
+  // Points cochés par demande ; par défaut CA, marge et ancienneté (la consigne habituelle).
+  private readonly checks = signal<Record<string, VerifiedCheck[] | undefined>>({});
+
+  checksOf(requestId: string): VerifiedCheck[] {
+    return this.checks()[requestId] ?? ['chiffre_affaires', 'marge', 'anciennete'];
+  }
+
+  isChecked(requestId: string, check: VerifiedCheck): boolean {
+    return this.checksOf(requestId).includes(check);
+  }
+
+  toggleCheck(requestId: string, check: VerifiedCheck): void {
+    const current = this.checksOf(requestId);
+    const next = current.includes(check) ? current.filter(value => value !== check) : [...current, check];
+    this.checks.update(all => ({ ...all, [requestId]: next }));
+  }
 
   ngOnInit(): void {
     void this.load();
@@ -78,7 +107,7 @@ export class VerificationsComponent implements OnInit {
     this.busy.set(true);
 
     try {
-      if (await this.maService.decideVerification(request.id, approve, this.notes()[request.id] ?? '')) {
+      if (await this.maService.decideVerification(request.id, approve, this.notes()[request.id] ?? '', this.checksOf(request.id))) {
         await this.load();
       }
     } finally {

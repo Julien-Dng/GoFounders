@@ -77,3 +77,18 @@ export function lastGrowth(series: RevenuePoint[]): number | null {
 
   return Math.round(((last.revenue - previous.revenue) / previous.revenue) * 100);
 }
+
+// Dossier vérifié : points contrôlés par l'équipe (liste fermée, identique à 2026-12-15d-verification-explicite.sql).
+export type VerifiedCheck = 'chiffre_affaires' | 'marge' | 'anciennete' | 'actifs';
+
+export const VERIFIED_CHECKS: Array<{ value: VerifiedCheck; label: string }> = [
+  { value: 'chiffre_affaires', label: "Chiffre d'affaires déclaré" },
+  { value: 'marge', label: 'Marge ou résultat' },
+  { value: 'anciennete', label: "Ancienneté de l'entreprise (Kbis ou SIREN)" },
+  { value: 'actifs', label: 'Ce qui est vendu (bail, matériel, stock…)' },
+];
+
+export function parseVerifiedChecks(value: unknown): VerifiedCheck[] {
+  const allowed = new Set<string>(VERIFIED_CHECKS.map(check => check.value));
+  return Array.isArray(value) ? value.filter((item): item is VerifiedCheck => typeof item === 'string' && allowed.has(item)) : [];
+}

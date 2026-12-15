@@ -1,4 +1,5 @@
 import { NdaOptions } from '../legal/nda';
+import { VerifiedCheck } from '../ma/listing-options';
 import { ProfileType } from '../models/user.model';
 import { AssociateDetails } from '../config/associate-details';
 
@@ -73,6 +74,9 @@ export interface MaListingData {
   // Offres « reprise » : annonce en vedette, dossier vérifié, publiée depuis moins de 48 h (accès anticipé).
   featured?: boolean;
   verified?: boolean;
+  // Dossier vérifié : date du contrôle et points contrôlés (liste fermée, VERIFIED_CHECKS).
+  verifiedAt?: string | null;
+  verifiedChecks?: VerifiedCheck[];
   isNew?: boolean;
   // Valeurs numériques (tri, bénéfice, multiple) et date de publication, renseignées depuis Supabase.
   revenueValue?: number | null;
@@ -542,6 +546,8 @@ export const MA_LISTINGS: MaListingData[] = [
     priceMax: '420 k€',
     title: 'Boutique en ligne de produits bio',
     verified: true,
+    verifiedAt: '2026-12-02T10:00:00Z',
+    verifiedChecks: ['chiffre_affaires', 'marge', 'anciennete'] as VerifiedCheck[],
     featured: true,
     summary: 'Boutique en ligne de produits bio avec une base clients fidèle et une marque bien installée',
     description:
@@ -568,6 +574,8 @@ export const MA_LISTINGS: MaListingData[] = [
     priceMax: '1,2 M€',
     title: 'Logiciel B2B avec 120 clients récurrents',
     verified: true,
+    verifiedAt: '2026-12-02T10:00:00Z',
+    verifiedChecks: ['chiffre_affaires', 'marge', 'anciennete'] as VerifiedCheck[],
     summary: 'Plateforme B2B SaaS avec 120 clients récurrents et une croissance stable',
     description:
       "L'entreprise commercialise un produit B2B SaaS sur abonnement avec une base clients récurrente, un churn contenu et une équipe compacte. Le repreneur bénéficie d'un produit mûr, de revenus récurrents et de leviers de croissance déjà identifiés.",

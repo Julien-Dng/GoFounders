@@ -13,7 +13,7 @@ import { MA_NDA_VERSION, maNdaArticles } from '../../../core/legal/nda';
 import { ListingAccessService, MyAccessRequest } from '../../../core/services/listing-access.service';
 import { FEATURES } from '../../../core/config/features';
 import { formatEuros, formatMultiple, listingMetrics, publishedLabel } from '../../../core/ma/listing-metrics';
-import { ACQUISITION_CHANNELS, AcquisitionChannel, INCLUDED_ASSETS, IncludedAsset, labelOf, lastGrowth, revenueSeries } from '../../../core/ma/listing-options';
+import { ACQUISITION_CHANNELS, AcquisitionChannel, INCLUDED_ASSETS, IncludedAsset, labelOf, lastGrowth, revenueSeries, VERIFIED_CHECKS } from '../../../core/ma/listing-options';
 import { FavoriteButtonComponent } from '../../../shared/components/favorite-button/favorite-button.component';
 import { VerifiedBadgeComponent } from '../../../shared/components/verified-badge/verified-badge.component';
 import { canBuyMaDossier } from '../../../core/models/user.model';
@@ -50,13 +50,13 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                 <span>{{ published() }}</span>
               }
               @if (item.verified) {
-                <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-sm font-semibold text-sky-700"><app-verified-badge [size]="16" />Dossier vérifié</span>
+                <a href="#justificatifs" class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-sm font-semibold text-sky-700 hover:underline"><app-verified-badge [size]="16" label="Justificatifs contrôlés par GoFounders" />Justificatifs contrôlés</a>
               }
               @if (item.featured) {
                 <span class="rounded-full border border-amber-500/40 px-2.5 py-0.5 text-sm font-medium text-amber-700">En vedette</span>
               }
             </div>
-            <h1 class="mt-3 text-[length:calc(2rem*var(--text-scale,1))] leading-tight text-primary sm:text-[length:calc(2.75rem*var(--text-scale,1))]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="32" class="ml-2" /> }</h1>
+            <h1 class="mt-3 text-[length:calc(2rem*var(--text-scale,1))] leading-tight text-primary sm:text-[length:calc(2.75rem*var(--text-scale,1))]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="32" class="ml-2" label="Justificatifs contrôlés par GoFounders" /> }</h1>
             @if (item.title) {
               <p class="mt-2 text-base font-medium text-muted-foreground">{{ item.sector }} · {{ item.region }}</p>
             }
@@ -73,6 +73,25 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
             }
           </dl>
           <p class="mt-2 text-sm text-muted-foreground">Chiffres déclarés par le cédant. Bénéfice et multiple calculés à partir du chiffre d'affaires, de la marge et du milieu de la fourchette de prix. Prix demandé indicatif, non contractuel.</p>
+          @if (item.verified) {
+            <section id="justificatifs" class="mt-6 scroll-mt-32 rounded-2xl border border-sky-200 bg-sky-50/60 p-5" aria-labelledby="justificatifs-title">
+              <h2 id="justificatifs-title" class="flex items-center gap-2 text-lg font-bold text-primary">
+                <app-verified-badge [size]="20" label="Justificatifs contrôlés par GoFounders" />
+                <span>Justificatifs contrôlés par GoFounders@if (verifiedDate()) { <span class="font-semibold"> le {{ verifiedDate() }}</span> }</span>
+              </h2>
+              @if (verifiedChecks().length > 0) {
+                <ul class="mt-3 grid gap-2 text-base text-foreground/80 sm:grid-cols-2">
+                  @for (check of verifiedChecks(); track check) {
+                    <li class="flex items-start gap-2">
+                      <svg class="mt-1 flex-shrink-0 text-sky-700" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                      {{ check }}
+                    </li>
+                  }
+                </ul>
+              }
+              <p class="mt-3 text-sm text-muted-foreground">L'équipe a comparé les justificatifs transmis par le cédant (bilans, extrait Kbis…) avec les chiffres de l'annonce. Ce contrôle de cohérence ne remplace pas votre propre audit</p>
+            </section>
+          }
 
           <div class="mt-10 grid gap-10 lg:grid-cols-[1fr,22rem]">
             <div class="min-w-0 rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-8">
@@ -466,7 +485,7 @@ export class MaDetailComponent implements OnInit {
     }
 
     return [
-      { label: "Chiffre d'affaires", value: formatEuros(metrics.revenue) },
+      { label: listing.revenueYear ? `CA ${listing.revenueYear}` : "Chiffre d'affaires", value: formatEuros(metrics.revenue) },
       { label: 'Bénéfice net', value: formatEuros(metrics.netProfit) },
       { label: 'Marge nette', value: listing.margin },
       { label: 'Multiple du bénéfice', value: formatMultiple(metrics.multiple) },
@@ -474,6 +493,11 @@ export class MaDetailComponent implements OnInit {
       { label: 'Type de cession', value: listing.type },
     ];
   });
+  readonly verifiedDate = computed(() => {
+    const value = this.listing()?.verifiedAt;
+    return value ? new Date(value).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  });
+  readonly verifiedChecks = computed(() => (this.listing()?.verifiedChecks ?? []).map(check => labelOf(VERIFIED_CHECKS, check)));
   readonly features = FEATURES;
   readonly multipleLabel = formatMultiple;
   readonly euros = formatEuros;
@@ -745,7 +769,13 @@ export class MaDetailComponent implements OnInit {
     await this.auth.ensureSessionReady();
     const id = this.listingId();
     const dossier = this.auth.isAuthenticated() ? await this.maService.getListingDetail(id) : undefined;
-    const listing = dossier ?? (await this.maService.getPublicListing(id));
+    let listing = dossier ?? (await this.maService.getPublicListing(id));
+
+    // Le dossier ne renvoie pas les points contrôlés : on les reprend des colonnes publiques.
+    if (dossier?.verified && !dossier.verifiedChecks?.length) {
+      const card = await this.maService.getPublicListing(id);
+      listing = { ...dossier, verifiedAt: dossier.verifiedAt ?? card?.verifiedAt ?? null, verifiedChecks: card?.verifiedChecks ?? [] };
+    }
 
     this.hasDossier.set(!!dossier);
     this.loadedListing.set(listing);
