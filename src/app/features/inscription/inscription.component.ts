@@ -791,9 +791,9 @@ export class InscriptionComponent {
 
   readonly projectStages = [
     { value: 'idea', label: 'Idée' },
-    { value: 'mvp', label: 'MVP' },
-    { value: 'growth', label: 'Croissance' },
-    { value: 'established', label: 'Établi' },
+    { value: 'mvp', label: 'Prototype' },
+    { value: 'growth', label: 'Produit lancé' },
+    { value: 'established', label: 'Activité en croissance' },
   ];
 
   emailErrorMessage(): string {

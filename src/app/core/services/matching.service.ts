@@ -3,7 +3,8 @@ import { parseNdaOptions } from '../legal/nda';
 import { parseAssociateDetails } from '../config/associate-details';
 import { Injectable, inject } from '@angular/core';
 import { MARKETPLACE_PROFILES, MarketplaceProfile, findMarketplaceProfileById } from '../data/mock-platform.data';
-import { SupabaseProfileRow, SupabaseProjectRow, PROFILE_COLUMNS, PROJECT_COLUMNS } from '../models/supabase-database.model';
+import { SupabaseProfileRow, SupabaseProjectRow, PROFILE_COLUMNS, PROJECT_COLUMNS, PROJECT_COLUMNS_LEGACY } from '../models/supabase-database.model';
+import { parseProjectDetails, projectStageLabel } from '../config/project-details';
 import { PRO_CATEGORY_LABELS, PROFILE_TYPE_LABELS, ProfileType, hasUsage, isFeaturedProjectPlan, offersAssociateProfile } from '../models/user.model';
 import { ProjectSide, TalentSide, computeCompatibility } from '../matching/compatibility';
 import { AuthService } from './auth.service';
@@ -31,17 +32,20 @@ export class MatchingService {
     }
 
     try {
-      const [profilesResult, projectsResult] = await Promise.all([
+      const activeProjects = (columns: string) => this.supabase.client.from('projects').select(columns).eq('is_active', true);
+      const [profilesResult, firstProjectsResult] = await Promise.all([
         this.supabase.client.from('profiles').select(PROFILE_COLUMNS),
-        this.supabase.client.from('projects').select(PROJECT_COLUMNS).eq('is_active', true),
+        activeProjects(PROJECT_COLUMNS),
       ]);
+      // Repli tant que 2026-12-16-fiche-projet.sql n'est pas passée.
+      const projectsResult = firstProjectsResult.error ? await activeProjects(PROJECT_COLUMNS_LEGACY) : firstProjectsResult;
 
       if (profilesResult.error || projectsResult.error) {
         return [];
       }
 
       const profileRows = (profilesResult.data ?? []) as SupabaseProfileRow[];
-      const projectRows = (projectsResult.data ?? []) as SupabaseProjectRow[];
+      const projectRows = (projectsResult.data ?? []) as unknown as SupabaseProjectRow[];
 
       const me = this.auth.currentUser()?.uid;
       const associates = profileRows
@@ -88,17 +92,17 @@ export class MatchingService {
         return row.role !== 'pro' && !!row.associate_offered_at ? { ...mapped, profileType: 'talent' } : mapped;
       }
 
-      const { data: projectData, error: projectError } = await this.supabase.client
-        .from('projects')
-        .select(PROJECT_COLUMNS)
-        .eq('id', profileId)
-        .maybeSingle();
+      const projectById = (columns: string) => this.supabase.client.from('projects').select(columns).eq('id', profileId).maybeSingle();
+      let { data: projectData, error: projectError } = await projectById(PROJECT_COLUMNS);
+      if (projectError) {
+        ({ data: projectData, error: projectError } = await projectById(PROJECT_COLUMNS_LEGACY));
+      }
 
       if (projectError || !projectData) {
         return this.auth.isAdmin() ? findMarketplaceProfileById(profileId) : undefined;
       }
 
-      const project = projectData as SupabaseProjectRow;
+      const project = projectData as unknown as SupabaseProjectRow;
       const { data: ownerData } = await this.supabase.client
         .from('profiles')
         .select(PROFILE_COLUMNS)
@@ -172,7 +176,7 @@ export class MatchingService {
       displayName: profile.display_name,
       title,
       location: profile.location ?? 'France',
-      stage: 'MVP',
+      stage: projectStageLabel('mvp'),
       sector: this.inferSector([...skills, ...lookingFor, title]),
       bio: profile.bio?.trim() ?? '',
       skills,
@@ -239,6 +243,7 @@ export class MatchingService {
       ndaRequired: project.nda_required ?? false,
       ndaOptions: parseNdaOptions(project.nda_options),
       ownerName,
+      projectDetails: parseProjectDetails(project.project_details),
       featured: isFeaturedProjectPlan(owner?.plan),
       verified: Boolean(owner?.verified_at),
     };
@@ -249,16 +254,7 @@ export class MatchingService {
   }
 
   private stageLabel(stage: string | null): string {
-    switch (stage) {
-      case 'idea':
-        return 'Idée';
-      case 'growth':
-        return 'En croissance';
-      case 'established':
-        return 'Établi';
-      default:
-        return 'MVP';
-    }
+    return projectStageLabel(stage) || projectStageLabel('mvp');
   }
 
   private inferSector(values: string[]): string {

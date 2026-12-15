@@ -189,8 +189,8 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   recherché », et sous « Filtres » stade, démarrage immédiat, apport, recherche avancée ; Associés → localisation,
   disponibilité, « Prêt à investir », et sous « Filtres » la recherche avancée
 - Projets : « À la une » (projets en vedette, plan du porteur ; carrousel comme `/ma`, masqué s'il n'y en a pas), puis
-  « Les autres projets » en grille. Cartes : visuel du secteur (`ListingVisualComponent`), compatibilité et favori en
-  haut, nom, accroche, « Recherche : <premier profil> +n » et flèche ; « En vedette » pour le badge, « Mise en avant »
+  « Les autres projets » en grille. Cartes comme celles des annonces : pictogramme du secteur (`SectorIconComponent`),
+  nom, « secteur · stade », accroche, favori en haut ; en pied le premier rôle recherché « +n », la compatibilité et la flèche ; « En vedette » pour le badge, « Mise en avant »
   désigne seulement les offres
 - Sur `/associes` (anonyme), le premier profil recherché sert de titre (« Cherche… »), les autres en pied (« Aussi »)
 - `/associes` (vitrine) : « Rencontrez votre prochain associé », onglets Associés / Projets, barre de recherche et
@@ -199,6 +199,15 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   favori et flèche
 
 ### `/profil/:id` — Fiche d'un membre
+- Fiche projet (`projects.project_details`, `core/config/project-details.ts`, `2026-12-16-fiche-projet.sql`) : en-tête
+  (pictogramme du secteur, nom, accroche, « secteur · stade · lieu ») ; à gauche « Le projet », « Où nous en sommes » (ce
+  qui existe, premiers résultats, prochaine étape ; frise du stade à défaut), « L'équipe » (« Le porteur du projet » s'il
+  est seul : équipe facultative), « Pour aller plus loin » (partie confidentielle, « Demander l'accès ») ; à droite un seul
+  rôle → carte « Associé recherché » et « Échanger sur le projet », plusieurs → « Les associés recherchés · n rôles
+  ouverts » en accordéon et « Échanger sur ce rôle ». Un à trois rôles, chacun : compétences (5), responsabilités,
+  engagement, démarrage, rémunération, place au capital, apport (sans montant). Publier exige présentation, stade et
+  des rôles complets (compétence, temps, rémunération, capital ; « À discuter » accepté) ; `looking_for`,
+  `skills_needed` et `open_to_equity` suivent les rôles. Stades : Idée, Prototype, Produit lancé, Activité en croissance
 - Fiche associé ou fiche projet ; cédant, repreneur ou pro hors annuaire : fiche simple (photo, nom, intitulé renseigné,
   localisation, présentation, « Écrire un message »), lisible seulement de ses interlocuteurs ; compatibilité avec ses raisons (PRO) ; « Envoyer un message » et favori
 - Partie confidentielle du projet sur autorisation du porteur (NDA si exigé)
@@ -317,7 +326,7 @@ Types et listes de colonnes : `src/app/core/models/supabase-database.model.ts`. 
   profil d'associé (`associate_offered_at`, `associate_started_at`, `investment_readiness`…), recherche de reprise
   (`ma_sector / ma_budget / ma_region`, `ma_fields_purpose`), `is_visible`, `public_listing`, `verified_at`.
   L'email n'y est pas lisible
-- `projects` : projet du porteur (`is_active`, `public_listing`, `nda_required`, `confidential_details` illisible directement)
+- `projects` : projet du porteur (`project_details` : accroche, avancement, équipe, rôles recherchés, `is_active`, `public_listing`, `nda_required`, `confidential_details` illisible directement)
 - `ma_listings` : annonces ; `status` = type `ma_listing_status` (`draft`, `active`, `changes_requested`, `refused`,
   `withdrawn`, `sold`) ; `reviewed_at` ; colonnes confidentielles servies seulement par `get_ma_listing_detail`
 - `conversations` / `messages` : messagerie (`context` : `projet`, `annonce` + `listing_id`, `pro`)

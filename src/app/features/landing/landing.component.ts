@@ -41,16 +41,16 @@ function stageIndexOf(stage: string | null | undefined): number {
   const aliases: string[][] = [
     ['idea', 'idée', 'idee'],
     ['mvp', 'premier produit', 'prototype'],
-    ['growth', 'croissance', 'en croissance'],
-    ['established', 'établi', 'etabli'],
+    ['growth', 'produit lancé', 'croissance', 'en croissance'],
+    ['established', 'activité en croissance', 'établi', 'etabli'],
   ];
   return aliases.findIndex(names => names.includes(value));
 }
 const STAGE_LABELS: Record<string, string> = {
   idea: 'Idée',
-  mvp: 'Premier produit',
-  growth: 'En croissance',
-  established: 'Établi',
+  mvp: 'Prototype',
+  growth: 'Produit lancé',
+  established: 'Activité en croissance',
 };
 
 // Vraies fiches de la vitrine : seulement les champs publics (jamais de nom, photo, localisation ni description).

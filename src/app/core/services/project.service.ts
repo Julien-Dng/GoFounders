@@ -1,7 +1,17 @@
 import { DEFAULT_NDA_OPTIONS, NdaOptions, ndaOptionsToRow, parseNdaOptions } from '../legal/nda';
 import { Injectable, inject } from '@angular/core';
 import {
+  EMPTY_PROJECT_DETAILS,
+  ProjectDetails,
+  parseProjectDetails,
+  projectDetailsToRow,
+  rolesLookingFor,
+  rolesOpenToContribution,
+  rolesSkills,
+} from '../config/project-details';
+import {
   PROJECT_COLUMNS,
+  PROJECT_COLUMNS_LEGACY,
   SupabaseProjectInsert,
   SupabaseProjectRow,
   SupabaseProjectUpdate,
@@ -29,24 +39,26 @@ export interface EditableProject {
   ndaOptions: NdaOptions;
   // Aperçu anonyme sur la vitrine publique, seulement pour un projet publié.
   publicListing: boolean;
+  // Fiche : responsabilités, avancement, conditions, équipe (2026-12-16-fiche-projet.sql).
+  details: ProjectDetails;
 }
 
+// Rôles recherchés, compétences et ouverture à un apport découlent des rôles de project_details
+// (recalculés aussi par Supabase, 2026-12-16-fiche-projet.sql).
 export interface SaveProjectPayload {
   name: string;
   sector: string;
   stage: string;
   description: string;
-  lookingFor: string[];
-  skillsNeeded: string[];
   location: string;
   isActive: boolean;
-  openToEquity: boolean;
   confidentialDetails: string;
   ndaRequired: boolean;
   // Options du NDA (durée, non-sollicitation, réciprocité), utilisées seulement si le NDA est exigé.
   ndaOptions: NdaOptions;
   // Aperçu anonyme sur la vitrine publique, seulement pour un projet publié.
   publicListing: boolean;
+  details: ProjectDetails;
 }
 
 export interface SaveProjectResult {
@@ -68,20 +80,25 @@ export class ProjectService {
       return this.readLocalProjects().find(project => project.ownerId === ownerId) ?? null;
     }
 
-    const { data, error } = await this.supabase.client
+    const query = (columns: string) => this.supabase.client
       .from('projects')
-      .select(PROJECT_COLUMNS)
+      .select(columns)
       .eq('owner_id', ownerId)
       .order('updated_at', { ascending: false })
       .limit(1)
       .maybeSingle();
+    let { data, error } = await query(PROJECT_COLUMNS);
+    if (error) {
+      ({ data, error } = await query(PROJECT_COLUMNS_LEGACY));
+    }
 
     if (error) {
       console.warn('Annonce de projet introuvable dans Supabase :', error.message);
       return null;
     }
 
-    return data ? this.mapRow(data as SupabaseProjectRow, await this.readConfidentialDetails((data as SupabaseProjectRow).id)) : null;
+    const row = data as unknown as SupabaseProjectRow | null;
+    return row ? this.mapRow(row, await this.readConfidentialDetails(row.id)) : null;
   }
 
   // La partie confidentielle ne se lit jamais directement (voir 2026-10-19-projets-confidentiels-nda.sql).
@@ -102,74 +119,50 @@ export class ProjectService {
     if (!this.supabase.isConfigured) {
       return this.saveLocalProject(ownerId, projectId, payload);
     }
+    const roles = payload.details.roles;
 
     const values: SupabaseProjectUpdate = {
       name: payload.name.trim(),
       sector: this.optionalText(payload.sector),
       stage: this.optionalText(payload.stage),
       description: this.optionalText(payload.description),
-      looking_for: this.cleanTags(payload.lookingFor),
-      skills_needed: this.cleanTags(payload.skillsNeeded),
+      looking_for: rolesLookingFor(roles),
+      skills_needed: rolesSkills(roles),
       location: this.optionalText(payload.location),
       is_active: payload.isActive,
-      open_to_equity: payload.openToEquity,
+      open_to_equity: rolesOpenToContribution(roles),
       confidential_details: this.optionalText(payload.confidentialDetails),
       nda_required: payload.ndaRequired,
       nda_options: ndaOptionsToRow(payload.ndaOptions),
       public_listing: payload.isActive && payload.publicListing,
+      project_details: projectDetailsToRow(payload.details),
       updated_at: new Date().toISOString(),
     };
 
-    if (projectId) {
-      const { data, error } = await this.supabase.client
-        .from('projects')
-        .update(values)
-        .eq('id', projectId)
-        .eq('owner_id', ownerId)
-        .select(PROJECT_COLUMNS)
-        .single();
-
-      if (error || !data) {
-        return {
-          success: false,
-          message: this.readableError(error?.message) ?? "Impossible de mettre à jour l'annonce.",
-        };
-      }
-
-      return { success: true, project: this.mapRow(data as SupabaseProjectRow, payload.confidentialDetails.trim()) };
-    }
-
-    const insert: SupabaseProjectInsert = {
-      owner_id: ownerId,
-      name: payload.name.trim(),
-      sector: values.sector,
-      stage: values.stage,
-      description: values.description,
-      looking_for: values.looking_for,
-      skills_needed: values.skills_needed,
-      location: values.location,
-      is_active: values.is_active,
-      open_to_equity: values.open_to_equity,
-      confidential_details: values.confidential_details,
-      nda_required: values.nda_required,
-      nda_options: values.nda_options,
-      public_listing: values.public_listing,
-      updated_at: values.updated_at,
+    const insert: SupabaseProjectInsert = { owner_id: ownerId, ...values, name: payload.name.trim() };
+    const write = (withDetails: boolean) => {
+      const columns = withDetails ? PROJECT_COLUMNS : PROJECT_COLUMNS_LEGACY;
+      const { project_details: _details, ...legacyValues } = values;
+      const row = withDetails ? values : legacyValues;
+      return projectId
+        ? this.supabase.client.from('projects').update(row).eq('id', projectId).eq('owner_id', ownerId).select(columns).single()
+        : this.supabase.client.from('projects').insert(withDetails ? insert : { owner_id: ownerId, ...legacyValues, name: payload.name.trim() }).select(columns).single();
     };
-    const { data, error } = await this.supabase.client
-      .from('projects')
-      .insert(insert)
-      .select(PROJECT_COLUMNS)
-      .single();
+
+    let { data, error } = await write(true);
+    // Repli tant que 2026-12-16-fiche-projet.sql n'est pas passée (colonne project_details absente).
+    if (error?.message?.includes('project_details')) {
+      ({ data, error } = await write(false));
+    }
 
     if (error || !data) {
       return {
         success: false,
-        message: this.readableError(error?.message) ?? "Impossible de créer l'annonce.",
+        message: this.readableError(error?.message) ?? (projectId ? "Impossible de mettre à jour l'annonce." : "Impossible de créer l'annonce."),
       };
     }
 
-    return { success: true, project: this.mapRow(data as SupabaseProjectRow, payload.confidentialDetails.trim()) };
+    return { success: true, project: this.mapRow(data as unknown as SupabaseProjectRow, payload.confidentialDetails.trim()) };
   }
 
   private saveLocalProject(
@@ -188,15 +181,16 @@ export class ProjectService {
       sector: payload.sector.trim(),
       stage: payload.stage.trim(),
       description: payload.description.trim(),
-      lookingFor: this.cleanTags(payload.lookingFor),
-      skillsNeeded: this.cleanTags(payload.skillsNeeded),
+      lookingFor: rolesLookingFor(payload.details.roles),
+      skillsNeeded: rolesSkills(payload.details.roles),
       location: payload.location.trim(),
       isActive: payload.isActive,
-      openToEquity: payload.openToEquity,
+      openToEquity: rolesOpenToContribution(payload.details.roles),
       confidentialDetails: payload.confidentialDetails.trim(),
       ndaRequired: payload.ndaRequired,
       ndaOptions: payload.ndaOptions,
       publicListing: payload.isActive && payload.publicListing,
+      details: payload.details,
     };
 
     if (existingIndex >= 0) {
@@ -216,7 +210,9 @@ export class ProjectService {
 
     try {
       const value = JSON.parse(localStorage.getItem(LOCAL_PROJECTS_KEY) ?? '[]') as EditableProject[];
-      return Array.isArray(value) ? value.map(project => ({ ...project, ndaOptions: project.ndaOptions ?? DEFAULT_NDA_OPTIONS })) : [];
+      return Array.isArray(value)
+        ? value.map(project => ({ ...project, ndaOptions: project.ndaOptions ?? DEFAULT_NDA_OPTIONS, details: project.details ?? EMPTY_PROJECT_DETAILS }))
+        : [];
     } catch {
       return [];
     }
@@ -239,21 +235,18 @@ export class ProjectService {
       ndaRequired: row.nda_required ?? false,
       ndaOptions: parseNdaOptions(row.nda_options),
       publicListing: row.public_listing ?? false,
+      details: parseProjectDetails(row.project_details),
     };
   }
 
   private readableError(message: string | undefined): string | undefined {
     if (message?.includes('PROJET_INCOMPLET')) {
-      return 'Pour publier, indiquez un titre, une présentation d’au moins 50 caractères et au moins une compétence recherchée. Vous pouvez aussi enregistrer un brouillon.';
+      return 'Pour publier, indiquez la présentation (50 caractères au moins), le stade, le rôle recherché, une compétence, le temps attendu, la rémunération et la place au capital. Vous pouvez aussi enregistrer un brouillon.';
     }
     return message;
   }
 
   private optionalText(value: string): string | null {
     return value.trim() || null;
-  }
-
-  private cleanTags(values: string[]): string[] {
-    return [...new Set(values.map(value => value.trim()).filter(Boolean))].slice(0, 12);
   }
 }

@@ -15,7 +15,8 @@ import {
 import { RouterLink } from '@angular/router';
 import { FavoriteButtonComponent } from '../../shared/components/favorite-button/favorite-button.component';
 import { StickyBarDirective } from '../../shared/directives/sticky-bar.directive';
-import { ListingVisualComponent } from '../../shared/components/listing-visual/listing-visual.component';
+import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
+import { PROJECT_STAGES } from '../../core/config/project-details';
 import { Subscription } from 'rxjs';
 import { MarketplaceProfile } from '../../core/data/mock-platform.data';
 import { ProfileType, MATCH_REASONS_UPSELL, canSeeMatchReasons, canUseAdvancedSearch, hasUsage, profileTabsFor, shortDisplayName } from '../../core/models/user.model';
@@ -28,7 +29,7 @@ type SearchProfileType = ProfileType;
 @Component({
   selector: 'app-recherche',
   standalone: true,
-  imports: [NgClass, NgTemplateOutlet, RouterLink, FavoriteButtonComponent, ListingVisualComponent, StickyBarDirective],
+  imports: [NgClass, NgTemplateOutlet, RouterLink, FavoriteButtonComponent, SectorIconComponent, StickyBarDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-white pb-16 pt-16 sm:pt-20">
@@ -318,19 +319,14 @@ type SearchProfileType = ProfileType;
       </div>
     </div>
 
-    <!-- Carte de projet : visuel du secteur, nom, accroche et profil recherché ; toute la carte mène au projet. -->
+    <!-- Carte de projet, comme les cartes d'annonces : pictogramme du secteur, nom, secteur · stade, accroche et rôle recherché ;
+         toute la carte mène au projet. -->
     <ng-template #projectCard let-profile let-large="large">
-      <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent hover:shadow-xl" [attr.aria-labelledby]="'project-' + profile.id">
-        <app-listing-visual [ngClass]="large ? 'h-32 sm:h-36' : 'h-32'" [sector]="profile.sector" />
-        @if (large) {
-          <span class="absolute left-4 top-4 rounded-full border border-amber-500/40 bg-white px-2.5 py-0.5 text-sm font-medium text-amber-700" title="Projet d'un porteur PRO, affiché en priorité">En vedette</span>
-        }
-        <div class="absolute right-3 top-3 z-10 flex items-center gap-1.5">
-          <span class="tabular rounded-full bg-white px-2.5 py-1 text-sm font-bold text-accent shadow-sm" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">{{ profile.match }}&nbsp;%<span class="sr-only"> de compatibilité</span></span>
-          <app-favorite-button [listingId]="profile.projectId ?? profile.id" kind="project" [label]="profile.displayName" />
-        </div>
-        <div class="flex flex-1 flex-col gap-3 p-5">
-          <div>
+      <article class="group relative flex h-full flex-col rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent hover:shadow-xl" [attr.aria-labelledby]="'project-' + profile.id">
+        <app-favorite-button class="absolute right-3 top-3 z-10" [listingId]="profile.projectId ?? profile.id" kind="project" [label]="profile.displayName" />
+        <div class="mb-3 flex items-start gap-3 pr-10">
+          <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="profile.sector" />
+          <div class="min-w-0">
             <h3 [id]="'project-' + profile.id" class="flex items-center gap-1.5 font-bold leading-snug text-primary group-hover:text-accent" [ngClass]="large ? 'text-lg sm:text-xl' : 'text-lg'">
               <a [routerLink]="['/profil', profile.id]" class="line-clamp-1 outline-none after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:underline">{{ profile.displayName }}</a>
               @if (profile.verified) {
@@ -340,12 +336,17 @@ type SearchProfileType = ProfileType;
                 </svg>
               }
             </h3>
-            <p class="mt-1 line-clamp-1 text-muted-foreground">{{ profile.bio || profile.sector }}</p>
+            <p class="mt-1 text-sm text-muted-foreground">{{ projectMetaLine(profile) }}</p>
           </div>
-          <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
-            <p class="min-w-0 truncate font-semibold text-accent">{{ projectSearch(profile) }}</p>
-            <svg class="flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
-          </div>
+        </div>
+        @if (large) {
+          <span class="mb-2 self-start rounded-full border border-amber-500/40 bg-white px-2.5 py-0.5 text-sm font-medium text-amber-700" title="Projet d'un porteur PRO, affiché en priorité">En vedette</span>
+        }
+        <p class="mb-4 line-clamp-2 text-foreground/80">{{ profile.projectDetails?.tagline || profile.bio }}</p>
+        <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
+          <p class="min-w-0 truncate font-semibold text-accent"><span class="sr-only">Recherche : </span>{{ projectSearch(profile) }}</p>
+          <span class="tabular ml-auto flex-shrink-0 rounded-full bg-accent/10 px-2.5 py-0.5 text-sm font-bold text-accent" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">{{ profile.match }}&nbsp;%<span class="sr-only"> de compatibilité</span></span>
+          <svg class="flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
         </div>
       </article>
     </ng-template>
@@ -373,13 +374,17 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly openToEquityOnly = signal(false);
   // Associés prêts à investir (ou à en discuter).
   readonly investorsOnly = signal(false);
-  // Carte de projet : le premier profil recherché (sinon compétence recherchée), « +n » pour les autres.
+  // Carte de projet : « Santé · Prototype ».
+  projectMetaLine(profile: MarketplaceProfile): string {
+    return [profile.sector, profile.stage].filter(Boolean).join(' · ');
+  }
+  // Carte de projet : le premier rôle recherché (sinon compétence recherchée), « +n » pour les autres.
   projectSearch(profile: MarketplaceProfile): string {
     const wanted = profile.lookingFor.length > 0 ? profile.lookingFor : profile.skills;
     if (wanted.length === 0) {
       return 'Recherche un associé';
     }
-    return `Recherche : ${wanted[0]}${wanted.length > 1 ? ` +${wanted.length - 1}` : ''}`;
+    return `${wanted[0]}${wanted.length > 1 ? ` +${wanted.length - 1}` : ''}`;
   }
   readonly keywords = signal('');
   readonly selectedSkills = signal<string[]>([]);
@@ -387,7 +392,7 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly canUseAdvanced = computed(() => canUseAdvancedSearch(this.auth.plan()));
 
   readonly sectors = ['Tous', 'Tech', 'Santé', 'Commerce', 'Finance', 'Industrie', 'Éducation', 'Marketing'];
-  readonly projectStages = ['Idée', 'MVP', 'En croissance', 'Établi'];
+  readonly projectStages = PROJECT_STAGES.map(stage => stage.label);
   readonly allProfiles = signal<MarketplaceProfile[]>([]);
 
   // Onglet affiché : associés (pour un projet) ou projets (pour les rejoindre). Par défaut selon les usages du membre.

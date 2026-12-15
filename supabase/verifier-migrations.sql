@@ -44,6 +44,7 @@ from (values
   (34, '2026-12-15b-retrait-photos-annonces.sql (si besoin)', not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ma_listings' and column_name in ('photo_paths', 'public_photo_paths'))),
   (35, '2026-12-15c-verification-nouvel-essai.sql',   exists (select 1 from pg_proc where proname = 'resubmit_listing_verification')),
   (36, '2026-12-15d-verification-explicite.sql',      exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ma_listings' and column_name = 'verified_checks')),
-  (37, '2026-12-15e-indicateurs-secteur.sql',         exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ma_listings' and column_name = 'sector_metrics'))
+  (37, '2026-12-15e-indicateurs-secteur.sql',         exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ma_listings' and column_name = 'sector_metrics')),
+  (38, '2026-12-16-fiche-projet.sql',                exists (select 1 from pg_proc where proname = 'project_role_complete'))
 ) as check_list(ordre, migration, passee)
 order by ordre;

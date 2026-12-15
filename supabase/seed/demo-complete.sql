@@ -317,10 +317,25 @@ begin
     (conversation, buyer_open, 'Avec plaisir. Seriez-vous disponible mardi prochain en fin de matinée ?', null, now() - interval '1 day');
 
   -- 3. Projets et demandes d'accès à la partie confidentielle ----------------------------------------------------
+  -- looking_for, skills_needed et open_to_equity sont recalculés à partir des rôles (2026-12-16-fiche-projet.sql).
   update public.projects
   set description = 'Application de suivi des exercices de rééducation entre deux séances de kinésithérapie.',
-      looking_for = '{CTO,"Développeur full-stack"}', skills_needed = '{Angular,Node.js}',
-      open_to_equity = true, nda_required = true, is_active = true,
+      looking_for = '{"Associé technique"}', skills_needed = '{Angular,Node.js}',
+      project_details = jsonb_build_object(
+        'tagline', 'Les exercices de rééducation suivis entre deux séances',
+        'already_built', 'Prototype testé avec des kinés et leurs patients.',
+        'to_build', 'Version publique, suivi des séances et tableau de bord pour les cabinets.',
+        'traction', jsonb_build_object('users', 340),
+        'work_mode', 'mixte',
+        'team', 'Nadia, kinésithérapeute depuis dix ans, porte le projet et le lien avec les cabinets.',
+        'team_skills', jsonb_build_array('Kinésithérapie', 'Relation patients'),
+        'motivation', 'Les patients abandonnent leurs exercices entre deux séances : nous voulons les aider à tenir.',
+        'roles', jsonb_build_array(jsonb_build_object(
+          'role', 'Associé technique', 'skills', jsonb_build_array('Angular', 'Node.js'),
+          'responsibilities', 'Développer l''application mobile et l''espace kiné, puis structurer l''équipe technique.',
+          'commitment', 'temps_partiel', 'start', 'des_que_possible', 'remuneration', 'apres_revenus',
+          'equity', '10_25', 'contribution', 'a_discuter'))),
+      nda_required = true, is_active = true,
       confidential_details = 'Prototype testé dans 12 cabinets parisiens, 340 patients actifs. Discussion engagée avec une mutuelle '
         || 'pour un remboursement des abonnements. Prévisionnel : 1 200 cabinets abonnés à 39 € par mois d''ici trois ans.'
   where owner_id = nadia
@@ -328,8 +343,27 @@ begin
 
   update public.projects
   set description = 'Plateforme de commande groupée entre producteurs locaux et épiceries indépendantes.',
-      looking_for = '{"Commercial B2B",Logistique}', skills_needed = '{Négociation}',
-      open_to_equity = true, nda_required = false, is_active = true, public_listing = true,
+      stage = 'idea',
+      project_details = jsonb_build_object(
+        'tagline', 'Les produits locaux commandés aussi simplement qu''au grossiste',
+        'already_built', 'Lettres d''intention d''épiceries et de producteurs.',
+        'to_build', 'Outil de commande groupée et organisation logistique.',
+        'work_mode', 'sur_place',
+        'team', 'Julien, ancien acheteur en grande distribution.',
+        'team_skills', jsonb_build_array('Achats', 'Circuits courts'),
+        'motivation', 'Rendre les produits locaux aussi simples à commander que ceux des grossistes.',
+        'roles', jsonb_build_array(
+          jsonb_build_object(
+            'role', 'Associé commercial', 'skills', jsonb_build_array('Négociation', 'Vente B2B'),
+            'responsibilities', 'Signer les premières épiceries et animer le réseau de producteurs.',
+            'commitment', 'temps_plein', 'start', 'trois_mois', 'remuneration', 'aucune',
+            'equity', '25_50', 'contribution', 'non'),
+          jsonb_build_object(
+            'role', 'Associé opérations', 'skills', jsonb_build_array('Logistique'),
+            'responsibilities', 'Organiser les tournées de livraison et le stockage.',
+            'commitment', 'temps_partiel', 'start', 'trois_mois', 'remuneration', 'aucune',
+            'equity', '10_25', 'contribution', 'non'))),
+      nda_required = false, is_active = true, public_listing = true,
       confidential_details = 'Lettres d''intention signées par 18 épiceries et 9 producteurs de la métropole lilloise. '
         || 'Partenariat logistique en discussion avec une coopérative de transport.'
   where owner_id = julien
@@ -337,17 +371,38 @@ begin
 
   update public.projects
   set description = 'Atelier de reconditionnement d''électroménager vendu avec garantie de deux ans.',
-      looking_for = '{"Directeur financier","Levée de fonds"}', skills_needed = '{Finance}',
-      open_to_equity = true, nda_required = false, confidential_details = null, is_active = true
+      project_details = jsonb_build_object(
+        'tagline', 'L''électroménager reconditionné, garanti deux ans',
+        'already_built', 'Atelier en activité, ventes en ligne et en boutique.',
+        'to_build', 'Second atelier et contrats avec des bailleurs sociaux.',
+        'traction', jsonb_build_object('customers', 1200, 'monthly_revenue', 38000),
+        'work_mode', 'mixte',
+        'team', 'Hugo et deux techniciens réparateurs.',
+        'team_skills', jsonb_build_array('Réparation', 'Vente en ligne'),
+        'motivation', 'Faire durer les appareils plutôt que les jeter.',
+        'roles', jsonb_build_array(jsonb_build_object(
+          'role', 'Associé finance', 'skills', jsonb_build_array('Finance', 'Levée de fonds'),
+          'responsibilities', 'Piloter les finances, préparer la levée de fonds et les relations bancaires.',
+          'commitment', 'temps_plein', 'start', 'six_mois', 'remuneration', 'des_depart',
+          'equity', 'moins_10', 'contribution', 'oui'))),
+      nda_required = false, confidential_details = null, is_active = true
   where owner_id = 'a1000000-0000-4000-8000-000000000009';
 
   -- Les projets des comptes de test ne recherchent plus « Talent » (mot jamais affiché sur le site).
-  -- Projets publiés : le contrôle de 2026-11-17-visibilite-contact.sql exige une présentation d'au moins 50 caractères.
-  update public.projects set looking_for = '{CTO,"Développeur Angular"}', skills_needed = '{Angular}',
+  -- Projets publiés : présentation d'au moins 50 caractères, stade et un rôle complet.
+  update public.projects set
+    stage = coalesce(nullif(stage, ''), 'mvp'),
+    project_details = jsonb_build_object('roles', jsonb_build_array(jsonb_build_object(
+      'role', 'Associé technique', 'skills', jsonb_build_array('Angular'),
+      'commitment', 'temps_partiel', 'remuneration', 'a_discuter', 'equity', 'a_discuter'))),
     description = coalesce(nullif(description, ''), 'Logiciel de suivi des livraisons pour les transporteurs régionaux, en version de test.'),
     is_active = true
   where owner_id = (select id from auth.users where email = 'entrepreneur.free@gofounders.test');
-  update public.projects set looking_for = '{"Responsable marketing","Growth"}', skills_needed = '{SEO}',
+  update public.projects set
+    stage = coalesce(nullif(stage, ''), 'growth'),
+    project_details = jsonb_build_object('roles', jsonb_build_array(jsonb_build_object(
+      'role', 'Associé marketing', 'skills', jsonb_build_array('SEO'),
+      'commitment', 'temps_partiel', 'remuneration', 'apres_revenus', 'equity', '10_25'))),
     description = coalesce(nullif(description, ''), 'Boutique en ligne de produits ménagers écologiques livrés en vrac, déjà rentable.'),
     is_active = true
   where owner_id = (select id from auth.users where email = 'entrepreneur.pro@gofounders.test');

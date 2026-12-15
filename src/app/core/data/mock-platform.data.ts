@@ -1,5 +1,6 @@
 import { NdaOptions } from '../legal/nda';
 import { VerifiedCheck } from '../ma/listing-options';
+import { ProjectDetails } from '../config/project-details';
 import { ActivityKind, SectorMetrics } from '../ma/activity-kinds';
 import { ProfileType } from '../models/user.model';
 import { AssociateDetails } from '../config/associate-details';
@@ -47,6 +48,8 @@ export interface MarketplaceProfile {
   investmentReadiness?: 'yes' | 'discuss' | 'no';
   // Associés : projet souhaité, rôle, secteurs et mobilité (Mon profil d'associé ; rien d'affiché s'il est vide).
   associateDetails?: AssociateDetails;
+  // Projets : responsabilités, avancement, conditions pour rejoindre, équipe (Mon projet ; rien d'affiché s'il est vide).
+  projectDetails?: ProjectDetails;
 }
 
 export interface ConversationMessage {
@@ -340,7 +343,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     confidentialDetails: 'Modèle de détection des erreurs de prescription entraîné sur 40 000 ordonnances anonymisées. Deux cliniques pilotes à Paris (accord signé, 12 praticiens). Objectif : 30 cliniques payantes en 12 mois à 290 € par praticien et par mois.',
     title: 'Fondatrice · Sophie Bernard',
     location: 'Paris',
-    stage: 'MVP',
+    stage: 'Prototype',
     sector: 'Santé',
     bio: "Assistant clinique basé sur l'IA pour faire gagner du temps aux professionnels de santé.",
     skills: ['Recherche CTO', 'Santé', 'B2B SaaS'],
@@ -348,7 +351,8 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     initials: 'HP',
     availableNow: true,
     availabilityLabel: 'Équipe en recrutement',
-    lookingFor: ['CTO', 'Expert IA', 'Co-fondation'],
+    lookingFor: ['Associé technique', 'Expert métier'],
+    projectDetails: { tagline: 'Le copilote des praticiens pour les tâches administratives', alreadyBuilt: 'Prototype testé dans deux cliniques pilotes.', toBuild: 'Version certifiée hébergeur de données de santé et intégration aux logiciels des cabinets.', traction: { users: 12, customers: 2, monthlyRevenue: null }, workMode: 'mixte', team: 'Sophie, ancienne responsable produit en e-santé, et un médecin conseil.', teamSkills: ['Produit', 'Réglementation santé'], motivation: 'Rendre du temps de soin aux praticiens.', roles: [{ role: 'Associé technique', skills: ['React', 'Node.js', 'Sécurité des données'], responsibilities: 'Construire la plateforme, sécuriser les données de santé et recruter les premiers développeurs.', commitment: 'temps_plein', start: 'des_que_possible', remuneration: 'apres_revenus', equity: '10_25', contribution: 'a_discuter' }, { role: 'Expert métier', skills: ['Pratique médicale', 'Parcours de soins'], responsibilities: 'Valider les cas d’usage avec les praticiens et ouvrir les portes des cliniques.', commitment: 'quelques_heures', start: 'trois_mois', remuneration: 'aucune', equity: 'moins_10', contribution: 'non' }] },
     about:
       "HealthPilot aide les praticiens à réduire le temps administratif et à mieux préparer certaines décisions cliniques sans dégrader la qualité. Le besoin terrain a déjà été validé auprès d'un premier cercle d'utilisateurs.",
     projectSummary:
@@ -377,7 +381,8 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     initials: 'GB',
     availableNow: true,
     availabilityLabel: 'Équipe ouverte aux échanges',
-    lookingFor: ['Co-fondateur sales', 'Ops', 'Produit'],
+    lookingFor: ['Associé commercial', 'Associé opérations'],
+    projectDetails: { tagline: 'Des emballages consignés pour la vente à emporter', alreadyBuilt: 'Étude de marché et premiers échanges avec des restaurateurs lyonnais.', toBuild: 'Offre pilote, circuit de lavage et outil de suivi des contenants.', traction: { users: null, customers: null, monthlyRevenue: null }, workMode: 'sur_place', team: 'Deux fondateurs issus de la restauration.', teamSkills: ['Restauration', 'Achats'], motivation: 'Supprimer les emballages jetables de la vente à emporter.', roles: [{ role: 'Associé commercial', skills: ['Vente B2B', 'Négociation'], responsibilities: 'Signer les premiers restaurateurs et construire l’offre pilote.', commitment: 'temps_partiel', start: 'trois_mois', remuneration: 'aucune', equity: '25_50', contribution: 'non' }, { role: 'Associé opérations', skills: ['Logistique', 'Achats'], responsibilities: 'Organiser la collecte, le lavage et le suivi des contenants.', commitment: 'temps_partiel', start: 'trois_mois', remuneration: 'aucune', equity: '10_25', contribution: 'non' }] },
     about:
       "GreenBox veut simplifier la logistique locale pour des commerçants qui veulent mieux mutualiser leurs flux sans perdre en qualité de service. Le sujet est très opérationnel et fortement ancré dans le réel.",
     projectSummary:
@@ -397,7 +402,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     displayName: 'DataNest',
     title: 'Fondatrice · Claire Renaud',
     location: 'Bordeaux',
-    stage: 'En croissance',
+    stage: 'Produit lancé',
     sector: 'Tech',
     bio: "Plateforme d'analyse pour PME qui veulent centraliser leurs KPIs sans lourdeur technique.",
     skills: ['Produit', 'Frontend', 'Customer success'],
@@ -405,7 +410,8 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     initials: 'DN',
     availableNow: false,
     availabilityLabel: 'Reprise des échanges le mois prochain',
-    lookingFor: ['Frontend senior', 'Product designer', 'Customer success'],
+    lookingFor: ['Associé produit'],
+    projectDetails: { tagline: 'Le pilotage financier des PME en temps réel', alreadyBuilt: 'Produit en ligne utilisé par des PME.', toBuild: 'Tableaux de bord sectoriels et offre pour les cabinets comptables.', traction: { users: 1800, customers: 64, monthlyRevenue: 21000 }, workMode: 'mixte', team: 'Trois fondateurs techniques et une commerciale.', teamSkills: ['Data', 'Développement', 'Vente'], motivation: 'Donner aux PME les mêmes outils de pilotage que les grands groupes.', roles: [{ role: 'Associé produit', skills: ['Product management', 'UX', 'Analyse de données'], responsibilities: 'Piloter la feuille de route produit et l’expérience des clients.', commitment: 'temps_plein', start: 'des_que_possible', remuneration: 'des_depart', equity: 'moins_10', contribution: 'non' }] },
     about:
       "DataNest simplifie l'accès à des tableaux de bord utiles pour des PME qui n'ont pas d'équipe data. La traction commerciale est là, mais l'expérience produit doit maintenant passer un cap.",
     projectSummary:
@@ -427,7 +433,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     openToEquity: true,
     title: 'Fondateur · Mehdi Amrani',
     location: 'Marseille',
-    stage: 'Établi',
+    stage: 'Activité en croissance',
     sector: 'Industrie',
     bio: "Outil de pilotage de flotte déjà commercialisé, en recherche de renfort growth.",
     skills: ['Growth', 'B2B', 'SaaS'],
@@ -435,7 +441,8 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     initials: 'FF',
     availableNow: true,
     availabilityLabel: 'Entretiens en cours',
-    lookingFor: ['Growth', 'Marketing B2B', 'RevOps'],
+    lookingFor: ['Associé marketing'],
+    projectDetails: { tagline: 'L’optimisation des tournées pour les transporteurs régionaux', alreadyBuilt: 'Logiciel utilisé chaque jour par des flottes régionales.', toBuild: 'Lancement national et partenariats avec les loueurs.', traction: { users: null, customers: 140, monthlyRevenue: 52000 }, workMode: 'mixte', team: 'Équipe de huit personnes, fondateurs issus du transport.', teamSkills: ['Transport', 'Logiciel', 'Vente'], motivation: 'Moins de kilomètres à vide pour les transporteurs.', roles: [{ role: 'Associé marketing', skills: ['Acquisition', 'Marketing B2B', 'SEO'], responsibilities: 'Construire l’acquisition et structurer le marketing auprès des transporteurs.', commitment: 'temps_plein', start: 'trois_mois', remuneration: 'des_depart', equity: 'a_discuter', contribution: 'oui' }] },
     about:
       "FleetFlow aide des gestionnaires de flotte à suivre leur activité, mieux anticiper leurs coûts et gagner en visibilité opérationnelle.",
     projectSummary:
@@ -456,7 +463,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     displayName: 'EduSpark',
     title: 'Fondatrice · Nora Lemoine',
     location: 'Toulouse',
-    stage: 'MVP',
+    stage: 'Prototype',
     sector: 'Éducation',
     bio: "Parcours de formation hybride pour aider les indépendants à monter en compétences plus vite.",
     skills: ['Design', 'Produit', 'No-code'],
@@ -464,7 +471,8 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     initials: 'ES',
     availableNow: true,
     availabilityLabel: 'Échanges ouverts',
-    lookingFor: ['Designer', 'No-code builder', 'Produit'],
+    lookingFor: ['Associé produit', 'Associé technique'],
+    projectDetails: { tagline: 'Des parcours d’apprentissage ludiques pour les collégiens', alreadyBuilt: 'Maquettes testées avec des enseignants.', toBuild: 'Première version et pilote dans trois collèges.', traction: { users: 90, customers: null, monthlyRevenue: null }, workMode: 'distance', team: 'Une enseignante et un développeur à temps partiel.', teamSkills: ['Pédagogie', 'Développement'], motivation: 'Redonner l’envie d’apprendre aux collégiens.', roles: [{ role: 'Associé produit', skills: ['UX', 'No-code'], responsibilities: 'Concevoir les parcours avec les enseignants et prioriser les fonctionnalités.', commitment: 'quelques_heures', start: 'des_que_possible', remuneration: 'aucune', equity: 'a_discuter', contribution: 'non' }, { role: 'Associé technique', skills: ['Bubble', 'Développement web'], responsibilities: 'Développer l’application sur des outils sans code.', commitment: 'quelques_heures', start: 'des_que_possible', remuneration: 'aucune', equity: 'a_discuter', contribution: 'non' }] },
     about:
       "EduSpark veut rendre la montée en compétences plus simple pour des indépendants qui manquent de temps et de repères.",
     projectSummary:
@@ -492,7 +500,8 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     initials: 'AL',
     availableNow: false,
     availabilityLabel: 'Échanges à partir du mois prochain',
-    lookingFor: ['Marketplace', 'Ops', 'Branding'],
+    lookingFor: ['Associé opérations', 'Associé marketing'],
+    projectDetails: { tagline: 'La place de marché des artisans de quartier', alreadyBuilt: 'Liste d’artisans intéressés à Nantes.', toBuild: 'Site de vente et organisation des retraits en boutique.', traction: { users: null, customers: null, monthlyRevenue: null }, workMode: 'sur_place', team: 'Une créatrice de bijoux nantaise.', teamSkills: ['Artisanat', 'Vente'], motivation: 'Faire vivre les artisans du quartier.', roles: [{ role: 'Associé opérations', skills: ['Organisation', 'Relation artisans'], responsibilities: 'Recruter les artisans et organiser les retraits en boutique.', commitment: 'temps_partiel', start: 'a_definir', remuneration: 'a_discuter', equity: 'a_discuter', contribution: 'a_discuter' }, { role: 'Associé marketing', skills: ['Réseaux sociaux', 'Événementiel'], responsibilities: 'Faire connaître la place de marché à Nantes.', commitment: 'temps_partiel', start: 'a_definir', remuneration: 'a_discuter', equity: 'a_discuter', contribution: 'a_discuter' }] },
     about:
       "Atelier Local veut mieux connecter des producteurs et des acheteurs de proximité grâce à une expérience plus lisible et un modèle plus simple à activer localement.",
     projectSummary:
@@ -512,7 +521,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     displayName: 'Finloop',
     title: 'Fondatrice · Sarah Cohen',
     location: 'Lille',
-    stage: 'En croissance',
+    stage: 'Produit lancé',
     sector: 'Finance',
     bio: "Application de pilotage de trésorerie pour indépendants avec une approche simple et actionnable.",
     skills: ['Data', 'Produit', 'Finance'],
@@ -520,7 +529,8 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     initials: 'FL',
     availableNow: true,
     availabilityLabel: 'Équipe en structuration',
-    lookingFor: ['Data', 'Produit', 'Growth'],
+    lookingFor: ['Associé technique', 'Associé marketing'],
+    projectDetails: { tagline: 'L’application qui aide chacun à tenir son budget', alreadyBuilt: 'Application lancée avec un premier noyau d’utilisateurs.', toBuild: 'Offre payante et connexion aux banques.', traction: { users: 4200, customers: 310, monthlyRevenue: 2600 }, workMode: 'distance', team: 'Deux fondateurs, anciens conseillers bancaires.', teamSkills: ['Finance personnelle', 'Produit'], motivation: 'Aider chacun à reprendre la main sur son budget.', roles: [{ role: 'Associé technique', skills: ['Python', 'Data', 'API bancaires'], responsibilities: 'Développer les modèles de données et la connexion aux banques.', commitment: 'temps_plein', start: 'trois_mois', remuneration: 'apres_revenus', equity: '10_25', contribution: 'non' }, { role: 'Associé marketing', skills: ['Acquisition en ligne', 'Growth'], responsibilities: 'Lancer l’acquisition en ligne et l’offre payante.', commitment: 'temps_partiel', start: 'trois_mois', remuneration: 'apres_revenus', equity: 'moins_10', contribution: 'non' }] },
     about:
       "Finloop aide des indépendants à reprendre le contrôle sur leur trésorerie avec des indicateurs concrets et des recommandations simples.",
     projectSummary:

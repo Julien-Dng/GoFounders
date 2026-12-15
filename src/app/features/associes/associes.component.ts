@@ -22,9 +22,9 @@ const NO_FILTERS: Record<FilterKey, string[]> = { availability: [], skills: [], 
 
 const STAGE_LABELS: Record<string, string> = {
   idea: 'Idée',
-  mvp: 'Premier produit (MVP)',
-  growth: 'En croissance',
-  established: 'Établi',
+  mvp: 'Prototype',
+  growth: 'Produit lancé',
+  established: 'Activité en croissance',
 };
 
 // Vitrine publique « Trouver un associé ». Profils anonymisés, affichés seulement avec l'accord des membres

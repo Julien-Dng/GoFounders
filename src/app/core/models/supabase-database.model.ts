@@ -1,5 +1,6 @@
 import { ProDetailsRow } from '../config/pro-details';
 import { AssociateDetailsRow } from '../config/associate-details';
+import { ProjectDetailsRow } from '../config/project-details';
 import { NdaOptionsRow } from '../legal/nda';
 import { MaListingStatus } from './ma-listing.model';
 import { Plan, ProCategory, ProfileType, Usage } from './user.model';
@@ -179,13 +180,17 @@ export interface SupabaseProjectRow {
   public_listing?: boolean | null;
   // Indique qu'une partie confidentielle existe ; son contenu passe par get_project_confidential().
   has_confidential_details?: boolean | null;
+  // Fiche du projet : responsabilités, avancement, conditions, équipe (2026-12-16-fiche-projet.sql).
+  project_details?: ProjectDetailsRow | null;
   created_at: string;
   updated_at: string;
 }
 
 // Colonnes lisibles d'un projet : jamais de select('*') (confidential_details n'est pas accordée en lecture).
-export const PROJECT_COLUMNS =
+// Colonnes d'avant 2026-12-16-fiche-projet.sql : repli tant que la migration n'est pas passée.
+export const PROJECT_COLUMNS_LEGACY =
   'id, owner_id, name, sector, stage, description, looking_for, skills_needed, location, is_active, open_to_equity, nda_required, nda_options, has_confidential_details, public_listing, created_at, updated_at';
+export const PROJECT_COLUMNS = `${PROJECT_COLUMNS_LEGACY}, project_details`;
 
 export type ProjectAccessStatus = 'pending' | 'approved' | 'refused';
 
@@ -219,6 +224,7 @@ export interface SupabaseProjectInsert {
   confidential_details?: string | null;
   nda_required?: boolean;
   nda_options?: NdaOptionsRow;
+  project_details?: ProjectDetailsRow;
   created_at?: string;
   updated_at?: string;
   public_listing?: boolean;
@@ -237,6 +243,7 @@ export interface SupabaseProjectUpdate {
   confidential_details?: string | null;
   nda_required?: boolean;
   nda_options?: NdaOptionsRow;
+  project_details?: ProjectDetailsRow;
   updated_at?: string;
   public_listing?: boolean;
 }

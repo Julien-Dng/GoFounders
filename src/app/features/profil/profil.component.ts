@@ -8,6 +8,17 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { MarketplaceProfile } from '../../core/data/mock-platform.data';
 import { associateMobilityLabel, associateRoleLabel, associateSectorLabels } from '../../core/config/associate-details';
+import {
+  EMPTY_PROJECT_ROLE,
+  PROJECT_COMMITMENTS,
+  PROJECT_STAGES,
+  ProjectRole,
+  labelIn,
+  projectPlaceLabel,
+  projectProgressItems,
+  roleConditionRows,
+} from '../../core/config/project-details';
+import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
 import { INVESTMENT_OPTIONS, PROFILE_TYPE_LABELS, shortDisplayName, canSeeMatchReasons, hasUsage, hasRepriseSearch, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MatchingService } from '../../core/services/matching.service';
@@ -24,7 +35,7 @@ import { MessagingService } from '../../core/services/messaging.service';
 @Component({
   selector: 'app-profil',
   standalone: true,
-  imports: [NgClass, NgTemplateOutlet, RouterLink, FavoriteButtonComponent, QuotaLimitModalComponent, ContactGateModalComponent],
+  imports: [NgClass, NgTemplateOutlet, RouterLink, FavoriteButtonComponent, QuotaLimitModalComponent, ContactGateModalComponent, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isUnavailable()) {
@@ -100,35 +111,34 @@ import { MessagingService } from '../../core/services/messaging.service';
             <ng-container [ngTemplateOutlet]="associateBody" [ngTemplateOutletContext]="{ $implicit: associate }" />
           } @else if (isProjectProfile()) {
             @if (publicProfile(); as project) {
-            <!-- Fiche d'un projet : une seule page (le projet, ce qu'il recherche, le porteur), contact et partie confidentielle. -->
+            <!-- Fiche d'un projet (maquettes de décembre 2026) : le projet, où il en est, l'équipe et la partie confidentielle à gauche ;
+                 à droite le rôle recherché (carte unique) ou les rôles ouverts (accordéon). Rien n'est affiché qui n'a pas été renseigné. -->
             <header class="relative rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:p-7">
-              <div class="pr-12">
-                <p class="text-sm font-semibold text-muted-foreground">{{ project.sector }}@if (project.stage) {<span aria-hidden="true"> · </span>{{ project.stage }}}</p>
-                <h1 class="mt-1 flex items-center gap-2 text-2xl font-bold text-primary sm:text-4xl">
-                  {{ project.displayName }}
-                  @if (isVerified()) {
-                    <svg class="flex-shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Porteur de projet vérifié"><title>Porteur de projet vérifié par GoFounders</title><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
+              <div class="flex items-start gap-4 pr-12">
+                <app-sector-icon [sector]="project.sector" />
+                <div class="min-w-0">
+                  <h1 class="flex items-center gap-2 text-2xl font-bold text-primary sm:text-4xl">
+                    {{ project.displayName }}
+                    @if (isVerified()) {
+                      <svg class="flex-shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Porteur de projet vérifié"><title>Porteur de projet vérifié par GoFounders</title><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
+                    }
+                  </h1>
+                  @if (projectDetails()?.tagline) {
+                    <p class="mt-1 text-lg text-foreground/85">{{ projectDetails()?.tagline }}</p>
                   }
-                </h1>
-                <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-foreground/80">
-                  <span class="inline-flex items-center gap-1.5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>{{ project.location }}</span>
-                  @if (projectOwnerShort()) {
-                    <span aria-hidden="true">·</span><span>Porté par {{ projectOwnerShort() }}</span>
+                  @if (projectMeta()) {
+                    <p class="mt-2 text-sm font-semibold text-muted-foreground">{{ projectMeta() }}</p>
                   }
-                </p>
-                @if (project.featured || project.openToEquity || project.ndaRequired) {
-                  <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Particularités du projet">
-                    @if (project.featured) {
-                      <li class="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-sm font-semibold text-accent">En vedette</li>
-                    }
-                    @if (project.openToEquity) {
-                      <li class="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-sm font-semibold text-emerald-800">Ouvert à un apport</li>
-                    }
-                    @if (project.ndaRequired) {
-                      <li class="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-0.5 text-sm font-semibold text-foreground/85"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>NDA</li>
-                    }
-                  </ul>
-                }
+                  @if (project.featured || project.ndaRequired) {
+                    <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Particularités du projet">
+                      @if (project.featured) {
+                        <li class="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-sm font-semibold text-accent">En vedette</li>
+                      }
+                      @if (project.ndaRequired) {
+                        <li class="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-0.5 text-sm font-semibold text-foreground/85"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>NDA</li>
+                      }
+                    </ul>
+                  }
                 @if (compatibilityScore() !== null) {
                   <p class="mt-3 text-sm font-semibold text-accent">
                     <span class="compatibility-score-shine">{{ compatibilityScore() }}% compatible</span>
@@ -137,17 +147,30 @@ import { MessagingService } from '../../core/services/messaging.service';
                     }
                   </p>
                 }
+                </div>
               </div>
               @if (favoriteTarget(); as target) {
                 <app-favorite-button class="absolute right-4 top-4 sm:right-6 sm:top-6" [listingId]="target.id" [kind]="target.kind" [label]="project.displayName" />
               }
             </header>
 
-            <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+            <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem]">
               <div class="space-y-6">
                 <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="project-about">
                   <h2 id="project-about" class="text-xl font-bold text-primary sm:text-2xl">Le projet</h2>
                   <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ project.about || project.bio || 'Le porteur n’a pas encore décrit son projet' }}</p>
+                  @if (projectProgressList().length > 0) {
+                    <div class="mt-6 border-t border-border pt-6">
+                      <h3 class="text-lg font-bold text-primary">Où nous en sommes</h3>
+                      <ul class="mt-3 space-y-2">
+                        @for (item of projectProgressList(); track item) {
+                          <li class="flex items-start gap-2.5 leading-relaxed text-foreground/85">
+                            <span class="mt-2.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent" aria-hidden="true"></span>{{ item }}
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  } @else {
                   @if (projectProgress(); as progress) {
                     <div class="mt-6 border-t border-border pt-6">
                       <h3 id="progress-title" class="mb-4 text-lg font-bold text-primary">Avancement</h3>
@@ -169,33 +192,12 @@ import { MessagingService } from '../../core/services/messaging.service';
                       </ol>
                     </div>
                   }
+                  }
                 </section>
 
-                @if (project.lookingFor.length > 0 || projectSkills().length > 0) {
-                  <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="project-wanted">
-                    <h2 id="project-wanted" class="text-xl font-bold text-primary sm:text-2xl">Ce que le projet recherche</h2>
-                    @if (project.lookingFor.length > 0) {
-                      <h3 class="mt-4 text-sm font-semibold text-accent">Profils recherchés</h3>
-                      <ul class="mt-2 flex flex-wrap gap-2">
-                        @for (item of project.lookingFor; track item) {
-                          <li class="rounded-lg bg-accent/[0.08] px-4 py-2 font-semibold text-primary">{{ item }}</li>
-                        }
-                      </ul>
-                    }
-                    @if (projectSkills().length > 0) {
-                      <h3 class="mt-5 text-sm font-semibold text-accent">Compétences recherchées</h3>
-                      <ul class="mt-2 flex flex-wrap gap-2">
-                        @for (skill of projectSkills(); track skill) {
-                          <li class="rounded-lg bg-secondary px-4 py-2 font-medium text-foreground">{{ skill }}</li>
-                        }
-                      </ul>
-                    }
-                  </section>
-                }
-
-                @if (projectOwnerShort()) {
-                  <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="project-owner">
-                    <h2 id="project-owner" class="text-xl font-bold text-primary sm:text-2xl">Le porteur</h2>
+                <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="project-team">
+                  <h2 id="project-team" class="text-xl font-bold text-primary sm:text-2xl">{{ hasProjectTeam() ? 'L’équipe' : 'Le porteur du projet' }}</h2>
+                  @if (projectOwnerShort()) {
                     <div class="mt-4 flex items-start gap-4">
                       <span class="relative flex h-14 w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-semibold text-white" aria-hidden="true">
                         {{ projectOwnerInitials() }}
@@ -205,72 +207,42 @@ import { MessagingService } from '../../core/services/messaging.service';
                       </span>
                       <div class="min-w-0">
                         <p class="text-lg font-semibold text-primary">{{ projectOwnerShort() }}</p>
+                        <p class="text-sm text-muted-foreground">Porteur du projet</p>
                         @if (project.experienceSummary) {
-                          <p class="mt-1 whitespace-pre-line leading-relaxed text-foreground/85">{{ project.experienceSummary }}</p>
+                          <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ project.experienceSummary }}</p>
                         }
                       </div>
                     </div>
-                  </section>
-                }
-              </div>
-
-              <div class="space-y-4">
-                <aside class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="project-contact">
-                  <h2 id="project-contact" class="text-xl font-bold text-primary sm:text-2xl">Rejoindre ce projet</h2>
-                  <p class="mt-2 text-muted-foreground">Vos compétences correspondent ? Présentez-vous{{ projectOwnerFirst() ? ' à ' + projectOwnerFirst() : ' au porteur' }}</p>
-                  <button type="button" (click)="openConversation()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                    Envoyer un message
-                  </button>
-
-                  @if (projectPracticalRows().length > 0) {
-                    <div class="mt-6 border-t border-border pt-5">
-                      <h3 class="text-lg font-bold text-primary">En pratique</h3>
-                      <dl class="mt-2 divide-y divide-border">
-                        @for (row of projectPracticalRows(); track row.label) {
-                          <div class="grid grid-cols-[1.75rem_1fr] items-start gap-x-3 py-3.5 sm:grid-cols-[1.75rem_8.75rem_1fr]">
-                            <span class="mt-0.5 text-foreground/70" aria-hidden="true">
-                              @switch (row.icon) {
-                                @case ('stage') { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg> }
-                                @case ('pin') { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> }
-                                @case ('lock') { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> }
-                                @default { <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></svg> }
-                              }
-                            </span>
-                            <dt class="font-semibold text-foreground">{{ row.label }}</dt>
-                            <dd class="col-start-2 text-foreground/80 sm:col-start-3">{{ row.value }}</dd>
-                          </div>
-                        }
-                      </dl>
-                    </div>
                   }
-                </aside>
-
-                @if (matchReasons().length > 0) {
-                  <div class="rounded-2xl border border-accent/15 bg-accent/5 p-5">
-                    <div class="mb-3 text-sm font-semibold text-accent">Pourquoi ça matche</div>
-                    <ul class="space-y-2">
-                      @for (reason of matchReasons(); track reason) {
-                        <li class="flex items-start gap-2 text-sm font-semibold text-primary">
-                          <span class="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary" aria-hidden="true"></span>{{ reason }}
-                        </li>
+                  @if (projectDetails()?.team) {
+                    <p class="mt-4 whitespace-pre-line leading-relaxed text-foreground/85">{{ projectDetails()?.team }}</p>
+                  }
+                  @if (projectDetails()?.teamSkills?.length) {
+                    <h3 class="mt-5 text-sm font-semibold text-accent">Déjà dans l'équipe</h3>
+                    <ul class="mt-2 flex flex-wrap gap-2">
+                      @for (skill of projectDetails()?.teamSkills; track skill) {
+                        <li class="rounded-lg bg-secondary px-3 py-1.5 text-sm font-medium text-foreground">{{ skill }}</li>
                       }
                     </ul>
+                  }
+                  @if (projectDetails()?.motivation) {
+                    <h3 class="mt-5 text-sm font-semibold text-accent">Pourquoi ce projet</h3>
+                    <p class="mt-1 whitespace-pre-line leading-relaxed text-foreground/85">{{ projectDetails()?.motivation }}</p>
+                  }
+                </section>
+
+                <section class="rounded-2xl border border-primary/15 bg-white p-6 sm:p-7" aria-live="polite" aria-labelledby="project-confidential">
+                  <div class="mb-1 flex flex-wrap items-center gap-2">
+                    <svg class="text-primary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="11" width="18" height="11" rx="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    <h2 id="project-confidential" class="text-lg font-bold text-primary">Pour aller plus loin</h2>
+                    @if (publicProfile()?.ndaRequired) {
+                      <span class="rounded-full bg-primary px-2.5 py-0.5 text-sm font-semibold text-white">NDA requis</span>
+                    }
                   </div>
-                }
-
-                  <div class="rounded-2xl border border-primary/15 bg-white p-6" aria-live="polite">
-                    <div class="mb-3 flex flex-wrap items-center gap-2">
-                      <svg class="text-primary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="11" width="18" height="11" rx="2"/>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                      </svg>
-                      <h3 class="text-lg font-semibold">Partie confidentielle</h3>
-                      @if (publicProfile()?.ndaRequired) {
-                        <span class="rounded-full bg-primary px-2.5 py-0.5 text-sm font-semibold text-white">NDA requis</span>
-                      }
-                    </div>
-
+                  <p class="mb-4 text-sm text-muted-foreground">Présentation détaillée partagée sur autorisation du porteur</p>
                     @switch (accessState()) {
                       @case ('approved') {
                         @if (publicProfile()?.ndaRequired && !myRequest()?.ndaAcceptedAt) {
@@ -319,15 +291,104 @@ import { MessagingService } from '../../core/services/messaging.service';
                     @if (accessMessage()) {
                       <p class="mt-3 text-sm text-destructive" role="alert">{{ accessMessage() }}</p>
                     }
+                </section>
+              </div>
+
+              <div class="space-y-4">
+                @if (projectRolesView().length > 1) {
+                  <aside class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="project-roles">
+                    <h2 id="project-roles" class="text-xl font-bold text-primary">Les associés recherchés</h2>
+                    <p class="mt-1 text-sm font-semibold text-accent">{{ projectRolesView().length }} rôles ouverts</p>
+                    <ul class="mt-4 space-y-3">
+                      @for (role of projectRolesView(); track i; let i = $index) {
+                        <li class="rounded-xl border" [class]="openRole() === i ? 'border-accent/40 bg-accent/[0.03]' : 'border-border'">
+                          <button type="button" (click)="toggleRole(i)" [attr.aria-expanded]="openRole() === i" [attr.aria-controls]="'project-role-' + i"
+                                  class="flex w-full items-start justify-between gap-3 px-4 py-3.5 text-left">
+                            <span class="min-w-0">
+                              <span class="block font-semibold text-primary">{{ role.role }}</span>
+                              @if (role.skills.length) {
+                                <span class="mt-0.5 block text-sm text-muted-foreground">{{ role.skills.join(' · ') }}</span>
+                              }
+                              @if (openRole() !== i && roleCommitment(role)) {
+                                <span class="mt-0.5 block text-sm text-foreground/75">{{ roleCommitment(role) }}</span>
+                              }
+                            </span>
+                            <svg class="mt-1 flex-shrink-0 text-muted-foreground transition-transform" [class.rotate-180]="openRole() === i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                          </button>
+                          @if (openRole() === i) {
+                            <div [id]="'project-role-' + i" class="border-t border-border px-4 pb-4 pt-3">
+                              @if (role.responsibilities) {
+                                <p class="text-sm leading-relaxed text-foreground/85">{{ role.responsibilities }}</p>
+                              }
+                              <dl class="mt-4 divide-y divide-border rounded-xl border border-border">
+                            @for (row of roleRows(role); track row.label) {
+                              <div class="flex items-baseline justify-between gap-4 px-4 py-2.5 text-sm">
+                                <dt class="text-muted-foreground">{{ row.label }}</dt>
+                                <dd class="text-right font-semibold text-primary">{{ row.value }}</dd>
+                              </div>
+                            }
+                          </dl>
+                              <button type="button" (click)="openConversation()" class="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
+                                Échanger sur ce rôle
+                              </button>
+                            </div>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  </aside>
+                } @else {
+                  @for (role of projectRolesView(); track role.role) {
+                    <aside class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="project-role">
+                      <span class="inline-flex rounded-full bg-accent/10 px-2.5 py-0.5 text-sm font-semibold uppercase tracking-wide text-accent">Associé recherché</span>
+                      <h2 id="project-role" class="mt-3 text-xl font-bold text-primary sm:text-2xl">{{ role.role }}</h2>
+                      @if (role.skills.length) {
+                        <ul class="mt-3 flex flex-wrap gap-2" aria-label="Compétences recherchées">
+                          @for (skill of role.skills; track skill) {
+                            <li class="rounded-lg bg-secondary px-3 py-1.5 text-sm font-medium text-foreground">{{ skill }}</li>
+                          }
+                        </ul>
+                      }
+                      @if (role.responsibilities) {
+                        <p class="mt-4 leading-relaxed text-foreground/85">{{ role.responsibilities }}</p>
+                      }
+                      @if (roleRows(role).length) {
+                        <dl class="mt-4 divide-y divide-border rounded-xl border border-border">
+                            @for (row of roleRows(role); track row.label) {
+                              <div class="flex items-baseline justify-between gap-4 px-4 py-2.5 text-sm">
+                                <dt class="text-muted-foreground">{{ row.label }}</dt>
+                                <dd class="text-right font-semibold text-primary">{{ row.value }}</dd>
+                              </div>
+                            }
+                          </dl>
+                      }
+                      <button type="button" (click)="openConversation()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        Échanger sur le projet
+                      </button>
+                      <p class="mt-2 text-center text-sm text-muted-foreground">Présentez vos compétences{{ projectOwnerFirst() ? ' à ' + projectOwnerFirst() : ' au porteur' }}</p>
+                    </aside>
+                  }
+                }
+
+                @if (matchReasons().length > 0) {
+                  <div class="rounded-2xl border border-accent/15 bg-accent/5 p-5">
+                    <div class="mb-3 text-sm font-semibold text-accent">Pourquoi ça matche</div>
+                    <ul class="space-y-2">
+                      @for (reason of matchReasons(); track reason) {
+                        <li class="flex items-start gap-2 text-sm font-semibold text-primary">
+                          <span class="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary" aria-hidden="true"></span>{{ reason }}
+                        </li>
+                      }
+                    </ul>
                   </div>
+                }
+
 
                 @if (project.openToEquity) {
-                  <div class="rounded-2xl border border-accent/20 bg-accent/[0.04] p-6">
-                    <h3 class="mb-2 text-lg font-semibold">Ouvert à un associé avec apport</h3>
-                    <p class="text-sm leading-relaxed text-foreground/80">
-                      Le porteur de ce projet accepte d'accueillir un associé qui entrerait au capital en apportant aussi de l'argent
-                    </p>
-                    <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  <div class="rounded-2xl border border-accent/20 bg-accent/[0.04] p-5">
+                    <h3 class="mb-1 font-semibold">Apport financier</h3>
+                    <p class="text-sm leading-relaxed text-muted-foreground">
                       GoFounders ne propose pas d'investissement. Les conditions d'entrée au capital se négocient directement entre les parties,
                       avec l'aide d'un professionnel (avocat, expert-comptable)
                     </p>
@@ -901,25 +962,62 @@ export class ProfilComponent implements OnInit {
     const projectId = profile.projectId ?? (this.supabase.isConfigured ? null : profile.id);
     return profile.profileType === 'entrepreneur' && projectId ? { kind: 'project', id: projectId } : null;
   });
-  // Frise d'avancement d'un projet (Idée, MVP, En croissance, Établi) d'après son stade.
+  // Frise d'avancement d'un projet d'après son stade, quand le porteur n'a pas décrit où il en est.
   readonly projectProgress = computed<Array<{ label: string; state: 'done' | 'current' | 'todo' }> | null>(() => {
     const profile = this.isOwnProfile() ? null : this.publicProfile();
     if (profile?.profileType !== 'entrepreneur') {
       return null;
     }
     const stage = (profile.stage ?? '').toLowerCase();
-    const index = stage.includes('établi') || stage.includes('etabli') || stage === 'established' ? 3
-      : stage.includes('croissance') || stage === 'growth' ? 2
-      : stage.includes('mvp') ? 1
-      : stage.includes('idée') || stage.includes('idee') || stage === 'idea' ? 0 : -1;
-    if (index < 0) {
+    const legacy: Record<string, number> = { mvp: 1, 'en croissance': 2, 'établi': 3 };
+    const index = PROJECT_STAGES.findIndex(option => option.value === stage || option.label.toLowerCase() === stage);
+    const position = index >= 0 ? index : legacy[stage] ?? -1;
+    if (position < 0) {
       return null;
     }
-    return ['Idée', 'Premier produit (MVP)', 'En croissance', 'Établi'].map((label, position) => ({
-      label,
-      state: position < index ? 'done' as const : position === index ? 'current' as const : 'todo' as const,
+    return PROJECT_STAGES.map((option, step) => ({
+      label: option.label,
+      state: step < position ? 'done' as const : step === position ? 'current' as const : 'todo' as const,
     }));
   });
+  // Fiche projet : détails renseignés par le porteur (2026-12-16-fiche-projet.sql), absents pour un ancien projet.
+  readonly projectDetails = computed(() => (this.isProjectProfile() ? this.publicProfile()?.projectDetails ?? null : null));
+  // « Santé numérique · Prototype · Lyon et à distance »
+  readonly projectMeta = computed(() => {
+    const project = this.isProjectProfile() ? this.publicProfile() : null;
+    if (!project) {
+      return '';
+    }
+    const place = projectPlaceLabel(project.location ?? '', this.projectDetails()?.workMode ?? null);
+    return [project.sector, project.stage, place].filter(Boolean).join(' · ');
+  });
+  readonly projectProgressList = computed(() => {
+    const details = this.projectDetails();
+    return details ? projectProgressItems(details) : [];
+  });
+  readonly hasProjectTeam = computed(() => !!this.projectDetails()?.team || (this.projectDetails()?.teamSkills.length ?? 0) > 0);
+  // Rôles recherchés ; un ancien projet sans rôles détaillés garde ses profils et compétences recherchés en un seul bloc.
+  readonly projectRolesView = computed<ProjectRole[]>(() => {
+    const project = this.isProjectProfile() ? this.publicProfile() : null;
+    if (!project) {
+      return [];
+    }
+    const roles = this.projectDetails()?.roles ?? [];
+    if (roles.length > 0) {
+      return roles;
+    }
+    return [{ ...EMPTY_PROJECT_ROLE, role: project.lookingFor.join(' · ') || 'Associé', skills: this.projectSkills() }];
+  });
+  readonly openRole = signal(0);
+  toggleRole(index: number): void {
+    this.openRole.set(this.openRole() === index ? -1 : index);
+  }
+  roleRows(role: ProjectRole): Array<{ label: string; value: string }> {
+    return roleConditionRows(role);
+  }
+  roleCommitment(role: ProjectRole): string {
+    return labelIn(PROJECT_COMMITMENTS, role.commitment);
+  }
   // Fiche d'un associé vue par un autre membre : une seule page (présentation, compétences, recherche, disponibilité).
   // Mon profil : aperçu de ma fiche d'associé quand j'en ai une (onglet « Profil d'associé »), sinon page générale.
   readonly ownProfileTabs = computed(() => profileTabsFor(this.currentUser(), this.ownProject() !== null));
@@ -1052,18 +1150,6 @@ export class ProfilComponent implements OnInit {
     const project = this.isProjectProfile() ? this.publicProfile() : null;
     const wanted = new Set((project?.lookingFor ?? []).map(item => item.toLowerCase()));
     return (project?.skills ?? []).filter(skill => !wanted.has(skill.toLowerCase()));
-  });
-  readonly projectPracticalRows = computed(() => {
-    const project = this.isProjectProfile() ? this.publicProfile() : null;
-    if (!project) {
-      return [];
-    }
-    return [
-      ...(project.stage ? [{ icon: 'stage', label: 'Stade', value: project.stage }] : []),
-      ...(project.location ? [{ icon: 'pin', label: 'Localisation', value: project.location }] : []),
-      ...(project.openToEquity ? [{ icon: 'coins', label: 'Apport', value: 'Associé avec apport possible' }] : []),
-      ...(project.hasConfidential ? [{ icon: 'lock', label: 'Détails', value: project.ndaRequired ? 'Partagés après NDA' : 'Sur demande au porteur' }] : []),
-    ];
   });
   readonly isProjectProfile = computed(() => !this.isOwnProfile() && this.publicProfile()?.profileType === 'entrepreneur');
   // Cédant, repreneur ou pro hors annuaire (ni associé, ni projet) : fiche simple, pour ses interlocuteurs.

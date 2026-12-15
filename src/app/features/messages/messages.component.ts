@@ -19,6 +19,7 @@ import { ProjectService } from '../../core/services/project.service';
 import { MaService } from '../../core/services/ma.service';
 import { ProjectAccessService } from '../../core/services/project-access.service';
 import { ConversationThread, MessagingService } from '../../core/services/messaging.service';
+import { projectStageLabel } from '../../core/config/project-details';
 
 interface ConversationPreview {
   id: string;
@@ -645,7 +646,7 @@ export class MessagesComponent implements OnInit {
   }
 
   private stageLabel(stage: string): string {
-    return ({ idea: 'Idée', mvp: 'MVP', growth: 'En croissance', established: 'Établi' } as Record<string, string>)[stage] ?? stage;
+    return projectStageLabel(stage) || stage;
   }
 
   private async loadCompatibility(participantId: string): Promise<void> {

@@ -1,6 +1,31 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, NgZone, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  EMPTY_PROJECT_DETAILS,
+  PROJECT_COMMITMENTS,
+  PROJECT_CONTRIBUTIONS,
+  PROJECT_EQUITIES,
+  PROJECT_REMUNERATIONS,
+  PROJECT_ROLES,
+  PROJECT_ROLES_MAX,
+  PROJECT_ROLE_SKILLS_MAX,
+  PROJECT_STAGES,
+  PROJECT_STARTS,
+  PROJECT_TAGLINE_MAX,
+  PROJECT_TEAM_SKILLS_MAX,
+  PROJECT_TEXT_MAX,
+  PROJECT_WORK_MODES,
+  ProjectCommitment,
+  ProjectContribution,
+  ProjectDetails,
+  ProjectEquity,
+  ProjectRemuneration,
+  ProjectRole,
+  ProjectStart,
+  isProjectRoleComplete,
+  rolesSkills,
+} from '../../../core/config/project-details';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, PHOTO_REQUIRED_MESSAGE, UpdateProfilePayload } from '../../../core/services/auth.service';
@@ -12,7 +37,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
 import { ProjectAccessStatus } from '../../../core/models/supabase-database.model';
 import { INVESTMENT_OPTIONS, InvestmentReadiness, MIN_PRESENTATION_LENGTH, PRO_CATEGORY_LABELS, ProCategory, hasUsage, hasRepriseSearch, isBuyerOnly, isProjectPresented, isSellerOnly, profileTabsFor, repriseSearchProgress, usagesOf } from '../../../core/models/user.model';
 import { isEnabled } from '../../../core/config/features';
-import { ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, ASSOCIATE_SECTORS, ASSOCIATE_SECTORS_MAX, ASSOCIATE_WANTED_PROJECT_MAX, AssociateDetails, AssociateSector, EMPTY_ASSOCIATE_DETAILS } from '../../../core/config/associate-details';
+import { ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, AssociateMobility, ASSOCIATE_SECTORS, ASSOCIATE_SECTORS_MAX, ASSOCIATE_WANTED_PROJECT_MAX, AssociateDetails, AssociateSector, EMPTY_ASSOCIATE_DETAILS } from '../../../core/config/associate-details';
 import { EMPTY_PRO_DETAILS, PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, PRO_TAGLINE_MAX, ProClientType, ProCoverage, ProDetails, ProService } from '../../../core/config/pro-details';
 import { TagInputComponent } from '../../../shared/components/tag-input/tag-input.component';
 import { ShowcaseTalentComponent } from '../../../shared/components/showcase-talent/showcase-talent.component';
@@ -597,7 +622,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       <div class="text-sm font-semibold text-accent">{{ isProjectPublished() ? 'Publié : visible des membres' : 'Brouillon : non visible dans la recherche' }}</div>
                       <h2 class="mt-1 text-xl font-semibold text-primary">Présentation du projet</h2>
                       <p class="mt-1 hidden max-w-2xl text-sm leading-relaxed text-muted-foreground sm:block">
-                        Un titre, une présentation d'au moins 50 caractères et une compétence recherchée suffisent pour écrire aux associés,
+                        Un titre, une présentation d'au moins 50 caractères et un rôle avec une compétence suffisent pour écrire aux associés,
                         même en brouillon. Publié, votre projet apparaît dans la recherche et les recommandations
                       </p>
                       <p class="mt-3 flex max-w-2xl items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm leading-relaxed text-foreground/80">
@@ -623,80 +648,226 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                     </div>
                   } @else {
                     <div class="mt-6 grid gap-5 md:grid-cols-2">
+                      <div class="md:col-span-2">
+                        <h3 class="text-base font-semibold text-primary">Le projet en quelques mots</h3>
+                      </div>
                       <div>
                         <label for="project-name" class="mb-2 block text-sm font-semibold">Nom du projet<span class="text-destructive" aria-hidden="true"> *</span></label>
-                        <input
-                          id="project-name"
-                          aria-required="true"
-                          type="text"
-                          formControlName="name"
-                          class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                          placeholder="Nom de votre projet"
-                        >
+                        <input id="project-name" aria-required="true" type="text" formControlName="name" maxlength="120"
+                               class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                               placeholder="Nom de votre projet">
                       </div>
 
                       <div>
                         <label for="project-sector" class="mb-2 block text-sm font-semibold">Secteur<span class="text-destructive" aria-hidden="true"> *</span></label>
-                        <input
-                          id="project-sector"
-                          aria-required="true"
-                          type="text"
-                          formControlName="sector"
-                          class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                          placeholder="SaaS, santé, commerce..."
-                        >
+                        <input id="project-sector" aria-required="true" type="text" formControlName="sector"
+                               class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                               placeholder="Santé, commerce, logiciel…">
                       </div>
 
+                      <div class="md:col-span-2">
+                        <label for="project-tagline" class="mb-2 block text-sm font-semibold">
+                          Accroche <span class="font-normal text-muted-foreground">(une phrase, affichée sur les cartes)</span>
+                        </label>
+                        <input id="project-tagline" type="text" formControlName="tagline" [attr.maxlength]="taglineMax"
+                               class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                               placeholder="Les exercices de rééducation suivis entre deux séances">
+                        <div class="mt-2 text-right text-sm text-muted-foreground">{{ projectForm.controls.tagline.getRawValue().length }}/{{ taglineMax }}</div>
+                      </div>
+
+                      <div class="md:col-span-2">
+                        <label for="project-description" class="mb-2 block text-sm font-semibold">
+                          Présentation du projet<span class="text-destructive" aria-hidden="true"> *</span>
+                          <span class="font-normal text-muted-foreground">(au moins 50 caractères pour publier ou écrire à un associé)</span>
+                        </label>
+                        <textarea id="project-description" formControlName="description" rows="5" maxlength="900"
+                                  class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                                  placeholder="Le problème, pour qui, et votre solution."></textarea>
+                        <div class="mt-2 text-right text-sm text-muted-foreground">{{ projectForm.controls.description.getRawValue().length }}/900</div>
+                      </div>
+
+                      <div class="md:col-span-2 border-t border-border pt-5">
+                        <h3 class="text-base font-semibold text-primary">Où en êtes-vous</h3>
+                      </div>
                       <div>
                         <label for="project-stage" class="mb-2 block text-sm font-semibold">Stade du projet<span class="text-destructive" aria-hidden="true"> *</span></label>
-                        <select
-                          id="project-stage"
-                          formControlName="stage"
-                          class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                        >
+                        <select id="project-stage" formControlName="stage"
+                                class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
                           @for (stage of projectStages; track stage.value) {
                             <option [value]="stage.value">{{ stage.label }}</option>
                           }
                         </select>
                       </div>
+                      <div class="hidden md:block"></div>
 
                       <div>
-                        <label for="project-location" class="mb-2 block text-sm font-semibold">Localisation du projet</label>
-                        <input
-                          id="project-location"
-                          type="text"
-                          formControlName="location"
-                          class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                          placeholder="Paris, France ou à distance"
-                        >
+                        <label for="project-built" class="mb-2 block text-sm font-semibold">Ce qui existe déjà</label>
+                        <textarea id="project-built" formControlName="alreadyBuilt" rows="3" [attr.maxlength]="textMax"
+                                  class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                                  placeholder="Prototype testé avec dix clients, étude de marché…"></textarea>
+                      </div>
+                      <div>
+                        <label for="project-to-build" class="mb-2 block text-sm font-semibold">Ce qui reste à construire</label>
+                        <textarea id="project-to-build" formControlName="toBuild" rows="3" [attr.maxlength]="textMax"
+                                  class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                                  placeholder="Version publique, premiers clients payants…"></textarea>
                       </div>
 
+                      <fieldset class="md:col-span-2">
+                        <legend class="mb-2 block text-sm font-semibold">
+                          Premiers résultats <span class="font-normal text-muted-foreground">(facultatif, laissez vide ce que vous n'avez pas)</span>
+                        </legend>
+                        <div class="grid gap-3 sm:grid-cols-3">
+                          <label class="block text-sm text-muted-foreground">Utilisateurs
+                            <input type="number" min="0" inputmode="numeric" formControlName="tractionUsers"
+                                   class="mt-1 w-full rounded-xl border border-border bg-white px-4 py-3 text-foreground outline-none transition-colors focus:border-accent">
+                          </label>
+                          <label class="block text-sm text-muted-foreground">Clients payants
+                            <input type="number" min="0" inputmode="numeric" formControlName="tractionCustomers"
+                                   class="mt-1 w-full rounded-xl border border-border bg-white px-4 py-3 text-foreground outline-none transition-colors focus:border-accent">
+                          </label>
+                          <label class="block text-sm text-muted-foreground">Revenus mensuels (€)
+                            <input type="number" min="0" inputmode="numeric" formControlName="tractionRevenue"
+                                   class="mt-1 w-full rounded-xl border border-border bg-white px-4 py-3 text-foreground outline-none transition-colors focus:border-accent">
+                          </label>
+                        </div>
+                      </fieldset>
+
+                      <div class="md:col-span-2 border-t border-border pt-5">
+                        <h3 class="text-base font-semibold text-primary">Les associés recherchés<span class="text-destructive" aria-hidden="true"> *</span></h3>
+                        <p class="mt-1 text-sm text-muted-foreground">
+                          Un à {{ rolesMax }} rôles. Pour publier, chaque rôle indique une compétence, le temps attendu, la rémunération et la place au capital
+                          (« À discuter » accepté)
+                        </p>
+                      </div>
+
+                      <div class="md:col-span-2 space-y-4" formArrayName="roles">
+                        @for (group of projectForm.controls.roles.controls; track group; let i = $index) {
+                          <div class="rounded-2xl border border-border bg-white p-4 sm:p-5" [formGroupName]="i">
+                            <div class="flex items-center justify-between gap-3">
+                              <div class="text-sm font-semibold text-primary">Rôle {{ i + 1 }}</div>
+                              @if (projectForm.controls.roles.length > 1) {
+                                <button type="button" (click)="removeRole(i)" class="text-sm font-semibold text-muted-foreground hover:text-destructive"
+                                        [attr.aria-label]="'Retirer le rôle ' + (i + 1)">Retirer</button>
+                              }
+                            </div>
+                            <div class="mt-3 grid gap-4 md:grid-cols-2">
+                              <div>
+                                <label [for]="'role-' + i" class="mb-2 block text-sm font-semibold">Rôle<span class="text-destructive" aria-hidden="true"> *</span></label>
+                                <select [id]="'role-' + i" formControlName="role" aria-required="true"
+                                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                                  <option value="">Choisir</option>
+                                  @for (option of projectRoles; track option) {
+                                    <option [value]="option">{{ option }}</option>
+                                  }
+                                </select>
+                              </div>
+                              <div>
+                                <label [for]="'role-skills-' + i" class="mb-2 block text-sm font-semibold">
+                                  Compétences<span class="text-destructive" aria-hidden="true"> *</span>
+                                  <span class="font-normal text-muted-foreground">({{ roleSkillsMax }} au plus)</span>
+                                </label>
+                                <app-tag-input [inputId]="'role-skills-' + i" formControlName="skills" [max]="roleSkillsMax" placeholder="React, vente B2B…" />
+                              </div>
+                              <div class="md:col-span-2">
+                                <label [for]="'role-resp-' + i" class="mb-2 block text-sm font-semibold">Ce qu'il ou elle prendra en charge</label>
+                                <textarea [id]="'role-resp-' + i" formControlName="responsibilities" rows="2" [attr.maxlength]="textMax"
+                                          class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                                          placeholder="Construire la plateforme, recruter les premiers développeurs…"></textarea>
+                              </div>
+                              <div>
+                                <label [for]="'role-commit-' + i" class="mb-2 block text-sm font-semibold">Temps attendu<span class="text-destructive" aria-hidden="true"> *</span></label>
+                                <select [id]="'role-commit-' + i" formControlName="commitment"
+                                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                                  <option value="">Choisir</option>
+                                  @for (option of projectCommitments; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+                                </select>
+                              </div>
+                              <div>
+                                <label [for]="'role-start-' + i" class="mb-2 block text-sm font-semibold">Démarrage</label>
+                                <select [id]="'role-start-' + i" formControlName="start"
+                                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                                  <option value="">Choisir</option>
+                                  @for (option of projectStarts; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+                                </select>
+                              </div>
+                              <div>
+                                <label [for]="'role-rem-' + i" class="mb-2 block text-sm font-semibold">Rémunération<span class="text-destructive" aria-hidden="true"> *</span></label>
+                                <select [id]="'role-rem-' + i" formControlName="remuneration"
+                                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                                  <option value="">Choisir</option>
+                                  @for (option of projectRemunerations; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+                                </select>
+                              </div>
+                              <div>
+                                <label [for]="'role-equity-' + i" class="mb-2 block text-sm font-semibold">Place au capital<span class="text-destructive" aria-hidden="true"> *</span></label>
+                                <select [id]="'role-equity-' + i" formControlName="equity"
+                                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                                  <option value="">Choisir</option>
+                                  @for (option of projectEquities; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+                                </select>
+                              </div>
+                              <div class="md:col-span-2">
+                                <label [for]="'role-contrib-' + i" class="mb-2 block text-sm font-semibold">Apport financier de l'associé</label>
+                                <select [id]="'role-contrib-' + i" formControlName="contribution" [attr.aria-describedby]="'role-contrib-help-' + i"
+                                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent md:max-w-sm">
+                                  <option value="">Choisir</option>
+                                  @for (option of projectContributions; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+                                </select>
+                                <p [id]="'role-contrib-help-' + i" class="mt-2 text-sm leading-relaxed text-muted-foreground">
+                                  Sans montant : les conditions se discutent en privé, avec l'aide d'un professionnel. GoFounders ne propose pas d'investissement
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        }
+                        @if (projectForm.controls.roles.length < rolesMax) {
+                          <button type="button" (click)="addRole()"
+                                  class="w-full rounded-xl border border-dashed border-accent/40 bg-white px-4 py-3 text-sm font-semibold text-accent hover:bg-accent/5">
+                            + Ajouter un autre rôle
+                          </button>
+                        }
+                      </div>
+
+                      <div class="md:col-span-2 border-t border-border pt-5">
+                        <h3 class="text-base font-semibold text-primary">Où travailler</h3>
+                      </div>
+                      <div>
+                        <label for="project-location" class="mb-2 block text-sm font-semibold">Ville</label>
+                        <input id="project-location" type="text" formControlName="location"
+                               class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                               placeholder="Lyon">
+                      </div>
+                      <div>
+                        <label for="project-work-mode" class="mb-2 block text-sm font-semibold">Mode de travail</label>
+                        <select id="project-work-mode" formControlName="workMode"
+                                class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                          <option value="">Choisir</option>
+                          @for (option of projectWorkModes; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+                        </select>
+                      </div>
+
+                      <div class="md:col-span-2 border-t border-border pt-5">
+                        <h3 class="text-base font-semibold text-primary">L'équipe <span class="text-sm font-normal text-muted-foreground">(facultatif)</span></h3>
+                        <p class="mt-1 text-sm text-muted-foreground">Seul pour l'instant ? C'est fréquent au stade de l'idée : votre nom, votre photo et votre intitulé viennent de votre profil</p>
+                      </div>
                       <div class="md:col-span-2">
-                        <label for="project-description" class="mb-2 block text-sm font-semibold">
-                          Présentation du projet
-                          <span class="font-normal text-muted-foreground">(au moins 50 caractères pour publier ou écrire à un associé)</span>
+                        <label for="project-team" class="mb-2 block text-sm font-semibold">Qui porte le projet aujourd'hui</label>
+                        <textarea id="project-team" formControlName="team" rows="3" [attr.maxlength]="textMax"
+                                  class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                                  placeholder="Votre parcours, et celui des autres membres s'il y en a."></textarea>
+                      </div>
+                      <div>
+                        <label for="project-team-skills" class="mb-2 block text-sm font-semibold">
+                          Compétences déjà dans l'équipe <span class="font-normal text-muted-foreground">({{ teamSkillsMax }} au plus)</span>
                         </label>
-                        <textarea
-                          id="project-description"
-                          formControlName="description"
-                          rows="5"
-                          maxlength="900"
-                          class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                          placeholder="Présentez le problème, votre solution et l'avancement du projet."
-                        ></textarea>
-                        <div class="mt-2 text-right text-sm text-muted-foreground">{{ projectForm.controls.description.getRawValue().length }}/900</div>
+                        <app-tag-input inputId="project-team-skills" formControlName="teamSkills" [max]="teamSkillsMax" placeholder="Produit, vente…" />
                       </div>
-
                       <div>
-                        <label for="project-looking-for" class="mb-2 block text-sm font-semibold">Profils recherchés</label>
-                        <app-tag-input inputId="project-looking-for" formControlName="lookingFor" placeholder="CTO, commercial, développeur…" />
-                        <p class="mt-2 text-sm text-muted-foreground">Appuyez sur Entrée ou tapez une virgule pour ajouter</p>
-                      </div>
-
-                      <div>
-                        <label for="project-skills" class="mb-2 block text-sm font-semibold">Compétences recherchées <span class="font-normal text-muted-foreground">(au moins une pour publier)</span></label>
-                        <app-tag-input inputId="project-skills" formControlName="skillsNeeded" placeholder="Angular, UX/UI, vente B2B…" />
-                        <p class="mt-2 text-sm text-muted-foreground">Appuyez sur Entrée ou tapez une virgule pour ajouter</p>
+                        <label for="project-motivation" class="mb-2 block text-sm font-semibold">Pourquoi ce projet</label>
+                        <textarea id="project-motivation" formControlName="motivation" rows="3" [attr.maxlength]="textMax"
+                                  class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                                  placeholder="Ce qui vous a donné envie de vous lancer."></textarea>
                       </div>
 
                       <div class="md:col-span-2">
@@ -706,26 +877,6 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                             <span class="block font-semibold text-primary">Autoriser un aperçu anonyme sur la vitrine publique</span>
                             <span id="project-vitrine-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
                               Les visiteurs voient le secteur, le stade et les profils recherchés, jamais votre nom, celui du projet ni sa présentation{{ isProjectPublished() ? '' : '. S’applique une fois le projet publié' }}
-                            </span>
-                          </span>
-                        </label>
-                      </div>
-
-                      <div class="md:col-span-2">
-                        <label for="project-open-to-equity" class="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-white px-4 py-3">
-                          <input
-                            id="project-open-to-equity"
-                            type="checkbox"
-                            formControlName="openToEquity"
-                            aria-describedby="project-open-to-equity-help"
-                            class="mt-0.5 h-4 w-4 flex-shrink-0 accent-accent"
-                          >
-                          <span>
-                            <span class="block text-sm font-semibold">Ouvert à un associé avec apport financier</span>
-                            <span id="project-open-to-equity-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                              Les associés verront que vous acceptez que l'un d'eux entre au capital en apportant aussi de l'argent.
-                              N'indiquez ni montant ni pourcentage dans votre annonce : les conditions se discutent en privé, avec l'aide d'un professionnel.
-                              GoFounders ne propose pas d'investissement.
                             </span>
                           </span>
                         </label>
@@ -1231,13 +1382,21 @@ export class ModifierComponent implements OnInit {
     name: ['', [Validators.required, Validators.maxLength(120)]],
     sector: ['', [Validators.required, Validators.maxLength(80)]],
     stage: ['mvp', Validators.required],
+    tagline: ['', Validators.maxLength(PROJECT_TAGLINE_MAX)],
     location: ['', Validators.maxLength(100)],
     // Obligatoire uniquement quand l'annonce est publiée (voir syncDescriptionRequirement).
     description: ['', [Validators.required, Validators.maxLength(900)]],
-    lookingFor: ['', Validators.maxLength(260)],
-    skillsNeeded: ['', Validators.maxLength(260)],
+    alreadyBuilt: ['', Validators.maxLength(PROJECT_TEXT_MAX)],
+    toBuild: ['', Validators.maxLength(PROJECT_TEXT_MAX)],
+    tractionUsers: ['', Validators.min(0)],
+    tractionCustomers: ['', Validators.min(0)],
+    tractionRevenue: ['', Validators.min(0)],
+    roles: this.fb.nonNullable.array([this.roleGroup()]),
+    workMode: [''],
+    team: ['', Validators.maxLength(PROJECT_TEXT_MAX)],
+    teamSkills: [''],
+    motivation: ['', Validators.maxLength(PROJECT_TEXT_MAX)],
     isActive: [false],
-    openToEquity: [false],
     confidentialDetails: ['', Validators.maxLength(3000)],
     ndaRequired: [false],
     ndaOptions: [DEFAULT_NDA_OPTIONS as NdaOptions],
@@ -1252,22 +1411,99 @@ export class ModifierComponent implements OnInit {
       const description = this.projectForm.controls.description;
       description.setValidators(isActive ? [Validators.required, Validators.minLength(MIN_PRESENTATION_LENGTH), Validators.maxLength(900)] : [Validators.maxLength(900)]);
       description.updateValueAndValidity();
-      const skills = this.projectForm.controls.skillsNeeded;
-      skills.setValidators(isActive ? [Validators.required, Validators.maxLength(260)] : [Validators.maxLength(260)]);
-      skills.updateValueAndValidity();
-
     });
 
   // Téléphones : partie confidentielle repliée tant qu'on ne l'ouvre pas.
   readonly confidentialOpen = signal(false);
   readonly isProjectPublished = toSignal(this.projectForm.controls.isActive.valueChanges, { initialValue: false });
 
-  readonly projectStages = [
-    { value: 'idea', label: 'Idée' },
-    { value: 'mvp', label: 'MVP' },
-    { value: 'growth', label: 'En croissance' },
-    { value: 'established', label: 'Établi' },
-  ];
+  readonly projectStages = PROJECT_STAGES;
+  readonly projectRoles = PROJECT_ROLES;
+  readonly projectCommitments = PROJECT_COMMITMENTS;
+  readonly projectStarts = PROJECT_STARTS;
+  readonly projectRemunerations = PROJECT_REMUNERATIONS;
+  readonly projectEquities = PROJECT_EQUITIES;
+  readonly projectContributions = PROJECT_CONTRIBUTIONS;
+  readonly projectWorkModes = PROJECT_WORK_MODES;
+  readonly rolesMax = PROJECT_ROLES_MAX;
+  readonly roleSkillsMax = PROJECT_ROLE_SKILLS_MAX;
+  readonly teamSkillsMax = PROJECT_TEAM_SKILLS_MAX;
+  readonly taglineMax = PROJECT_TAGLINE_MAX;
+  readonly textMax = PROJECT_TEXT_MAX;
+
+  private roleGroup(role: ProjectRole | null = null) {
+    return this.fb.nonNullable.group({
+      role: [role?.role ?? ''],
+      skills: [(role?.skills ?? []).join(', ')],
+      responsibilities: [role?.responsibilities ?? '', Validators.maxLength(PROJECT_TEXT_MAX)],
+      commitment: [role?.commitment ?? ''],
+      start: [role?.start ?? ''],
+      remuneration: [role?.remuneration ?? ''],
+      equity: [role?.equity ?? ''],
+      contribution: [role?.contribution ?? ''],
+    });
+  }
+
+  addRole(): void {
+    if (this.projectForm.controls.roles.length < PROJECT_ROLES_MAX) {
+      this.projectForm.controls.roles.push(this.roleGroup());
+      this.projectForm.markAsDirty();
+    }
+  }
+
+  removeRole(index: number): void {
+    if (this.projectForm.controls.roles.length > 1) {
+      this.projectForm.controls.roles.removeAt(index);
+      this.projectForm.markAsDirty();
+    }
+  }
+
+  // Rôles renseignés (ceux sans intitulé sont ignorés), au format de project_details.
+  private projectRolesValue(): ProjectRole[] {
+    return this.projectForm.controls.roles.getRawValue()
+      .filter(role => role.role)
+      .map(role => ({
+        role: role.role,
+        skills: this.splitTags(role.skills).slice(0, PROJECT_ROLE_SKILLS_MAX),
+        responsibilities: role.responsibilities.trim(),
+        commitment: (role.commitment || null) as ProjectCommitment | null,
+        start: (role.start || null) as ProjectStart | null,
+        remuneration: (role.remuneration || null) as ProjectRemuneration | null,
+        equity: (role.equity || null) as ProjectEquity | null,
+        contribution: (role.contribution || null) as ProjectContribution | null,
+      }));
+  }
+
+  private projectDetailsValue(): ProjectDetails {
+    const value = this.projectForm.getRawValue();
+    const amount = (raw: string | number): number | null => {
+      const text = String(raw ?? '').trim();
+      const parsed = Number(text);
+      return text !== '' && Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed) : null;
+    };
+    return {
+      tagline: value.tagline.trim(),
+      alreadyBuilt: value.alreadyBuilt.trim(),
+      toBuild: value.toBuild.trim(),
+      traction: { users: amount(value.tractionUsers), customers: amount(value.tractionCustomers), monthlyRevenue: amount(value.tractionRevenue) },
+      workMode: (value.workMode || null) as AssociateMobility | null,
+      team: value.team.trim(),
+      teamSkills: this.splitTags(value.teamSkills).slice(0, PROJECT_TEAM_SKILLS_MAX),
+      motivation: value.motivation.trim(),
+      roles: this.projectRolesValue(),
+    };
+  }
+
+  // Ce qui manque pour publier dans les rôles (même règle que Supabase).
+  private missingRoleLabels(): string[] {
+    const roles = this.projectRolesValue();
+    if (roles.length === 0) {
+      return ['au moins un rôle recherché'];
+    }
+    return roles
+      .filter(role => !isProjectRoleComplete(role))
+      .map(role => `${role.role} : compétence, temps attendu, rémunération et place au capital`);
+  }
 
   ngOnInit(): void {
     // « Mon profil d'associé » : l'intitulé créé à l'inscription pour la reprise ou la cession (« Recherche M&A - … »)
@@ -1492,6 +1728,11 @@ export class ModifierComponent implements OnInit {
       this.errorMessage.set(`À compléter ou raccourcir : ${this.invalidFieldLabels().join(', ')}.`);
       return;
     }
+    const missingRoles = this.projectForm.controls.isActive.value ? this.missingRoleLabels() : [];
+    if (missingRoles.length) {
+      this.errorMessage.set(`Pour publier, à compléter : ${missingRoles.join(' ; ')}. Vous pouvez aussi enregistrer un brouillon.`);
+      return;
+    }
 
     this.isSaving.set(true);
     try {
@@ -1504,7 +1745,7 @@ export class ModifierComponent implements OnInit {
         await this.auth.noteActionUsage('projet');
       }
       const value = this.projectForm.getRawValue();
-      const presented = isProjectPresented({ name: value.name, description: value.description, skillsNeeded: this.splitTags(value.skillsNeeded) });
+      const presented = isProjectPresented({ name: value.name, description: value.description, skillsNeeded: rolesSkills(this.projectRolesValue()) });
       this.returnReady.set(presented);
       this.successMessage.set(published
         ? 'Projet publié : il est visible des membres dans la recherche.'
@@ -1587,6 +1828,11 @@ export class ModifierComponent implements OnInit {
       this.projectId.set(project?.id ?? null);
       this.ownsProject.set(!!project);
       this.accessRequests.set(project ? await this.projectAccess.listForProject(project.id) : []);
+      const details = project?.details ?? EMPTY_PROJECT_DETAILS;
+      const roles = details.roles.length ? details.roles : [null];
+      this.projectForm.controls.roles.clear();
+      roles.forEach(role => this.projectForm.controls.roles.push(this.roleGroup(role)));
+      const count = (value: number | null) => (value === null ? '' : String(value));
       this.projectForm.patchValue({
         // Sans projet enregistré, le titre du profil ne sert de nom que s'il ne décrit pas le profil d'associé (métier).
         name: project?.name ?? (hasUsage(this.currentUser(), 'associe') ? '' : this.currentUser()?.profileTitle ?? ''),
@@ -1594,10 +1840,17 @@ export class ModifierComponent implements OnInit {
         stage: project?.stage ?? 'mvp',
         location: project?.location ?? this.currentUser()?.location ?? '',
         description: project?.description ?? '',
-        lookingFor: (project?.lookingFor ?? this.currentUser()?.lookingFor ?? []).join(', '),
-        skillsNeeded: (project?.skillsNeeded ?? []).join(', '),
+        tagline: details.tagline,
+        alreadyBuilt: details.alreadyBuilt,
+        toBuild: details.toBuild,
+        tractionUsers: count(details.traction.users),
+        tractionCustomers: count(details.traction.customers),
+        tractionRevenue: count(details.traction.monthlyRevenue),
+        workMode: details.workMode ?? '',
+        team: details.team,
+        teamSkills: details.teamSkills.join(', '),
+        motivation: details.motivation,
         isActive: project?.isActive ?? false,
-        openToEquity: project?.openToEquity ?? false,
         confidentialDetails: project?.confidentialDetails ?? '',
         ndaRequired: project?.ndaRequired ?? false,
         ndaOptions: project?.ndaOptions ?? DEFAULT_NDA_OPTIONS,
@@ -1623,10 +1876,8 @@ export class ModifierComponent implements OnInit {
       stage: value.stage,
       location: value.location,
       description: value.description,
-      lookingFor: this.splitTags(value.lookingFor),
-      skillsNeeded: this.splitTags(value.skillsNeeded),
       isActive: value.isActive,
-      openToEquity: value.openToEquity,
+      details: this.projectDetailsValue(),
       confidentialDetails: value.confidentialDetails,
       ndaRequired: value.ndaRequired,
       ndaOptions: value.ndaOptions,
@@ -1671,13 +1922,22 @@ export class ModifierComponent implements OnInit {
         name: 'Nom du projet',
         sector: 'Secteur',
         stage: 'Stade du projet',
-        location: 'Localisation du projet',
+        tagline: `Accroche (${PROJECT_TAGLINE_MAX} caractères max.)`,
+        location: 'Ville',
+        alreadyBuilt: `Ce qui existe déjà (${PROJECT_TEXT_MAX} caractères max.)`,
+        toBuild: `Ce qui reste à construire (${PROJECT_TEXT_MAX} caractères max.)`,
+        tractionUsers: 'Utilisateurs',
+        tractionCustomers: 'Clients payants',
+        tractionRevenue: 'Revenus mensuels',
+        team: `Équipe (${PROJECT_TEXT_MAX} caractères max.)`,
+        motivation: `Pourquoi ce projet (${PROJECT_TEXT_MAX} caractères max.)`,
         description: this.projectForm.controls.description.hasError('maxlength')
           ? 'Présentation du projet (900 caractères max.)'
           : 'Présentation du projet (au moins 50 caractères pour publier ; décochez « Publié dans la recherche » pour enregistrer un brouillon)',
-        lookingFor: 'Profils recherchés',
-        skillsNeeded: 'Compétences recherchées (au moins une pour publier)',
       });
+      if (this.projectForm.controls.roles.invalid) {
+        labels.push(`Ce que l'associé prendra en charge (${PROJECT_TEXT_MAX} caractères max.)`);
+      }
     }
 
     if (this.mode === 'profil' && this.showRepriseBlock() && !(this.maToConfirm() && this.maChoice() === 'cession')) {
