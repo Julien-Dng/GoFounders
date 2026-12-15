@@ -99,7 +99,7 @@ const STAGE_LABELS: Record<string, string> = {
             @for (option of tabs; track option.value) {
               <button type="button" role="tab" [attr.aria-selected]="tab() === option.value" (click)="selectTab(option.value)"
                       class="rounded-full px-5 py-2 font-semibold transition-colors"
-                      [class]="tab() === option.value ? 'bg-accent text-white' : 'text-muted-foreground hover:text-primary'">{{ option.label }}</button>
+                      [class]="tab() === option.value ? 'bg-primary text-white' : 'text-muted-foreground hover:text-primary'">{{ option.label }}</button>
             }
           </div>
 

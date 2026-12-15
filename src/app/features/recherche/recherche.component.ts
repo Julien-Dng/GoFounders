@@ -41,10 +41,10 @@ type SearchProfileType = ProfileType;
           <div class="mt-5 inline-grid grid-cols-2 gap-1 rounded-full bg-white p-1 ring-1 ring-input" role="tablist" aria-label="Que cherchez-vous ?">
             <button type="button" role="tab" [attr.aria-selected]="visibleProfileType() === 'talent'" (click)="showSide('talent')"
                     class="rounded-full px-5 py-2 font-semibold transition-colors"
-                    [ngClass]="visibleProfileType() === 'talent' ? 'bg-accent text-white' : 'text-muted-foreground hover:text-primary'">Associés</button>
+                    [ngClass]="visibleProfileType() === 'talent' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-primary'">Associés</button>
             <button type="button" role="tab" [attr.aria-selected]="visibleProfileType() === 'entrepreneur'" (click)="showSide('entrepreneur')"
                     class="rounded-full px-5 py-2 font-semibold transition-colors"
-                    [ngClass]="visibleProfileType() === 'entrepreneur' ? 'bg-accent text-white' : 'text-muted-foreground hover:text-primary'">Projets</button>
+                    [ngClass]="visibleProfileType() === 'entrepreneur' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-primary'">Projets</button>
           </div>
 
         </div>
