@@ -560,12 +560,6 @@ interface ProfileOption {
                 </div>
               }
 
-              @if (returnUrl()) {
-                <div class="mt-5 rounded-xl border border-accent/20 bg-accent/5 px-4 py-3 text-sm text-accent">
-                  Une fois créé, votre compte sera redirigé vers la page demandée
-                </div>
-              }
-
               <div class="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center sm:gap-4">
                 <button
                   type="button"
