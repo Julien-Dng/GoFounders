@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { StickyBarDirective } from '../../shared/directives/sticky-bar.directive';
 import { AuthService } from '../../core/services/auth.service';
@@ -32,7 +33,7 @@ const STAGE_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-associes',
   standalone: true,
-  imports: [RouterLink, StickyBarDirective, FavoriteButtonComponent, FooterComponent, SectorIconComponent, ShowcaseTalentComponent],
+  imports: [NgTemplateOutlet, RouterLink, StickyBarDirective, FavoriteButtonComponent, FooterComponent, SectorIconComponent, ShowcaseTalentComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary">
@@ -167,33 +168,51 @@ const STAGE_LABELS: Record<string, string> = {
               <button type="button" (click)="resetSearch()" class="mt-4 font-semibold text-accent hover:underline">Tout effacer</button>
             </div>
           } @else {
+            @if (featuredProjects().length > 0) {
+              <!-- À la une : projets en vedette (porteur PRO), comme dans /recherche : 2 à la fois sur ordinateur, 1 sur mobile. -->
+              <section class="mt-6" aria-labelledby="showcase-featured-title" aria-roledescription="carrousel">
+                <div class="flex items-center justify-between gap-4">
+                  <h3 id="showcase-featured-title" class="text-2xl font-semibold text-primary sm:text-3xl">À la une</h3>
+                  @if (featuredPages() > 1) {
+                    <div class="hidden items-center gap-2 lg:flex">
+                      <button type="button" (click)="moveFeatured(-1)" aria-label="Projets à la une précédents" class="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-primary transition-colors hover:border-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+                      </button>
+                      <button type="button" (click)="moveFeatured(1)" aria-label="Projets à la une suivants" class="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-primary transition-colors hover:border-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+                      </button>
+                    </div>
+                  }
+                </div>
+                <ul class="mt-4 grid gap-5 lg:grid-cols-2" aria-live="polite">
+                  @for (entry of featuredVisible(); track entry.profile_id) {
+                    <li class="group relative flex h-full flex-col rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent"
+                    [class]="profileLink(entry).path ? 'hover:shadow-xl' : ''">
+                      <ng-container *ngTemplateOutlet="projectCard; context: { $implicit: entry, large: true }" />
+                    </li>
+                  }
+                </ul>
+                @if (featuredPages() > 1) {
+                  <div class="mt-4 flex items-center justify-between lg:hidden">
+                    <p class="tabular text-sm text-muted-foreground">{{ featuredPage() + 1 }} / {{ featuredPages() }}</p>
+                    <button type="button" (click)="moveFeatured(1)" class="flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-primary">
+                      Suivant
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+                    </button>
+                  </div>
+                }
+              </section>
+            }
+            @if (featuredProjects().length > 0 && otherResults().length > 0) {
+              <h3 class="mt-10 text-2xl font-semibold text-primary sm:text-3xl">Les autres projets</h3>
+            }
             <ul class="mt-6 grid gap-5 md:auto-rows-fr md:grid-cols-2 xl:grid-cols-3">
-              @for (entry of results(); track entry.profile_id + entry.kind) {
+              @for (entry of otherResults(); track entry.profile_id + entry.kind) {
                 <!-- Toute la carte est cliquable : le lien « Voir le profil ↗ » s'étend sur la carte (clavier compris). -->
-                <li class="group relative flex flex-col rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent"
+                <li class="group relative flex h-full flex-col rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent"
                     [class]="profileLink(entry).path ? 'hover:shadow-xl' : ''">
                   @if (entry.kind === 'project') {
-                  <!-- Carte de projet, la même que dans /recherche : logo ou pictogramme du secteur, nom, « secteur · stade », accroche,
-                       en pied le rôle recherché « +n ». Jamais la présentation détaillée, le lieu ni le nom du porteur. -->
-                  <div class="mb-3 flex items-start gap-3">
-                    <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="entry.sector" [logo]="entry.photo_url" />
-                    <div class="min-w-0">
-                      <h3 class="line-clamp-1 text-lg font-bold leading-snug text-primary transition-colors group-hover:text-accent">{{ projectTitle(entry) }}</h3>
-                      <p class="mt-1 text-sm text-muted-foreground">{{ projectMetaLine(entry) }}</p>
-                    </div>
-                  </div>
-                  @if (entry.tagline) {
-                    <p class="mb-4 line-clamp-2 text-foreground/80">{{ entry.tagline }}</p>
-                  }
-                  <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
-                    <p class="min-w-0 truncate font-semibold text-accent"><span class="sr-only">Recherche : </span>{{ projectSearch(entry) }}</p>
-                    @if (profileLink(entry).path) {
-                      <a [routerLink]="profileLink(entry).path" [queryParams]="profileLink(entry).params" [attr.aria-label]="profileLink(entry).label + ' : ' + projectTitle(entry)"
-                         class="flex-shrink-0 text-accent outline-none transition-transform after:absolute after:inset-0 after:rounded-2xl after:content-[''] group-hover:translate-x-1">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
-                      </a>
-                    }
-                  </div>
+                    <ng-container *ngTemplateOutlet="projectCard; context: { $implicit: entry, large: false }" />
                   } @else {
                   <app-showcase-talent [title]="entry.title" [availability]="entry.availability" [skills]="entry.skills" [photo]="entry.photo_url" [name]="entry.short_name">
                     <a [routerLink]="profileLink(entry).path" [queryParams]="profileLink(entry).params" [attr.aria-label]="profileLink(entry).label + (entry.title ? ' : ' + entry.title : '')"
@@ -206,6 +225,33 @@ const STAGE_LABELS: Record<string, string> = {
                 </li>
               }
             </ul>
+
+            <!-- Carte de projet, la même que dans /recherche : logo ou pictogramme du secteur, nom, « secteur · stade », accroche,
+                 en pied le rôle recherché « +n ». Jamais la présentation détaillée, le lieu ni le nom du porteur. -->
+            <ng-template #projectCard let-entry let-large="large">
+              <div class="mb-3 flex items-start gap-3">
+                <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="entry.sector" [logo]="entry.photo_url" />
+                <div class="min-w-0">
+                  <h3 class="line-clamp-1 font-bold leading-snug text-primary transition-colors group-hover:text-accent" [class]="large ? 'text-lg sm:text-xl' : 'text-lg'">{{ projectTitle(entry) }}</h3>
+                  <p class="mt-1 text-sm text-muted-foreground">{{ projectMetaLine(entry) }}</p>
+                </div>
+              </div>
+              @if (large) {
+                <span class="mb-2 self-start rounded-full border border-amber-500/40 bg-white px-2.5 py-0.5 text-sm font-medium text-amber-700">En vedette</span>
+              }
+              @if (entry.tagline) {
+                <p class="mb-4 line-clamp-2 text-foreground/80">{{ entry.tagline }}</p>
+              }
+              <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
+                <p class="min-w-0 truncate font-semibold text-accent"><span class="sr-only">Recherche : </span>{{ projectSearch(entry) }}</p>
+                @if (profileLink(entry).path) {
+                  <a [routerLink]="profileLink(entry).path" [queryParams]="profileLink(entry).params" [attr.aria-label]="profileLink(entry).label + ' : ' + projectTitle(entry)"
+                     class="flex-shrink-0 text-accent outline-none transition-transform after:absolute after:inset-0 after:rounded-2xl after:content-[''] group-hover:translate-x-1">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+                  </a>
+                }
+              </div>
+            </ng-template>
           }
         </div>
       </section>
@@ -303,6 +349,31 @@ export class AssociesComponent implements OnInit {
       return words.every(word => text.includes(word));
     });
   });
+
+  // Projets : « À la une » (porteur PRO, featured), 2 à la fois sur ordinateur, 1 sur mobile ; les autres en grille.
+  readonly featuredProjects = computed(() => (this.tab() === 'project' ? this.results().filter(entry => entry.featured) : []));
+  readonly otherResults = computed(() => this.results().filter(entry => !(this.tab() === 'project' && entry.featured)));
+  private readonly wideQuery = window.matchMedia('(min-width: 1024px)');
+  private readonly wide = signal(this.wideQuery.matches);
+  private readonly onWideChange = (event: MediaQueryListEvent) => this.wide.set(event.matches);
+  private readonly watchWide = (() => {
+    this.wideQuery.addEventListener('change', this.onWideChange);
+    inject(DestroyRef).onDestroy(() => this.wideQuery.removeEventListener('change', this.onWideChange));
+  })();
+  readonly featuredPage = signal(0);
+  private readonly perPage = computed(() => (this.wide() ? 2 : 1));
+  readonly featuredPages = computed(() => Math.ceil(this.featuredProjects().length / this.perPage()));
+  readonly featuredVisible = computed(() => {
+    const page = Math.min(this.featuredPage(), Math.max(this.featuredPages() - 1, 0));
+    return this.featuredProjects().slice(page * this.perPage(), (page + 1) * this.perPage());
+  });
+
+  moveFeatured(step: 1 | -1): void {
+    const pages = this.featuredPages();
+    if (pages > 1) {
+      this.featuredPage.set((Math.min(this.featuredPage(), pages - 1) + step + pages) % pages);
+    }
+  }
   readonly steps = computed(() => this.tab() === 'talent'
     ? [
         { title: 'Présentez votre projet', detail: 'Décrivez votre idée, votre avancement et les compétences qui vous manquent' },

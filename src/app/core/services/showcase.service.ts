@@ -22,6 +22,8 @@ export interface ShowcaseEntry {
   short_name?: string | null;
   // Accroche d'un projet ; absente avant 2026-12-16e-vitrine-projets.sql.
   tagline?: string | null;
+  // Projet en vedette (porteur PRO ou PREMIUM), « À la une » ; absent avant 2026-12-16e-vitrine-projets.sql.
+  featured?: boolean | null;
   updated_at: string;
 }
 
@@ -56,6 +58,7 @@ export class ShowcaseService {
       photo_url: profile.profileType !== 'entrepreneur' ? profile.photoURL ?? null : profile.logoUrl ?? null,
       short_name: profile.profileType !== 'entrepreneur' ? shortDisplayName(profile.displayName) || null : null,
       tagline: profile.profileType === 'entrepreneur' ? profile.projectDetails?.tagline || null : null,
+      featured: profile.profileType === 'entrepreneur' ? !!profile.featured : false,
       updated_at: now,
     }));
   }

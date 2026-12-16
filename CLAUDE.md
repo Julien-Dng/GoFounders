@@ -193,7 +193,8 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   nom, « secteur · stade », accroche, favori en haut ; en pied le premier rôle recherché « +n », la compatibilité et la flèche ; « En vedette » pour le badge, « Mise en avant »
   désigne seulement les offres
 - Sur `/associes` (visiteurs compris), mêmes cartes de projet que `/recherche` : logo ou pictogramme, nom, « secteur · stade »,
-  accroche, en pied le premier rôle recherché « +n » ; ni compatibilité ni favori
+  accroche, en pied le premier rôle recherché « +n » ; « À la une » pour les projets en vedette (carrousel, `featured` de
+  `list_public_marketplace`), puis « Les autres projets » ; ni compatibilité ni favori
 - `/associes` (vitrine) : « Rencontrez votre prochain associé », onglets Associés / Projets, barre de recherche et
   filtres en pastilles (compétence, disponibilité ; secteur, stade, compétence recherchée, « Ouvert au capital ») ;
   cartes d'associés (`ShowcaseTalentComponent`) : photo carrée ou pictogramme, intitulé, « Prénom N. », 2 compétences, disponibilité,
