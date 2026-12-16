@@ -55,7 +55,7 @@ type SearchProfileType = ProfileType;
       <!-- Filtres en pastilles, appliqués aussitôt ; « Filtres » ouvre les autres critères. Fixés au défilement. -->
       <div appStickyBar (dismiss)="filtersOpen.set(false)" class="px-4 sm:px-6 lg:px-8">
         <div class="relative mx-auto max-w-[78rem]">
-          <div class="scrollbar-none -mx-1 flex flex-nowrap items-center gap-2.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap sm:overflow-visible">
+          <div class="scrollbar-none -mx-1 flex flex-nowrap items-center gap-2.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap sm:overflow-visible [&>*]:flex-shrink-0">
             <button type="button" (click)="filtersOpen.set(!filtersOpen())" [attr.aria-expanded]="filtersOpen()" aria-controls="search-filters"
                     class="inline-flex items-center gap-2 rounded-full border bg-white py-2.5 pl-4 font-semibold text-primary transition-colors hover:border-primary"
                     [ngClass]="moreFilterCount() > 0 || filtersOpen() ? 'border-primary pr-2.5' : 'border-input pr-4'">
@@ -219,7 +219,8 @@ type SearchProfileType = ProfileType;
                 <div class="flex items-center justify-between gap-4">
                   <h2 id="projects-featured-title" class="text-2xl text-primary sm:text-3xl">À la une</h2>
                   @if (featuredPages() > 1) {
-                    <div class="hidden items-center gap-2 lg:flex">
+                    <div class="flex items-center gap-2">
+                      <p class="tabular mr-1 text-sm text-muted-foreground lg:hidden">{{ featuredPage() + 1 }} / {{ featuredPages() }}</p>
                       <button type="button" (click)="moveFeatured(-1)" aria-label="Projets à la une précédents" class="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-primary transition-colors hover:border-primary">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
                       </button>
@@ -236,15 +237,6 @@ type SearchProfileType = ProfileType;
                     </li>
                   }
                 </ul>
-                @if (featuredPages() > 1) {
-                  <div class="mt-4 flex items-center justify-between lg:hidden">
-                    <p class="tabular text-sm text-muted-foreground">{{ featuredPage() + 1 }} / {{ featuredPages() }}</p>
-                    <button type="button" (click)="moveFeatured(1)" class="flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-primary">
-                      Suivant
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
-                    </button>
-                  </div>
-                }
               </section>
             }
 

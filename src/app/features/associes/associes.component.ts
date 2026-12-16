@@ -109,7 +109,7 @@ const STAGE_LABELS: Record<string, string> = {
               <label for="associes-search" class="sr-only">{{ tab() === 'talent' ? 'Rechercher un métier, une compétence' : 'Rechercher un secteur, une compétence recherchée' }}</label>
               <svg class="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-muted-foreground" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
               <input id="associes-search" type="search" [value]="query()" (input)="query.set($any($event.target).value)"
-                     [placeholder]="tab() === 'talent' ? 'Un métier, une compétence…' : 'Un secteur, une compétence recherchée…'"
+                     [placeholder]="tab() === 'talent' ? 'Un métier, une compétence…' : 'Un secteur, une compétence…'"
                      class="w-full rounded-full border border-input bg-white py-3.5 pl-14 pr-12 text-base text-primary shadow-sm outline-none transition-colors hover:border-primary focus:border-primary focus:ring-2 focus:ring-accent/20 [&::-webkit-search-cancel-button]:hidden">
               @if (query()) {
                 <button type="button" (click)="query.set('')" aria-label="Effacer la recherche" class="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-primary hover:bg-secondary">
@@ -117,7 +117,7 @@ const STAGE_LABELS: Record<string, string> = {
                 </button>
               }
             </div>
-            <div class="mt-3 scrollbar-none -mx-1 flex flex-nowrap items-center gap-2.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap sm:overflow-visible">
+            <div class="mt-3 scrollbar-none -mx-1 flex flex-nowrap items-center gap-2.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap sm:overflow-visible [&>*]:flex-shrink-0">
               @for (group of filterGroups(); track group.key) {
                 <div class="relative" [class]="filters()[group.key].length ? 'text-primary' : 'text-foreground/75'">
                   <label [for]="'associes-filter-' + group.key" class="sr-only">{{ group.label }}</label>
@@ -134,7 +134,7 @@ const STAGE_LABELS: Record<string, string> = {
               }
               @if (tab() === 'project') {
                 <button type="button" (click)="equityOnly.set(!equityOnly())" [attr.aria-pressed]="equityOnly()"
-                        class="rounded-full border bg-white px-4 py-2.5 text-base transition-colors"
+                        class="whitespace-nowrap rounded-full border bg-white px-4 py-2.5 text-base transition-colors"
                         [class]="equityOnly() ? 'border-primary font-semibold text-primary' : 'border-input text-foreground/75 hover:border-primary'">Ouvert au capital</button>
               }
               @if (activeFilterCount() > 0 || query().trim()) {
@@ -144,9 +144,13 @@ const STAGE_LABELS: Record<string, string> = {
                 </button>
               }
               @if (loaded() && visible().length > 0) {
-                <p class="tabular ml-auto text-muted-foreground" aria-live="polite">{{ results().length }} {{ tab() === 'talent' ? 'profil' : 'projet' }}{{ results().length > 1 ? 's' : '' }}</p>
+                <p class="tabular ml-auto hidden whitespace-nowrap text-muted-foreground sm:block" aria-live="polite">{{ resultCountLabel() }}</p>
               }
             </div>
+            @if (loaded() && visible().length > 0) {
+              <!-- Sur mobile, le compte passe sous la rangée de filtres, qui défile seule. -->
+              <p class="tabular mt-2 text-sm text-muted-foreground sm:hidden">{{ resultCountLabel() }}</p>
+            }
           </div>
 
           @if (!loaded()) {
@@ -174,7 +178,8 @@ const STAGE_LABELS: Record<string, string> = {
                 <div class="flex items-center justify-between gap-4">
                   <h3 id="showcase-featured-title" class="text-2xl font-semibold text-primary sm:text-3xl">À la une</h3>
                   @if (featuredPages() > 1) {
-                    <div class="hidden items-center gap-2 lg:flex">
+                    <div class="flex items-center gap-2">
+                      <p class="tabular mr-1 text-sm text-muted-foreground lg:hidden">{{ featuredPage() + 1 }} / {{ featuredPages() }}</p>
                       <button type="button" (click)="moveFeatured(-1)" aria-label="Projets à la une précédents" class="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-primary transition-colors hover:border-primary">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
                       </button>
@@ -192,15 +197,6 @@ const STAGE_LABELS: Record<string, string> = {
                     </li>
                   }
                 </ul>
-                @if (featuredPages() > 1) {
-                  <div class="mt-4 flex items-center justify-between lg:hidden">
-                    <p class="tabular text-sm text-muted-foreground">{{ featuredPage() + 1 }} / {{ featuredPages() }}</p>
-                    <button type="button" (click)="moveFeatured(1)" class="flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-primary">
-                      Suivant
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
-                    </button>
-                  </div>
-                }
               </section>
             }
             @if (featuredProjects().length > 0 && otherResults().length > 0) {
@@ -328,6 +324,11 @@ export class AssociesComponent implements OnInit {
   });
   readonly activeFilterCount = computed(() =>
     Object.values(this.filters()).reduce((total, values) => total + values.length, 0) + (this.equityOnly() ? 1 : 0));
+
+  readonly resultCountLabel = computed(() => {
+    const count = this.results().length;
+    return `${count} ${this.tab() === 'talent' ? 'profil' : 'projet'}${count > 1 ? 's' : ''}`;
+  });
 
   readonly results = computed(() => {
     const words = this.normalize(this.query()).split(/\s+/).filter(Boolean);
