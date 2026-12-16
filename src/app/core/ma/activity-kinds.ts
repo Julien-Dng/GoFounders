@@ -79,7 +79,7 @@ const KIND_KEYWORDS: Array<[RegExp, ActivityKind]> = [
   [/artisan|btp|bâtiment|batiment|plomb|électric|electric|menuis|maçon|macon|couvreur|peintr|charpent/i, 'artisanat'],
   [/industr|usine|production|fabrication|mécanique|mecanique/i, 'industrie'],
   [/service|conseil|cabinet|agence|b2b|formation|nettoyage|transport|logistique/i, 'services'],
-  [/commerce|boutique|magasin|boulang|pâtiss|patiss|boucher|fleur|coiff|librair|épicerie|epicerie|pharma|opticien|tabac|presse/i, 'commerce'],
+  [/commerce|bouche|boutique|magasin|boulang|pâtiss|patiss|boucher|fleur|coiff|librair|épicerie|epicerie|pharma|opticien|tabac|presse/i, 'commerce'],
 ];
 
 // Type d'activité deviné à partir du secteur (texte libre), quand le cédant ne l'a pas choisi.

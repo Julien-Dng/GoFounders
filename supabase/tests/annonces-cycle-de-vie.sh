@@ -85,19 +85,19 @@ CLAIRE=$(psql -h $D -p 5499 -U postgres -d tr -qtA -c "select id from profiles w
 MIXTE="update profiles set usages = array['reprise','cession'], ma_sector = 'SaaS', ma_region = 'Paris', ma_budget = '300 k€', ma_fields_purpose = 'a_confirmer' where id = '$SA'"
 NOUVEAU=e0000000-0000-4000-8000-000000000001
 inscription() { echo "insert into auth.users (id, email, raw_user_meta_data) values ('$NOUVEAU', 'nouveau@exemple.fr', '{\"display_name\": \"Nouveau\", \"usages\": $1, \"ma_sector\": \"Boulangerie\", \"ma_region\": \"Rhône\", \"ma_budget\": \"CA 300 k€\", \"ma_purpose\": \"$2\"}'::jsonb)"; }
-t "Cédant seul : société transférée dans un brouillon"   "$JEAN"   "" "select status, sector, confidential_description from get_my_ma_listings()" "draft|Restauration|Ordre de grandeur indiqué à l'inscription : CA 600"
-t "Cédant seul : valeurs du profil conservées"          "$JEAN"   "" "select ma_fields_purpose, ma_sector, ma_budget from profiles where id = '$JEAN'" "cession|Restauration|CA 600 k€"
+t "Cédant seul : société transférée dans un brouillon"   "$JEAN"   "" "select status, sector, confidential_description from get_my_ma_listings()" "draft|Restauration et hôtellerie|Ordre de grandeur indiqué à l'inscription : CA 600"
+t "Cédant seul : valeurs du profil conservées"          "$JEAN"   "" "select ma_fields_purpose, ma_sector, ma_budget from profiles where id = '$JEAN'" "cession|Restauration et hôtellerie|300 k€ à 1 M€"
 t "Cédant ayant déjà des annonces : pas de brouillon"   "$CLAIRE" "" "select count(*) from get_my_ma_listings() where status = 'draft'" 0
 t "Titre automatique de cédant seul retiré"             "$JEAN"   "" "select coalesce(title, '-') from profiles where id = '$JEAN'" "-"
 t "Titre écrit par un repreneur conservé"               $T        "" "select title from profiles where id = '$T'" "Repreneur, artisanat et commerce"
 t "Repreneur seul : valeurs = recherche de reprise"     $T        "" "select ma_fields_purpose, ma_sector from profiles where id = '$T'" "reprise|Artisanat"
 t "Compte mixte : rien n'est déduit"                    $SA       "$MIXTE" "select ma_fields_purpose, ma_sector from profiles where id = '$SA'" "a_confirmer|SaaS"
 t "Mixte confirme « recherche » : aucune annonce créée" $SA       "$MIXTE" "select confirm_ma_fields_purpose('reprise') is null; select ma_fields_purpose, (select count(*) from get_my_ma_listings()) from profiles where id = '$SA'" "t reprise|0"
-t "Mixte confirme « cession » : brouillon créé"         $SA       "$MIXTE" "select confirm_ma_fields_purpose('cession') is not null; select status, sector, region from get_my_ma_listings()" "t draft|SaaS|Paris"
+t "Mixte confirme « cession » : brouillon créé"         $SA       "$MIXTE" "select confirm_ma_fields_purpose('cession') is not null; select status, sector, region from get_my_ma_listings()" "t draft|SaaS et logiciel|Île-de-France"
 t "Confirmation « cession » : n'ajoute pas l'objectif"  $SA       "update profiles set usages = array['reprise'], ma_sector = 'SaaS', ma_fields_purpose = 'a_confirmer' where id = '$SA'" "select confirm_ma_fields_purpose('cession') is not null; select usages from profiles where id = '$SA'" "t {reprise}"
 t "Choix inconnu refusé"                                $SA       "$MIXTE" "select confirm_ma_fields_purpose('autre')" "ERROR:  CHOIX_INVALIDE"
 t "Le choix ne vise que son propre profil"              $T        "$MIXTE" "select confirm_ma_fields_purpose('cession') is not null; reset role; select ma_fields_purpose from profiles where id = '$SA'" "t a_confirmer"
-t "Inscription « vendre » : brouillon d'annonce"        "$NOUVEAU" "$(inscription '["cession"]' cession)" "select status, sector, region from get_my_ma_listings()" "draft|Boulangerie|Rhône"
+t "Inscription « vendre » : brouillon d'annonce"        "$NOUVEAU" "$(inscription '["cession"]' cession)" "select status, sector, region from get_my_ma_listings()" "draft|Métiers de bouche|Auvergne-Rhône-Alpes"
 t "Inscription « vendre » : pas d'objectif en plus"     "$NOUVEAU" "$(inscription '["cession"]' cession)" "select usages from profiles where id = '$NOUVEAU'" "{cession}"
 t "Inscription « reprendre » : recherche, sans annonce" "$NOUVEAU" "$(inscription '["reprise"]' reprise)" "select ma_fields_purpose, (select count(*) from get_my_ma_listings()) from profiles where id = '$NOUVEAU'" "reprise|0"
 t "Inscription « les deux » : champs = recherche"       "$NOUVEAU" "$(inscription '["reprise","cession"]' reprise)" "select ma_fields_purpose, (select count(*) from get_my_ma_listings()) from profiles where id = '$NOUVEAU'" "reprise|0"
@@ -105,8 +105,8 @@ t "Brouillon d'inscription : privé"                     $T        "$(inscriptio
 
 echo "== Inscription « reprendre et céder » : 2026-12-06-inscription-reprise-et-cession.sql"
 LES_DEUX="insert into auth.users (id, email, raw_user_meta_data) values ('$NOUVEAU', 'nouveau@exemple.fr', '{\"display_name\": \"Nouveau\", \"usages\": [\"reprise\",\"cession\"], \"ma_sector\": \"SaaS\", \"ma_region\": \"Paris\", \"ma_budget\": \"500 k€\", \"ma_purpose\": \"reprise\", \"cession_sector\": \"Boulangerie\", \"cession_region\": \"Lyon\", \"cession_budget\": \"CA 400 k€\"}'::jsonb)"
-t "Les deux : société à céder → brouillon d'annonce"    "$NOUVEAU" "$LES_DEUX" "select status, sector, region, confidential_description from get_my_ma_listings()" "draft|Boulangerie|Lyon|Ordre de grandeur indiqué à l'inscription : CA 400 k€"
-t "Les deux : le profil garde la recherche de reprise"  "$NOUVEAU" "$LES_DEUX" "select ma_fields_purpose, ma_sector, ma_region from profiles where id = '$NOUVEAU'" "reprise|SaaS|Paris"
+t "Les deux : société à céder → brouillon d'annonce"    "$NOUVEAU" "$LES_DEUX" "select status, sector, region, confidential_description from get_my_ma_listings()" "draft|Métiers de bouche|Auvergne-Rhône-Alpes|Ordre de grandeur indiqué à l'inscription"
+t "Les deux : le profil garde la recherche de reprise"  "$NOUVEAU" "$LES_DEUX" "select ma_fields_purpose, ma_sector, ma_region from profiles where id = '$NOUVEAU'" "reprise|SaaS et logiciel|Île-de-France"
 
 echo "== Retirer / remettre en ligne (cédant)"
 AS_M="set local role authenticated; set local request.jwt.claim.sub = '$M'"
