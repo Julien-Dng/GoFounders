@@ -37,4 +37,18 @@ const sql = template
   .replace('/*DEPARTMENTS*/', departments.map(d => `(${q(d.code)}, ${q(d.name)}, ${q(d.region)})`).join(',\n    '));
 
 writeFileSync(new URL('../2026-12-17b-listes-fermees.sql', import.meta.url), sql);
+
+// Mêmes listes pour le back Python (brouillon d'annonce par l'IA : secteur et région pris dans la liste).
+const py = value => JSON.stringify(value);
+writeFileSync(new URL('../../backend/app/closed_lists.py', import.meta.url), `"""Listes fermées (généré par supabase/outils/generer-listes-fermees.mjs, ne pas modifier à la main)."""
+
+SECTORS: tuple[str, ...] = (
+${sectors.map(v => `    ${py(v)},`).join('\n')}
+)
+
+REGION_CHOICES: tuple[str, ...] = (
+    ${py(franceEntiere)},
+${regions.map(v => `    ${py(v)},`).join('\n')}
+)
+`);
 console.log(`${sectors.length} secteurs, ${budgets.length} tranches, ${regions.length} régions, ${departments.length} départements`);

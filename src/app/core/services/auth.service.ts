@@ -1,3 +1,4 @@
+import { closedListError } from '../config/sectors';
 import { ProDetails, ProDetailsRow, parseProDetails, proDetailsToRow } from '../config/pro-details';
 import { AssociateDetails, AssociateDetailsRow, associateDetailsToRow, parseAssociateDetails } from '../config/associate-details';
 import { SUPPORT_EMAIL } from '../config/offers';
@@ -733,7 +734,7 @@ export class AuthService {
     if (error || !data) {
       return {
         success: false,
-        message: error?.message ?? 'Impossible de sauvegarder le profil.',
+        message: closedListError(error?.message) ?? error?.message ?? 'Impossible de sauvegarder le profil.',
       };
     }
 

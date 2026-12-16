@@ -1,3 +1,4 @@
+import { closedListError } from '../config/sectors';
 import { DEFAULT_NDA_OPTIONS, NdaOptions, ndaOptionsToRow, parseNdaOptions } from '../legal/nda';
 import { Injectable, inject } from '@angular/core';
 import {
@@ -253,6 +254,8 @@ export class ProjectService {
   }
 
   private readableError(message: string | undefined): string | undefined {
+    const closedList = closedListError(message);
+    if (closedList) return closedList;
     if (message?.includes('PROJET_INCOMPLET')) {
       return 'Pour publier, indiquez la présentation (50 caractères au moins), le stade, le rôle recherché, une compétence, le temps attendu, la rémunération et la place au capital. Vous pouvez aussi enregistrer un brouillon.';
     }

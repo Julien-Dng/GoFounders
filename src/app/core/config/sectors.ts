@@ -43,3 +43,9 @@ export function isSector(value: string | null | undefined): boolean {
 export function isBudgetRange(value: string | null | undefined): boolean {
   return !value || BUDGET_RANGES.includes(value);
 }
+
+/** Message lisible quand Supabase refuse une valeur hors liste (VALEUR_HORS_LISTE, détail = type de liste). */
+export function closedListError(message: string | null | undefined): string | null {
+  if (!message?.includes('VALEUR_HORS_LISTE')) return null;
+  return 'Choisissez le secteur, le département, la région ou la tranche dans la liste proposée.';
+}

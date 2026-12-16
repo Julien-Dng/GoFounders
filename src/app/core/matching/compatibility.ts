@@ -1,6 +1,8 @@
 // Score de compatibilité entre un projet (ce qu'il recherche) et un talent (ce qu'il propose).
 // Calcul par règles, sans IA : déterministe, gratuit et explicable par des raisons affichées.
 
+import { FRANCE_ENTIERE, isLocation, regionOfLocation } from '../config/places';
+
 export interface ProjectSide {
   // Compétences et profils recherchés : « CTO », « Angular », « commercial »...
   needs: string[];
@@ -16,6 +18,8 @@ export interface TalentSide {
   // Texte libre (bio...) où chercher le secteur du projet.
   text?: string;
   location?: string;
+  // Secteurs souhaités (« Le projet que je souhaite rejoindre », libellés de la liste fermée des secteurs).
+  sectors?: string[];
   availableNow: boolean;
   // Prêt à entrer au capital avec un apport : yes, discuss, no ; absent = non précisé.
   investment?: 'yes' | 'discuss' | 'no';
@@ -113,6 +117,19 @@ function city(location: string | undefined): string {
   return normalize((location ?? '').split(',')[0] ?? '');
 }
 
+// Localisation en liste fermée (places.ts) : « Nom (code) » → département et région.
+function placeOf(location: string | undefined): { department: string; region: string | null } | null {
+  if (!isLocation(location)) {
+    return null;
+  }
+  return { department: location ?? '', region: regionOfLocation(location) };
+}
+
+// « SaaS et logiciel » → saas, logiciel : un de ces mots dans le parcours suffit.
+function sectorTerms(sector: string): string[] {
+  return normalize(sector).split(/,| et /).map(term => term.trim()).filter(term => term.length > 2);
+}
+
 export function computeCompatibility(project: ProjectSide, talent: TalentSide): CompatibilityResult {
   const reasons: string[] = [];
   let score = 0;
@@ -133,19 +150,28 @@ export function computeCompatibility(project: ProjectSide, talent: TalentSide): 
     score += Math.round(WEIGHTS.skills * 0.3);
   }
 
-  // 2. Localisation.
+  // 2. Localisation : même département, puis même région (listes fermées), sinon même ville (anciennes saisies).
+  const projectPlace = placeOf(project.location);
+  const talentPlace = placeOf(talent.location);
   const projectCity = city(project.location);
   const talentCity = city(talent.location);
   const remote = [project.location, talent.location].some(location =>
     REMOTE_TERMS.some(term => normalize(location ?? '').includes(term))
   );
-  if (projectCity && projectCity === talentCity) {
+  const anywhere = [project.location, talent.location].some(location => location === FRANCE_ENTIERE);
+  if (projectPlace?.region && talentPlace?.region && projectPlace.department === talentPlace.department) {
+    score += WEIGHTS.location;
+    reasons.push(`Même département : ${talentPlace.department}`);
+  } else if (projectPlace?.region && projectPlace.region === talentPlace?.region) {
+    score += Math.round(WEIGHTS.location * 0.75);
+    reasons.push(`Même région : ${projectPlace.region}`);
+  } else if (!projectPlace && !talentPlace && projectCity && projectCity === talentCity) {
     score += WEIGHTS.location;
     reasons.push(`Même ville : ${(talent.location ?? '').split(',')[0].trim()}`);
   } else if (remote) {
     score += Math.round(WEIGHTS.location * 0.7);
     reasons.push('Travail à distance possible');
-  } else if (!projectCity || !talentCity) {
+  } else if (anywhere || !projectCity || !talentCity) {
     score += Math.round(WEIGHTS.location * 0.4);
   } else {
     score += Math.round(WEIGHTS.location * 0.2);
@@ -162,7 +188,12 @@ export function computeCompatibility(project: ProjectSide, talent: TalentSide): 
   // 4. Secteur du projet présent dans le parcours du talent.
   if (!sectorKey) {
     score += Math.round(WEIGHTS.sector * 0.4);
-  } else if (containsTerm(normalize([...talent.offers, talent.text ?? ''].join(' ')), sectorKey)) {
+  } else if ((talent.sectors ?? []).some(sector => normalize(sector) === sectorKey)) {
+    score += WEIGHTS.sector;
+    reasons.push(`Secteur souhaité : ${project.sector}`);
+  } else if ([sectorKey, ...sectorTerms(project.sector ?? '')].some(term =>
+    containsTerm(normalize([...talent.offers, talent.text ?? ''].join(' ')), term)
+  )) {
     score += WEIGHTS.sector;
     reasons.push(`Expérience dans le secteur : ${project.sector}`);
   }

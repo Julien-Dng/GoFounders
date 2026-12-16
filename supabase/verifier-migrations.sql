@@ -50,6 +50,7 @@ from (values
   (40, '2026-12-16c-vitrine-associes-visibles.sql',   exists (select 1 from pg_proc where proname = 'list_public_marketplace' and prosrc like '%profile.is_visible%')),
   (41, '2026-12-16d-vitrine-prenom-associes.sql',     exists (select 1 from pg_proc where proname = 'short_display_name')),
   (42, '2026-12-16e-vitrine-projets.sql',              exists (select 1 from pg_proc where proname = 'list_public_marketplace' and prosrc like '%tagline%')),
-  (43, '2026-12-17-menu-membre.sql',                   exists (select 1 from pg_proc where proname = 'get_my_nav_flags'))
+  (43, '2026-12-17-menu-membre.sql',                   exists (select 1 from pg_proc where proname = 'get_my_nav_flags')),
+  (44, '2026-12-17b-listes-fermees.sql',               exists (select 1 from pg_proc where proname = 'gf_sectors'))
 ) as check_list(ordre, migration, passee)
 order by ordre;

@@ -1,3 +1,4 @@
+import { SECTORS } from '../../core/config/sectors';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import {
   AfterViewInit,
@@ -391,7 +392,7 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly minScore = signal(0);
   readonly canUseAdvanced = computed(() => canUseAdvancedSearch(this.auth.plan()));
 
-  readonly sectors = ['Tous', 'Tech', 'Santé', 'Commerce', 'Finance', 'Industrie', 'Éducation', 'Marketing'];
+  readonly sectors = ['Tous', ...SECTORS];
   readonly projectStages = PROJECT_STAGES.map(stage => stage.label);
   readonly allProfiles = signal<MarketplaceProfile[]>([]);
 

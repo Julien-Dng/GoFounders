@@ -42,13 +42,14 @@ import { ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, AssociateMobility, ASSOCIATE_SEC
 import { EMPTY_PRO_DETAILS, PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, PRO_TAGLINE_MAX, ProClientType, ProCoverage, ProDetails, ProService } from '../../../core/config/pro-details';
 import { TagInputComponent } from '../../../shared/components/tag-input/tag-input.component';
 import { ShowcaseTalentComponent } from '../../../shared/components/showcase-talent/showcase-talent.component';
+import { ClosedSelectComponent } from '../../../shared/components/closed-select/closed-select.component';
 import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
 import { ProfileVerificationCardComponent } from '../../../shared/components/profile-verification-card/profile-verification-card.component';
 
 @Component({
   selector: 'app-modifier-profil',
   standalone: true,
-  imports: [NgClass, ReactiveFormsModule, RouterLink, ProfileVerificationCardComponent, TagInputComponent, NdaOptionsComponent, ShowcaseTalentComponent, SectorIconComponent],
+  imports: [NgClass, ReactiveFormsModule, RouterLink, ProfileVerificationCardComponent, TagInputComponent, NdaOptionsComponent, ShowcaseTalentComponent, SectorIconComponent, ClosedSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Champ invalide après une tentative d'enregistrement : bordure rouge.
   styles: [`
@@ -244,15 +245,8 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   </div>
 
                   <div>
-                    <label for="profile-location" class="mb-2 block text-sm font-semibold">Localisation<span class="text-destructive" aria-hidden="true"> *</span></label>
-                    <input
-                      id="profile-location"
-                      aria-required="true"
-                      type="text"
-                      formControlName="location"
-                      class="w-full rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
-                      placeholder="Paris, France"
-                    >
+                    <label for="profile-location" class="mb-2 block text-sm font-semibold">Département<span class="text-destructive" aria-hidden="true"> *</span></label>
+                    <app-closed-select inputId="profile-location" kind="location" formControlName="location" selectClass="w-full rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent" [required]="true" />
                   </div>
                   }
 
@@ -542,35 +536,17 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   <div class="mt-6 grid gap-5 md:grid-cols-2">
                     <div>
                       <label for="ma-sector" class="mb-2 block text-sm font-semibold">Type d'entreprise recherchée</label>
-                      <input
-                        id="ma-sector"
-                        type="text"
-                        formControlName="sector"
-                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                        placeholder="SaaS, commerce, services B2B..."
-                      >
+                      <app-closed-select inputId="ma-sector" kind="sector" formControlName="sector" selectClass="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent" />
                     </div>
 
                     <div>
                       <label for="ma-budget" class="mb-2 block text-sm font-semibold">Budget indicatif</label>
-                      <input
-                        id="ma-budget"
-                        type="text"
-                        formControlName="budget"
-                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                        placeholder="Ex. 150 k€ - 500 k€"
-                      >
+                      <app-closed-select inputId="ma-budget" kind="budget" formControlName="budget" selectClass="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent" />
                     </div>
 
                     <div class="md:col-span-2">
                       <label for="ma-region" class="mb-2 block text-sm font-semibold">Zone ou région visée</label>
-                      <input
-                        id="ma-region"
-                        type="text"
-                        formControlName="region"
-                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                        placeholder="Toute la France, Île-de-France, Auvergne-Rhône-Alpes..."
-                      >
+                      <app-closed-select inputId="ma-region" kind="region" formControlName="region" selectClass="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent" />
                     </div>
                   </div>
                   }
@@ -629,9 +605,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
                       <div>
                         <label for="project-sector" class="mb-2 block text-sm font-semibold">Secteur<span class="text-destructive" aria-hidden="true"> *</span></label>
-                        <input id="project-sector" aria-required="true" type="text" formControlName="sector"
-                               class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                               placeholder="Santé, commerce, logiciel…">
+                        <app-closed-select inputId="project-sector" kind="sector" formControlName="sector" selectClass="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent" [required]="true" />
                       </div>
 
                       <div class="md:col-span-2 flex items-center gap-4">
@@ -822,10 +796,8 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                         <h3 class="text-base font-semibold text-primary">Où travailler</h3>
                       </div>
                       <div>
-                        <label for="project-location" class="mb-2 block text-sm font-semibold">Ville</label>
-                        <input id="project-location" type="text" formControlName="location"
-                               class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                               placeholder="Lyon">
+                        <label for="project-location" class="mb-2 block text-sm font-semibold">Département</label>
+                        <app-closed-select inputId="project-location" kind="location" formControlName="location" selectClass="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent" />
                       </div>
                       <div>
                         <label for="project-work-mode" class="mb-2 block text-sm font-semibold">Mode de travail</label>

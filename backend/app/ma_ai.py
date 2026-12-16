@@ -16,6 +16,7 @@ from typing import Any, Protocol, TypeVar
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from .assistant import AssistantRefused
+from .closed_lists import REGION_CHOICES, SECTORS
 
 logger = logging.getLogger(__name__)
 
@@ -46,8 +47,8 @@ DRAFT_SCHEMA: dict[str, Any] = {
         "title": {"type": "string"},
         "teaser": {"type": "string"},
         "description": {"type": "string"},
-        "sector": {"type": "string"},
-        "region": {"type": "string"},
+        "sector": {"type": "string", "enum": list(SECTORS)},
+        "region": {"type": "string", "enum": list(REGION_CHOICES)},
         "revenue": _nullable("number"),
         "margin": _nullable("number"),
         "age": _nullable("number"),
@@ -121,8 +122,8 @@ repreneur ET ne jamais permettre d'identifier l'entreprise.
 - description : le dossier complet (900 caractères au plus) réservé aux repreneurs ayant un accès, structuré :
   activité, clients, modèle économique, équipe, raison de la cession. Anonymisé lui aussi : pas de nom
   d'entreprise, de marque, de produit, de client, de partenaire, de ville précise ni d'adresse web.
-- sector : un secteur court (ex. « Boulangerie », « Restaurant », « Plomberie », « Transport », « E-commerce », « SaaS », « Agence »).
-- region : une région française large (ex. « Île-de-France », « Auvergne-Rhône-Alpes ») ou « France entière »
+- sector : le secteur, choisi exactement dans la liste du schéma (« Autre » si aucun ne convient) ; le titre dit l'activité précise.
+- region : une région choisie exactement dans la liste du schéma, ou « France entière »
   pour une activité 100 % en ligne. Jamais une ville.
 - revenue (chiffre d'affaires annuel en euros), margin (marge nette en %), age (ancienneté en années),
   price_min et price_max (prix souhaité en euros) : uniquement s'ils sont indiqués dans le texte, sinon null.
@@ -205,6 +206,17 @@ class ListingDraft(BaseModel):
     def limit_history(cls, values: list["RevenuePoint"]) -> list["RevenuePoint"]:
         unique = {point.year: point for point in values}
         return sorted(unique.values(), key=lambda point: point.year)[-4:]
+
+    @field_validator("sector")
+    @classmethod
+    def known_sector(cls, value: str) -> str:
+        # Hors liste : laissé vide, le cédant le choisit (Supabase refuserait la valeur).
+        return value if value in SECTORS else ""
+
+    @field_validator("region")
+    @classmethod
+    def known_region(cls, value: str) -> str:
+        return value if value in REGION_CHOICES else ""
 
     @field_validator("included_assets")
     @classmethod

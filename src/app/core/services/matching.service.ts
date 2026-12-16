@@ -1,6 +1,6 @@
 import { DEMO_PRO_DIRECTORY } from './ma.service';
 import { parseNdaOptions } from '../legal/nda';
-import { parseAssociateDetails } from '../config/associate-details';
+import { associateSectorLabels, parseAssociateDetails } from '../config/associate-details';
 import { Injectable, inject } from '@angular/core';
 import { MARKETPLACE_PROFILES, MarketplaceProfile, findMarketplaceProfileById } from '../data/mock-platform.data';
 import { SupabaseProfileRow, SupabaseProjectRow, PROFILE_COLUMNS, PROJECT_COLUMNS, PROJECT_COLUMNS_LEGACY, PROJECT_COLUMNS_NO_LOGO } from '../models/supabase-database.model';
@@ -164,9 +164,9 @@ export class MatchingService {
     }
     const bio = 'Dirigeant depuis 2012, je cède mon entreprise pour me consacrer à un nouveau projet';
     return {
-      id: profileId, profileType: 'seller', displayName: 'Claire Martin', title: '', location: 'Lyon', stage: '', sector: '',
+      id: profileId, profileType: 'seller', displayName: 'Claire Martin', title: '', location: 'Rhône (69)', stage: '', sector: '',
       bio, skills: [], match: 0, initials: 'CM', availableNow: false, availabilityLabel: '', lookingFor: [], about: bio,
-      projectSummary: '', experienceSummary: '', quickInfo: [{ label: 'Localisation', value: 'Lyon' }],
+      projectSummary: '', experienceSummary: '', quickInfo: [{ label: 'Localisation', value: 'Rhône (69)' }],
     };
   }
 
@@ -307,6 +307,7 @@ export class MatchingService {
           offers: [...(user.skills ?? []), user.profileTitle ?? ''],
           text: user.bio,
           location: user.location,
+          sectors: associateSectorLabels(user.associateDetails?.sectors),
           availableNow: (user.availabilityLabel ?? '').toLowerCase().includes('disponible'),
           investment: user.investmentReadiness,
         },
@@ -337,6 +338,7 @@ export class MatchingService {
         offers: [...profile.skills, profile.title],
         text: profile.bio,
         location: profile.location,
+        sectors: associateSectorLabels(profile.associateDetails?.sectors),
         availableNow: profile.availableNow,
         investment: profile.investmentReadiness,
       };

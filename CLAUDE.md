@@ -335,6 +335,14 @@ Types et listes de colonnes : `src/app/core/models/supabase-database.model.ts`. 
 - `listing_favorites`, `member_favorites`, `usage_counters`, `project_access_requests`, `email_outbox`,
   `contact_messages`… : sans accès direct pour la plupart, passer par les fonctions SQL
 
+**Listes fermées** (`2026-12-17b-listes-fermees.sql`) : secteur (`core/config/sectors.ts`, 19 secteurs), localisation
+des profils et projets = département « Nom (code) », « France entière » ou « À distance », région des annonces et de la
+recherche de reprise, tranches de budget ou de CA (`core/config/places.ts`). Listes déroulantes (`ClosedSelectComponent`) ;
+une ancienne saisie libre reste affichée (« Ancienne saisie : … ») et n'est refusée par Supabase (`VALEUR_HORS_LISTE`)
+que si elle change. Toute modification d'une liste : modifier le `.ts`, puis `node supabase/outils/generer-listes-fermees.mjs`
+(modèle `supabase/outils/listes-fermees.modele.sql`), puis réexécuter le fichier régénéré (rejouable). Score : même département (20), même
+région (15), à distance (14).
+
 **Migrations** : un fichier daté par changement, à exécuter dans l'ordre dans Supabase ; `supabase/verifier-migrations.sql`
 dit lesquelles sont passées. `ALTER TYPE … ADD VALUE` dans un fichier à part (ex. `2026-12-05-0-statuts-annonces.sql`),
 exécuté seul avant celui qui utilise les nouvelles valeurs. Tests : `supabase/tests/*.sh` sur une base locale

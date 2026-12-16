@@ -1,3 +1,5 @@
+import { FRANCE_ENTIERE, REGION_CHOICES, isRegionChoice } from '../../../core/config/places';
+import { SECTORS, isSector } from '../../../core/config/sectors';
 import { FEATURES } from '../../../core/config/features';
 import { ChangeDetectionStrategy, Component, WritableSignal, computed, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
@@ -185,12 +187,31 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                     <p class="mb-6 text-muted-foreground">Décrivez rapidement l'activité que vous souhaitez mettre en vente</p>
                     <div class="grid gap-5 sm:grid-cols-2">
                       <label class="space-y-2">
-                        <span class="font-semibold">Secteur</span>
-                        <input type="text" [value]="sector()" (input)="sector.set($any($event.target).value)" placeholder="Boulangerie, plomberie, e-commerce, agence…" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                        <span class="font-semibold">Secteur<span class="text-destructive" aria-hidden="true"> *</span></span>
+                        <select aria-required="true" [attr.aria-invalid]="sectorMissing() ? 'true' : null" (change)="chooseSector($any($event.target).value)" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                          <option value="" [selected]="!sector()">Choisir un secteur</option>
+                          @if (sector() && !isSector(sector())) {
+                            <option [value]="sector()" selected>Ancienne saisie : {{ sector() }}</option>
+                          }
+                          @for (option of sectors; track option) {
+                            <option [value]="option" [selected]="option === sector()">{{ option }}</option>
+                          }
+                        </select>
+                        @if (sectorMissing()) {
+                          <span class="block text-sm text-destructive" role="alert">Choisissez le secteur avant d'envoyer l'annonce</span>
+                        }
                       </label>
                       <label class="space-y-2">
                         <span class="font-semibold">Région</span>
-                        <input type="text" [value]="region()" (input)="region.set($any($event.target).value)" placeholder="Île-de-France, France entière…" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                        <select (change)="region.set($any($event.target).value)" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                          <option value="" [selected]="!region()">Choisir une région</option>
+                          @if (region() && !isRegionChoice(region())) {
+                            <option [value]="region()" selected>Ancienne saisie : {{ region() }}</option>
+                          }
+                          @for (option of regionChoices; track option) {
+                            <option [value]="option" [selected]="option === region()">{{ option }}</option>
+                          }
+                        </select>
                       </label>
                       <label class="space-y-2 sm:col-span-2">
                         <span class="font-semibold">Type d'activité <span class="font-normal text-muted-foreground">(adapte les indicateurs demandés à l'étape 3)</span></span>
@@ -557,6 +578,11 @@ export class MaDeposerComponent {
 
   readonly sector = signal('');
   readonly region = signal('');
+  readonly sectorMissing = signal(false);
+  readonly sectors = SECTORS;
+  readonly regionChoices = REGION_CHOICES;
+  readonly isSector = isSector;
+  readonly isRegionChoice = isRegionChoice;
   readonly teaser = signal('');
   // Titre court de l'aperçu (2026-11-11-titre-annonce.sql).
   readonly listingTitle = signal('');
@@ -590,7 +616,7 @@ export class MaDeposerComponent {
   readonly activityKinds = ACTIVITY_KINDS;
   readonly licences = LICENCES;
   private readonly chosenKind = signal<ActivityKind | null>(null);
-  readonly activityKind = computed<ActivityKind>(() => this.chosenKind() ?? guessActivityKind(this.sector()));
+  readonly activityKind = computed<ActivityKind>(() => this.chosenKind() ?? guessActivityKind(`${this.sector()} ${this.listingTitle()}`));
   readonly activityKindLabel = computed(() => ACTIVITY_KINDS.find(kind => kind.value === this.activityKind())?.label ?? '');
   readonly kindMetrics = computed(() => KIND_METRICS[this.activityKind()].map(key => ({ key, ...METRIC_DEFS[key] })));
   readonly withLicence = computed(() => hasLicence(this.activityKind()));
@@ -799,6 +825,11 @@ export class MaDeposerComponent {
     this.history.update(current => current.map((entry, position) => (position === index ? value : entry)));
   }
 
+  chooseSector(value: string): void {
+    this.sector.set(value);
+    this.sectorMissing.set(false);
+  }
+
   toggle(list: WritableSignal<string[]>, value: string): void {
     list.update(current => (current.includes(value) ? current.filter(entry => entry !== value) : [...current, value]));
   }
@@ -819,6 +850,12 @@ export class MaDeposerComponent {
       return;
     }
 
+    if (!this.sector().trim()) {
+      this.sectorMissing.set(true);
+      this.currentStep.set(1);
+      return;
+    }
+
     this.isSubmitting.set(true);
 
     try {
@@ -826,8 +863,8 @@ export class MaDeposerComponent {
       const status = this.listingStatus();
       this.submittedFrom.set(status);
       const payload = {
-        sector: this.sector().trim() || 'Secteur à préciser',
-        region: this.region().trim() || 'France',
+        sector: this.sector().trim(),
+        region: this.region().trim() || FRANCE_ENTIERE,
         type: this.listingType(),
         revenue: this.parseNumber(this.revenue()),
         margin: this.parseNumber(this.margin()),

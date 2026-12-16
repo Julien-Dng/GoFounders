@@ -15,6 +15,7 @@ const TYPE_TO_USAGE: Record<Exclude<ProfileType, 'pro'>, Usage> = { entrepreneur
 import { EMAIL_POLICY_MESSAGES, registrationEmailValidator } from '../../core/validators/email-policy.validator';
 import { passwordPolicyValidator, passwordsMatchValidator } from '../../core/validators/password-policy.validator';
 import { PasswordCriteriaComponent } from '../../shared/components/password-criteria/password-criteria.component';
+import { ClosedSelectComponent } from '../../shared/components/closed-select/closed-select.component';
 
 interface ProfileOption {
   id: ProfileType;
@@ -26,7 +27,7 @@ interface ProfileOption {
 @Component({
   selector: 'app-inscription',
   standalone: true,
-  imports: [NgClass, ReactiveFormsModule, RouterLink, PasswordCriteriaComponent],
+  imports: [NgClass, ReactiveFormsModule, RouterLink, PasswordCriteriaComponent, ClosedSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-white px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
@@ -148,14 +149,8 @@ interface ProfileOption {
                 </div>
 
                 <div>
-                  <label class="mb-2 block text-sm font-semibold" for="signup-location">Localisation</label>
-                  <input
-                    id="signup-location"
-                    type="text"
-                    formControlName="location"
-                    class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
-                    placeholder="Paris, France"
-                  >
+                  <label class="mb-2 block text-sm font-semibold" for="signup-location">Département</label>
+                  <app-closed-select inputId="signup-location" kind="location" formControlName="location" />
                 </div>
 
                 <div class="md:col-span-2">
@@ -303,13 +298,7 @@ interface ProfileOption {
 
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="project-sector">Secteur<span class="text-destructive" aria-hidden="true"> *</span></label>
-                    <input
-                      id="project-sector"
-                      type="text"
-                      formControlName="projectSector"
-                      class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
-                      placeholder="SaaS, IA, e-commerce..."
-                    >
+                    <app-closed-select inputId="project-sector" kind="sector" formControlName="projectSector" />
                   </div>
 
                   <div class="md:col-span-2">
@@ -389,35 +378,17 @@ interface ProfileOption {
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="buyer-sector">Type d'entreprise recherchée@if (repriseFieldsRequired()) {<span class="text-destructive" aria-hidden="true"> *</span>}</label>
-                    <input
-                      id="buyer-sector"
-                      type="text"
-                      formControlName="maSector"
-                      class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
-                      placeholder="SaaS, commerce, services B2B..."
-                    >
+                    <app-closed-select inputId="buyer-sector" kind="sector" formControlName="maSector" />
                   </div>
 
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="buyer-budget">Budget indicatif@if (repriseFieldsRequired()) {<span class="text-destructive" aria-hidden="true"> *</span>}</label>
-                    <input
-                      id="buyer-budget"
-                      type="text"
-                      formControlName="maBudget"
-                      class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
-                      placeholder="Ex. 150 k€ - 500 k€"
-                    >
+                    <app-closed-select inputId="buyer-budget" kind="budget" formControlName="maBudget" />
                   </div>
 
                   <div class="md:col-span-2">
                     <label class="mb-2 block text-sm font-semibold" for="buyer-region">Zone ou région visée</label>
-                    <input
-                      id="buyer-region"
-                      type="text"
-                      formControlName="maRegion"
-                      class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
-                      placeholder="Toute la France, Île-de-France, Auvergne-Rhône-Alpes..."
-                    >
+                    <app-closed-select inputId="buyer-region" kind="region" formControlName="maRegion" />
                   </div>
                 </div>
               }
@@ -429,15 +400,15 @@ interface ProfileOption {
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="cession-sector">Secteur de l'entreprise</label>
-                    <input id="cession-sector" type="text" formControlName="cessionSector" class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent" placeholder="Commerce, SaaS, restauration...">
+                    <app-closed-select inputId="cession-sector" kind="sector" formControlName="cessionSector" />
                   </div>
                   <div>
-                    <label class="mb-2 block text-sm font-semibold" for="cession-range">Ordre de grandeur</label>
-                    <input id="cession-range" type="text" formControlName="cessionBudget" class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent" placeholder="CA, prix cible ou taille de l'activité">
+                    <label class="mb-2 block text-sm font-semibold" for="cession-range">Chiffre d'affaires annuel</label>
+                    <app-closed-select inputId="cession-range" kind="budget" formControlName="cessionBudget" />
                   </div>
                   <div class="md:col-span-2">
                     <label class="mb-2 block text-sm font-semibold" for="cession-region">Région</label>
-                    <input id="cession-region" type="text" formControlName="cessionRegion" class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent" placeholder="Ville ou région de l'activité">
+                    <app-closed-select inputId="cession-region" kind="region" formControlName="cessionRegion" />
                   </div>
                 </div>
               }
@@ -513,35 +484,17 @@ interface ProfileOption {
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="seller-sector">Secteur de l'entreprise</label>
-                    <input
-                      id="seller-sector"
-                      type="text"
-                      formControlName="maSector"
-                      class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
-                      placeholder="Commerce, SaaS, restauration..."
-                    >
+                    <app-closed-select inputId="seller-sector" kind="sector" formControlName="maSector" />
                   </div>
 
                   <div>
-                    <label class="mb-2 block text-sm font-semibold" for="seller-range">Ordre de grandeur</label>
-                    <input
-                      id="seller-range"
-                      type="text"
-                      formControlName="maBudget"
-                      class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
-                      placeholder="CA, prix cible ou taille de l'activité"
-                    >
+                    <label class="mb-2 block text-sm font-semibold" for="seller-range">Chiffre d'affaires annuel</label>
+                    <app-closed-select inputId="seller-range" kind="budget" formControlName="maBudget" />
                   </div>
 
                   <div class="md:col-span-2">
                     <label class="mb-2 block text-sm font-semibold" for="seller-region">Région</label>
-                    <input
-                      id="seller-region"
-                      type="text"
-                      formControlName="maRegion"
-                      class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
-                      placeholder="Ville ou région de l'activité"
-                    >
+                    <app-closed-select inputId="seller-region" kind="region" formControlName="maRegion" />
                   </div>
                 </div>
               }
