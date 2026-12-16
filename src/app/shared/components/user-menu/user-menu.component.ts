@@ -39,39 +39,39 @@ import { AuthService } from '../../../core/services/auth.service';
 
       @if (isMenuOpen()) {
         <div
-          class="absolute right-0 top-full z-[120] mt-3 w-64 overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-border shadow-2xl"
+          class="absolute right-0 top-full z-[120] mt-2 w-56 overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-border shadow-2xl"
           role="menu"
           (click)="$event.stopPropagation()"
         >
-          <div class="flex items-center gap-3 border-b border-border bg-secondary/60 px-4 py-4">
+          <div class="flex items-center gap-2.5 border-b border-border bg-secondary/60 px-3 py-3">
             @if (showPhoto()) {
               <img
                 [src]="photoUrl()"
                 [alt]="'Photo de profil de ' + displayName()"
                 (error)="handlePhotoError()"
-                class="h-11 w-11 rounded-full border border-border object-cover shadow-sm"
+                class="h-9 w-9 rounded-full border border-border object-cover shadow-sm"
               >
             } @else {
-              <div class="flex h-11 w-11 items-center justify-center rounded-full bg-primary font-semibold text-white shadow-md">
+              <div class="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white shadow-md">
                 {{ initials() }}
               </div>
             }
 
             <div class="min-w-0">
-              <div class="truncate font-semibold text-primary">{{ displayName() }}</div>
-              <div class="mt-1 text-sm text-muted-foreground">{{ planLabel() }}</div>
+              <div class="truncate text-sm font-semibold text-primary">{{ displayName() }}</div>
+              <div class="text-xs text-muted-foreground">{{ planLabel() }}</div>
             </div>
           </div>
 
-          <div class="p-2">
+          <div class="p-1.5">
             <a
               [routerLink]="profileLink()"
-              class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               role="menuitem"
               (click)="closeMenu()"
             >
-              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-muted-foreground" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <span class="flex h-5 w-5 items-center justify-center text-muted-foreground" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M20 21a8 8 0 0 0-16 0"/>
                   <circle cx="12" cy="8" r="4"/>
                 </svg>
@@ -81,12 +81,12 @@ import { AuthService } from '../../../core/services/auth.service';
 
             <a
               routerLink="/messages"
-              class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               role="menuitem"
               (click)="closeMenu()"
             >
-              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-muted-foreground" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <span class="flex h-5 w-5 items-center justify-center text-muted-foreground" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                 </svg>
               </span>
@@ -96,12 +96,12 @@ import { AuthService } from '../../../core/services/auth.service';
             <!-- Offre et facturation : ici plutôt que dans le bandeau (rarement utile au quotidien). -->
             <a
               routerLink="/abonnement"
-              class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               role="menuitem"
               (click)="closeMenu()"
             >
-              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-muted-foreground" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <span class="flex h-5 w-5 items-center justify-center text-muted-foreground" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2" y="5" width="20" height="14" rx="2"/>
                   <path d="M2 10h20"/>
                 </svg>
@@ -111,12 +111,12 @@ import { AuthService } from '../../../core/services/auth.service';
 
             <a
               routerLink="/parametres"
-              class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               role="menuitem"
               (click)="closeMenu()"
             >
-              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-muted-foreground" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <span class="flex h-5 w-5 items-center justify-center text-muted-foreground" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="3"/>
                   <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09A1.65 1.65 0 0 0 10.09 3H10a2 2 0 1 1 4 0h-.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09A1.65 1.65 0 0 0 21 10.09V10a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                 </svg>
@@ -128,12 +128,12 @@ import { AuthService } from '../../../core/services/auth.service';
 
             <button
               type="button"
-              class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-destructive transition-colors hover:bg-destructive/5"
+              class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/5"
               role="menuitem"
               (click)="openLogoutConfirm()"
             >
-              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-destructive/10 text-destructive" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <span class="flex h-5 w-5 items-center justify-center text-destructive" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                   <path d="m16 17 5-5-5-5"/>
                   <path d="M21 12H9"/>
