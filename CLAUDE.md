@@ -196,7 +196,7 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   ouverture au capital et NDA, en pied le premier rôle recherché « +n » ; ni compatibilité ni favori
 - `/associes` (vitrine) : « Rencontrez votre prochain associé », onglets Associés / Projets, barre de recherche et
   filtres en pastilles (compétence, disponibilité ; secteur, stade, compétence recherchée, « Ouvert au capital ») ;
-  cartes d'associés (`ShowcaseTalentComponent`) : photo carrée ou pictogramme, intitulé, 2 compétences, disponibilité,
+  cartes d'associés (`ShowcaseTalentComponent`) : photo carrée ou pictogramme, intitulé, « Prénom N. », 2 compétences, disponibilité,
   favori et flèche
 
 ### `/profil/:id` — Fiche d'un membre
@@ -403,10 +403,10 @@ Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 �
   d'information confidentielle dans un e-mail (`email_outbox`, `enqueue_email`)
 - **Contact** (`2026-10-25-contact.sql`) : `send_contact_message` (visiteurs compris, 3 messages par email et par heure,
   300 par jour au total), lecture par les admins. Adresse affichée : `SUPPORT_EMAIL` dans `offers.ts`
-- **Vitrine /associes** (`2026-10-27-vitrine-associes.sql`, `2026-12-16c-vitrine-associes-visibles.sql`) :
-  `list_public_marketplace()` ne renvoie jamais nom, localisation, nom ni description de projet. Associé : comme sur une
+- **Vitrine /associes** (`2026-10-27-vitrine-associes.sql`, `2026-12-16c-vitrine-associes-visibles.sql`, `2026-12-16d-vitrine-prenom-associes.sql`) :
+  `list_public_marketplace()` ne renvoie jamais nom complet, localisation, nom ni description de projet. Associé : comme sur une
   place de marché de freelances, pas de case à part, un associé visible (« Rendre mon profil visible », photo obligatoire,
-  `is_visible`) y apparaît avec sa photo, son intitulé, ses compétences et sa disponibilité (`profiles.public_listing` et
+  `is_visible`) y apparaît avec « Prénom N. » (`short_display_name`), sa photo, son intitulé, ses compétences et sa disponibilité (`profiles.public_listing` et
   `public_photo` sans effet pour lui). Projet : accord du porteur (`projects.public_listing`, case dans Mon projet)
 - **Annonces enrichies** (`2026-10-26-annonces-enrichies.sql`) : historique de CA (4 années max), actifs inclus et canaux
   (listes fermées identiques à `core/ma/listing-options.ts`), équipe, heures du dirigeant ; bénéfice, multiple et

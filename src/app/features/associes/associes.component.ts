@@ -93,7 +93,9 @@ const STAGE_LABELS: Record<string, string> = {
       <section class="px-4 py-14 sm:px-6 lg:px-8 lg:py-16" aria-labelledby="showcase-title">
         <div class="mx-auto max-w-[78rem]">
           <h2 id="showcase-title" class="text-3xl text-primary sm:text-4xl">{{ tab() === 'talent' ? 'Rencontrez votre prochain associé' : 'Projets qui recrutent' }}</h2>
-          <p class="mt-2 text-muted-foreground sm:text-lg">{{ tab() === 'talent' ? 'Aperçus publics · Photos affichées avec l’accord des membres' : 'Aperçus publics · Ni nom ni description du projet' }}</p>
+          @if (tab() === 'project') {
+            <p class="mt-2 text-muted-foreground sm:text-lg">Aperçus publics · Ni nom ni description du projet</p>
+          }
 
           <div class="mt-5 inline-grid grid-cols-2 gap-1 rounded-full bg-white p-1 ring-1 ring-input" role="tablist" aria-label="Type de profil">
             @for (option of tabs; track option.value) {
@@ -198,7 +200,7 @@ const STAGE_LABELS: Record<string, string> = {
                     }
                   </div>
                   } @else {
-                  <app-showcase-talent [title]="entry.title" [availability]="entry.availability" [skills]="entry.skills" [photo]="entry.photo_url">
+                  <app-showcase-talent [title]="entry.title" [availability]="entry.availability" [skills]="entry.skills" [photo]="entry.photo_url" [name]="entry.short_name">
                     <a [routerLink]="profileLink(entry).path" [queryParams]="profileLink(entry).params" [attr.aria-label]="profileLink(entry).label + (entry.title ? ' : ' + entry.title : '')"
                        class="flex-shrink-0 text-accent outline-none transition-transform after:absolute after:inset-0 after:rounded-2xl after:content-[''] group-hover:translate-x-1">
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>

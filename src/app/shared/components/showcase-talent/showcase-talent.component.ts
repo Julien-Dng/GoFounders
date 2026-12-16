@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-// Carte d'associé de la vitrine publique /associes : photo (seulement avec l'accord du membre), intitulé, deux
-// compétences et disponibilité ; le lien vers le profil se place en bas à droite (contenu projeté).
+// Carte d'associé de la vitrine publique /associes : photo, intitulé, « Prénom N. », deux compétences et disponibilité ; le lien vers le profil se place en bas à droite (contenu projeté).
 // Reprise telle quelle dans l'aperçu de « Mon profil d'associé ».
 @Component({
   selector: 'app-showcase-talent',
@@ -17,6 +16,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       </span>
     }
     <h3 class="mt-4 text-xl font-bold leading-snug text-primary transition-colors group-hover:text-accent">{{ title() || 'Associé' }}</h3>
+    @if (name()) {
+      <p class="mt-0.5 text-sm font-medium text-foreground/80">{{ name() }}</p>
+    }
     @if (skillLine()) {
       <p class="mt-1 line-clamp-1 text-muted-foreground"><span class="sr-only">Compétences : </span>{{ skillLine() }}</p>
     }
@@ -38,5 +40,6 @@ export class ShowcaseTalentComponent {
   readonly availability = input<string | null>(null);
   readonly skills = input<string[]>([]);
   readonly photo = input<string | null | undefined>(null);
+  readonly name = input<string | null | undefined>(null);
   readonly skillLine = computed(() => this.skills().slice(0, 2).join(' · '));
 }

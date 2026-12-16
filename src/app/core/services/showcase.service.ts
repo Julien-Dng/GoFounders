@@ -1,10 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { MARKETPLACE_PROFILES } from '../data/mock-platform.data';
 import { SupabaseService } from './supabase.service';
+import { shortDisplayName } from '../models/user.model';
 
-// Vitrine publique /associes : profils anonymisés des membres qui l'ont accepté (list_public_marketplace,
-// supabase/2026-10-27-vitrine-associes.sql). Jamais de nom ni de localisation ; la photo d'un associé seulement
-// s'il l'a accepté (profiles.public_photo, 2026-12-15b-photos-publiques.sql).
+// Vitrine publique /associes (list_public_marketplace) : associés visibles avec photo et « Prénom N. »
+// (2026-12-16c et 2026-12-16d), projets anonymes avec l'accord du porteur. Jamais de nom complet ni de localisation.
 export interface ShowcaseEntry {
   kind: 'talent' | 'project';
   profile_id: string;
@@ -17,6 +17,8 @@ export interface ShowcaseEntry {
   nda_required: boolean | null;
   open_to_equity: boolean | null;
   photo_url?: string | null;
+  // « Prénom N. » d'un associé ; absent avant 2026-12-16d-vitrine-prenom-associes.sql, nul pour un projet.
+  short_name?: string | null;
   updated_at: string;
 }
 
@@ -49,6 +51,7 @@ export class ShowcaseService {
       open_to_equity: profile.profileType === 'entrepreneur' ? !!profile.openToEquity : null,
       // Démo : les associés ont accepté la vitrine, qui inclut la photo ; un projet y montre son logo s'il en a un.
       photo_url: profile.profileType !== 'entrepreneur' ? profile.photoURL ?? null : profile.logoUrl ?? null,
+      short_name: profile.profileType !== 'entrepreneur' ? shortDisplayName(profile.displayName) || null : null,
       updated_at: now,
     }));
   }

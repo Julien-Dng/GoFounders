@@ -275,5 +275,6 @@ export function shortDisplayName(name: string | null | undefined): string {
   if (parts.length < 2) {
     return parts[0] ?? '';
   }
-  return `${parts[0]} ${parts[parts.length - 1].charAt(0).toUpperCase()}.`;
+  const initial = parts[parts.length - 1].match(/\p{L}/u)?.[0];
+  return initial ? `${parts[0]} ${initial.toUpperCase()}.` : parts[0];
 }

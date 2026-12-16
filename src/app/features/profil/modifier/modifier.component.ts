@@ -35,7 +35,7 @@ import { ProjectAccessRequest, ProjectAccessService } from '../../../core/servic
 import { DEFAULT_NDA_OPTIONS, NdaOptions, downloadTextFile, ndaProofDocument } from '../../../core/legal/nda';
 import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-options.component';
 import { ProjectAccessStatus } from '../../../core/models/supabase-database.model';
-import { INVESTMENT_OPTIONS, InvestmentReadiness, MIN_PRESENTATION_LENGTH, PRO_CATEGORY_LABELS, ProCategory, hasUsage, hasRepriseSearch, isBuyerOnly, isProjectPresented, isSellerOnly, profileTabsFor, repriseSearchProgress, usagesOf } from '../../../core/models/user.model';
+import { INVESTMENT_OPTIONS, InvestmentReadiness, MIN_PRESENTATION_LENGTH, PRO_CATEGORY_LABELS, ProCategory, hasUsage, shortDisplayName, hasRepriseSearch, isBuyerOnly, isProjectPresented, isSellerOnly, profileTabsFor, repriseSearchProgress, usagesOf } from '../../../core/models/user.model';
 import { isEnabled } from '../../../core/config/features';
 import { ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, AssociateMobility, ASSOCIATE_SECTORS, ASSOCIATE_SECTORS_MAX, ASSOCIATE_WANTED_PROJECT_MAX, AssociateDetails, AssociateSector, EMPTY_ASSOCIATE_DETAILS } from '../../../core/config/associate-details';
 import { EMPTY_PRO_DETAILS, PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, PRO_TAGLINE_MAX, ProClientType, ProCoverage, ProDetails, ProService } from '../../../core/config/pro-details';
@@ -413,7 +413,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                     <div class="mt-4 ml-7">
                       <p class="text-sm font-semibold text-primary">Aperçu de votre carte sur la vitrine</p>
                       <div class="mt-2 max-w-sm rounded-2xl bg-white p-5 shadow-md ring-1 ring-border" aria-label="Aperçu de la carte publique">
-                        <app-showcase-talent [title]="vitrinePreview().title" [availability]="vitrinePreview().availability" [skills]="vitrinePreview().skills" [photo]="vitrinePreview().photo" />
+                        <app-showcase-talent [title]="vitrinePreview().title" [availability]="vitrinePreview().availability" [skills]="vitrinePreview().skills" [photo]="vitrinePreview().photo" [name]="vitrinePreview().name" />
                       </div>
                     </div>
                   }
@@ -1344,6 +1344,7 @@ export class ModifierComponent implements OnInit {
       availability: value.availabilityLabel?.trim() || null,
       skills: this.splitTags(value.skills ?? ''),
       photo: this.previewPhoto() || null,
+      name: shortDisplayName(value.displayName) || null,
     };
   });
   readonly associateChecklist = computed(() => {
