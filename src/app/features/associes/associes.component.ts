@@ -177,7 +177,7 @@ const STAGE_LABELS: Record<string, string> = {
                   <!-- Carte de projet, même mise en page que /recherche : pictogramme du secteur, titre, stade, particularités,
                        en pied le rôle recherché « +n ». Vitrine anonyme : ni nom ni description du projet. -->
                   <div class="mb-3 flex items-start gap-3">
-                    <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="entry.sector" />
+                    <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="entry.sector" [logo]="entry.photo_url" />
                     <div class="min-w-0">
                       <h3 class="text-lg font-bold leading-snug text-primary transition-colors group-hover:text-accent">{{ projectTitle(entry) }}</h3>
                       <p class="mt-1 text-sm text-muted-foreground">{{ stageLabel(entry.stage) }}</p>

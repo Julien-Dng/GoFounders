@@ -16,13 +16,16 @@ const SECTOR_KEYWORDS: Array<[RegExp, SectorIcon]> = [
   [/agri|environnement|écolo|durable|green/i, 'leaf'],
 ];
 
-// Pastille carrée avec l'icône du secteur (cartes de projets).
+// Pastille carrée avec l'icône du secteur (cartes de projets), ou le logo du projet s'il en a un (facultatif).
 @Component({
   selector: 'app-sector-icon',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-primary', 'aria-hidden': 'true' },
+  host: { class: 'flex h-14 w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-accent/10 text-primary', 'aria-hidden': 'true' },
   template: `
+    @if (logo()) {
+      <img [src]="logo()" alt="" class="h-full w-full bg-white object-cover" loading="lazy">
+    } @else {
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
       @switch (icon()) {
         @case ('card') { <rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h3M12 15h2"/> }
@@ -38,10 +41,12 @@ const SECTOR_KEYWORDS: Array<[RegExp, SectorIcon]> = [
         @default { <path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-4 11.6V16h8v-1.9a6.5 6.5 0 0 0-4-11.6z"/> }
       }
     </svg>
+    }
   `,
 })
 export class SectorIconComponent {
   readonly sector = input<string | null | undefined>('');
+  readonly logo = input<string | null | undefined>(null);
   readonly icon = computed<SectorIcon>(() => {
     const sector = this.sector() ?? '';
     return SECTOR_KEYWORDS.find(([pattern]) => pattern.test(sector))?.[1] ?? 'idea';

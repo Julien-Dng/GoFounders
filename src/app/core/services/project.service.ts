@@ -12,6 +12,7 @@ import {
 import {
   PROJECT_COLUMNS,
   PROJECT_COLUMNS_LEGACY,
+  PROJECT_COLUMNS_NO_LOGO,
   SupabaseProjectInsert,
   SupabaseProjectRow,
   SupabaseProjectUpdate,
@@ -37,6 +38,8 @@ export interface EditableProject {
   ndaRequired: boolean;
   // Options du NDA (durée, non-sollicitation, réciprocité), utilisées seulement si le NDA est exigé.
   ndaOptions: NdaOptions;
+  // Logo facultatif (URL publique du bucket project-logos, ou image locale en mode démo).
+  logoUrl: string | null;
   // Aperçu anonyme sur la vitrine publique, seulement pour un projet publié.
   publicListing: boolean;
   // Fiche : responsabilités, avancement, conditions, équipe (2026-12-16-fiche-projet.sql).
@@ -56,6 +59,8 @@ export interface SaveProjectPayload {
   ndaRequired: boolean;
   // Options du NDA (durée, non-sollicitation, réciprocité), utilisées seulement si le NDA est exigé.
   ndaOptions: NdaOptions;
+  // Logo : null pour le retirer.
+  logoUrl: string | null;
   // Aperçu anonyme sur la vitrine publique, seulement pour un projet publié.
   publicListing: boolean;
   details: ProjectDetails;
@@ -88,6 +93,9 @@ export class ProjectService {
       .limit(1)
       .maybeSingle();
     let { data, error } = await query(PROJECT_COLUMNS);
+    if (error) {
+      ({ data, error } = await query(PROJECT_COLUMNS_NO_LOGO));
+    }
     if (error) {
       ({ data, error } = await query(PROJECT_COLUMNS_LEGACY));
     }
@@ -136,23 +144,26 @@ export class ProjectService {
       nda_options: ndaOptionsToRow(payload.ndaOptions),
       public_listing: payload.isActive && payload.publicListing,
       project_details: projectDetailsToRow(payload.details),
+      logo_url: payload.logoUrl,
       updated_at: new Date().toISOString(),
     };
 
-    const insert: SupabaseProjectInsert = { owner_id: ownerId, ...values, name: payload.name.trim() };
-    const write = (withDetails: boolean) => {
-      const columns = withDetails ? PROJECT_COLUMNS : PROJECT_COLUMNS_LEGACY;
-      const { project_details: _details, ...legacyValues } = values;
-      const row = withDetails ? values : legacyValues;
+    // Niveau 2 : tout ; 1 : sans logo (2026-12-16b non passée) ; 0 : sans fiche détaillée (2026-12-16 non passée).
+    const write = (level: 0 | 1 | 2) => {
+      const columns = level === 2 ? PROJECT_COLUMNS : level === 1 ? PROJECT_COLUMNS_NO_LOGO : PROJECT_COLUMNS_LEGACY;
+      const { project_details: details, logo_url: _logo, ...legacyValues } = values;
+      const row: SupabaseProjectUpdate = level === 2 ? values : level === 1 ? { ...legacyValues, project_details: details } : legacyValues;
       return projectId
         ? this.supabase.client.from('projects').update(row).eq('id', projectId).eq('owner_id', ownerId).select(columns).single()
-        : this.supabase.client.from('projects').insert(withDetails ? insert : { owner_id: ownerId, ...legacyValues, name: payload.name.trim() }).select(columns).single();
+        : this.supabase.client.from('projects').insert({ ...row, owner_id: ownerId, name: payload.name.trim() }).select(columns).single();
     };
 
-    let { data, error } = await write(true);
-    // Repli tant que 2026-12-16-fiche-projet.sql n'est pas passée (colonne project_details absente).
+    let { data, error } = await write(2);
+    if (error?.message?.includes('logo_url')) {
+      ({ data, error } = await write(1));
+    }
     if (error?.message?.includes('project_details')) {
-      ({ data, error } = await write(false));
+      ({ data, error } = await write(0));
     }
 
     if (error || !data) {
@@ -191,6 +202,7 @@ export class ProjectService {
       ndaOptions: payload.ndaOptions,
       publicListing: payload.isActive && payload.publicListing,
       details: payload.details,
+      logoUrl: payload.logoUrl,
     };
 
     if (existingIndex >= 0) {
@@ -211,7 +223,7 @@ export class ProjectService {
     try {
       const value = JSON.parse(localStorage.getItem(LOCAL_PROJECTS_KEY) ?? '[]') as EditableProject[];
       return Array.isArray(value)
-        ? value.map(project => ({ ...project, ndaOptions: project.ndaOptions ?? DEFAULT_NDA_OPTIONS, details: project.details ?? EMPTY_PROJECT_DETAILS }))
+        ? value.map(project => ({ ...project, ndaOptions: project.ndaOptions ?? DEFAULT_NDA_OPTIONS, details: project.details ?? EMPTY_PROJECT_DETAILS, logoUrl: project.logoUrl ?? null }))
         : [];
     } catch {
       return [];
@@ -236,6 +248,7 @@ export class ProjectService {
       ndaOptions: parseNdaOptions(row.nda_options),
       publicListing: row.public_listing ?? false,
       details: parseProjectDetails(row.project_details),
+      logoUrl: row.logo_url ?? null,
     };
   }
 
@@ -244,6 +257,53 @@ export class ProjectService {
       return 'Pour publier, indiquez la présentation (50 caractères au moins), le stade, le rôle recherché, une compétence, le temps attendu, la rémunération et la place au capital. Vous pouvez aussi enregistrer un brouillon.';
     }
     return message;
+  }
+
+  /**
+   * Envoie le logo du projet (bucket project-logos, dossier <id>/) et ne garde que lui.
+   * En démo, l'image reste en data URL. Renvoie null en cas d'échec.
+   */
+  async uploadLogo(ownerId: string, dataUrl: string): Promise<string | null> {
+    if (!this.supabase.isConfigured) {
+      return dataUrl;
+    }
+
+    try {
+      const blob = await (await fetch(dataUrl)).blob();
+      const extension = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
+      const filePath = `${ownerId}/logo-${Date.now()}.${extension}`;
+      const bucket = this.supabase.client.storage.from('project-logos');
+      const { error } = await bucket.upload(filePath, blob, { contentType: blob.type, upsert: true });
+
+      if (error) {
+        console.warn('Logo non envoyé :', error.message);
+        return null;
+      }
+
+      await this.removeLogoFiles(ownerId, filePath);
+      return bucket.getPublicUrl(filePath).data.publicUrl;
+    } catch {
+      return null;
+    }
+  }
+
+  // Supprime les logos de l'utilisateur, sauf keepPath (un échec n'empêche pas l'action en cours).
+  async removeLogoFiles(ownerId: string, keepPath?: string): Promise<void> {
+    if (!this.supabase.isConfigured) {
+      return;
+    }
+
+    const bucket = this.supabase.client.storage.from('project-logos');
+    const { data, error } = await bucket.list(ownerId, { limit: 100 });
+
+    if (error || !data) {
+      return;
+    }
+
+    const paths = data.map(file => `${ownerId}/${file.name}`).filter(path => path !== keepPath);
+    if (paths.length > 0) {
+      await bucket.remove(paths);
+    }
   }
 
   private optionalText(value: string): string | null {

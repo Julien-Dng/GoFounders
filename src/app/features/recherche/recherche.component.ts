@@ -325,7 +325,7 @@ type SearchProfileType = ProfileType;
       <article class="group relative flex h-full flex-col rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent hover:shadow-xl" [attr.aria-labelledby]="'project-' + profile.id">
         <app-favorite-button class="absolute right-3 top-3 z-10" [listingId]="profile.projectId ?? profile.id" kind="project" [label]="profile.displayName" />
         <div class="mb-3 flex items-start gap-3 pr-10">
-          <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="profile.sector" />
+          <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="profile.sector" [logo]="profile.logoUrl" />
           <div class="min-w-0">
             <h3 [id]="'project-' + profile.id" class="flex items-center gap-1.5 font-bold leading-snug text-primary group-hover:text-accent" [ngClass]="large ? 'text-lg sm:text-xl' : 'text-lg'">
               <a [routerLink]="['/profil', profile.id]" class="line-clamp-1 outline-none after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:underline">{{ profile.displayName }}</a>

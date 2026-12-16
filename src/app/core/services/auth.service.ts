@@ -542,6 +542,7 @@ export class AuthService {
     if (userId) {
       // Avant la suppression du compte : ensuite, la session ne permet plus d'accéder au stockage.
       await this.removeAvatarFiles(userId);
+      await this.removeProjectLogoFiles(userId);
     }
 
     const { error } = await this.supabase.client.rpc('delete_my_account');
@@ -921,6 +922,19 @@ export class AuthService {
       if (removeError) {
         console.warn('Photos de profil non supprimées :', removeError.message);
       }
+    }
+  }
+
+  // Logos de projet (bucket project-logos, 2026-12-16b-logo-projet.sql), effacés avec le compte.
+  private async removeProjectLogoFiles(userId: string): Promise<void> {
+    const bucket = this.supabase.client.storage.from('project-logos');
+    const { data, error } = await bucket.list(userId, { limit: 100 });
+    if (error || !data || data.length === 0) {
+      return;
+    }
+    const { error: removeError } = await bucket.remove(data.map(file => `${userId}/${file.name}`));
+    if (removeError) {
+      console.warn('Logos de projet non supprimés :', removeError.message);
     }
   }
 

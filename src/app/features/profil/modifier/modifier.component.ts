@@ -41,12 +41,13 @@ import { ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, AssociateMobility, ASSOCIATE_SEC
 import { EMPTY_PRO_DETAILS, PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, PRO_TAGLINE_MAX, ProClientType, ProCoverage, ProDetails, ProService } from '../../../core/config/pro-details';
 import { TagInputComponent } from '../../../shared/components/tag-input/tag-input.component';
 import { ShowcaseTalentComponent } from '../../../shared/components/showcase-talent/showcase-talent.component';
+import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
 import { ProfileVerificationCardComponent } from '../../../shared/components/profile-verification-card/profile-verification-card.component';
 
 @Component({
   selector: 'app-modifier-profil',
   standalone: true,
-  imports: [NgClass, ReactiveFormsModule, RouterLink, ProfileVerificationCardComponent, TagInputComponent, NdaOptionsComponent, ShowcaseTalentComponent],
+  imports: [NgClass, ReactiveFormsModule, RouterLink, ProfileVerificationCardComponent, TagInputComponent, NdaOptionsComponent, ShowcaseTalentComponent, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Champ invalide après une tentative d'enregistrement : bordure rouge.
   styles: [`
@@ -412,32 +413,19 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       </span>
                     </span>
                   </label>
-                  <label for="associate-vitrine" class="mt-4 flex items-start gap-3 border-t border-accent/15 pt-4" [class]="associateOffer() ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'">
-                    <input id="associate-vitrine" type="checkbox" class="mt-1 h-4 w-4 accent-accent" [checked]="associateOffer() && associateVitrine()" [disabled]="!associateOffer()" (change)="associateVitrine.set($any($event.target).checked)" aria-describedby="associate-vitrine-help">
+                  <!-- Vitrine publique : un seul accord, intitulé, compétences, disponibilité et photo (obligatoire pour les associés). -->
+                  <label for="associate-vitrine" class="mt-4 flex items-start gap-3 border-t border-accent/15 pt-4" [class]="associateOffer() && previewPhoto() ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'">
+                    <input id="associate-vitrine" type="checkbox" class="mt-1 h-4 w-4 accent-accent" [checked]="associateOffer() && !!previewPhoto() && associateVitrine()" [disabled]="!associateOffer() || !previewPhoto()" (change)="setAssociateVitrine($any($event.target).checked)" aria-describedby="associate-vitrine-help">
                     <span>
-                      <span class="block font-semibold text-primary">Autoriser un aperçu anonyme sur la vitrine publique</span>
+                      <span class="block font-semibold text-primary">Apparaître sur la vitrine publique, avec ma photo</span>
                       <span id="associate-vitrine-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                        Les visiteurs de la page <a routerLink="/associes" class="relative z-10 font-semibold text-accent hover:underline">Trouver un associé</a> voient votre intitulé,
-                        vos compétences et votre disponibilité, jamais votre nom ni votre ville. Votre photo seulement si vous le choisissez
-                        ci-dessous{{ associateOffer() ? '' : '. Disponible quand votre profil est visible' }}
+                        Les visiteurs de la page <a routerLink="/associes" class="relative z-10 font-semibold text-accent hover:underline">Trouver un associé</a>, même sans compte,
+                        voient votre photo, votre intitulé, vos compétences et votre disponibilité, jamais votre nom ni votre ville. Votre photo permet de vous reconnaître.
+                        Retirable à tout moment{{ !associateOffer() ? '. Disponible quand votre profil est visible' : !previewPhoto() ? '. Ajoutez d’abord une photo en haut de la page' : '' }}
                       </span>
                     </span>
                   </label>
-                  @if (associateOffer() && associateVitrine()) {
-                    <label for="associate-public-photo" class="mt-4 ml-7 flex items-start gap-3" [class]="previewPhoto() ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'">
-                      <input id="associate-public-photo" type="checkbox" class="mt-1 h-4 w-4 accent-accent" [checked]="!!previewPhoto() && associatePublicPhoto()" [disabled]="!previewPhoto()" (change)="associatePublicPhoto.set($any($event.target).checked)" aria-describedby="associate-public-photo-help">
-                      <span>
-                        <span class="block font-semibold text-primary">Afficher aussi ma photo sur la vitrine publique</span>
-                        <span id="associate-public-photo-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                          @if (previewPhoto()) {
-                            Votre photo permet de vous reconnaître : sur la vitrine, votre profil ne sera plus anonyme pour qui vous connaît
-                            ou retrouve cette photo ailleurs. Votre nom et votre ville restent masqués
-                          } @else {
-                            Ajoutez d’abord une photo en haut de la page
-                          }
-                        </span>
-                      </span>
-                    </label>
+                  @if (associateOffer() && previewPhoto() && associateVitrine()) {
                     <div class="mt-4 ml-7">
                       <p class="text-sm font-semibold text-primary">Aperçu de votre carte sur la vitrine</p>
                       <div class="mt-2 max-w-sm rounded-2xl bg-white p-5 shadow-md ring-1 ring-border" aria-label="Aperçu de la carte publique">
@@ -652,7 +640,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                         <h3 class="text-base font-semibold text-primary">Le projet en quelques mots</h3>
                       </div>
                       <div>
-                        <label for="project-name" class="mb-2 block text-sm font-semibold">Nom du projet<span class="text-destructive" aria-hidden="true"> *</span></label>
+                        <label for="project-name" class="mb-2 block text-sm font-semibold">Nom du projet<span class="text-destructive" aria-hidden="true"> *</span> <span class="font-normal text-muted-foreground">(un nom provisoire suffit)</span></label>
                         <input id="project-name" aria-required="true" type="text" formControlName="name" maxlength="120"
                                class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                                placeholder="Nom de votre projet">
@@ -663,6 +651,26 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                         <input id="project-sector" aria-required="true" type="text" formControlName="sector"
                                class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                                placeholder="Santé, commerce, logiciel…">
+                      </div>
+
+                      <div class="md:col-span-2 flex items-center gap-4">
+                        <app-sector-icon class="!h-16 !w-16 ring-1 ring-border" [sector]="projectForm.controls.sector.value" [logo]="projectLogo()" />
+                        <div class="min-w-0">
+                          <p class="text-sm font-semibold">Logo <span class="font-normal text-muted-foreground">(facultatif)</span></p>
+                          <p class="mt-0.5 text-xs text-muted-foreground">Sans logo, le pictogramme du secteur s’affiche. PNG, JPEG ou WebP, 2 Mo au plus</p>
+                          <div class="mt-2 flex flex-wrap items-center gap-3">
+                            <input id="project-logo-input" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" (change)="onLogoSelected($event)">
+                            <label for="project-logo-input" class="cursor-pointer rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:border-accent">
+                              {{ projectLogo() ? 'Changer le logo' : 'Ajouter un logo' }}
+                            </label>
+                            @if (projectLogo()) {
+                              <button type="button" (click)="removeLogo()" class="text-xs font-semibold text-muted-foreground underline-offset-2 hover:text-destructive hover:underline">Retirer</button>
+                            }
+                          </div>
+                          @if (logoError()) {
+                            <p class="mt-1 text-xs text-destructive" role="alert">{{ logoError() }}</p>
+                          }
+                        </div>
                       </div>
 
                       <div class="md:col-span-2">
@@ -876,7 +884,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                           <span>
                             <span class="block font-semibold text-primary">Autoriser un aperçu anonyme sur la vitrine publique</span>
                             <span id="project-vitrine-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                              Les visiteurs voient le secteur, le stade et les profils recherchés, jamais votre nom, celui du projet ni sa présentation{{ isProjectPublished() ? '' : '. S’applique une fois le projet publié' }}
+                              Les visiteurs voient le secteur, le stade, les profils recherchés et le logo s’il y en a un, jamais votre nom, celui du projet ni sa présentation{{ isProjectPublished() ? '' : '. S’applique une fois le projet publié' }}
                             </span>
                           </span>
                         </label>
@@ -1119,6 +1127,9 @@ export class ModifierComponent implements OnInit {
 
   readonly currentUser = this.auth.currentUser;
   readonly initials = this.auth.initials;
+  // Logo du projet : URL enregistrée, ou data URL en attente d'envoi.
+  readonly projectLogo = signal('');
+  readonly logoError = signal('');
   readonly previewPhoto = signal(this.currentUser()?.photoURL ?? '');
   readonly photoMessage = signal('');
   readonly photoErrorMessage = signal('');
@@ -1225,8 +1236,12 @@ export class ModifierComponent implements OnInit {
   // Case « Rendre mon profil visible » : décochée tant que le membre ne l'a pas choisie. Vitrine : option en plus.
   readonly associateOffer = signal(!!this.auth.currentUser()?.associateOfferedAt);
   readonly associateVitrine = signal(false);
-  // Photo sur la vitrine publique : décochée par défaut, accord distinct de l'aperçu anonyme.
-  readonly associatePublicPhoto = signal(false);
+  // Vitrine publique : un seul accord pour la carte et la photo (décoché par défaut).
+  private vitrineTouched = false;
+  setAssociateVitrine(checked: boolean): void {
+    this.vitrineTouched = true;
+    this.associateVitrine.set(checked);
+  }
   readonly investmentOptions = INVESTMENT_OPTIONS;
   readonly investment = signal<InvestmentReadiness | null>(this.auth.currentUser()?.investmentReadiness ?? null);
   readonly associateRoles = ASSOCIATE_ROLES;
@@ -1356,7 +1371,7 @@ export class ModifierComponent implements OnInit {
       title: value.profileTitle?.trim() || null,
       availability: value.availabilityLabel?.trim() || null,
       skills: this.splitTags(value.skills ?? ''),
-      photo: this.associatePublicPhoto() && this.previewPhoto() ? this.previewPhoto() : null,
+      photo: this.previewPhoto() || null,
     };
   });
   readonly associateChecklist = computed(() => {
@@ -1513,15 +1528,51 @@ export class ModifierComponent implements OnInit {
     }
     void this.loadProject();
     if (this.mode === 'associe') {
-      void this.auth.getPublicListing().then(value => {
-        this.savedVitrine = !!value && this.associateOffer();
-        this.associateVitrine.set(this.savedVitrine);
-      });
-      void this.auth.getPublicPhoto().then(value => {
-        this.savedPublicPhoto = !!value;
-        this.associatePublicPhoto.set(this.savedPublicPhoto);
+      // Un accord donné avant que la photo n'en fasse partie reste tel quel tant que la case n'est pas touchée.
+      void Promise.all([this.auth.getPublicListing(), this.auth.getPublicPhoto()]).then(([listing, photo]) => {
+        this.savedVitrine = !!listing && this.associateOffer();
+        this.savedPublicPhoto = !!photo;
+        this.associateVitrine.set(this.savedVitrine && this.savedPublicPhoto);
       });
     }
+  }
+
+  onLogoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    this.logoError.set('');
+
+    if (!file) {
+      return;
+    }
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      this.logoError.set('Choisissez une image PNG, JPEG ou WebP.');
+      return;
+    }
+    if (file.size > 2_000_000) {
+      this.logoError.set('Logo trop lourd : 2 Mo au plus.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        const dataUrl = reader.result;
+        this.zone.run(() => {
+          this.projectLogo.set(dataUrl);
+          this.projectForm.markAsDirty();
+        });
+      }
+    };
+    reader.onerror = () => this.zone.run(() => this.logoError.set("Impossible de lire l'image sélectionnée."));
+    reader.readAsDataURL(file);
+  }
+
+  removeLogo(): void {
+    this.projectLogo.set('');
+    this.logoError.set('');
+    this.projectForm.markAsDirty();
   }
 
   onPhotoSelected(event: Event): void {
@@ -1669,7 +1720,10 @@ export class ModifierComponent implements OnInit {
             return;
           }
         }
-        const vitrine = this.associateOffer() && this.associateVitrine();
+        // Case touchée : vitrine et photo ensemble. Sinon l'accord enregistré reste tel quel (retiré si le profil n'est plus proposé).
+        const vitrine = this.vitrineTouched
+          ? this.associateOffer() && !!this.previewPhoto() && this.associateVitrine()
+          : this.associateOffer() && this.savedVitrine;
         if (vitrine !== this.savedVitrine) {
           const vitrineResult = await this.auth.setPublicListing(vitrine);
           if (!vitrineResult.success) {
@@ -1678,7 +1732,7 @@ export class ModifierComponent implements OnInit {
           }
           this.savedVitrine = vitrine;
         }
-        const publicPhoto = vitrine && !!this.previewPhoto() && this.associatePublicPhoto();
+        const publicPhoto = this.vitrineTouched ? vitrine : vitrine && this.savedPublicPhoto && !!this.previewPhoto();
         if (publicPhoto !== this.savedPublicPhoto) {
           const photoResult = await this.auth.setPublicPhoto(publicPhoto);
           if (!photoResult.success) {
@@ -1856,6 +1910,7 @@ export class ModifierComponent implements OnInit {
         ndaOptions: project?.ndaOptions ?? DEFAULT_NDA_OPTIONS,
         publicListing: project?.publicListing ?? false,
       });
+      this.projectLogo.set(project?.logoUrl ?? '');
     } finally {
       this.isProjectLoading.set(false);
     }
@@ -1870,7 +1925,18 @@ export class ModifierComponent implements OnInit {
     }
 
     const value = this.projectForm.getRawValue();
+    let logoUrl: string | null = this.projectLogo() || null;
+    if (logoUrl?.startsWith('data:')) {
+      logoUrl = await this.projects.uploadLogo(ownerId, logoUrl);
+      if (!logoUrl) {
+        this.errorMessage.set("Le logo n'a pas pu être envoyé. Réessayez ou retirez-le.");
+        return false;
+      }
+      this.projectLogo.set(logoUrl);
+    }
+
     const result = await this.projects.saveOwnedProject(ownerId, this.projectId(), {
+      logoUrl,
       name: value.name,
       sector: value.sector,
       stage: value.stage,
@@ -1890,6 +1956,9 @@ export class ModifierComponent implements OnInit {
     }
 
     this.projectId.set(result.project?.id ?? this.projectId());
+    if (!logoUrl) {
+      void this.projects.removeLogoFiles(ownerId);
+    }
     return true;
   }
 

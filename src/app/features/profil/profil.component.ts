@@ -115,7 +115,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                  à droite le rôle recherché (carte unique) ou les rôles ouverts (accordéon). Rien n'est affiché qui n'a pas été renseigné. -->
             <header class="relative rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:p-7">
               <div class="flex items-start gap-4 pr-12">
-                <app-sector-icon [sector]="project.sector" />
+                <app-sector-icon [sector]="project.sector" [logo]="project.logoUrl" />
                 <div class="min-w-0">
                   <h1 class="flex items-center gap-2 text-2xl font-bold text-primary sm:text-4xl">
                     {{ project.displayName }}

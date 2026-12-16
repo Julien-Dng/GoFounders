@@ -3,7 +3,7 @@ import { parseNdaOptions } from '../legal/nda';
 import { parseAssociateDetails } from '../config/associate-details';
 import { Injectable, inject } from '@angular/core';
 import { MARKETPLACE_PROFILES, MarketplaceProfile, findMarketplaceProfileById } from '../data/mock-platform.data';
-import { SupabaseProfileRow, SupabaseProjectRow, PROFILE_COLUMNS, PROJECT_COLUMNS, PROJECT_COLUMNS_LEGACY } from '../models/supabase-database.model';
+import { SupabaseProfileRow, SupabaseProjectRow, PROFILE_COLUMNS, PROJECT_COLUMNS, PROJECT_COLUMNS_LEGACY, PROJECT_COLUMNS_NO_LOGO } from '../models/supabase-database.model';
 import { parseProjectDetails, projectStageLabel } from '../config/project-details';
 import { PRO_CATEGORY_LABELS, PROFILE_TYPE_LABELS, ProfileType, hasUsage, isFeaturedProjectPlan, offersAssociateProfile } from '../models/user.model';
 import { ProjectSide, TalentSide, computeCompatibility } from '../matching/compatibility';
@@ -37,8 +37,14 @@ export class MatchingService {
         this.supabase.client.from('profiles').select(PROFILE_COLUMNS),
         activeProjects(PROJECT_COLUMNS),
       ]);
-      // Repli tant que 2026-12-16-fiche-projet.sql n'est pas passée.
-      const projectsResult = firstProjectsResult.error ? await activeProjects(PROJECT_COLUMNS_LEGACY) : firstProjectsResult;
+      // Repli tant que 2026-12-16b-logo-projet.sql ou 2026-12-16-fiche-projet.sql n'est pas passée.
+      let projectsResult = firstProjectsResult;
+      if (projectsResult.error) {
+        projectsResult = await activeProjects(PROJECT_COLUMNS_NO_LOGO);
+      }
+      if (projectsResult.error) {
+        projectsResult = await activeProjects(PROJECT_COLUMNS_LEGACY);
+      }
 
       if (profilesResult.error || projectsResult.error) {
         return [];
@@ -94,6 +100,9 @@ export class MatchingService {
 
       const projectById = (columns: string) => this.supabase.client.from('projects').select(columns).eq('id', profileId).maybeSingle();
       let { data: projectData, error: projectError } = await projectById(PROJECT_COLUMNS);
+      if (projectError) {
+        ({ data: projectData, error: projectError } = await projectById(PROJECT_COLUMNS_NO_LOGO));
+      }
       if (projectError) {
         ({ data: projectData, error: projectError } = await projectById(PROJECT_COLUMNS_LEGACY));
       }
@@ -244,6 +253,7 @@ export class MatchingService {
       ndaOptions: parseNdaOptions(project.nda_options),
       ownerName,
       projectDetails: parseProjectDetails(project.project_details),
+      logoUrl: project.logo_url ?? undefined,
       featured: isFeaturedProjectPlan(owner?.plan),
       verified: Boolean(owner?.verified_at),
     };

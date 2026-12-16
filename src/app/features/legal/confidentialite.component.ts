@@ -14,7 +14,7 @@ interface LegalSection {
 // Politique de confidentialité. PROJET à faire valider par un avocat avant la mise en ligne. Elle doit décrire ce que
 // le site fait réellement : toute nouvelle donnée collectée, tout nouveau prestataire ou toute nouvelle durée de
 // conservation = mise à jour de cette page et nouvelle PRIVACY_VERSION.
-const PRIVACY_VERSION = '15 décembre 2026';
+const PRIVACY_VERSION = '16 décembre 2026';
 
 const SECTIONS: readonly LegalSection[] = [
   {
@@ -74,14 +74,14 @@ const SECTIONS: readonly LegalSection[] = [
   {
     title: '5. Page publique « Trouver un associé »',
     blocks: [
-      'Les porteurs de projet et les associés peuvent choisir d’apparaître de façon anonyme sur la page publique /associes, visible sans compte. Cet affichage n’a lieu qu’avec votre accord, donné à l’inscription ou dans vos réglages, et peut être retiré à tout moment. Pour un associé, seuls l’intitulé du profil, les compétences et la disponibilité sont affichés ; pour un projet, le secteur, le stade, les profils et compétences recherchés, la demande d’engagement de confidentialité et l’ouverture au capital. Le nom, la localisation, le nom et la description du projet ne sont jamais affichés. La photo d’un associé ne l’est que s’il coche, en plus, « Afficher aussi ma photo sur la vitrine publique » (décochée par défaut, retirable à tout moment) ; elle permet alors de le reconnaître. Un profil masqué de la recherche n’apparaît pas non plus sur cette page.',
+      'Les porteurs de projet et les associés peuvent choisir d’apparaître de façon anonyme sur la page publique /associes, visible sans compte. Cet affichage n’a lieu qu’avec votre accord, donné à l’inscription ou dans vos réglages, et peut être retiré à tout moment. Pour un associé, la photo, l’intitulé du profil, les compétences et la disponibilité sont affichés ; pour un projet, le secteur, le stade, les profils et compétences recherchés, la demande d’engagement de confidentialité, l’ouverture au capital et le logo du projet s’il en a ajouté un (facultatif). Le nom, la localisation, le nom et la description du projet ne sont jamais affichés. Pour un associé, cet accord est la case « Apparaître sur la vitrine publique, avec ma photo » (décochée par défaut, retirable à tout moment) ; la photo permet de le reconnaître. Un associé qui a accepté la vitrine avant que la photo en fasse partie y reste sans photo tant qu’il ne coche pas de nouveau la case. Un profil masqué de la recherche n’apparaît pas non plus sur cette page.',
     ],
   },
   {
     title: '6. Prestataires et transferts hors de l’Union européenne',
     blocks: [
       [
-        'Supabase : base de données, comptes et stockage des photos',
+        'Supabase : base de données, comptes et stockage des photos et des logos de projet',
         'Vercel : hébergement du site et des services applicatifs',
         'Stripe : paiements (Stripe traite également certaines données pour son propre compte, notamment pour lutter contre la fraude)',
         'Resend : envoi des e-mails',
@@ -94,7 +94,7 @@ const SECTIONS: readonly LegalSection[] = [
     title: '7. Durées de conservation',
     blocks: [
       [
-        'Compte, profil, projets, annonces, messages et favoris : tant que votre compte existe. Lorsque vous supprimez votre compte, ces données sont effacées immédiatement, y compris vos conversations, pour vous comme pour vos interlocuteurs, ainsi que vos photos. Seule exception : une annonce dont des repreneurs ont déjà payé le dossier reste consultable par eux, retirée et détachée de votre compte, car ils l’ont acquise',
+        'Compte, profil, projets, annonces, messages et favoris : tant que votre compte existe. Lorsque vous supprimez votre compte, ces données sont effacées immédiatement, y compris vos conversations, pour vous comme pour vos interlocuteurs, ainsi que vos photos et logos de projet. Seule exception : une annonce dont des repreneurs ont déjà payé le dossier reste consultable par eux, retirée et détachée de votre compte, car ils l’ont acquise',
         'Preuves des engagements de confidentialité : tant que les comptes concernés existent, puis jusqu’à 10 ans après l’acceptation, pour permettre aux parties de faire valoir leurs droits',
         'Paiements et factures : 10 ans, durée imposée par le Code de commerce',
         'Empreintes servant à n’accorder l’essai gratuit qu’une fois : 3 ans',

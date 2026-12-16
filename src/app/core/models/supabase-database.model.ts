@@ -182,6 +182,8 @@ export interface SupabaseProjectRow {
   has_confidential_details?: boolean | null;
   // Fiche du projet : responsabilités, avancement, conditions, équipe (2026-12-16-fiche-projet.sql).
   project_details?: ProjectDetailsRow | null;
+  // Logo facultatif (bucket project-logos, 2026-12-16b-logo-projet.sql).
+  logo_url?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -190,7 +192,9 @@ export interface SupabaseProjectRow {
 // Colonnes d'avant 2026-12-16-fiche-projet.sql : repli tant que la migration n'est pas passée.
 export const PROJECT_COLUMNS_LEGACY =
   'id, owner_id, name, sector, stage, description, looking_for, skills_needed, location, is_active, open_to_equity, nda_required, nda_options, has_confidential_details, public_listing, created_at, updated_at';
-export const PROJECT_COLUMNS = `${PROJECT_COLUMNS_LEGACY}, project_details`;
+// Repli tant que 2026-12-16b-logo-projet.sql n'est pas passée.
+export const PROJECT_COLUMNS_NO_LOGO = `${PROJECT_COLUMNS_LEGACY}, project_details`;
+export const PROJECT_COLUMNS = `${PROJECT_COLUMNS_NO_LOGO}, logo_url`;
 
 export type ProjectAccessStatus = 'pending' | 'approved' | 'refused';
 
@@ -225,6 +229,7 @@ export interface SupabaseProjectInsert {
   nda_required?: boolean;
   nda_options?: NdaOptionsRow;
   project_details?: ProjectDetailsRow;
+  logo_url?: string | null;
   created_at?: string;
   updated_at?: string;
   public_listing?: boolean;
@@ -244,6 +249,7 @@ export interface SupabaseProjectUpdate {
   nda_required?: boolean;
   nda_options?: NdaOptionsRow;
   project_details?: ProjectDetailsRow;
+  logo_url?: string | null;
   updated_at?: string;
   public_listing?: boolean;
 }

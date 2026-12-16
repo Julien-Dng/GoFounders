@@ -50,6 +50,8 @@ export interface MarketplaceProfile {
   associateDetails?: AssociateDetails;
   // Projets : responsabilités, avancement, conditions pour rejoindre, équipe (Mon projet ; rien d'affiché s'il est vide).
   projectDetails?: ProjectDetails;
+  /** Logo du projet, facultatif (une idée n’a souvent ni logo ni nom définitif). */
+  logoUrl?: string;
 }
 
 export interface ConversationMessage {
@@ -110,6 +112,15 @@ export interface MaListingData {
   // Options du NDA choisies par le cédant.
   ndaOptions?: NdaOptions;
 }
+
+// Logos de démonstration (SVG simples) : le logo d'un projet est facultatif, les autres projets gardent le pictogramme du secteur.
+const demoLogo = (background: string, mark: string): string =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${background}"/>${mark}</svg>`)}`;
+const DEMO_LOGOS = {
+  healthPilot: demoLogo('#0F1B2D', '<path d="M14 34h9l5-12 8 22 5-10h9" fill="none" stroke="#7DD3FC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'),
+  dataNest: demoLogo('#1D4ED8', '<circle cx="32" cy="32" r="16" fill="none" stroke="#fff" stroke-width="5"/><circle cx="32" cy="32" r="5" fill="#fff"/>'),
+  finloop: demoLogo('#ECFDF5', '<path d="M22 32a10 10 0 1 1 10 10H22" fill="none" stroke="#047857" stroke-width="6" stroke-linecap="round"/>'),
+};
 
 export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
   {
@@ -336,6 +347,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     verified: true,
     featured: true,
     displayName: 'HealthPilot',
+    logoUrl: DEMO_LOGOS.healthPilot,
     openToEquity: true,
     hasConfidential: true,
     ndaRequired: true,
@@ -400,6 +412,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     id: 'projet-datanest',
     profileType: 'entrepreneur',
     displayName: 'DataNest',
+    logoUrl: DEMO_LOGOS.dataNest,
     title: 'Fondatrice · Claire Renaud',
     location: 'Bordeaux',
     stage: 'Produit lancé',
@@ -519,6 +532,7 @@ export const MARKETPLACE_PROFILES: MarketplaceProfile[] = [
     id: 'projet-finloop',
     profileType: 'entrepreneur',
     displayName: 'Finloop',
+    logoUrl: DEMO_LOGOS.finloop,
     title: 'Fondatrice · Sarah Cohen',
     location: 'Lille',
     stage: 'Produit lancé',

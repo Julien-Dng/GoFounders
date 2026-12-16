@@ -208,7 +208,7 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   ouverts » en accordéon et « Échanger sur ce rôle ». Un à trois rôles, chacun : compétences (5), responsabilités,
   engagement, démarrage, rémunération, place au capital, apport (sans montant). Publier exige présentation, stade et
   des rôles complets (compétence, temps, rémunération, capital ; « À discuter » accepté) ; `looking_for`,
-  `skills_needed` et `open_to_equity` suivent les rôles. Stades : Idée, Prototype, Produit lancé, Activité en croissance
+  `skills_needed` et `open_to_equity` suivent les rôles. Stades : Idée, Prototype, Produit lancé, Activité en croissance. Logo facultatif (`projects.logo_url`, bucket `project-logos`, `2026-12-16b-logo-projet.sql`) : remplace le pictogramme du secteur sur les cartes, la fiche et la vitrine (si le projet y est) ; nom provisoire accepté
 - Fiche associé ou fiche projet ; cédant, repreneur ou pro hors annuaire : fiche simple (photo, nom, intitulé renseigné,
   localisation, présentation, « Écrire un message »), lisible seulement de ses interlocuteurs ; compatibilité avec ses raisons (PRO) ; « Envoyer un message » et favori
 - Partie confidentielle du projet sur autorisation du porteur (NDA si exigé)
@@ -312,7 +312,7 @@ backend/               FastAPI : assistant IA, outils IA M&A, paiements Stripe, 
 | **Angular 17** + **Tailwind CSS** | Site |
 | **Supabase Auth** | Authentification (email et mot de passe) |
 | **Supabase Postgres** | Base de données, règles d'accès (RLS) et fonctions SQL (`supabase/`) |
-| **Supabase Storage** | Photos de profil (bucket `avatars`) |
+| **Supabase Storage** | Photos de profil (bucket `avatars`), logos de projet (bucket `project-logos`) |
 | **Python / FastAPI** (`backend/`) | Assistant IA, outils IA M&A, sessions Stripe, webhook, e-mails |
 | **Stripe** | Abonnement PRO, offres pros, mise en relation 50 €, offres cédant |
 | **Resend** | E-mails métier (file `email_outbox`) |
@@ -404,9 +404,10 @@ Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 �
 - **Contact** (`2026-10-25-contact.sql`) : `send_contact_message` (visiteurs compris, 3 messages par email et par heure,
   300 par jour au total), lecture par les admins. Adresse affichée : `SUPPORT_EMAIL` dans `offers.ts`
 - **Vitrine /associes** (`2026-10-27-vitrine-associes.sql`) : `profiles.public_listing` (faux par défaut) ;
-  `list_public_marketplace()` ne renvoie jamais nom, localisation, nom ni description de projet ; la photo d'un associé
-  seulement avec un accord distinct (`profiles.public_photo`, faux par défaut, case « Afficher aussi ma photo sur la vitrine
-  publique » sur Mon profil d'associé avec un aperçu de la carte, `ShowcaseTalentComponent`, `2026-12-15-photo-vitrine-associes.sql`)
+  `list_public_marketplace()` ne renvoie jamais nom, localisation, nom ni description de projet ; pour un associé, une seule
+  case « Apparaître sur la vitrine publique, avec ma photo » (Mon profil d'associé, aperçu de la carte) pose `public_listing` et
+  `public_photo` ensemble (photo obligatoire ; `2026-12-15-photo-vitrine-associes.sql`) ; un accord plus ancien sans photo
+  reste tel quel tant que la case n'est pas touchée
 - **Annonces enrichies** (`2026-10-26-annonces-enrichies.sql`) : historique de CA (4 années max), actifs inclus et canaux
   (listes fermées identiques à `core/ma/listing-options.ts`), équipe, heures du dirigeant ; bénéfice, multiple et
   croissance calculés côté appli à partir des chiffres déclarés

@@ -47,7 +47,8 @@ export class ShowcaseService {
       looking_for: profile.profileType === 'entrepreneur' ? profile.lookingFor : null,
       nda_required: profile.profileType === 'entrepreneur' ? false : null,
       open_to_equity: profile.profileType === 'entrepreneur' ? !!profile.openToEquity : null,
-      photo_url: profile.profileType !== 'entrepreneur' && profile.publicPhoto ? profile.photoURL ?? null : null,
+      // Démo : les associés ont accepté la vitrine, qui inclut la photo ; un projet y montre son logo s'il en a un.
+      photo_url: profile.profileType !== 'entrepreneur' ? profile.photoURL ?? null : profile.logoUrl ?? null,
       updated_at: now,
     }));
   }
