@@ -215,10 +215,10 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Partie confidentielle du projet sur autorisation du porteur (NDA si exigé)
 
 ### `/profil/<mon id>` — Mon profil (lien « Mon profil »)
-- En-tête (photo, nom, intitulé, localisation, « Modifier mon profil »), puis un onglet par objectif choisi seulement :
-  Présentation (toujours), Profil d'associé (aperçu de la fiche vue par les porteurs, visibilité dans la recherche),
-  Ma recherche de reprise (valeurs `ma_*` sauf société à céder), Ma cession (mes
-  annonces et leur état). Pas de texte de remplissage
+- Titre « Mon profil », en-tête compact (photo ronde, nom, intitulé sauf repreneur ou cédant seul, « lieu · rôles »,
+  « Modifier mon profil »), puis des cartes côte à côte sans onglets : À propos (présentation, liens LinkedIn/site),
+  Ma recherche de reprise (secteur, budget, zone ; crayon pour modifier), Ma cession (annonces et leur état), puis
+  l'aperçu de la fiche d'associé. Carte vide = invitation (« Ces invitations sont visibles uniquement par vous »)
 
 ### `/messages` — Messagerie
 - Liste des conversations et zone de conversation (une seule vue à la fois sur mobile)

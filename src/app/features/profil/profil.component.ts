@@ -19,7 +19,7 @@ import {
   roleConditionRows,
 } from '../../core/config/project-details';
 import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
-import { INVESTMENT_OPTIONS, PROFILE_TYPE_LABELS, shortDisplayName, canSeeMatchReasons, hasUsage, hasRepriseSearch, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
+import { INVESTMENT_OPTIONS, PROFILE_TYPE_LABELS, USAGE_SHORT_LABELS, isBuyerOnly, isSellerOnly, usagesOf, shortDisplayName, canSeeMatchReasons, hasUsage, hasRepriseSearch, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MatchingService } from '../../core/services/matching.service';
 import { StatsService } from '../../core/services/stats.service';
@@ -445,136 +445,144 @@ import { MessagingService } from '../../core/services/messaging.service';
             </header>
             }
           } @else if (isOwnProfile()) {
-            <!-- Mon profil : en-tête, puis un onglet par objectif choisi (Paramètres > Mes objectifs). -->
-            <header class="rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:p-7">
-              <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
-                <div class="relative h-24 w-24 flex-shrink-0 sm:h-28 sm:w-28">
-                  @if (profilePhotoUrl()) {
-                    <img [src]="profilePhotoUrl()" [alt]="'Photo de ' + profileName()" class="h-full w-full rounded-2xl object-cover object-[50%_25%]">
-                  } @else {
-                    <span class="flex h-full w-full items-center justify-center rounded-2xl bg-primary text-3xl font-semibold text-white" aria-hidden="true">{{ profileInitials() }}</span>
-                  }
-                  @if (isVerified()) {
-                    <span class="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary" title="Profil vérifié par GoFounders">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                    </span>
-                  }
-                </div>
-                <div class="min-w-0 flex-1">
-                  <h1 class="text-2xl font-bold text-primary sm:text-4xl">{{ profileName() }}</h1>
-                  @if (ownTitle()) {
-                    <p class="mt-1 text-lg text-foreground/85 sm:text-xl">{{ ownTitle() }}</p>
-                  }
-                  @if (currentUser()?.location) {
-                    <p class="mt-2 inline-flex items-center gap-1.5 text-base text-foreground/80">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>{{ currentUser()?.location }}
-                    </p>
-                  }
-                </div>
-                <a routerLink="/profil/modifier" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                  Modifier mon profil
-                </a>
-              </div>
-            </header>
-            @if (ownTabs().length > 1) {
-              <div class="mt-6 rounded-2xl bg-white px-2 shadow-lg ring-1 ring-border" role="tablist" aria-label="Sections de mon profil">
-                <div class="flex flex-wrap gap-1">
-                  @for (tab of ownTabs(); track tab.id) {
-                    <button type="button" role="tab" [attr.aria-selected]="ownTab() === tab.id" (click)="ownTabChoice.set(tab.id)"
-                            class="relative px-4 py-3.5 font-semibold transition-colors sm:px-6 sm:py-4"
-                            [class]="ownTab() === tab.id ? 'text-accent' : 'text-muted-foreground hover:text-foreground'">
-                      {{ tab.label }}
-                      @if (ownTab() === tab.id) {
-                        <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" aria-hidden="true"></span>
-                      }
-                    </button>
-                  }
-                </div>
-              </div>
-            }
-
-            <div class="mt-6" role="tabpanel">
-              @switch (ownTab()) {
-                @case ('associe') {
-                  @if (associateView(); as associate) {
-                    <p class="mb-4 rounded-xl border border-accent/20 bg-accent/5 px-4 py-3 text-sm font-semibold text-accent">
-                      Aperçu : c’est ainsi que les porteurs de projet voient votre fiche d’associé
-                    </p>
-                    <ng-container [ngTemplateOutlet]="associateBody" [ngTemplateOutletContext]="{ $implicit: associate }" />
-                  }
-                }
-                @case ('reprise') {
-                  <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="own-reprise">
-                    <h2 id="own-reprise" class="text-xl font-bold text-primary sm:text-2xl">Ma recherche de reprise</h2>
-                    @if ((ownRepriseRows() ?? []).length > 0) {
-                      <dl class="mt-3 divide-y divide-border border-t border-border">
-                        @for (row of ownRepriseRows() ?? []; track row.label) {
-                          <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr]">
-                            <dt class="font-semibold text-foreground">{{ row.label }}</dt>
-                            <dd class="text-foreground/80">{{ row.value }}</dd>
-                          </div>
-                        }
-                      </dl>
+            <!-- Mon profil : en-tête compact, puis une carte par rubrique (présentation, recherche de reprise, cession),
+                 et l'aperçu de la fiche d'associé. Une rubrique vide devient une invitation, visible par soi seul. -->
+            <h1 class="mb-5 text-2xl font-bold text-primary sm:text-4xl">Mon profil</h1>
+            <header class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-border sm:p-7 !py-5">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+                <div class="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
+                  <div class="relative h-16 w-16 flex-shrink-0 sm:h-20 sm:w-20">
+                    @if (profilePhotoUrl()) {
+                      <img [src]="profilePhotoUrl()" [alt]="'Photo de ' + profileName()" class="h-full w-full rounded-full object-cover object-[50%_25%]">
                     } @else {
-                      <p class="mt-2 text-muted-foreground">Pas encore précisée : indiquez le type d’entreprise, le budget et la région visés</p>
+                      <span class="flex h-full w-full items-center justify-center rounded-full bg-accent/10 text-xl font-bold text-primary sm:text-2xl" aria-hidden="true">{{ profileInitials() }}</span>
                     }
-                    <a routerLink="/profil/modifier" class="mt-5 inline-block text-sm font-semibold text-accent hover:underline">{{ (ownRepriseRows() ?? []).length > 0 ? 'Modifier ma recherche' : 'Préciser ma recherche' }}</a>
-                  </section>
-                }
-                @case ('cession') {
-                  <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="own-cession">
-                    <h2 id="own-cession" class="text-xl font-bold text-primary sm:text-2xl">Ma cession</h2>
-                    @if (ownListings().length > 0) {
-                      <ul class="mt-3 divide-y divide-border border-t border-border">
-                        @for (item of ownListings(); track item.listing.id) {
-                          <li class="flex flex-wrap items-center justify-between gap-3 py-4">
-                            <div class="min-w-0">
-                              <p class="font-semibold text-foreground">{{ item.listing.title || item.listing.sector }}</p>
-                              <p class="text-sm text-muted-foreground">{{ item.listing.sector }}@if (item.listing.region) {<span aria-hidden="true"> · </span>{{ item.listing.region }}}</p>
-                            </div>
-                            <span class="rounded-full px-3 py-1 text-sm font-semibold" [class]="item.state.css">{{ item.state.label }}</span>
-                          </li>
-                        }
-                      </ul>
-                      <a routerLink="/ma/mes-annonces" class="mt-5 inline-block text-sm font-semibold text-accent hover:underline">Gérer mes annonces</a>
-                    } @else {
-                      <p class="mt-2 text-muted-foreground">Aucune annonce pour le moment : la publication est gratuite</p>
-                      <a routerLink="/ma/deposer" class="mt-5 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90">Déposer une annonce</a>
-                    }
-                  </section>
-                }
-                @default {
-                  <div class="grid gap-6" [ngClass]="socialLinks().length > 0 ? 'lg:grid-cols-[minmax(0,1fr)_24rem]' : ''">
-                    <section class="self-start rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="own-about">
-                      <h2 id="own-about" class="text-xl font-bold text-primary sm:text-2xl">Présentation</h2>
-                      @if (currentUser()?.bio?.trim()) {
-                        <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ currentUser()?.bio }}</p>
-                      } @else {
-                        <p class="mt-2 text-muted-foreground">
-                          Pas encore de présentation. <a routerLink="/profil/modifier" class="font-semibold text-accent hover:underline">Ajoutez quelques lignes</a> : c’est ce que les autres membres lisent en premier
-                        </p>
-                      }
-                    </section>
-                    @if (socialLinks().length > 0) {
-                      <aside class="self-start rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border" aria-labelledby="own-links">
-                        <h2 id="own-links" class="text-lg font-bold text-primary">Liens professionnels</h2>
-                        <ul class="mt-3 space-y-2">
-                          @for (link of socialLinks(); track link.label) {
-                            <li>
-                              <a [href]="link.url" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-border px-4 py-2.5 text-sm font-semibold transition-colors hover:border-accent hover:text-accent">
-                                {{ link.label }}
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                              </a>
-                            </li>
-                          }
-                        </ul>
-                      </aside>
+                    @if (isVerified()) {
+                      <span class="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-primary" title="Profil vérifié par GoFounders">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                      </span>
                     }
                   </div>
+                  <div class="hidden h-14 w-px bg-border sm:block" aria-hidden="true"></div>
+                  <div class="min-w-0">
+                    <p class="truncate text-xl font-bold text-primary sm:text-2xl">{{ profileName() }}</p>
+                    @if (ownTitle()) {
+                      <p class="mt-0.5 text-foreground/85">{{ ownTitle() }}</p>
+                    }
+                    @if (currentUser()?.location || ownRoles()) {
+                      <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+                        @if (currentUser()?.location) {
+                          <span class="inline-flex items-center gap-1.5 text-foreground/80">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>{{ currentUser()?.location }}
+                          </span>
+                          @if (ownRoles()) {<span class="text-border" aria-hidden="true">●</span>}
+                        }
+                        @if (ownRoles()) {<span>{{ ownRoles() }}</span>}
+                      </p>
+                    }
+                  </div>
+                </div>
+                <a routerLink="/profil/modifier" class="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-accent px-5 py-2.5 font-semibold text-accent transition-colors hover:bg-accent/5">Modifier mon profil</a>
+              </div>
+            </header>
+
+            <div class="mt-5 grid gap-5 md:grid-cols-2">
+              <section class="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-border sm:p-7" aria-labelledby="own-about">
+                <h2 id="own-about" class="text-xl font-bold text-primary">À propos</h2>
+                @if (currentUser()?.bio?.trim()) {
+                  <p class="mt-3 whitespace-pre-line leading-relaxed text-foreground/85">{{ currentUser()?.bio }}</p>
+                } @else {
+                  <p class="mt-3 text-muted-foreground">Quelques mots sur votre parcours et votre projet</p>
+                  <a routerLink="/profil/modifier" class="mt-4 inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">Ajouter une présentation <span aria-hidden="true">→</span></a>
                 }
+                @if (socialLinks().length > 0) {
+                  <ul class="mt-auto space-y-2 pt-5">
+                    @for (link of socialLinks(); track link.label) {
+                      <li>
+                        <a [href]="link.url" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-semibold text-accent hover:underline">
+                          @if (link.label === 'LinkedIn') {
+                            <span class="flex h-6 w-6 items-center justify-center rounded bg-[#0A66C2] text-xs font-bold text-white" aria-hidden="true">in</span>
+                          }
+                          Voir mon {{ link.label === 'Site / portfolio' ? 'site' : 'profil ' + link.label }}
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                        </a>
+                      </li>
+                    }
+                  </ul>
+                }
+              </section>
+
+              @if (ownRepriseRows(); as rows) {
+                <section class="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-border sm:p-7" aria-labelledby="own-reprise">
+                  <div class="flex items-start justify-between gap-3">
+                    <h2 id="own-reprise" class="text-xl font-bold text-primary">Ma recherche de reprise</h2>
+                    @if (rows.length > 0) {
+                      <a routerLink="/profil/modifier" class="rounded-lg p-1 text-primary transition-colors hover:bg-secondary" aria-label="Modifier ma recherche de reprise">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                      </a>
+                    }
+                  </div>
+                  @if (rows.length > 0) {
+                    <dl class="mt-3 divide-y divide-border border-b border-border">
+                      @for (row of rows; track row.label) {
+                        <div class="grid grid-cols-[9rem_1fr] gap-3 py-3 sm:grid-cols-[11rem_1fr]">
+                          <dt class="text-muted-foreground">{{ row.label }}</dt>
+                          <dd class="text-foreground">{{ row.value }}</dd>
+                        </div>
+                      }
+                    </dl>
+                    <a routerLink="/profil/modifier" class="mt-4 inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">Modifier ma recherche <span aria-hidden="true">→</span></a>
+                  } @else {
+                    <p class="mt-3 text-muted-foreground">Précisez le secteur, le budget et la zone recherchés</p>
+                    <a routerLink="/profil/modifier" class="mt-4 inline-flex self-start rounded-lg bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-accent/90">Définir ma recherche</a>
+                  }
+                </section>
+              }
+
+              @if (ownSeller()) {
+                <section class="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-border sm:p-7" aria-labelledby="own-cession">
+                  <h2 id="own-cession" class="text-xl font-bold text-primary">Ma cession</h2>
+                  @if (ownListings().length > 0) {
+                    <ul class="mt-3 divide-y divide-border border-b border-border">
+                      @for (item of ownListings(); track item.listing.id) {
+                        <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+                          <div class="min-w-0">
+                            <p class="font-semibold text-foreground">{{ item.listing.title || item.listing.sector }}</p>
+                            @if (item.listing.title && item.listing.title !== item.listing.sector + ', ' + item.listing.region) {
+                              <p class="text-sm text-muted-foreground">{{ item.listing.sector }}@if (item.listing.region) {<span aria-hidden="true"> · </span>{{ item.listing.region }}}</p>
+                            }
+                          </div>
+                          <span class="rounded-full px-3 py-1 text-sm font-semibold" [class]="item.state.css">{{ item.state.label }}</span>
+                        </li>
+                      }
+                    </ul>
+                    <a routerLink="/ma/mes-annonces" class="mt-4 inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">Gérer mes annonces <span aria-hidden="true">→</span></a>
+                  } @else {
+                    <p class="mt-3 text-muted-foreground">Déposez votre annonce : elle reste anonyme et la publication est gratuite</p>
+                    <a routerLink="/ma/deposer" class="mt-4 inline-flex self-start rounded-lg bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-accent/90">Déposer une annonce</a>
+                  }
+                </section>
               }
             </div>
+
+            @if (ownProfileTabs().associe) {
+              @if (associateView(); as associate) {
+                <section class="mt-8" aria-labelledby="own-associe">
+                  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <h2 id="own-associe" class="text-xl font-bold text-primary">Mon profil d’associé</h2>
+                    <a routerLink="/profil/associe" class="font-semibold text-accent hover:underline">Modifier <span aria-hidden="true">→</span></a>
+                  </div>
+                  <p class="mb-4 rounded-xl border border-accent/20 bg-accent/5 px-4 py-3 text-sm font-semibold text-accent">
+                    Aperçu : c’est ainsi que les porteurs de projet voient votre fiche d’associé
+                  </p>
+                  <ng-container [ngTemplateOutlet]="associateBody" [ngTemplateOutletContext]="{ $implicit: associate }" />
+                </section>
+              }
+            }
+
+            @if (ownInvitations()) {
+              <p class="mt-5 text-sm text-muted-foreground">Ces invitations sont visibles uniquement par vous</p>
+            }
           }
         </div>
       </div>
@@ -1037,18 +1045,15 @@ export class ProfilComponent implements OnInit {
     }
     return 'Votre profil n’apparaît pas dans la recherche : ajoutez une photo';
   });
-  // Onglets de Mon profil : Présentation, puis un par objectif (associé, reprise, cession). Mon projet : rubrique du menu.
-  readonly ownTabs = computed(() => {
-    const tabs = this.ownProfileTabs();
-    return [
-      { id: 'presentation', label: 'Présentation' },
-      ...(tabs.associe ? [{ id: 'associe', label: 'Profil d’associé' }] : []),
-      ...(this.ownRepriseRows() !== null ? [{ id: 'reprise', label: 'Ma recherche de reprise' }] : []),
-      ...(hasUsage(this.currentUser(), 'cession') ? [{ id: 'cession', label: 'Ma cession' }] : []),
-    ];
-  });
-  readonly ownTabChoice = signal('presentation');
-  readonly ownTab = computed(() => this.ownTabs().some(tab => tab.id === this.ownTabChoice()) ? this.ownTabChoice() : 'presentation');
+  // Mon profil : rôles affichés sous le nom (« Repreneur · Cédant »), d'après les objectifs.
+  readonly ownRoles = computed(() => usagesOf(this.currentUser()).map(usage => USAGE_SHORT_LABELS[usage]).join(' · '));
+  readonly ownSeller = computed(() => hasUsage(this.currentUser(), 'cession') || this.ownListings().length > 0);
+  // Au moins une carte vide (invitation à compléter) : la mention « visibles uniquement par vous » s'affiche.
+  readonly ownInvitations = computed(() =>
+    !this.currentUser()?.bio?.trim()
+    || this.ownRepriseRows()?.length === 0
+    || (this.ownSeller() && this.ownListings().length === 0)
+  );
   readonly ownListings = signal<Array<{ listing: MaListing; state: SellerListingState }>>([]);
   // Recherche de reprise (texte libre de l'inscription ou de Mon profil) ; absente si les valeurs décrivent une société à céder.
   readonly ownRepriseRows = computed<Array<{ label: string; value: string }> | null>(() => {
@@ -1058,12 +1063,16 @@ export class ProfilComponent implements OnInit {
       return null;
     }
     return [
-      { label: 'Type d’entreprise', value: user.maSector?.trim() ?? '' },
-      { label: 'Budget indicatif', value: user.maBudget?.trim() ?? '' },
-      { label: 'Zone ou région', value: user.maRegion?.trim() ?? '' },
+      { label: 'Secteur', value: user.maSector?.trim() ?? '' },
+      { label: 'Budget de reprise', value: user.maBudget?.trim() ?? '' },
+      { label: 'Zone recherchée', value: user.maRegion?.trim() ?? '' },
     ].filter(row => row.value !== '');
   });
-  readonly ownTitle = computed(() => this.currentUser()?.profileTitle?.trim() ?? '');
+  // Repreneur ou cédant seul : pas d'intitulé (celui créé à l'inscription, « Recherche M&A - … », n'apporte rien).
+  readonly ownTitle = computed(() => {
+    const user = this.currentUser();
+    return isBuyerOnly(user, this.ownProject() !== null) || isSellerOnly(user, this.ownProject() !== null) ? '' : (user?.profileTitle?.trim() ?? '');
+  });
   readonly publicAssociate = computed(() => this.isOwnProfile() ? null : this.associateView());
   private readonly associateDetailsOf = computed(() => this.associateView()?.associateDetails ?? null);
   // Intitulé, suivi du rôle souhaité quand il apporte une information.
