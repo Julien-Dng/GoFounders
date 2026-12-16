@@ -93,6 +93,22 @@ import { AuthService } from '../../../core/services/auth.service';
               <span>Messages</span>
             </a>
 
+            <!-- Offre et facturation : ici plutôt que dans le bandeau (rarement utile au quotidien). -->
+            <a
+              routerLink="/abonnement"
+              class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              role="menuitem"
+              (click)="closeMenu()"
+            >
+              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-muted-foreground" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2"/>
+                  <path d="M2 10h20"/>
+                </svg>
+              </span>
+              <span>Offre et facturation</span>
+            </a>
+
             <a
               routerLink="/parametres"
               class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"

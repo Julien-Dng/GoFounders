@@ -49,6 +49,7 @@ from (values
   (39, '2026-12-16b-logo-projet.sql',                 exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'projects' and column_name = 'logo_url')),
   (40, '2026-12-16c-vitrine-associes-visibles.sql',   exists (select 1 from pg_proc where proname = 'list_public_marketplace' and prosrc like '%profile.is_visible%')),
   (41, '2026-12-16d-vitrine-prenom-associes.sql',     exists (select 1 from pg_proc where proname = 'short_display_name')),
-  (42, '2026-12-16e-vitrine-projets.sql',              exists (select 1 from pg_proc where proname = 'list_public_marketplace' and prosrc like '%tagline%'))
+  (42, '2026-12-16e-vitrine-projets.sql',              exists (select 1 from pg_proc where proname = 'list_public_marketplace' and prosrc like '%tagline%')),
+  (43, '2026-12-17-menu-membre.sql',                   exists (select 1 from pg_proc where proname = 'get_my_nav_flags'))
 ) as check_list(ordre, migration, passee)
 order by ordre;

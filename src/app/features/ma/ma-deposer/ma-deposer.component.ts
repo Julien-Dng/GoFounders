@@ -4,6 +4,7 @@ import { Location } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MaListingStatus } from '../../../core/models/ma-listing.model';
 import { AuthService } from '../../../core/services/auth.service';
+import { NavStateService } from '../../../core/services/nav-state.service';
 import { MaService } from '../../../core/services/ma.service';
 import { canPublishMa } from '../../../core/models/user.model';
 import { AiService, MaListingDraft } from '../../../core/services/ai.service';
@@ -539,6 +540,7 @@ export class MaDeposerComponent {
   // Compte pro des cabinets proposé ou non (features.ts) : sinon, message « bientôt ».
   readonly proAccountOffered = FEATURES.proAccount;
   private readonly auth = inject(AuthService);
+  private readonly navState = inject(NavStateService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
@@ -866,6 +868,7 @@ export class MaDeposerComponent {
 
         if (listingId) {
           this.createdListingId.set(listingId);
+          this.navState.markListing();
           await this.auth.noteActionUsage('cession');
         }
       }
@@ -930,6 +933,8 @@ export class MaDeposerComponent {
       }
       this.editingId.set(id);
       this.listingStatus.set('draft');
+      // Brouillon créé : « Mes entreprises » apparaît aussitôt dans le menu.
+      this.navState.markListing();
       // Adresse mise à jour sans recharger la page (le brouillon reste ouvert à la même étape).
       this.location.replaceState(this.router.createUrlTree([], { relativeTo: this.route, queryParams: { modifier: id } }).toString());
       this.draftMessage.set('Brouillon enregistré. Retrouvez-le dans « Mes annonces »');

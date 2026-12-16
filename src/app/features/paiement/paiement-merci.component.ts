@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { NavStateService } from '../../core/services/nav-state.service';
 
 // Retour de Stripe Checkout. Les droits sont accordés par le webhook Stripe, qui peut arriver
 // quelques secondes après : le profil est relu plusieurs fois avant d'afficher la suite.
@@ -32,6 +33,7 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class PaiementMerciComponent implements OnInit {
   private readonly auth = inject(AuthService);
+  private readonly navState = inject(NavStateService);
 
   readonly checking = signal(true);
 
@@ -44,6 +46,8 @@ export class PaiementMerciComponent implements OnInit {
       await new Promise(resolve => setTimeout(resolve, delay));
       await this.auth.reloadCurrentProfile();
     }
+    // Dossier débloqué : « Mes entreprises » apparaît dans le menu.
+    await this.navState.refresh();
 
     this.checking.set(false);
   }

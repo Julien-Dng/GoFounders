@@ -29,6 +29,7 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, PHOTO_REQUIRED_MESSAGE, UpdateProfilePayload } from '../../../core/services/auth.service';
+import { NavStateService } from '../../../core/services/nav-state.service';
 import { ProjectService } from '../../../core/services/project.service';
 import { MaService } from '../../../core/services/ma.service';
 import { ProjectAccessRequest, ProjectAccessService } from '../../../core/services/project-access.service';
@@ -62,6 +63,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
       <div class="mx-auto w-full max-w-6xl">
         <div class="mb-5 sm:mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
+            @if (mode !== 'projet') {
             <a
               [routerLink]="profileLink()"
               class="mb-4 hidden items-center gap-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-accent sm:inline-flex"
@@ -71,14 +73,15 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               </svg>
               Retour au profil
             </a>
+            }
             <h1 class="flex items-center justify-between gap-3 text-2xl font-semibold text-primary sm:text-4xl">{{ heading().title }}
               @if (mode === 'projet') {
                 <span class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold sm:hidden" [class]="isProjectPublished() ? 'bg-emerald-50 text-emerald-800' : 'bg-white text-muted-foreground ring-1 ring-border'"><span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>{{ isProjectPublished() ? 'Publié' : 'Brouillon' }}</span>
               }
             </h1>
             <p class="mt-2 hidden max-w-2xl text-sm leading-relaxed text-muted-foreground sm:block sm:text-base">{{ heading().subtitle }}</p>
-            @if (associatesEnabled && !isPro()) {
-              <!-- Une même rubrique « Mon profil » : seuls les onglets qui concernent le membre (objectif choisi ou contenu
+            @if (associatesEnabled && !isPro() && mode !== 'projet') {
+              <!-- Mon projet a sa propre rubrique dans le menu (/mon-projet). Une même rubrique « Mon profil » : seuls les onglets qui concernent le membre (objectif choisi ou contenu
                    déjà commencé, voir profileTabsFor) ; l'onglet de la page ouverte reste affiché (accès direct). -->
               @if (visibleTabs().length > 1) {
               <nav class="mt-3 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none] sm:mt-5 [&::-webkit-scrollbar]:hidden" aria-label="Mon profil">
@@ -420,15 +423,9 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 </div>
               }
 
-              @if (mode === 'profil' && !isPro() && associatesEnabled && (tabFlags().projet || tabFlags().associe)) {
-                <!-- Mêmes règles que les onglets : seulement les rubriques qui concernent le membre. -->
-                <div class="grid gap-3" [ngClass]="tabFlags().projet && tabFlags().associe ? 'sm:grid-cols-2' : ''">
-                  @if (tabFlags().projet) {
-                    <a routerLink="/mon-projet" class="group rounded-2xl border border-border p-4 transition-colors hover:border-accent">
-                      <span class="block font-semibold text-primary group-hover:text-accent">Mon projet&nbsp;<span aria-hidden="true">→</span></span>
-                      <span class="mt-1 block text-sm text-muted-foreground">Présenter votre projet et trouver des associés</span>
-                    </a>
-                  }
+              @if (mode === 'profil' && !isPro() && associatesEnabled && tabFlags().associe) {
+                <!-- Mêmes règles que les onglets (Mon projet a sa rubrique dans le menu). -->
+                <div class="grid gap-3">
                   @if (tabFlags().associe) {
                     <a routerLink="/profil/associe" class="group rounded-2xl border border-border p-4 transition-colors hover:border-accent">
                       <span class="block font-semibold text-primary group-hover:text-accent">Mon profil d'associé&nbsp;<span aria-hidden="true">→</span></span>
@@ -1091,6 +1088,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 export class ModifierComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
+  private readonly navState = inject(NavStateService);
   private readonly projects = inject(ProjectService);
   private readonly maService = inject(MaService);
   private readonly projectAccess = inject(ProjectAccessService);
@@ -1110,13 +1108,12 @@ export class ModifierComponent implements OnInit {
   readonly projectId = signal<string | null>(null);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
-  // Trois pages, un même formulaire : le profil général (/profil/modifier), « Mon projet » (/mon-projet) et
-  // « Mon profil d'associé » (/profil/associe). Chaque bouton mène à sa vraie destination.
+  // Trois pages, un même formulaire : le profil général (/profil/modifier), « Mon profil d'associé » (/profil/associe),
+  // onglets de « Mon profil », et « Mon projet » (/mon-projet), rubrique à part dans le menu.
   readonly associatesEnabled = isEnabled('associates');
   readonly profileTabs = [
     { path: '/profil/modifier', mode: 'profil', label: 'Profil général', short: 'Général' },
     { path: '/profil/associe', mode: 'associe', label: 'Profil d’associé', short: 'Associé' },
-    { path: '/mon-projet', mode: 'projet', label: 'Mon projet', short: 'Projet' },
   ] as const;
 
   // Onglets selon les objectifs et les contenus déjà créés (profileTabsFor). Un projet existant, même en brouillon,
@@ -1129,6 +1126,9 @@ export class ModifierComponent implements OnInit {
   });
   readonly discoverActions = computed(() => {
     const shown = new Set<string>(this.visibleTabs().map(item => item.mode));
+    if (this.tabFlags().projet) {
+      shown.add('projet');
+    }
     return [
       ...(shown.has('associe') ? [] : [{ path: '/profil/associe', label: 'Créer mon profil d’associé' }]),
       ...(shown.has('projet') ? [] : [{ path: '/mon-projet', label: 'Présenter mon projet' }]),
@@ -1888,6 +1888,8 @@ export class ModifierComponent implements OnInit {
     }
 
     this.projectId.set(result.project?.id ?? this.projectId());
+    // Projet enregistré, même en brouillon : « Mon projet » apparaît aussitôt dans le menu.
+    this.navState.markProject();
     if (!logoUrl) {
       void this.projects.removeLogoFiles(ownerId);
     }

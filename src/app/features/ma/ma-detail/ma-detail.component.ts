@@ -6,6 +6,7 @@ import { MaListingData } from '../../../core/data/mock-platform.data';
 import { MaService } from '../../../core/services/ma.service';
 import { AiService, MaListingAnalysis } from '../../../core/services/ai.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { NavStateService } from '../../../core/services/nav-state.service';
 import { PaymentService } from '../../../core/services/payment.service';
 import { StatsService } from '../../../core/services/stats.service';
 import { OFFER_PRICES } from '../../../core/config/offers';
@@ -459,6 +460,7 @@ export class MaDetailComponent implements OnInit {
   private readonly maService = inject(MaService);
   private readonly ai = inject(AiService);
   private readonly auth = inject(AuthService);
+  private readonly navState = inject(NavStateService);
   private readonly payment = inject(PaymentService);
   readonly buying = signal(false);
   readonly buyError = signal('');
@@ -647,6 +649,7 @@ export class MaDetailComponent implements OnInit {
 
       // Paiement simulé : droits déjà accordés. Stripe : la page est quittée pour le paiement.
       await this.loadListing();
+      this.navState.markDossier();
     } finally {
       this.buying.set(false);
     }

@@ -3,7 +3,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { FEATURES } from '../../../core/config/features';
-import { MemberNavItem, buildMemberNav, isMemberNavActive } from '../../../core/config/member-nav';
+import { MemberDiscoverAction, MemberNavItem, buildMemberNav, isMemberNavActive, memberDiscoverActions } from '../../../core/config/member-nav';
+import { usagesOf } from '../../../core/models/user.model';
+import { NavStateService } from '../../../core/services/nav-state.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { MessagingService } from '../../../core/services/messaging.service';
 import { MaService } from '../../../core/services/ma.service';
@@ -79,19 +81,60 @@ import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.compo
         </button>
       </div>
 
-      <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Navigation de l'espace membre">
-        @for (item of items(); track item.id) {
-          <a [routerLink]="item.path" (click)="drawerOpen.set(false)" [attr.aria-current]="isActive(item) ? 'page' : null"
-             class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[length:calc(0.95rem*var(--text-scale,1))] font-medium transition-colors"
-             [class]="isActive(item) ? 'bg-accent text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'">
-            <app-member-nav-icon [icon]="item.icon" />
-            <span class="flex-1">{{ item.label }}</span>
-            @if (item.badge) {
-              <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-xs font-bold text-primary">{{ item.badge }}<span class="sr-only"> non lus</span></span>
-            }
-          </a>
+      <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Navigation de l'espace membre" [attr.aria-busy]="navStatus() === 'loading'">
+        @if (navStatus() === 'loading') {
+          <!-- Chargement : emplacements vides, jamais le menu complet qui se réduirait ensuite. -->
+          @for (slot of [1, 2, 3, 4, 5]; track slot) {
+            <div class="flex items-center gap-3 px-3 py-2.5" aria-hidden="true">
+              <span class="h-5 w-5 rounded bg-white/10"></span>
+              <span class="h-3 flex-1 rounded bg-white/10" [style.max-width.%]="50 + slot * 8"></span>
+            </div>
+          }
+          <span class="sr-only">Chargement du menu</span>
+        } @else {
+          @for (item of items(); track item.id) {
+            <a [routerLink]="item.path" (click)="drawerOpen.set(false)" [attr.aria-current]="isActive(item) ? 'page' : null"
+               class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[length:calc(0.95rem*var(--text-scale,1))] font-medium transition-colors"
+               [class]="isActive(item) ? 'bg-accent text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'">
+              <app-member-nav-icon [icon]="item.icon" />
+              <span class="flex-1">{{ item.label }}</span>
+              @if (item.badge) {
+                <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-xs font-bold text-primary">{{ item.badge }}<span class="sr-only"> non lus</span></span>
+              }
+            </a>
+          }
+          @if (navStatus() === 'error') {
+            <div class="mt-2 rounded-lg bg-white/5 px-3 py-2.5 text-sm text-white/75" role="status">
+              Menu incomplet
+              <button type="button" (click)="retryNav()" class="ml-1 font-semibold text-white underline-offset-2 hover:underline">Réessayer</button>
+            </div>
+          }
         }
       </nav>
+
+      @if (!isPro() && navStatus() !== 'loading' && discoverActions().length > 0) {
+        <!-- Découvrir d'autres usages : chaque action ouvre son parcours, sans toucher aux objectifs. -->
+        <div class="border-t border-white/10 px-3 pt-3">
+          <button type="button" (click)="discoverOpen.set(!discoverOpen())" [attr.aria-expanded]="discoverOpen()" aria-controls="member-discover"
+                  class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+            <span class="flex-1">Découvrir d’autres usages</span>
+            <svg class="transition-transform" [class.rotate-180]="discoverOpen()" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+          </button>
+          @if (discoverOpen()) {
+            <ul id="member-discover" class="mt-1 space-y-0.5 pb-1">
+              @for (action of discoverActions(); track action.id) {
+                <li>
+                  <a [routerLink]="action.path" (click)="closeDiscover()" class="block rounded-lg px-3 py-2 transition-colors hover:bg-white/10">
+                    <span class="block text-sm font-semibold text-white">{{ action.label }}</span>
+                    <span class="block text-xs text-white/60">{{ action.description }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
 
       <a [routerLink]="profilePath()" (click)="drawerOpen.set(false)" class="m-3 flex items-center gap-3 rounded-xl border-t border-white/10 bg-white/5 p-3 transition-colors hover:bg-white/10">
         <span class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/15 font-semibold">{{ initials() }}</span>
@@ -124,8 +167,34 @@ export class MemberShellComponent {
     return uid ? `/profil/${uid}` : '/profil/modifier';
   });
 
+  private readonly navState = inject(NavStateService);
+  readonly isPro = computed(() => this.auth.currentUser()?.profileType === 'pro');
+  // Compte pro : menu fixe, sans attendre les contenus.
+  readonly navStatus = computed(() => (this.isPro() ? 'ready' : this.navState.status()));
   readonly items = computed<MemberNavItem[]>(() =>
-    buildMemberNav({ profilePath: this.profilePath(), isAdmin: this.auth.isAdmin(), unread: this.messaging.unreadCount(), isPro: this.auth.currentUser()?.profileType === 'pro' }));
+    buildMemberNav({
+      profilePath: this.profilePath(), isAdmin: this.auth.isAdmin(), unread: this.messaging.unreadCount(), isPro: this.isPro(),
+      usages: usagesOf(this.auth.currentUser()), flags: this.navState.status() === 'ready' ? this.navState.flags() : null,
+    }));
+  readonly discoverOpen = signal(false);
+  // Actions qui ne doublent pas une rubrique déjà dans le menu.
+  readonly discoverActions = computed<MemberDiscoverAction[]>(() => {
+    const ids = new Set(this.items().map(item => item.id));
+    const usages = usagesOf(this.auth.currentUser());
+    return memberDiscoverActions().filter(action =>
+      !(action.id === 'explorer' && ids.has('reprendre'))
+      && !(action.id === 'projet' && ids.has('projet'))
+      && !(action.id === 'associe' && usages.includes('associe')));
+  });
+
+  retryNav(): void {
+    this.navState.retry();
+  }
+
+  closeDiscover(): void {
+    this.discoverOpen.set(false);
+    this.drawerOpen.set(false);
+  }
 
   isActive(item: MemberNavItem): boolean {
     return isMemberNavActive(item, this.url(), this.profilePath());

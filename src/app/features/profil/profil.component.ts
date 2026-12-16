@@ -504,40 +504,6 @@ import { MessagingService } from '../../core/services/messaging.service';
                     <ng-container [ngTemplateOutlet]="associateBody" [ngTemplateOutletContext]="{ $implicit: associate }" />
                   }
                 }
-                @case ('projet') {
-                  <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="own-project">
-                    @if (ownProject(); as project) {
-                      <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                          <p class="text-sm font-semibold text-muted-foreground">{{ project.sector }}@if (project.stage) {<span aria-hidden="true"> · </span>{{ project.stage }}}</p>
-                          <h2 id="own-project" class="mt-1 text-xl font-bold text-primary sm:text-2xl">{{ project.name }}</h2>
-                        </div>
-                        <span class="rounded-full px-3 py-1 text-sm font-semibold" [class]="project.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-secondary text-primary'">{{ project.isActive ? 'Publié' : 'Brouillon' }}</span>
-                      </div>
-                      @if (project.description) {
-                        <p class="mt-4 whitespace-pre-line leading-relaxed text-foreground/85">{{ project.description }}</p>
-                      }
-                      @if (project.lookingFor.length > 0 || project.skillsNeeded.length > 0) {
-                        <div class="mt-6 border-t border-border pt-5">
-                          <h3 class="text-lg font-bold text-primary">Ce que le projet recherche</h3>
-                          <ul class="mt-3 flex flex-wrap gap-2">
-                            @for (item of project.lookingFor; track item) {
-                              <li class="rounded-lg bg-accent/10 px-4 py-2 font-semibold text-accent">{{ item }}</li>
-                            }
-                            @for (skill of project.skillsNeeded; track skill) {
-                              <li class="rounded-lg bg-secondary px-4 py-2 font-medium text-foreground">{{ skill }}</li>
-                            }
-                          </ul>
-                        </div>
-                      }
-                      <a routerLink="/mon-projet" class="mt-6 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90">Gérer mon projet</a>
-                    } @else {
-                      <h2 id="own-project" class="text-xl font-bold text-primary sm:text-2xl">Mon projet</h2>
-                      <p class="mt-2 text-muted-foreground">Pas encore présenté : décrivez-le pour que les associés puissent le découvrir</p>
-                      <a routerLink="/mon-projet" class="mt-5 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90">Présenter mon projet</a>
-                    }
-                  </section>
-                }
                 @case ('reprise') {
                   <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="own-reprise">
                     <h2 id="own-reprise" class="text-xl font-bold text-primary sm:text-2xl">Ma recherche de reprise</h2>
@@ -1071,13 +1037,12 @@ export class ProfilComponent implements OnInit {
     }
     return 'Votre profil n’apparaît pas dans la recherche : ajoutez une photo';
   });
-  // Onglets de Mon profil : Présentation, puis un par objectif (associé, projet, reprise, cession).
+  // Onglets de Mon profil : Présentation, puis un par objectif (associé, reprise, cession). Mon projet : rubrique du menu.
   readonly ownTabs = computed(() => {
     const tabs = this.ownProfileTabs();
     return [
       { id: 'presentation', label: 'Présentation' },
       ...(tabs.associe ? [{ id: 'associe', label: 'Profil d’associé' }] : []),
-      ...(tabs.projet ? [{ id: 'projet', label: 'Mon projet' }] : []),
       ...(this.ownRepriseRows() !== null ? [{ id: 'reprise', label: 'Ma recherche de reprise' }] : []),
       ...(hasUsage(this.currentUser(), 'cession') ? [{ id: 'cession', label: 'Ma cession' }] : []),
     ];

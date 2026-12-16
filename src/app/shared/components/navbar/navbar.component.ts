@@ -8,7 +8,9 @@ import { AuthService } from '../../../core/services/auth.service';
 import { UserMenuComponent } from '../user-menu/user-menu.component';
 import { NotificationMenuComponent } from '../notification-menu/notification-menu.component';
 import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.component';
-import { MemberNavItem, buildMemberNav, isMemberNavActive } from '../../../core/config/member-nav';
+import { MemberDiscoverAction, MemberNavItem, buildMemberNav, isMemberNavActive, memberDiscoverActions } from '../../../core/config/member-nav';
+import { usagesOf } from '../../../core/models/user.model';
+import { NavStateService } from '../../../core/services/nav-state.service';
 import { MessagingService } from '../../../core/services/messaging.service';
 
 type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
@@ -131,8 +133,17 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
         <div class="flex-1 overflow-y-auto p-3 space-y-0.5">
           @if (auth.isAuthenticated()) {
             <!-- Membre : même navigation personnelle que le bandeau de l'espace membre (core/config/member-nav.ts) -->
-            <nav aria-label="Mon espace" class="space-y-0.5">
-              @for (item of memberItems(); track item.id) {
+            <nav aria-label="Mon espace" class="space-y-0.5" [attr.aria-busy]="memberNavStatus() === 'loading'">
+              @if (memberNavStatus() === 'loading') {
+                @for (slot of [1, 2, 3, 4, 5]; track slot) {
+                  <div class="flex items-center gap-3 px-3 py-2.5" aria-hidden="true">
+                    <span class="h-5 w-5 rounded bg-secondary"></span>
+                    <span class="h-3 flex-1 rounded bg-secondary" [style.max-width.%]="50 + slot * 8"></span>
+                  </div>
+                }
+                <span class="sr-only">Chargement du menu</span>
+              }
+              @for (item of memberNavStatus() === 'loading' ? [] : memberItems(); track item.id) {
                 <a [routerLink]="item.path" (click)="drawerOpen.set(false)" [attr.aria-current]="isMemberActive(item) ? 'page' : null"
                    class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
                    [class]="isMemberActive(item) ? 'bg-accent text-white' : 'text-foreground/75 hover:bg-secondary hover:text-foreground'">
@@ -143,7 +154,24 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
                   }
                 </a>
               }
+              @if (memberNavStatus() === 'error') {
+                <p class="mt-2 rounded-lg bg-secondary px-3 py-2.5 text-sm text-muted-foreground" role="status">
+                  Menu incomplet
+                  <button type="button" (click)="retryMemberNav()" class="ml-1 font-semibold text-accent hover:underline">Réessayer</button>
+                </p>
+              }
             </nav>
+            @if (memberNavStatus() !== 'loading' && discoverActions().length) {
+              <nav aria-label="Découvrir d’autres usages" class="mt-4 space-y-0.5 border-t border-border pt-4">
+                <p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Découvrir d’autres usages</p>
+                @for (action of discoverActions(); track action.id) {
+                  <a [routerLink]="action.path" (click)="drawerOpen.set(false)" class="block rounded-lg px-3 py-2 transition-colors hover:bg-secondary">
+                    <span class="block text-sm font-medium text-foreground/85">{{ action.label }}</span>
+                    <span class="block text-xs text-muted-foreground">{{ action.description }}</span>
+                  </a>
+                }
+              </nav>
+            }
             @if (siteLinks().length) {
               <nav aria-label="Sur le site" class="mt-4 space-y-0.5 border-t border-border pt-4">
                 <p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Sur le site</p>
@@ -323,12 +351,31 @@ export class NavbarComponent {
     const uid = this.auth.currentUser()?.uid;
     return uid ? `/profil/${uid}` : '/profil/modifier';
   });
+  private readonly navState = inject(NavStateService);
+  private readonly isPro = computed(() => this.auth.currentUser()?.profileType === 'pro');
+  readonly memberNavStatus = computed(() => (this.isPro() ? 'ready' : this.navState.status()));
   readonly memberItems = computed<MemberNavItem[]>(() =>
-    buildMemberNav({ profilePath: this.profilePath(), isAdmin: this.auth.isAdmin(), unread: this.messaging.unreadCount(), isPro: this.auth.currentUser()?.profileType === 'pro' }));
-  readonly siteLinks = computed(() => {
-    const memberPaths = new Set(this.memberItems().map(item => item.path));
-    return this.navLinks().filter(link => !memberPaths.has(link.href));
+    buildMemberNav({
+      profilePath: this.profilePath(), isAdmin: this.auth.isAdmin(), unread: this.messaging.unreadCount(), isPro: this.isPro(),
+      usages: usagesOf(this.auth.currentUser()), flags: this.navState.status() === 'ready' ? this.navState.flags() : null,
+    }));
+  // Mêmes actions que le bas du bandeau de l'espace membre, sans doubler le menu.
+  readonly discoverActions = computed<MemberDiscoverAction[]>(() => {
+    if (this.isPro()) {
+      return [];
+    }
+    const paths = new Set(this.memberItems().map(item => item.path));
+    const usages = usagesOf(this.auth.currentUser());
+    return memberDiscoverActions().filter(action => !paths.has(action.path) && !(action.id === 'associe' && usages.includes('associe')));
   });
+  readonly siteLinks = computed(() => {
+    const taken = new Set([...this.memberItems().map(item => item.path), ...this.discoverActions().map(action => action.path)]);
+    return this.navLinks().filter(link => !taken.has(link.href));
+  });
+
+  retryMemberNav(): void {
+    this.navState.retry();
+  }
 
   isMemberActive(item: MemberNavItem): boolean {
     return isMemberNavActive(item, this.currentUrl() ?? '', this.profilePath());
