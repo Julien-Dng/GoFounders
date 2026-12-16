@@ -171,37 +171,31 @@ const STAGE_LABELS: Record<string, string> = {
             <ul class="mt-6 grid gap-5 md:auto-rows-fr md:grid-cols-2 xl:grid-cols-3">
               @for (entry of results(); track entry.profile_id + entry.kind) {
                 <!-- Toute la carte est cliquable : le lien « Voir le profil ↗ » s'étend sur la carte (clavier compris). -->
-                <li class="group relative flex flex-col rounded-2xl bg-white p-5 shadow-md ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent"
-                    [class]="profileLink(entry).path ? 'hover:shadow-lg hover:ring-accent/50' : ''">
+                <li class="group relative flex flex-col rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent"
+                    [class]="profileLink(entry).path ? 'hover:shadow-xl' : ''">
                   @if (entry.kind === 'project') {
-                  <!-- Carte de projet : secteur, avancement, qui il recherche (sans nom ni description, vitrine anonyme). -->
-                  <app-sector-icon [sector]="entry.sector" />
-                  <p class="mt-5 text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">{{ entry.sector || 'Projet' }}@if (entry.stage) { · {{ stageLabel(entry.stage) }}}</p>
-                  <!-- Vitrine anonyme : le besoin du projet sert de titre. -->
-                  <p class="mt-2 text-sm text-muted-foreground">Cherche</p>
-                  <h3 class="text-2xl font-bold leading-tight text-primary transition-colors group-hover:text-accent">{{ projectWanted(entry)[0] }}</h3>
+                  <!-- Carte de projet, même mise en page que /recherche : pictogramme du secteur, titre, stade, particularités,
+                       en pied le rôle recherché « +n ». Vitrine anonyme : ni nom ni description du projet. -->
+                  <div class="mb-3 flex items-start gap-3">
+                    <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="entry.sector" />
+                    <div class="min-w-0">
+                      <h3 class="text-lg font-bold leading-snug text-primary transition-colors group-hover:text-accent">{{ projectTitle(entry) }}</h3>
+                      <p class="mt-1 text-sm text-muted-foreground">{{ stageLabel(entry.stage) }}</p>
+                    </div>
+                  </div>
                   @if (entry.open_to_equity || entry.nda_required) {
-                    <p class="mt-2 text-sm text-muted-foreground">
+                    <p class="mb-4 line-clamp-2 text-foreground/80">
                       {{ entry.open_to_equity ? 'Ouvert à un associé au capital' : '' }}{{ entry.open_to_equity && entry.nda_required ? ' · ' : '' }}{{ entry.nda_required ? 'Détails sous engagement de confidentialité' : '' }}
                     </p>
                   }
-                  <div class="mt-auto pt-5">
-                    <div class="flex items-end justify-between gap-4 border-t border-border pt-4">
-                      <div class="min-w-0">
-                        @if (projectWanted(entry).length > 1) {
-                          <p class="text-sm text-muted-foreground">Aussi</p>
-                          <p class="mt-0.5 font-bold leading-snug text-primary">{{ projectWanted(entry).slice(1).join(' · ') }}</p>
-                        } @else {
-                          <p class="font-semibold text-accent">{{ profileLink(entry).label }}</p>
-                        }
-                      </div>
-                      @if (profileLink(entry).path) {
-                        <a [routerLink]="profileLink(entry).path" [queryParams]="profileLink(entry).params" [attr.aria-label]="profileLink(entry).label"
-                           class="mb-1 flex-shrink-0 text-accent outline-none transition-transform after:absolute after:inset-0 after:rounded-2xl after:content-[''] group-hover:translate-x-1">
-                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
-                        </a>
-                      }
-                    </div>
+                  <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
+                    <p class="min-w-0 truncate font-semibold text-accent"><span class="sr-only">Recherche : </span>{{ projectSearch(entry) }}</p>
+                    @if (profileLink(entry).path) {
+                      <a [routerLink]="profileLink(entry).path" [queryParams]="profileLink(entry).params" [attr.aria-label]="profileLink(entry).label + ' : ' + projectTitle(entry)"
+                         class="flex-shrink-0 text-accent outline-none transition-transform after:absolute after:inset-0 after:rounded-2xl after:content-[''] group-hover:translate-x-1">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+                      </a>
+                    }
                   </div>
                   } @else {
                   <app-showcase-talent [title]="entry.title" [availability]="entry.availability" [skills]="entry.skills" [photo]="entry.photo_url">
@@ -392,10 +386,20 @@ export class AssociesComponent implements OnInit {
     return this.auth.isAuthenticated();
   }
 
-  // Carte de projet : profils recherchés, sinon compétences recherchées ; le premier sert de titre, 3 au plus.
-  projectWanted(entry: ShowcaseEntry): string[] {
+  // Titre anonyme : « Projet santé », « Projet SaaS ».
+  projectTitle(entry: ShowcaseEntry): string {
+    const sector = (entry.sector ?? '').trim();
+    if (!sector) {
+      return 'Projet';
+    }
+    const keepCase = sector.length > 1 && sector[1] === sector[1].toUpperCase() && sector[1] !== sector[1].toLowerCase();
+    return `Projet ${keepCase ? sector : sector.charAt(0).toLowerCase() + sector.slice(1)}`;
+  }
+
+  // Pied de carte, comme sur /recherche : le premier rôle recherché, « +n » pour les autres.
+  projectSearch(entry: ShowcaseEntry): string {
     const wanted = entry.looking_for?.length ? entry.looking_for : entry.skills;
-    return wanted.length ? wanted.slice(0, 3) : ['Un associé'];
+    return wanted.length ? `${wanted[0]}${wanted.length > 1 ? ` +${wanted.length - 1}` : ''}` : 'Un associé';
   }
 
   stageLabel(stage: string | null): string {

@@ -192,7 +192,8 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   « Les autres projets » en grille. Cartes comme celles des annonces : pictogramme du secteur (`SectorIconComponent`),
   nom, « secteur · stade », accroche, favori en haut ; en pied le premier rôle recherché « +n », la compatibilité et la flèche ; « En vedette » pour le badge, « Mise en avant »
   désigne seulement les offres
-- Sur `/associes` (anonyme), le premier profil recherché sert de titre (« Cherche… »), les autres en pied (« Aussi »)
+- Sur `/associes` (anonyme), mêmes cartes de projet que `/recherche` sans nom ni accroche : « Projet <secteur> », stade,
+  ouverture au capital et NDA, en pied le premier rôle recherché « +n » ; ni compatibilité ni favori
 - `/associes` (vitrine) : « Rencontrez votre prochain associé », onglets Associés / Projets, barre de recherche et
   filtres en pastilles (compétence, disponibilité ; secteur, stade, compétence recherchée, « Ouvert au capital ») ;
   cartes d'associés (`ShowcaseTalentComponent`) : photo carrée ou pictogramme, intitulé, 2 compétences, disponibilité,
