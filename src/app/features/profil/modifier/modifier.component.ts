@@ -401,15 +401,9 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
                 <div class="rounded-2xl border border-accent/20 bg-accent/[0.035] p-5 sm:p-6">
                   <label for="associate-offer" class="flex cursor-pointer items-start gap-3">
-                    <input id="associate-offer" type="checkbox" class="mt-1 h-4 w-4 accent-accent" [checked]="associateOffer()" (change)="setAssociateOfferDraft($any($event.target).checked)" aria-describedby="associate-offer-help">
+                    <input id="associate-offer" type="checkbox" class="mt-1 h-4 w-4 accent-accent" [checked]="associateOffer()" (change)="setAssociateOfferDraft($any($event.target).checked)">
                     <span>
                       <span class="block font-semibold text-primary">Rendre mon profil visible</span>
-                      <span id="associate-offer-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                        Votre carte (photo, intitulé, compétences, disponibilité) est visible de tous, même des visiteurs sans compte, sur la page
-                        <a routerLink="/associes" class="relative z-10 font-semibold text-accent hover:underline">Trouver un associé</a> ; votre nom et votre ville n’y figurent jamais.
-                        Les membres connectés vous trouvent aussi dans la recherche, voient votre profil complet et peuvent vous écrire.
-                        Sans cette case, vous pouvez quand même écrire aux porteurs de projet : seuls ceux à qui vous écrivez voient votre profil
-                      </span>
                       <span class="mt-2 block text-sm font-semibold" [ngClass]="previewPhoto() ? 'text-emerald-700' : 'text-amber-700'">
                         {{ previewPhoto() ? 'Photo ajoutée' : 'Photo obligatoire pour être visible : ajoutez-la en haut de la page' }}
                       </span>
