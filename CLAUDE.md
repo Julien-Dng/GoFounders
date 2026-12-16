@@ -260,6 +260,9 @@ Référence complète : **`docs/DESIGN.md`** (couleurs, typographie, rayons, rè
 - Sections alternées blanc / bleu très pâle, cartes blanches arrondies avec ombre douce et filet
 - Espace membre : bandeau bleu à gauche (`MemberShellComponent`, entrées dans `core/config/member-nav.ts`)
 - En adaptant une maquette, garder les couleurs, polices et icônes du site
+- Listes déroulantes : `<select>` natif partout (formulaires inchangés) ; sur ordinateur, la liste ouverte est la nôtre
+  (`core/ui/dropdown-enhancer.ts`, styles `.gf-dropdown` : recherche au-delà de 10 choix, groupes, clavier, ARIA) ;
+  sur mobile, le sélecteur natif du téléphone. `data-native` sur un `<select>` pour garder la liste du navigateur
 - Pas de point final sur les titres et textes courts
 - Taille du texte : -10 % sur tout le site, accueil compris, par `--text-scale` (`styles.scss`, tailles de
   `tailwind.config.js`) ; taille écrite à la main : `text-[length:calc(2rem*var(--text-scale,1))]`

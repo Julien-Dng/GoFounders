@@ -2,6 +2,7 @@ import { animate, style, transition, trigger } from '@angular/animations';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { scrollToTopOnPageChange } from './core/routing/scroll-to-top';
+import { installDropdownEnhancer } from './core/ui/dropdown-enhancer';
 
 @Component({
   selector: 'app-root',
@@ -25,6 +26,7 @@ import { scrollToTopOnPageChange } from './core/routing/scroll-to-top';
 export class AppComponent {
   constructor() {
     scrollToTopOnPageChange();
+    installDropdownEnhancer();
   }
 
   protected routeAnimationState(outlet: RouterOutlet): string {
