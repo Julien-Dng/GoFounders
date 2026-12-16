@@ -120,7 +120,7 @@ Membres (authGuard)
                            brouillon présenté avec l'entreprise, la fiche du cédant n'étant lisible qu'après le 1er message)
 /favoris                   Mes favoris (entreprises, projets, associés) ; /ma/favoris redirige ici
 /mes-entreprises           Redirige vers /ma/mes-annonces (objectif cession) ou /ma/dossiers
-/ma/dossiers               Dossiers débloqués
+/ma/dossiers               Dossiers débloqués (onglets de « Mes entreprises » selon objectifs et contenus : un seul → titre de la page, pas d'onglets)
 /ma/mes-annonces           Mes annonces : états, retirer / remettre en ligne, dossiers ouverts par les repreneurs
 /ma/deposer                Déposer ou modifier une annonce (?modifier=id ; brouillon puis envoi en relecture)
 /ma/statistiques           Statistiques du cédant (vues, dossiers ouverts, contacts)

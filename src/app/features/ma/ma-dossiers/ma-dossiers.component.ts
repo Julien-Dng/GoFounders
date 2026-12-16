@@ -13,7 +13,7 @@ import { MesEntreprisesTabsComponent } from '../../../shared/components/mes-entr
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-6xl">
-        <app-mes-entreprises-tabs />
+        <app-mes-entreprises-tabs current="dossiers" />
         <p class="mt-5 text-muted-foreground">
           Les entreprises dont vous avez ouvert le dossier complet et le contact du cédant ({{ introPrice }} par entreprise)
         </p>
