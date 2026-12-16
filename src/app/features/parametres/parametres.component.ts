@@ -140,7 +140,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
                 @if (associatesEnabled && (tabFlags().associe || tabFlags().projet)) {
                   Votre visibilité se règle là où elle s'applique :
                   @if (tabFlags().associe) {
-                    <a routerLink="/profil/associe" class="font-semibold text-accent hover:underline">Mon profil d'associé</a> (visible dans la recherche, aperçu sur la vitrine){{ tabFlags().projet ? ' et' : '.' }}
+                    <a routerLink="/profil/associe" class="font-semibold text-accent hover:underline">Mon profil d'associé</a> (visible de tous sur la page publique et dans la recherche){{ tabFlags().projet ? ' et' : '.' }}
                   }
                   @if (tabFlags().projet) {
                     <a routerLink="/mon-projet" class="font-semibold text-accent hover:underline">Mon projet</a> (publié ou brouillon).

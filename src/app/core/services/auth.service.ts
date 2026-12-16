@@ -441,7 +441,7 @@ export class AuthService {
       this._currentUser.set({ ...user, usages, associateOfferedAt });
     }
 
-    return { success: true, message: offer ? 'Votre profil est visible des membres.' : 'Votre profil n’apparaît plus dans la recherche.' };
+    return { success: true, message: offer ? 'Votre profil est visible, sur la page publique comme dans la recherche des membres.' : 'Votre profil n’apparaît plus, ni sur la page publique ni dans la recherche.' };
   }
 
   private updateLocalUser(uid: string, changes: Pick<Partial<StoredUserRecord>, 'usages' | 'associateOfferedAt'>): void {

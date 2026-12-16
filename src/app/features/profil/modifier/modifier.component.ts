@@ -405,9 +405,9 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                     <span>
                       <span class="block font-semibold text-primary">Rendre mon profil visible</span>
                       <span id="associate-offer-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                        Les membres de GoFounders voient votre profil dans la recherche et les recommandations, et peuvent vous écrire.
-                        Votre carte (photo, intitulé, compétences, disponibilité, jamais votre nom ni votre ville) apparaît aussi sur la page publique
-                        <a routerLink="/associes" class="relative z-10 font-semibold text-accent hover:underline">Trouver un associé</a>.
+                        Votre carte (photo, intitulé, compétences, disponibilité) est visible de tous, même des visiteurs sans compte, sur la page
+                        <a routerLink="/associes" class="relative z-10 font-semibold text-accent hover:underline">Trouver un associé</a> ; votre nom et votre ville n’y figurent jamais.
+                        Les membres connectés vous trouvent aussi dans la recherche, voient votre profil complet et peuvent vous écrire.
                         Sans cette case, vous pouvez quand même écrire aux porteurs de projet : seuls ceux à qui vous écrivez voient votre profil
                       </span>
                       <span class="mt-2 block text-sm font-semibold" [ngClass]="previewPhoto() ? 'text-emerald-700' : 'text-amber-700'">
@@ -1693,7 +1693,7 @@ export class ModifierComponent implements OnInit {
         this.returnReady.set(this.associateChecklistDone());
         this.successMessage.set(this.associateOffer()
           ? (this.previewPhoto()
-            ? 'Profil d’associé enregistré et visible des membres.'
+            ? 'Profil d’associé enregistré et visible, sur la page publique comme dans la recherche des membres.'
             : 'Profil d’associé enregistré. Ajoutez une photo de vous : sans elle, votre profil n’apparaît pas dans la recherche.')
           : this.associateChecklistDone()
             ? 'Profil d’associé enregistré. Il n’apparaît pas dans la recherche, mais vous pouvez écrire aux porteurs de projet.'
