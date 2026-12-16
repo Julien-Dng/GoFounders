@@ -8,11 +8,11 @@ import { FEATURES } from '../../core/config/features';
 import { MaService } from '../../core/services/ma.service';
 import { AuthService } from '../../core/services/auth.service';
 import { usesTeamMarketplace } from '../../core/models/user.model';
-import { formatEuros, listingMetrics } from '../../core/ma/listing-metrics';
+import { listingMetrics } from '../../core/ma/listing-metrics';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 import { SuccessStoriesComponent } from '../../shared/components/success-stories/success-stories.component';
-import { VerifiedBadgeComponent } from '../../shared/components/verified-badge/verified-badge.component';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
+import { ListingCardComponent } from '../../shared/components/listing-card/listing-card.component';
 
 // Accueil de la refonte « reprise ». Système de design : docs/DESIGN.md (fiche de cession, chiffres en avant).
 // Cartes de la section « Projets et associés » de l'accueil.
@@ -127,7 +127,7 @@ const EXAMPLE_TEAM_CARDS: TeamCard[] = [
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet, FooterComponent, SuccessStoriesComponent, VerifiedBadgeComponent, RevealDirective],
+  imports: [RouterLink, NgTemplateOutlet, FooterComponent, SuccessStoriesComponent, RevealDirective, ListingCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-white">
@@ -298,78 +298,14 @@ const EXAMPLE_TEAM_CARDS: TeamCard[] = [
           </div>
 
           @if (latestListings().length > 0) {
-            <!-- Cartes d'annonce : secteur, titre, ancienneté et équipe, accroche (ordinateur), chiffres clés, prix.
-                 Trois côte à côte sur ordinateur, deux sur tablette et téléphone. -->
-            <!-- Téléphones : cartes compactes (secteur, titre, CA et prix). -->
-            <ul class="mt-3 space-y-2.5 sm:hidden">
-              @for (item of latestListings().slice(0, 2); track item.listing.id) {
-                <li>
-                  <a [routerLink]="['/ma/annonce', item.listing.id]" class="flex items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 transition-colors hover:border-accent/40">
-                    <span class="min-w-0 flex-1">
-                      <span class="block truncate text-sm text-muted-foreground">{{ item.listing.sector }} · {{ item.listing.region }}</span>
-                      <span class="mt-0.5 block truncate text-base font-bold text-primary">{{ item.listing.title || item.listing.summary }}</span>
-                      <span class="tabular mt-2 grid grid-cols-2 gap-3">
-                        <span>
-                          <span class="block text-xs text-muted-foreground">CA annuel</span>
-                          <span class="block font-bold text-primary">{{ euros(item.metrics.revenue) }}</span>
-                        </span>
-                        <span>
-                          <span class="block text-xs text-muted-foreground">Prix demandé</span>
-                          <span class="block whitespace-nowrap font-bold text-amber-600">{{ priceRange(item.listing.priceMin, item.listing.priceMax) }}</span>
-                        </span>
-                      </span>
-                    </span>
-                    <span class="flex-shrink-0 text-xl text-accent" aria-hidden="true">→</span>
-                  </a>
+            <!-- Mêmes cartes que /ma (ListingCardComponent), connecté ou non : deux sur téléphone et tablette, trois sur ordinateur. -->
+            <ul class="mt-4 grid gap-4 sm:mt-6 sm:grid-cols-2 lg:grid-cols-3 max-lg:[&>*:nth-child(3)]:hidden">
+              @for (item of latestListings(); track item.listing.id; let i = $index) {
+                <li appReveal [revealDelay]="i * 110">
+                  <app-listing-card [listing]="item.listing" [showFeatured]="true" />
                 </li>
               }
             </ul>
-            <div class="mt-4 hidden gap-3 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 max-lg:[&>*:nth-child(3)]:hidden">
-              @for (item of latestListings(); track item.listing.id; let i = $index) {
-                <a appReveal [revealDelay]="i * 110" [routerLink]="['/ma/annonce', item.listing.id]"
-                   class="lift group flex flex-col rounded-2xl border border-border bg-white p-4 transition-shadow hover:border-accent/40 hover:shadow-lg sm:p-6">
-                  <div class="flex items-center justify-between gap-3">
-                    <p class="truncate text-sm text-muted-foreground">{{ item.listing.sector }} · {{ item.listing.region }}</p>
-                    @if (item.listing.featured) {
-                      <span class="flex-shrink-0 rounded-full border border-amber-500/40 px-2 py-0.5 text-xs font-semibold text-amber-700">En vedette</span>
-                    }
-                  </div>
-                  <h3 class="mt-2 line-clamp-2 text-lg font-bold leading-snug text-primary group-hover:text-accent sm:text-xl">{{ item.listing.title || item.listing.summary }}@if (item.listing.verified) { <app-verified-badge [size]="20" class="ml-1" /> }</h3>
-                  @if (item.metrics.age !== null) {
-                    <p class="mt-1 text-sm text-muted-foreground">{{ item.metrics.age }} ans d'activité@if (item.listing.teamSize) { · {{ item.listing.teamSize }} salarié{{ item.listing.teamSize > 1 ? 's' : '' }}}</p>
-                  }
-                  @if (item.listing.title) {
-                    <div class="mt-3 hidden sm:block">
-                      <p class="line-clamp-2 text-sm leading-relaxed text-foreground/75">{{ item.listing.summary }}</p>
-                    </div>
-                  }
-
-                  <dl class="tabular mt-4 grid grid-cols-3 divide-x divide-border rounded-xl bg-secondary py-3 text-center">
-                    <div class="px-2">
-                      <dt class="text-xs text-muted-foreground">CA annuel</dt>
-                      <dd class="mt-0.5 font-bold text-primary">{{ euros(item.metrics.revenue) }}</dd>
-                    </div>
-                    <div class="px-2">
-                      <dt class="text-xs text-muted-foreground">Bénéfice</dt>
-                      <dd class="mt-0.5 font-bold text-primary">{{ euros(item.metrics.netProfit) }}</dd>
-                    </div>
-                    <div class="px-2">
-                      <dt class="text-xs text-muted-foreground">Marge</dt>
-                      <dd class="mt-0.5 font-bold text-primary">{{ item.listing.margin }}</dd>
-                    </div>
-                  </dl>
-
-                  <span class="min-h-4 flex-1" aria-hidden="true"></span>
-                  <div class="flex items-end justify-between gap-3 border-t border-border pt-4">
-                    <div>
-                      <p class="text-xs text-muted-foreground">Prix demandé</p>
-                      <p class="tabular text-lg font-bold text-amber-600"><span class="whitespace-nowrap">{{ item.listing.priceMin }}</span> à <span class="whitespace-nowrap">{{ item.listing.priceMax }}</span></p>
-                    </div>
-                    <span class="arrow-nudge text-xl text-accent" aria-hidden="true">→</span>
-                  </div>
-                </a>
-              }
-            </div>
           }
           <a routerLink="/ma" class="mt-3 inline-block text-sm font-semibold text-accent sm:hidden">Voir les entreprises&nbsp;→</a>
         </div>
@@ -578,7 +514,6 @@ export class LandingComponent implements OnInit {
   // Essai du nouveau design : bloc de confiance masqué, les garanties sont dans le haut de page.
   readonly showTrustBlock = false;
 
-  readonly euros = formatEuros;
 
 
   private readonly items = computed(() => this.listings().map(listing => ({ listing, metrics: listingMetrics(listing) })));
@@ -621,13 +556,6 @@ export class LandingComponent implements OnInit {
     { title: 'Entrez en contact', text: 'Présentez-vous à la bonne personne' },
     { title: 'Avancez ensemble', text: 'Échangez directement dans la messagerie' },
   ];
-
-  // « 380 k€ » et « 450 k€ » → « 380–450 k€ » (même unité), sinon « 800 k€ à 1,2 M€ ».
-  priceRange(min: string, max: string): string {
-    const unit = (value: string) => value.match(/\s*(k€|M€|€)$/)?.[1] ?? '';
-    const u = unit(min);
-    return u && u === unit(max) ? `${min.replace(/\s*(k€|M€|€)$/, '')}–${max}` : `${min} à ${max}`;
-  }
 
   readonly simpleIntro = FEATURES.associates
     ? 'Un seul compte gratuit pour reprendre ou céder une entreprise, trouver des associés ou rejoindre un projet'

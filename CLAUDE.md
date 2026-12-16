@@ -264,7 +264,7 @@ Référence complète : **`docs/DESIGN.md`** (couleurs, typographie, rayons, rè
   `tailwind.config.js`) ; taille écrite à la main : `text-[length:calc(2rem*var(--text-scale,1))]`
 
 Composants partagés (`src/app/shared/components/`) : `navbar`, `footer`, `root-layout`, `member-shell`, `user-menu`,
-`notification-menu`, `avatar`, `listing-visual`, `showcase-talent`, `sector-icon`, `compatibility-badge`, `verified-badge`, `favorite-button`, `contact-gate-modal`,
+`notification-menu`, `avatar`, `listing-card` (carte d'annonce commune à `/ma` et à l'accueil, connecté ou non), `listing-visual`, `showcase-talent`, `sector-icon`, `compatibility-badge`, `verified-badge`, `favorite-button`, `contact-gate-modal`,
 `quota-limit-modal`, `password-criteria`, `bottom-sheet`, `tag-input`, `success-stories`, `profile-verification-card`…
 
 ---

@@ -17,12 +17,13 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { MetricFact, guessActivityKind, metricFacts } from '../../../core/ma/activity-kinds';
 import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
+import { ListingCardComponent } from '../../../shared/components/listing-card/listing-card.component';
 
 
 @Component({
   selector: 'app-ma-home',
   standalone: true,
-  imports: [NgClass, RouterLink, StickyBarDirective, VerifiedBadgeComponent, RevealDirective, FavoriteButtonComponent, SectorIconComponent],
+  imports: [NgClass, RouterLink, StickyBarDirective, VerifiedBadgeComponent, RevealDirective, FavoriteButtonComponent, SectorIconComponent, ListingCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary">
@@ -245,30 +246,8 @@ import { SectorIconComponent } from '../../../shared/components/sector-icon/sect
                 </div>
                 <ul class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   @for (item of others(); track item.listing.id; let i = $index) {
-                    <li>
-                      <article appReveal [revealDelay]="(i % 3) * 80" class="group relative flex h-full flex-col rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border transition-shadow hover:shadow-xl" [attr.aria-labelledby]="'listing-' + item.listing.id">
-                        <div class="mb-4 flex items-start gap-3 pr-10">
-                          <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="item.listing.sector" />
-                          <div class="min-w-0">
-                            <h3 [id]="'listing-' + item.listing.id" class="text-lg font-bold leading-snug text-primary group-hover:text-accent">
-                              <a [routerLink]="['/ma/annonce', item.listing.id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:underline">{{ item.listing.title || item.listing.sector }}</a>
-                              @if (item.listing.verified) { <app-verified-badge [size]="18" class="ml-1" label="Justificatifs contrôlés par GoFounders" /> }
-                            </h3>
-                            <p class="mt-1 text-sm text-muted-foreground">{{ item.listing.sector }} · {{ item.listing.region }}</p>
-                          </div>
-                        </div>
-                        <app-favorite-button class="absolute right-3 top-3 z-10" [listingId]="item.listing.id" [label]="item.listing.title || item.listing.sector" />
-                        <div class="mt-auto flex items-end justify-between gap-3 border-t border-border pt-3">
-                          <div class="tabular space-y-0.5 text-sm text-muted-foreground">
-                            <p>{{ revenueLabel(item.listing) }} : <span class="font-bold text-primary">{{ euros(item.metrics.revenue) }}</span></p>
-                            <p>Prix demandé : <span class="font-bold text-amber-600">{{ priceRange(item.listing) }}</span></p>
-                            @if (sectorFact(item.listing); as fact) {
-                              <p>{{ fact.shortLabel }} : <span class="font-semibold text-primary">{{ fact.value }}</span></p>
-                            }
-                          </div>
-                          <svg class="mb-0.5 flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
-                        </div>
-                      </article>
+                    <li appReveal [revealDelay]="(i % 3) * 80">
+                      <app-listing-card [listing]="item.listing" />
                     </li>
                   }
                 </ul>
