@@ -52,40 +52,40 @@ interface ProfileOption {
                 </p>
               </div>
 
-              <div class="mb-8 grid grid-cols-1 gap-4 sm:mb-10 md:grid-cols-2 md:gap-6">
+              <div class="mb-8 grid grid-cols-1 gap-3 sm:mb-10 md:grid-cols-2 md:gap-4">
                 @for (type of profileTypes; track type.id) {
                   <button
                     type="button"
                     (click)="toggleType(type.id)"
                     [attr.aria-pressed]="isSelected(type.id)"
                     [ngClass]="isSelected(type.id)
-                      ? 'rounded-2xl border border-accent bg-accent/5 p-6 text-left  transition-all hover:scale-[1.01] sm:p-8'
-                      : 'rounded-2xl border border-border bg-card p-6 text-left transition-all hover:scale-[1.01]  sm:p-8'"
+                      ? 'relative flex items-start gap-3.5 rounded-xl border border-accent bg-accent/5 p-4 pr-11 text-left ring-1 ring-accent transition-colors sm:p-5 sm:pr-12'
+                      : 'relative flex items-start gap-3.5 rounded-xl border border-border bg-card p-4 pr-11 text-left transition-colors hover:border-accent/50 sm:p-5 sm:pr-12'"
                   >
-                    <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/5 text-primary">
+                    <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-primary" [ngClass]="isSelected(type.id) ? 'bg-white' : 'bg-primary/5'">
                       @switch (type.icon) {
                         @case ('project') {
-                          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M4.5 16.5 16 5" />
                             <path d="m10 5 6 0 0 6" />
                             <path d="M6 19h12" />
                           </svg>
                         }
                         @case ('talent') {
-                          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="3" y="7" width="18" height="13" rx="2" />
                             <path d="M8 7V5a4 4 0 0 1 8 0v2" />
                             <path d="M3 12h18" />
                           </svg>
                         }
                         @case ('buyer') {
-                          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M3 3v18h18"/>
                             <path d="m7 14 4-4 3 3 5-7"/>
                           </svg>
                         }
                         @case ('seller') {
-                          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="3" y="4" width="18" height="16" rx="2"/>
                             <path d="M7 8h10"/>
                             <path d="M7 12h6"/>
@@ -93,7 +93,7 @@ interface ProfileOption {
                           </svg>
                         }
                         @case ('pro') {
-                          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M12 3 2 8l10 5 10-5-10-5z"/>
                             <path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/>
                           </svg>
@@ -101,15 +101,17 @@ interface ProfileOption {
                       }
                     </div>
 
-                    <h3 class="mb-2 text-xl font-semibold text-primary">{{ type.title }}</h3>
-                    <p class="leading-relaxed text-muted-foreground">{{ type.description }}</p>
+                    <div class="min-w-0">
+                      <h3 class="text-base font-semibold text-primary sm:text-lg">{{ type.title }}</h3>
+                      <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{{ type.description }}</p>
+                    </div>
 
-                    @if (isSelected(type.id)) {
-                      <div class="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-3 py-1 text-sm font-semibold text-white animate-scale-in">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
-                        Choisi
-                      </div>
-                    }
+                    <span class="absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-full border transition-colors sm:right-5 sm:top-5"
+                          [ngClass]="isSelected(type.id) ? 'border-accent bg-accent text-white' : 'border-border bg-white'" aria-hidden="true">
+                      @if (isSelected(type.id)) {
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+                      }
+                    </span>
                   </button>
                 }
               </div>
