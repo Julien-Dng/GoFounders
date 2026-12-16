@@ -591,11 +591,11 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 <div class="rounded-2xl border border-accent/20 bg-accent/[0.035] p-5 sm:p-6" [formGroup]="projectForm">
                   <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                      <div class="text-sm font-semibold text-accent">{{ isProjectPublished() ? 'Publié : visible des membres' : 'Brouillon : non visible dans la recherche' }}</div>
+                      <div class="text-sm font-semibold text-accent">{{ isProjectPublished() ? 'Publié : visible de tous' : 'Brouillon : non publié' }}</div>
                       <h2 class="mt-1 text-xl font-semibold text-primary">Présentation du projet</h2>
                       <p class="mt-1 hidden max-w-2xl text-sm leading-relaxed text-muted-foreground sm:block">
                         Un titre, une présentation d'au moins 50 caractères et un rôle avec une compétence suffisent pour écrire aux associés,
-                        même en brouillon. Publié, votre projet apparaît dans la recherche et les recommandations
+                        même en brouillon. Publié, votre projet apparaît dans la recherche, les recommandations et sur la page publique Trouver un associé
                       </p>
                       <p class="mt-3 flex max-w-2xl items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm leading-relaxed text-foreground/80">
                         <svg class="mt-0.5 flex-shrink-0 text-emerald-600" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -860,18 +860,6 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                         <textarea id="project-motivation" formControlName="motivation" rows="3" [attr.maxlength]="textMax"
                                   class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                                   placeholder="Ce qui vous a donné envie de vous lancer."></textarea>
-                      </div>
-
-                      <div class="md:col-span-2">
-                        <label for="project-vitrine" class="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-white px-4 py-3">
-                          <input id="project-vitrine" type="checkbox" formControlName="publicListing" class="mt-1 h-4 w-4 accent-accent" aria-describedby="project-vitrine-help">
-                          <span>
-                            <span class="block font-semibold text-primary">Autoriser un aperçu anonyme sur la vitrine publique</span>
-                            <span id="project-vitrine-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                              Les visiteurs voient le secteur, le stade, les profils recherchés et le logo s’il y en a un, jamais votre nom, celui du projet ni sa présentation{{ isProjectPublished() ? '' : '. S’applique une fois le projet publié' }}
-                            </span>
-                          </span>
-                        </label>
                       </div>
 
                       <div class="md:col-span-2 rounded-2xl border border-primary/15 bg-white p-4 sm:p-5">
@@ -1203,7 +1191,7 @@ export class ModifierComponent implements OnInit {
   readonly heading = computed(() => {
     switch (this.mode) {
       case 'projet':
-        return { title: 'Mon projet', subtitle: 'Présentez votre projet et les compétences qui vous manquent. Une fois publié, il est visible des associés', save: 'Enregistrer mon projet' };
+        return { title: 'Mon projet', subtitle: 'Présentez votre projet et les compétences qui vous manquent. Une fois publié, il est visible de tous', save: 'Enregistrer mon projet' };
       case 'associe':
         return { title: "Mon profil d'associé", subtitle: 'Présentez ce que vous pouvez apporter à un projet, puis choisissez si votre profil apparaît dans la recherche', save: 'Enregistrer' };
       default:

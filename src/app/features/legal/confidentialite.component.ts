@@ -74,7 +74,7 @@ const SECTIONS: readonly LegalSection[] = [
   {
     title: '5. Page publique « Trouver un associé »',
     blocks: [
-      'La page publique /associes est visible sans compte. Un associé dont le profil est visible (case « Rendre mon profil visible », décochée par défaut et retirable à tout moment) y apparaît, comme dans la recherche des membres : son prénom et l’initiale de son nom, sa photo, obligatoire pour être visible, l’intitulé du profil, les compétences et la disponibilité. Un porteur de projet n’y apparaît qu’avec son accord (case dans Mon projet) : le secteur, le stade, les profils et compétences recherchés, la demande d’engagement de confidentialité, l’ouverture au capital et le logo du projet s’il en a ajouté un (facultatif). Le nom complet, la localisation, le nom et la description du projet n’y sont jamais affichés. Un profil masqué dans les paramètres n’apparaît pas non plus sur cette page.',
+      'La page publique /associes est visible sans compte. Un associé dont le profil est visible (case « Rendre mon profil visible », décochée par défaut et retirable à tout moment) y apparaît, comme dans la recherche des membres : son prénom et l’initiale de son nom, sa photo, obligatoire pour être visible, l’intitulé du profil, les compétences et la disponibilité. Un projet publié y apparaît aussi : son logo s’il en a un (facultatif), son nom, son accroche, le secteur, le stade, les profils et compétences recherchés. Le nom complet de la personne, la localisation, la présentation détaillée du projet et sa partie confidentielle n’y sont jamais affichés. Un profil masqué dans les paramètres n’apparaît pas non plus sur cette page.',
     ],
   },
   {

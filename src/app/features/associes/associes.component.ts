@@ -93,9 +93,6 @@ const STAGE_LABELS: Record<string, string> = {
       <section class="px-4 py-14 sm:px-6 lg:px-8 lg:py-16" aria-labelledby="showcase-title">
         <div class="mx-auto max-w-[78rem]">
           <h2 id="showcase-title" class="text-3xl text-primary sm:text-4xl">{{ tab() === 'talent' ? 'Rencontrez votre prochain associé' : 'Projets qui recrutent' }}</h2>
-          @if (tab() === 'project') {
-            <p class="mt-2 text-muted-foreground sm:text-lg">Aperçus publics · Ni nom ni description du projet</p>
-          }
 
           <div class="mt-5 inline-grid grid-cols-2 gap-1 rounded-full bg-white p-1 ring-1 ring-input" role="tablist" aria-label="Type de profil">
             @for (option of tabs; track option.value) {
@@ -176,19 +173,17 @@ const STAGE_LABELS: Record<string, string> = {
                 <li class="group relative flex flex-col rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent"
                     [class]="profileLink(entry).path ? 'hover:shadow-xl' : ''">
                   @if (entry.kind === 'project') {
-                  <!-- Carte de projet, même mise en page que /recherche : pictogramme du secteur, titre, stade, particularités,
-                       en pied le rôle recherché « +n ». Vitrine anonyme : ni nom ni description du projet. -->
+                  <!-- Carte de projet, la même que dans /recherche : logo ou pictogramme du secteur, nom, « secteur · stade », accroche,
+                       en pied le rôle recherché « +n ». Jamais la présentation détaillée, le lieu ni le nom du porteur. -->
                   <div class="mb-3 flex items-start gap-3">
                     <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="entry.sector" [logo]="entry.photo_url" />
                     <div class="min-w-0">
-                      <h3 class="text-lg font-bold leading-snug text-primary transition-colors group-hover:text-accent">{{ projectTitle(entry) }}</h3>
-                      <p class="mt-1 text-sm text-muted-foreground">{{ stageLabel(entry.stage) }}</p>
+                      <h3 class="line-clamp-1 text-lg font-bold leading-snug text-primary transition-colors group-hover:text-accent">{{ projectTitle(entry) }}</h3>
+                      <p class="mt-1 text-sm text-muted-foreground">{{ projectMetaLine(entry) }}</p>
                     </div>
                   </div>
-                  @if (entry.open_to_equity || entry.nda_required) {
-                    <p class="mb-4 line-clamp-2 text-foreground/80">
-                      {{ entry.open_to_equity ? 'Ouvert à un associé au capital' : '' }}{{ entry.open_to_equity && entry.nda_required ? ' · ' : '' }}{{ entry.nda_required ? 'Détails sous engagement de confidentialité' : '' }}
-                    </p>
+                  @if (entry.tagline) {
+                    <p class="mb-4 line-clamp-2 text-foreground/80">{{ entry.tagline }}</p>
                   }
                   <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
                     <p class="min-w-0 truncate font-semibold text-accent"><span class="sr-only">Recherche : </span>{{ projectSearch(entry) }}</p>
@@ -302,7 +297,7 @@ export class AssociesComponent implements OnInit {
       if (words.length === 0) { return true; }
 
       const text = this.normalize([
-        entry.title, entry.availability, entry.sector, entry.stage ? this.stageLabel(entry.stage) : '',
+        entry.title, entry.short_name, entry.tagline, entry.availability, entry.sector, entry.stage ? this.stageLabel(entry.stage) : '',
         ...entry.skills, ...(entry.looking_for ?? []),
       ].filter(Boolean).join(' '));
       return words.every(word => text.includes(word));
@@ -388,8 +383,11 @@ export class AssociesComponent implements OnInit {
     return this.auth.isAuthenticated();
   }
 
-  // Titre anonyme : « Projet santé », « Projet SaaS ».
+  // Nom du projet ; à défaut « Projet santé », « Projet SaaS ».
   projectTitle(entry: ShowcaseEntry): string {
+    if (entry.title?.trim()) {
+      return entry.title.trim();
+    }
     const sector = (entry.sector ?? '').trim();
     if (!sector) {
       return 'Projet';
@@ -402,6 +400,10 @@ export class AssociesComponent implements OnInit {
   projectSearch(entry: ShowcaseEntry): string {
     const wanted = entry.looking_for?.length ? entry.looking_for : entry.skills;
     return wanted.length ? `${wanted[0]}${wanted.length > 1 ? ` +${wanted.length - 1}` : ''}` : 'Un associé';
+  }
+
+  projectMetaLine(entry: ShowcaseEntry): string {
+    return [entry.sector, entry.stage ? this.stageLabel(entry.stage) : ''].filter(Boolean).join(' · ');
   }
 
   stageLabel(stage: string | null): string {

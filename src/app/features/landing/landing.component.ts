@@ -53,7 +53,7 @@ const STAGE_LABELS: Record<string, string> = {
   established: 'Activité en croissance',
 };
 
-// Vraies fiches de la vitrine : seulement les champs publics (jamais de nom, photo, localisation ni description).
+// Vraies fiches de la vitrine : seulement les champs publics (nom du projet, « Prénom N. » ; jamais de localisation ni de description).
 function toTeamCard(entry: ShowcaseEntry): TeamCard {
   if (entry.kind === 'project') {
     // Le titre dit la compétence réellement recherchée ; le sous-titre, l'activité et le stade.
@@ -74,9 +74,9 @@ function toTeamCard(entry: ShowcaseEntry): TeamCard {
       sector: entry.sector ?? '',
       stageIndex: stageIndexOf(entry.stage),
       badge: 'Projet',
-      initial: (entry.sector || need).charAt(0).toUpperCase(),
-      name: `Recherche : ${need}`,
-      subtitle: [activity, stage].filter(Boolean).join(' · '),
+      initial: (entry.title || entry.sector || need).charAt(0).toUpperCase(),
+      name: entry.title || `Recherche : ${need}`,
+      subtitle: entry.title ? [entry.sector, stage, `Recherche : ${need}`].filter(Boolean).join(' · ') : [activity, stage].filter(Boolean).join(' · '),
       summary: '',
       meta,
       chipsLabel: 'Aussi recherché',
@@ -94,7 +94,7 @@ function toTeamCard(entry: ShowcaseEntry): TeamCard {
     badge: 'Associé',
     initial: title.charAt(0).toUpperCase(),
     name: title,
-    subtitle: entry.availability ?? '',
+    subtitle: [entry.short_name, entry.availability].filter(Boolean).join(' · '),
     summary: '',
     meta: [],
     chipsLabel: 'Compétences',
