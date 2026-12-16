@@ -46,6 +46,7 @@ from (values
   (36, '2026-12-15d-verification-explicite.sql',      exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ma_listings' and column_name = 'verified_checks')),
   (37, '2026-12-15e-indicateurs-secteur.sql',         exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ma_listings' and column_name = 'sector_metrics')),
   (38, '2026-12-16-fiche-projet.sql',                exists (select 1 from pg_proc where proname = 'project_role_complete')),
-  (39, '2026-12-16b-logo-projet.sql',                 exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'projects' and column_name = 'logo_url'))
+  (39, '2026-12-16b-logo-projet.sql',                 exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'projects' and column_name = 'logo_url')),
+  (40, '2026-12-16c-vitrine-associes-visibles.sql',   exists (select 1 from pg_proc where proname = 'list_public_marketplace' and prosrc like '%profile.is_visible%'))
 ) as check_list(ordre, migration, passee)
 order by ordre;

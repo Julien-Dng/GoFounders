@@ -405,27 +405,17 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                     <span>
                       <span class="block font-semibold text-primary">Rendre mon profil visible</span>
                       <span id="associate-offer-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                        Les membres de GoFounders pourront voir votre profil dans la recherche et les recommandations, et vous écrire.
+                        Les membres de GoFounders voient votre profil dans la recherche et les recommandations, et peuvent vous écrire.
+                        Votre carte (photo, intitulé, compétences, disponibilité, jamais votre nom ni votre ville) apparaît aussi sur la page publique
+                        <a routerLink="/associes" class="relative z-10 font-semibold text-accent hover:underline">Trouver un associé</a>.
                         Sans cette case, vous pouvez quand même écrire aux porteurs de projet : seuls ceux à qui vous écrivez voient votre profil
                       </span>
                       <span class="mt-2 block text-sm font-semibold" [ngClass]="previewPhoto() ? 'text-emerald-700' : 'text-amber-700'">
-                        {{ previewPhoto() ? 'Photo ajoutée' : 'Photo obligatoire pour apparaître dans la recherche : ajoutez-la en haut de la page' }}
+                        {{ previewPhoto() ? 'Photo ajoutée' : 'Photo obligatoire pour être visible : ajoutez-la en haut de la page' }}
                       </span>
                     </span>
                   </label>
-                  <!-- Vitrine publique : un seul accord, intitulé, compétences, disponibilité et photo (obligatoire pour les associés). -->
-                  <label for="associate-vitrine" class="mt-4 flex items-start gap-3 border-t border-accent/15 pt-4" [class]="associateOffer() && previewPhoto() ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'">
-                    <input id="associate-vitrine" type="checkbox" class="mt-1 h-4 w-4 accent-accent" [checked]="associateOffer() && !!previewPhoto() && associateVitrine()" [disabled]="!associateOffer() || !previewPhoto()" (change)="setAssociateVitrine($any($event.target).checked)" aria-describedby="associate-vitrine-help">
-                    <span>
-                      <span class="block font-semibold text-primary">Apparaître sur la vitrine publique, avec ma photo</span>
-                      <span id="associate-vitrine-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                        Les visiteurs de la page <a routerLink="/associes" class="relative z-10 font-semibold text-accent hover:underline">Trouver un associé</a>, même sans compte,
-                        voient votre photo, votre intitulé, vos compétences et votre disponibilité, jamais votre nom ni votre ville. Votre photo permet de vous reconnaître.
-                        Retirable à tout moment{{ !associateOffer() ? '. Disponible quand votre profil est visible' : !previewPhoto() ? '. Ajoutez d’abord une photo en haut de la page' : '' }}
-                      </span>
-                    </span>
-                  </label>
-                  @if (associateOffer() && previewPhoto() && associateVitrine()) {
+                  @if (associateOffer() && previewPhoto()) {
                     <div class="mt-4 ml-7">
                       <p class="text-sm font-semibold text-primary">Aperçu de votre carte sur la vitrine</p>
                       <div class="mt-2 max-w-sm rounded-2xl bg-white p-5 shadow-md ring-1 ring-border" aria-label="Aperçu de la carte publique">
@@ -1233,15 +1223,9 @@ export class ModifierComponent implements OnInit {
         };
     }
   });
-  // Case « Rendre mon profil visible » : décochée tant que le membre ne l'a pas choisie. Vitrine : option en plus.
+  // Case « Rendre mon profil visible » : décochée tant que le membre ne l'a pas choisie. Elle vaut aussi pour la vitrine publique,
+  // photo comprise (obligatoire pour apparaître, comme sur les places de marché de freelances ; 2026-12-16c-vitrine-associes-visibles.sql).
   readonly associateOffer = signal(!!this.auth.currentUser()?.associateOfferedAt);
-  readonly associateVitrine = signal(false);
-  // Vitrine publique : un seul accord pour la carte et la photo (décoché par défaut).
-  private vitrineTouched = false;
-  setAssociateVitrine(checked: boolean): void {
-    this.vitrineTouched = true;
-    this.associateVitrine.set(checked);
-  }
   readonly investmentOptions = INVESTMENT_OPTIONS;
   readonly investment = signal<InvestmentReadiness | null>(this.auth.currentUser()?.investmentReadiness ?? null);
   readonly associateRoles = ASSOCIATE_ROLES;
@@ -1271,14 +1255,8 @@ export class ModifierComponent implements OnInit {
         : details.sectors.length < ASSOCIATE_SECTORS_MAX ? [...details.sectors, value] : details.sectors,
     }));
   }
-  private savedVitrine = false;
-  private savedPublicPhoto = false;
-
   setAssociateOfferDraft(checked: boolean): void {
     this.associateOffer.set(checked);
-    if (!checked) {
-      this.associateVitrine.set(false);
-    }
   }
   readonly isPro = computed(() => this.currentUser()?.profileType === 'pro');
   readonly proCategory = signal<ProCategory | ''>(this.auth.currentUser()?.proCategory ?? '');
@@ -1527,14 +1505,6 @@ export class ModifierComponent implements OnInit {
       this.profileForm.controls.profileTitle.setValue('');
     }
     void this.loadProject();
-    if (this.mode === 'associe') {
-      // Un accord donné avant que la photo n'en fasse partie reste tel quel tant que la case n'est pas touchée.
-      void Promise.all([this.auth.getPublicListing(), this.auth.getPublicPhoto()]).then(([listing, photo]) => {
-        this.savedVitrine = !!listing && this.associateOffer();
-        this.savedPublicPhoto = !!photo;
-        this.associateVitrine.set(this.savedVitrine && this.savedPublicPhoto);
-      });
-    }
   }
 
   onLogoSelected(event: Event): void {
@@ -1719,27 +1689,6 @@ export class ModifierComponent implements OnInit {
             this.errorMessage.set(offerResult.message ?? 'Impossible d’enregistrer ce choix pour le moment.');
             return;
           }
-        }
-        // Case touchée : vitrine et photo ensemble. Sinon l'accord enregistré reste tel quel (retiré si le profil n'est plus proposé).
-        const vitrine = this.vitrineTouched
-          ? this.associateOffer() && !!this.previewPhoto() && this.associateVitrine()
-          : this.associateOffer() && this.savedVitrine;
-        if (vitrine !== this.savedVitrine) {
-          const vitrineResult = await this.auth.setPublicListing(vitrine);
-          if (!vitrineResult.success) {
-            this.errorMessage.set(vitrineResult.message ?? 'Impossible d’enregistrer l’aperçu sur la vitrine pour le moment.');
-            return;
-          }
-          this.savedVitrine = vitrine;
-        }
-        const publicPhoto = this.vitrineTouched ? vitrine : vitrine && this.savedPublicPhoto && !!this.previewPhoto();
-        if (publicPhoto !== this.savedPublicPhoto) {
-          const photoResult = await this.auth.setPublicPhoto(publicPhoto);
-          if (!photoResult.success) {
-            this.errorMessage.set(photoResult.message ?? 'Impossible d’enregistrer le choix pour votre photo pour le moment.');
-            return;
-          }
-          this.savedPublicPhoto = publicPhoto;
         }
         this.returnReady.set(this.associateChecklistDone());
         this.successMessage.set(this.associateOffer()
