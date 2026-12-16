@@ -134,7 +134,7 @@ const STAGE_LABELS: Record<string, string> = {
               }
               @if (tab() === 'project') {
                 <button type="button" (click)="equityOnly.set(!equityOnly())" [attr.aria-pressed]="equityOnly()"
-                        class="whitespace-nowrap rounded-full border bg-white px-4 py-2.5 text-base transition-colors"
+                        class="whitespace-nowrap rounded-full border bg-white px-4 py-2.5 text-[16px] leading-tight transition-colors sm:text-base sm:leading-normal"
                         [class]="equityOnly() ? 'border-primary font-semibold text-primary' : 'border-input text-foreground/75 hover:border-primary'">Ouvert au capital</button>
               }
               @if (activeFilterCount() > 0 || query().trim()) {

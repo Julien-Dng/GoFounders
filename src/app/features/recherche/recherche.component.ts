@@ -116,7 +116,7 @@ type SearchProfileType = ProfileType;
             </div>
             <button type="button" (click)="investorsOnly.set(!investorsOnly())" [attr.aria-pressed]="investorsOnly()"
                     title="Associés prêts à entrer au capital avec un apport, ou à en discuter. Les montants se discutent en privé ; GoFounders ne propose pas d'investissement"
-                    class="flex-shrink-0 whitespace-nowrap rounded-full border bg-white px-4 py-2.5 text-base transition-colors"
+                    class="flex-shrink-0 whitespace-nowrap rounded-full border bg-white px-4 py-2.5 text-[16px] leading-tight transition-colors sm:text-base sm:leading-normal"
                     [ngClass]="investorsOnly() ? 'border-primary font-semibold text-primary' : 'border-input text-foreground/75 hover:border-primary'">Prêt à investir</button>
             }
             @if (hasActiveFilters()) {
