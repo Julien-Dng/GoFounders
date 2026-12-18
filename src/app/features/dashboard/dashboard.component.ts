@@ -47,7 +47,7 @@ interface Tile {
     <div class="min-h-screen bg-secondary px-4 pb-14 pt-20 sm:px-6 sm:pt-24 lg:px-8">
       <div class="mx-auto max-w-6xl space-y-5 sm:space-y-6">
         <div>
-          <h1 class="text-2xl font-semibold text-primary sm:text-4xl">Bonjour, {{ firstName() }}</h1>
+          <h1 class="text-3xl text-primary sm:text-4xl">Bonjour {{ firstName() }}</h1>
           <p class="mt-1 text-muted-foreground">{{ subtitle() }}</p>
         </div>
 
@@ -60,25 +60,25 @@ interface Tile {
         }
 
         @if (nextStep(); as step) {
-          <section class="rounded-2xl bg-accent/[0.06] p-4 ring-1 ring-accent/15 sm:p-7" aria-labelledby="next-step-title">
+          <section class="rounded-[1.125rem] bg-gradient-to-r from-primary to-[#173a7a] p-5 text-white sm:p-8" aria-labelledby="next-step-title">
             <div class="grid gap-4 sm:gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
               <div>
-                <p class="text-sm font-bold uppercase tracking-wide text-accent">{{ step.eyebrow }}</p>
-                <h2 id="next-step-title" class="mt-1 flex items-center justify-between gap-3 text-xl text-primary sm:text-2xl">{{ step.title }}
+                <p class="text-xs font-bold uppercase tracking-[0.13em] text-[#7FD8BE]">{{ step.eyebrow }}</p>
+                <h2 id="next-step-title" class="mt-1.5 flex items-center justify-between gap-3 text-xl text-white sm:text-2xl">{{ step.title }}
                   @if (step.steps.length) {
-                    <span class="tabular flex-shrink-0 rounded-full bg-accent/10 px-2.5 py-0.5 text-sm font-bold text-accent sm:hidden">{{ stepsDone(step.steps) }}/{{ step.steps.length }}</span>
+                    <span class="tabular flex-shrink-0 rounded-full bg-white/15 px-2.5 py-0.5 text-sm font-bold text-white sm:hidden">{{ stepsDone(step.steps) }}/{{ step.steps.length }}</span>
                   }
                 </h2>
-                <p class="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-muted-foreground sm:mt-2 sm:text-base">{{ step.text }}</p>
+                <p class="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-white/70 sm:mt-2 sm:text-base">{{ step.text }}</p>
                 @if (step.steps.length) {
                   <!-- Téléphones : barre d'avancement au lieu de la frise. -->
-                  <div class="mt-3 h-2 overflow-hidden rounded-full bg-white sm:hidden" role="progressbar" [attr.aria-valuenow]="stepsDone(step.steps)" aria-valuemin="0" [attr.aria-valuemax]="step.steps.length" aria-label="Avancement">
+                  <div class="mt-3 h-2 overflow-hidden rounded-full bg-white/15 sm:hidden" role="progressbar" [attr.aria-valuenow]="stepsDone(step.steps)" aria-valuemin="0" [attr.aria-valuemax]="step.steps.length" aria-label="Avancement">
                     <div class="h-full rounded-full bg-accent" [style.width.%]="stepsDone(step.steps) / step.steps.length * 100"></div>
                   </div>
                 }
                 <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 sm:mt-5">
-                  <a [routerLink]="step.path" [fragment]="step.fragment" class="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90">{{ step.cta }} <span aria-hidden="true">→</span></a>
-                  <button type="button" (click)="dismissStep(step.id)" class="text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-primary hover:underline">Ne plus me proposer cette étape</button>
+                  <a [routerLink]="step.path" [fragment]="step.fragment" class="inline-flex items-center gap-2 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ step.cta }} <span aria-hidden="true">→</span></a>
+                  <button type="button" (click)="dismissStep(step.id)" class="text-sm font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline">Ne plus me proposer cette étape</button>
                 </div>
               </div>
               @if (step.steps.length) {
@@ -87,13 +87,13 @@ interface Tile {
                     <li class="flex items-start">
                       <span class="flex w-24 flex-col items-center text-center sm:w-28">
                         <span class="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold"
-                              [class]="item.done ? 'bg-accent text-white' : 'bg-white text-muted-foreground ring-1 ring-border'">
+                              [class]="item.done ? 'bg-accent text-white' : 'bg-white/10 text-white/70 ring-1 ring-white/20'">
                           {{ item.done ? '✓' : i + 1 }}
                         </span>
-                        <span class="mt-2 text-sm text-muted-foreground">{{ item.label }}<span class="sr-only">{{ item.done ? ' : fait' : ' : à faire' }}</span></span>
+                        <span class="mt-2 text-sm text-white/70">{{ item.label }}<span class="sr-only">{{ item.done ? ' : fait' : ' : à faire' }}</span></span>
                       </span>
                       @if (!last) {
-                        <span class="mt-[1.1rem] h-0.5 w-6 sm:w-10" [class]="item.done ? 'bg-accent' : 'bg-border'" aria-hidden="true"></span>
+                        <span class="mt-[1.1rem] h-0.5 w-6 sm:w-10" [class]="item.done ? 'bg-accent' : 'bg-white/20'" aria-hidden="true"></span>
                       }
                     </li>
                   }
@@ -222,7 +222,7 @@ interface Tile {
                   <h3 class="mt-1 font-bold leading-snug text-primary group-hover:text-accent">
                     <a [routerLink]="['/ma/annonce', listing.id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none">{{ listing.title || listing.sector }}</a>
                   </h3>
-                  <p class="tabular mt-2 text-sm text-foreground/80">CA {{ listing.revenue }} · <span class="font-semibold text-amber-600">{{ listing.priceMin }} à {{ listing.priceMax }}</span></p>
+                  <p class="tabular mt-2 text-sm text-foreground/80">CA {{ listing.revenue }} · <span class="font-semibold text-accent">{{ listing.priceMin }} à {{ listing.priceMax }}</span></p>
                 </li>
               }
             </ul>

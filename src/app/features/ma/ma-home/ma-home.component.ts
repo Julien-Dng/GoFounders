@@ -200,7 +200,7 @@ import { ListingCardComponent } from '../../../shared/components/listing-card/li
                         <div class="mb-4 flex items-start gap-4 pr-10">
                           <app-sector-icon [sector]="item.listing.sector" />
                           <div class="min-w-0">
-                            <span class="inline-block rounded-full border border-amber-500/40 bg-white px-2.5 py-0.5 text-sm font-medium text-amber-700">En vedette</span>
+                            <span class="inline-block rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white">En vedette</span>
                             <h3 [id]="'featured-' + item.listing.id" class="mt-2 text-lg font-bold leading-snug text-primary group-hover:text-accent sm:text-xl">
                               <a [routerLink]="['/ma/annonce', item.listing.id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:underline">{{ item.listing.title || item.listing.sector }}</a>
                               @if (item.listing.verified) { <app-verified-badge [size]="18" class="ml-1" label="Justificatifs contrôlés par GoFounders" /> }
@@ -216,7 +216,7 @@ import { ListingCardComponent } from '../../../shared/components/listing-card/li
                           </div>
                           <div class="tabular border-l border-border pl-5">
                             <p class="text-sm text-muted-foreground">Prix demandé</p>
-                            <p class="text-lg font-bold text-amber-600">{{ priceRange(item.listing) }}</p>
+                            <p class="text-lg font-bold text-accent">{{ priceRange(item.listing) }}</p>
                           </div>
                           <svg class="mb-1 ml-auto flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
                         </div>

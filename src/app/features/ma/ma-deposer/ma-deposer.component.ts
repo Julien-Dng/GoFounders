@@ -448,7 +448,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                         <div><dt class="text-sm text-muted-foreground">CA {{ revenueYear() }}</dt><dd class="font-bold text-primary">{{ revenue() || '–' }}</dd></div>
                         <div><dt class="text-sm text-muted-foreground">Marge</dt><dd class="font-bold text-primary">{{ margin() || '–' }}</dd></div>
                         <div><dt class="text-sm text-muted-foreground">Équipe</dt><dd class="font-bold text-primary">{{ teamSize() !== '' ? teamSize() + ' pers.' : '–' }}</dd></div>
-                        <div><dt class="text-sm text-muted-foreground">Prix</dt><dd class="font-bold text-amber-600">{{ priceMin() || '…' }} à {{ priceMax() || '…' }}</dd></div>
+                        <div><dt class="text-sm text-muted-foreground">Prix</dt><dd class="font-bold text-accent">{{ priceMin() || '…' }} à {{ priceMax() || '…' }}</dd></div>
                       </dl>
                       @if (includedAssets().length > 0) {
                         <p class="mt-4 text-sm text-muted-foreground">Inclus : {{ includedLabels() }}</p>

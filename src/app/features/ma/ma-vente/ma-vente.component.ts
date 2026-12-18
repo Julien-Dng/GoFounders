@@ -77,7 +77,7 @@ const RANGES: Array<[number, string]> = [
             <div class="mt-6 rounded-xl bg-secondary/60 p-4">
               <div class="text-sm font-semibold text-muted-foreground">Aperçu</div>
               <div class="mt-2 text-sm font-semibold">{{ listing()!.sector }} · {{ listing()!.region }}</div>
-              <div class="mt-1 text-xl font-semibold text-amber-600">{{ previewPrice() }}</div>
+              <div class="mt-1 text-xl font-semibold text-accent">{{ previewPrice() }}</div>
               <p class="mt-2 text-sm italic text-foreground/80">« {{ quote().trim() || 'Votre témoignage' }} »</p>
               <p class="mt-2 text-sm font-semibold text-primary">{{ authorLabel().trim() || 'Votre signature' }}</p>
             </div>

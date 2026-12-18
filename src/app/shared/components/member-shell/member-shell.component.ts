@@ -15,7 +15,7 @@ import { NotificationMenuComponent } from '../notification-menu/notification-men
 import { UserMenuComponent } from '../user-menu/user-menu.component';
 import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.component';
 
-// Espace membre : bandeau bleu marine à gauche (ordinateur) ou tiroir (mobile), et une barre haute avec les
+// Espace membre (V3) : bandeau bleu nuit à gauche (ordinateur) ou tiroir (mobile), et une barre haute avec les
 // notifications et le compte. Les pages gardent leur propre contenu ; la barre haute fait 64 px comme celle du site.
 @Component({
   selector: 'app-member-shell',
@@ -58,7 +58,8 @@ import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.compo
           </div>
         }
       </div>
-      <a routerLink="/" class="ml-auto hidden text-sm font-semibold text-muted-foreground transition-colors hover:text-primary lg:inline">Accueil</a>
+      <a routerLink="/" class="ml-auto hidden text-sm font-medium text-primary transition-colors hover:text-accent lg:inline">Voir le site</a>
+      <a routerLink="/messages" class="hidden text-sm font-medium text-primary transition-colors hover:text-accent lg:ml-5 lg:inline">Messages</a>
       <div class="ml-auto flex items-center gap-3 sm:ml-4">
         <app-notification-menu />
         <app-user-menu avatarClass="h-10 w-10" />
@@ -74,7 +75,7 @@ import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.compo
       <div class="flex h-16 items-center justify-between border-b border-white/10 px-5">
         <a routerLink="/dashboard" class="flex items-center gap-2.5">
           <span class="brand-logo-mark h-9 w-9"><img src="/assets/images/gofounders-logo-256.png" alt="Logo GoFounders" class="h-full w-full object-contain"></span>
-          <span class="font-display text-xl font-bold">GoFounders</span>
+          <span class="font-display text-xl font-extrabold">GoFounders</span>
         </a>
         <button type="button" (click)="drawerOpen.set(false)" class="rounded-lg p-1 text-white/70 hover:text-white lg:hidden" aria-label="Fermer le menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
@@ -94,7 +95,7 @@ import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.compo
         } @else {
           @for (item of items(); track item.id) {
             <a [routerLink]="item.path" (click)="drawerOpen.set(false)" [attr.aria-current]="isActive(item) ? 'page' : null"
-               class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[length:calc(0.95rem*var(--text-scale,1))] font-medium transition-colors"
+               class="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[length:calc(0.95rem*var(--text-scale,1))] font-medium transition-colors"
                [class]="isActive(item) ? 'bg-accent text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'">
               <app-member-nav-icon [icon]="item.icon" />
               <span class="flex-1">{{ item.label }}</span>

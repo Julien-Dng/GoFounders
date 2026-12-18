@@ -233,7 +233,7 @@ const STAGE_LABELS: Record<string, string> = {
                 </div>
               </div>
               @if (large) {
-                <span class="mb-2 self-start rounded-full border border-amber-500/40 bg-white px-2.5 py-0.5 text-sm font-medium text-amber-700">En vedette</span>
+                <span class="mb-2 self-start rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white">En vedette</span>
               }
               @if (entry.tagline) {
                 <p class="mb-4 line-clamp-2 text-foreground/80">{{ entry.tagline }}</p>

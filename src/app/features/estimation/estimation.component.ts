@@ -100,7 +100,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
               <div class="rounded-xl border border-border bg-secondary p-5 sm:p-6 lg:sticky lg:top-24">
                 @if (result(); as estimate) {
                   <p class="text-muted-foreground">Valeur estimée de votre entreprise</p>
-                  <p class="tabular mt-2 text-[length:calc(1.9rem*var(--text-scale,1))] sm:text-[length:calc(2.5rem*var(--text-scale,1))] font-semibold leading-tight tracking-tight text-amber-600">{{ euros(estimate.valueLow) }} à {{ euros(estimate.valueHigh) }}</p>
+                  <p class="tabular mt-2 text-[length:calc(1.9rem*var(--text-scale,1))] sm:text-[length:calc(2.5rem*var(--text-scale,1))] font-semibold leading-tight tracking-tight text-accent">{{ euros(estimate.valueLow) }} à {{ euros(estimate.valueHigh) }}</p>
                   <p class="mt-2 text-sm text-muted-foreground">Estimation indicative, non contractuelle</p>
 
                   <dl class="tabular mt-6 space-y-2 border-t border-border pt-5 text-base">

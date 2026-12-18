@@ -333,7 +333,7 @@ type SearchProfileType = ProfileType;
           </div>
         </div>
         @if (large) {
-          <span class="mb-2 self-start rounded-full border border-amber-500/40 bg-white px-2.5 py-0.5 text-sm font-medium text-amber-700" title="Projet d'un porteur PRO, affiché en priorité">En vedette</span>
+          <span class="mb-2 self-start rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white" title="Projet d'un porteur PRO, affiché en priorité">En vedette</span>
         }
         <p class="mb-4 line-clamp-2 text-foreground/80">{{ profile.projectDetails?.tagline || profile.bio }}</p>
         <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">

@@ -55,7 +55,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                 <a href="#justificatifs" class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-sm font-semibold text-sky-700 hover:underline"><app-verified-badge [size]="16" label="Justificatifs contrôlés par GoFounders" />Justificatifs contrôlés</a>
               }
               @if (item.featured) {
-                <span class="rounded-full border border-amber-500/40 px-2.5 py-0.5 text-sm font-medium text-amber-700">En vedette</span>
+                <span class="rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white">En vedette</span>
               }
             </div>
             <h1 class="mt-3 text-[length:calc(2rem*var(--text-scale,1))] leading-tight text-primary sm:text-[length:calc(2.75rem*var(--text-scale,1))]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="32" class="ml-2" label="Justificatifs contrôlés par GoFounders" /> }</h1>
@@ -350,7 +350,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
             <aside class="lg:order-none" aria-label="Contacter le cédant">
               <div class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border lg:sticky lg:top-24">
                 <p class="text-sm text-muted-foreground">Prix demandé</p>
-                <p class="tabular mt-1 text-[length:calc(1.75rem*var(--text-scale,1))] font-semibold leading-tight text-amber-600"><span class="whitespace-nowrap">{{ item.priceMin }}</span> à <span class="whitespace-nowrap">{{ item.priceMax }}</span></p>
+                <p class="tabular mt-1 text-[length:calc(1.75rem*var(--text-scale,1))] font-semibold leading-tight text-accent"><span class="whitespace-nowrap">{{ item.priceMin }}</span> à <span class="whitespace-nowrap">{{ item.priceMax }}</span></p>
                 @if (metrics()?.multiple !== null && metrics()?.multiple !== undefined) {
                   <p class="tabular mt-1 text-base text-muted-foreground">Soit {{ multipleLabel(metrics()!.multiple) }} le bénéfice annuel</p>
                 }
@@ -428,7 +428,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
             <div class="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-border bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
               <div class="min-w-0">
                 <p class="text-sm text-muted-foreground">Prix demandé</p>
-                <p class="tabular truncate text-lg font-semibold text-amber-600">{{ item.priceMin }} à {{ item.priceMax }}</p>
+                <p class="tabular truncate text-lg font-semibold text-accent">{{ item.priceMin }} à {{ item.priceMax }}</p>
               </div>
               @if (canContact()) {
                 <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white">Contacter</a>
