@@ -10,6 +10,20 @@ Référence visuelle de la branche `refonte-reprise`. À lire avant de créer ou
 
 Le site doit ressembler à un **dossier de cession bien tenu**, pas à une application grand public : des chiffres lisibles, peu de décoration, un ton calme.
 
+## Direction de décembre 2026 : maquette V3 (branche `astra-design`), prioritaire sur la suite
+
+- Police **Inter**, titres en 700/800 très serrés (`letter-spacing` −0,035 à −0,045 em) ; accent éditorial des grands titres en
+  italique à empattements vert d'eau (`.title-accent`, Georgia, `#7FD8BE`), ex. « Entreprenez avec *les bonnes personnes* ».
+- Couleurs : bleu nuit `#0D1B2D` (titres, en-têtes, bandeau de l'espace membre), bleu `#2450E8` (boutons, liens, **prix**),
+  fond pâle `#F3F5FC`, filet `#E1E6F0`, texte secondaire `#667184`. Plus d'ocre pour les prix ; badge « En vedette » bleu nuit.
+- Barre du haut blanche partout (Entreprises, Vendre, Associés & projets, Annuaire des pros, Tarifs ; « S'inscrire » bleu),
+  pied de page clair en trois rubriques (Explorer, Entreprendre, À votre écoute).
+- Photos d'ambiance de la V3 (`src/assets/images/v3/`), coins arrondis avec un grand coin (`rounded-br-[5rem]`) : accueil,
+  `/associes`, volet gauche de la connexion et de l'inscription (`AuthAsideComponent`).
+- Cartes : rayon 18 px, filet, ombre au survol. Entreprises : bandeau pâle avec le pictogramme du secteur (jamais de photo),
+  région, titre, secteur, CA et prix en deux colonnes, indicateur du type d'activité. Associés : photo. Projets : logo ou pictogramme.
+- Boutons : rayon 10 px, bleu `#2450E8` (survol `#173BC3`) ; surtitres en capitales espacées (`.eyebrow`).
+
 ## Couleurs
 
 | Nom | Valeur | Rôle |

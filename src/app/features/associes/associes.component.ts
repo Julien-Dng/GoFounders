@@ -37,59 +37,25 @@ const STAGE_LABELS: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary">
-      <section class="relative overflow-hidden bg-primary px-4 pb-14 pt-28 text-white sm:px-6 lg:px-8 lg:pb-16 lg:pt-36">
-        <div class="relative mx-auto grid max-w-[78rem] items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
+      <!-- Haut de page (V3) : promesse et deux parcours à gauche, photo d'équipe à droite. -->
+      <section class="bg-primary px-4 pb-12 pt-24 text-white sm:px-6 sm:pt-28 lg:px-8 lg:pb-14 lg:pt-32">
+        <div class="mx-auto grid max-w-[78rem] grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
           <div>
-            <h1 class="max-w-[18ch] text-[length:calc(2.4rem*var(--text-scale,1))] leading-[1.08] sm:text-[length:calc(3.25rem*var(--text-scale,1))]">Trouvez l'associé qui complète votre projet</h1>
-            <p class="mt-5 max-w-[56ch] text-lg leading-relaxed text-white/70">
-              Trouvez un associé ou rejoignez un projet. Inscrivez-vous pour découvrir les profils et entrer en contact
-            </p>
+            <h1 class="max-w-[16ch] text-[length:calc(2.4rem*var(--text-scale,1))] leading-[1.06] text-white sm:text-[length:calc(3.3rem*var(--text-scale,1))]">Trouvez votre prochain associé</h1>
+            <p class="mt-5 max-w-[44ch] text-lg leading-relaxed text-white/75">Présentez votre idée et rencontrez les profils qui vous manquent</p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
               @if (canBrowseFull()) {
-                <a routerLink="/recherche" class="rounded-lg bg-accent px-6 py-3.5 text-center font-semibold text-white transition-colors hover:bg-accent/90">Ouvrir la recherche complète</a>
+                <a routerLink="/recherche" class="rounded-[10px] bg-accent px-6 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Ouvrir la recherche complète</a>
               } @else {
-                <a routerLink="/inscription" [queryParams]="{ profil: 'entrepreneur' }" class="rounded-lg bg-accent px-6 py-3.5 text-center font-semibold text-white transition-colors hover:bg-accent/90">Je cherche un associé</a>
-                <a routerLink="/inscription" [queryParams]="{ profil: 'talent' }" class="rounded-lg border border-white/30 px-6 py-3.5 text-center font-semibold text-white transition-colors hover:border-white/70">Je veux devenir associé</a>
+                <a routerLink="/inscription" [queryParams]="{ profil: 'entrepreneur' }" class="rounded-[10px] bg-accent px-6 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Présenter mon projet</a>
+                <a routerLink="/inscription" [queryParams]="{ profil: 'talent' }" class="rounded-[10px] border border-white/30 px-6 py-3.5 text-center font-semibold text-white transition-colors hover:border-white/70">Proposer mes compétences</a>
               }
             </div>
           </div>
-
-          <!-- Illustration : un exemple de mise en relation (pas un vrai membre). -->
-          <figure class="hidden lg:block" aria-label="Exemple de mise en relation entre un projet et un associé">
-            <div class="relative pb-2" aria-hidden="true">
-              <div class="w-[78%] rounded-2xl bg-white p-6 text-primary shadow-xl">
-                <p class="text-sm font-bold uppercase tracking-wide text-accent">Un projet</p>
-                <div class="mt-3 flex items-center gap-4">
-                  <span class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-accent/10">
-                    <img src="/assets/images/gofounders-logo-256.png" alt="" class="h-8 w-8">
-                  </span>
-                  <span class="min-w-0">
-                    <span class="block text-xl font-bold leading-tight">Application santé</span>
-                    <span class="mt-1 block text-muted-foreground">Recherche un associé technique</span>
-                  </span>
-                </div>
-              </div>
-              <!-- Trait qui relie les deux cartes. -->
-              <div class="relative ml-[20%] h-16 w-[18%]">
-                <div class="absolute inset-0 rounded-bl-3xl border-b-[3px] border-l-[3px] border-accent"></div>
-                <span class="absolute -bottom-[7px] left-[45%] h-3.5 w-3.5 rounded-full border-2 border-accent bg-primary"></span>
-              </div>
-              <div class="relative -mt-12 ml-[34%] rounded-2xl bg-white p-6 text-primary shadow-xl">
-                <p class="text-sm font-bold uppercase tracking-wide text-accent">Un associé</p>
-                <div class="mt-3 flex items-center gap-4">
-                  <span class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-accent/10 text-lg font-bold">ML</span>
-                  <span class="min-w-0">
-                    <span class="block text-xl font-bold leading-tight">Développeur full-stack</span>
-                    <span class="mt-1 flex items-center gap-2 text-muted-foreground"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Disponible à temps partiel</span>
-                  </span>
-                </div>
-              </div>
-            </div>
-            <figcaption class="mt-5 text-center text-sm text-white/60">Exemple de mise en relation</figcaption>
-          </figure>
+          <img src="/assets/images/v3/team.webp" alt="Une équipe échange autour d'une table" width="1400" height="933"
+               class="hidden aspect-[2/1] w-full rounded-[1.75rem] rounded-br-[5rem] object-cover sm:block">
         </div>
       </section>
-
 
       <section class="px-4 py-14 sm:px-6 lg:px-8 lg:py-16" aria-labelledby="showcase-title">
         <div class="mx-auto max-w-[78rem]">

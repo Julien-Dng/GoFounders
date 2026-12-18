@@ -255,8 +255,10 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 ## 🎨 Design System
 
 Référence complète : **`docs/DESIGN.md`** (couleurs, typographie, rayons, règles). En résumé :
-- Police **Plus Jakarta Sans** ; couleurs en variables CSS reprises par Tailwind (`tailwind.config.js` : `primary`,
-  `accent`, `ma`…) ; encre `#0F1B2D`, bleu action `#1D4ED8`, ocre `#9F5F12` **uniquement** pour les prix et la cession
+- Maquette V3 (décembre 2026, branche `astra-design`, détail dans `docs/DESIGN.md`) : police **Inter**, titres serrés,
+  italique vert d'eau `.title-accent` ; couleurs en variables CSS reprises par Tailwind (`primary`, `accent`…) : bleu nuit
+  `#0D1B2D`, bleu `#2450E8` (boutons, liens et prix), fond `#F3F5FC` ; photos d'ambiance `src/assets/images/v3/` ; entreprises
+  avec le pictogramme du secteur, associés avec leur photo, projets avec leur logo
 - Sections alternées blanc / bleu très pâle, cartes blanches arrondies avec ombre douce et filet
 - Espace membre : bandeau bleu à gauche (`MemberShellComponent`, entrées dans `core/config/member-nav.ts`)
 - En adaptant une maquette, garder les couleurs, polices et icônes du site

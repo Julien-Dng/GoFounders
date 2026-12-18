@@ -32,18 +32,18 @@ const STAGE_LABELS: Record<string, string> = {
     <div class="min-h-screen bg-white">
       <!-- Haut de page : titre, recherche (entreprises, associés ou projets), deux raccourcis ; photo à droite. -->
       <section class="bg-primary px-4 pb-12 pt-24 text-white sm:px-6 sm:pb-14 sm:pt-28 lg:px-8 lg:pb-16 lg:pt-32" aria-labelledby="hero-title">
-        <div class="mx-auto grid max-w-[78rem] items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
-          <div>
+        <div class="mx-auto grid max-w-[78rem] grid-cols-1 items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+          <div class="min-w-0">
             <h1 id="hero-title" class="text-[length:calc(2.5rem*var(--text-scale,1))] leading-[1.06] text-white sm:text-[length:calc(3.5rem*var(--text-scale,1))] lg:text-[length:calc(4.1rem*var(--text-scale,1))]">
               Entreprenez avec <span class="title-accent block">les bonnes personnes</span>
             </h1>
             <p class="mt-5 max-w-[34rem] text-lg leading-relaxed text-white/75">{{ heroText }}</p>
 
-            <div class="mt-7 flex max-w-[34rem] items-center gap-1 rounded-xl bg-white p-1.5 text-primary shadow-lg" role="search">
+            <div class="mt-7 flex w-full max-w-[34rem] items-center gap-1 rounded-xl bg-white p-1.5 text-primary shadow-lg" role="search">
               @if (showAssociates) {
                 <label for="hero-kind" class="sr-only">Que cherchez-vous ?</label>
                 <select id="hero-kind" [value]="heroKind()" (change)="heroKind.set($any($event.target).value)"
-                        class="w-[8.5rem] flex-shrink-0 cursor-pointer rounded-lg border-0 border-r border-border bg-transparent py-2.5 pl-3 text-sm font-semibold text-primary outline-none sm:w-[9.5rem]">
+                        class="w-[10rem] flex-shrink-0 cursor-pointer rounded-lg border-0 border-r border-border bg-transparent py-2.5 pl-3 text-sm font-semibold text-primary outline-none">
                   <option value="entreprises">Entreprises</option>
                   <option value="associes">Associés</option>
                   <option value="projets">Projets</option>
@@ -178,7 +178,7 @@ const STAGE_LABELS: Record<string, string> = {
       @if (showAssociates) {
         <!-- Associés : photo d'équipe à gauche, accroche à droite. -->
         <section class="bg-secondary px-4 py-12 sm:px-6 sm:py-16 lg:px-8" aria-labelledby="team-title">
-          <div class="mx-auto grid max-w-[78rem] items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div class="mx-auto grid max-w-[78rem] grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <img src="/assets/images/v3/team.webp" alt="Une équipe échange autour d'une table" width="1400" height="933" loading="lazy"
                  class="aspect-[3/2] w-full rounded-[1.75rem] rounded-bl-[5rem] object-cover">
             <div>
@@ -195,7 +195,7 @@ const STAGE_LABELS: Record<string, string> = {
 
       <!-- Cession : accroche, trois garanties réelles, photo à droite. -->
       <section class="px-4 py-12 sm:px-6 sm:py-16 lg:px-8" aria-labelledby="sell-title">
-        <div class="mx-auto grid max-w-[78rem] items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div class="mx-auto grid max-w-[78rem] grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div class="order-2 lg:order-1">
             <h2 id="sell-title" class="text-3xl text-primary sm:text-4xl">Passer le relais, en confiance</h2>
             <p class="mt-4 max-w-[32rem] text-lg leading-relaxed text-muted-foreground">Des années de travail, des clients fidèles, parfois une équipe. Vous choisissez ce que les repreneurs peuvent découvrir avant d'ouvrir votre dossier</p>

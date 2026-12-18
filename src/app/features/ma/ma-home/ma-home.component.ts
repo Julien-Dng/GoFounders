@@ -41,16 +41,17 @@ import { ListingCardComponent } from '../../../shared/components/listing-card/li
           </div>
         </div>
       } @else {
-      <section class="bg-primary px-4 pb-8 pt-24 text-white sm:px-6 sm:pb-12 sm:pt-28 lg:px-8 lg:pt-36">
-        <div class="mx-auto flex max-w-[78rem] flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <!-- V3 : en-tête clair, titre et prix du dossier ; la recherche et les filtres suivent juste dessous. -->
+      <section class="bg-secondary px-4 pb-6 pt-24 sm:px-6 sm:pb-8 sm:pt-28 lg:px-8 lg:pt-32">
+        <div class="mx-auto flex max-w-[78rem] flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 class="text-[length:calc(2.25rem*var(--text-scale,1))] leading-tight text-white sm:text-5xl">Entreprises à reprendre</h1>
-            <p class="mt-3 max-w-[62ch] text-lg leading-relaxed text-white/70 sm:mt-4">
-              Des entreprises rentables de tous secteurs, partout en France : commerces, restaurants, artisans, services, industrie et entreprises en ligne
+            <h1 class="text-[length:calc(2.25rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">Entreprises à reprendre</h1>
+            <p class="mt-3 max-w-[62ch] text-lg leading-relaxed text-muted-foreground">
+              Consultez les annonces librement. Le dossier et le contact du cédant coûtent {{ introPrice }} par entreprise
             </p>
           </div>
           @if (canDepositListing()) {
-            <a routerLink="/ma/deposer" class="hidden flex-shrink-0 rounded-lg bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-accent/90 sm:inline-block">
+            <a routerLink="/ma/deposer" class="hidden flex-shrink-0 rounded-[10px] bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3] sm:inline-block">
               Déposer une annonce gratuitement
             </a>
           }

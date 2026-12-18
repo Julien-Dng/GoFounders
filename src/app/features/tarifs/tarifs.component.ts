@@ -50,8 +50,9 @@ interface PricingFeature {
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-20 pt-20 sm:px-6 lg:px-8 lg:pt-32">
       <div class="mx-auto max-w-[78rem]">
-        <header class="mx-auto hidden max-w-[62ch] text-center sm:block">
-          <h1 class="text-[length:calc(2.25rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">Des offres adaptées à votre projet</h1>
+        <header class="hidden max-w-[62ch] sm:block">
+          <p class="eyebrow">Simple et sans surprise</p>
+          <h1 class="mt-3 text-[length:calc(2.25rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">À chaque projet, son rythme</h1>
           <p class="mt-4 text-lg leading-relaxed text-muted-foreground">
             @if (features.associates) {
               Vous cherchez une entreprise à reprendre ou des personnes avec qui entreprendre ? Un seul compte, et les offres qui correspondent à votre objectif
@@ -79,7 +80,8 @@ interface PricingFeature {
 
         <!-- Téléphones : les offres en un coup d'œil (céder, reprendre, associés), le détail reste plus bas. -->
         <div class="sm:hidden">
-          <h1 class="text-3xl text-primary">Des tarifs simples</h1>
+          <p class="eyebrow">Simple et sans surprise</p>
+          <h1 class="mt-2 text-3xl text-primary">À chaque projet, son rythme</h1>
           <p class="mt-1 text-base text-muted-foreground">Un seul compte, selon vos besoins</p>
 
           <h2 class="mt-6 text-xl text-primary">Reprendre ou céder</h2>
