@@ -59,10 +59,10 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
             @for (link of navLinks(); track link.href) {
               <a
                 [routerLink]="link.href"
-                routerLinkActive="underline decoration-2 underline-offset-[22px]"
+                routerLinkActive="is-active"
                 #rla="routerLinkActive"
-                class="whitespace-nowrap py-2 text-base font-semibold transition-colors"
-                [class]="onDark() ? (rla.isActive ? 'text-white' : 'text-white/75 hover:text-white') : (rla.isActive ? 'text-primary' : 'text-foreground/75 hover:text-primary')"
+                class="whitespace-nowrap py-2 text-sm font-semibold transition-colors"
+                [class]="onDark() ? (rla.isActive ? 'text-white' : 'text-white/75 hover:text-white') : (rla.isActive ? 'text-accent' : 'text-primary hover:text-accent')"
               >@if (link.href === '/pros') {<span class="xl:hidden">Annuaire</span><span class="hidden xl:inline">{{ link.label }}</span>} @else {{{ link.label }}}</a>
             }
           </div>
@@ -90,10 +90,10 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
               <app-user-menu avatarClass="h-11 w-11" />
 
             } @else {
-              <a routerLink="/connexion" class="px-4 py-2 text-base font-semibold transition-colors" [class]="onDark() ? 'text-white/85 hover:text-white' : 'text-foreground/80 hover:text-primary'">
+              <a routerLink="/connexion" class="px-4 py-2 text-sm font-semibold transition-colors" [class]="onDark() ? 'text-white/85 hover:text-white' : 'text-primary hover:text-accent'">
                 Connexion
               </a>
-              <a routerLink="/inscription" class="rounded-lg px-4 py-2 text-base font-semibold text-white transition-colors" [class]="onDark() ? 'bg-accent hover:bg-accent/90' : 'bg-primary hover:bg-primary/90'">
+              <a routerLink="/inscription" class="rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">
                 S'inscrire
               </a>
             }
@@ -308,9 +308,9 @@ export class NavbarComponent {
 
 
   private readonly allNavLinks = [
-    { href: '/ma', label: 'Annonces' },
+    { href: '/ma', label: 'Entreprises' },
     { href: '/ma/deposer', label: 'Vendre' },
-    { href: '/recherche', label: 'Associés & équipe' },
+    { href: '/recherche', label: 'Associés & projets' },
     { href: '/pros', label: 'Annuaire des pros' },
     { href: '/tarifs', label: 'Tarifs' },
   ];
@@ -329,9 +329,9 @@ export class NavbarComponent {
   // Visiteurs : mêmes liens que le menu ordinateur.
   private readonly allNavItems: Array<{ id: string; label: string; icon: DrawerIcon; path: string; badge: number | null; exact: boolean }> = [
     { id: 'accueil',    label: 'Accueil',      icon: 'home', path: '/',            badge: null, exact: true  },
-    { id: 'ma',         label: 'Annonces',     icon: 'search', path: '/ma',          badge: null, exact: true  },
+    { id: 'ma',         label: 'Entreprises',  icon: 'search', path: '/ma',          badge: null, exact: true  },
     { id: 'vendre',     label: 'Vendre',       icon: 'chart', path: '/ma/deposer',  badge: null, exact: true  },
-    { id: 'recherche',  label: 'Associés & équipe', icon: 'users', path: '/associes', badge: null, exact: true  },
+    { id: 'recherche',  label: 'Associés & projets', icon: 'users', path: '/associes', badge: null, exact: true  },
     { id: 'annuaire',   label: 'Annuaire des pros', icon: 'users', path: '/pros',      badge: null, exact: true  },
     { id: 'tarifs',     label: 'Tarifs',       icon: 'credit-card', path: '/tarifs',  badge: null, exact: true  },
   ];
@@ -390,10 +390,8 @@ export class NavbarComponent {
   );
 
   // En-têtes sombres (accueil, /ma) : la barre prend la couleur encre, comme le haut de page.
-  readonly onDark = computed(() => {
-    const path = (this.currentUrl() ?? '').split(/[?#]/)[0];
-    return path === '/' || path === '' || path === '/ma' || path === '/associes';
-  });
+  // V3 : barre du haut toujours blanche, même au-dessus des en-têtes foncés.
+  readonly onDark = computed(() => false);
 
   readonly isHidden = computed(() => {
     const url = this.currentUrl() ?? '';

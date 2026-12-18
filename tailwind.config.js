@@ -52,8 +52,9 @@ module.exports = {
         ochre: 'var(--ochre)',
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        sans: ['Inter', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        display: ['Inter', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        serif: ['Georgia', '"Times New Roman"', 'serif'],
       },
       // Tailles de texte réglées par --text-scale (styles.scss) : réduites de 10 % sur tout le site.
       fontSize: {
@@ -90,13 +91,13 @@ module.exports = {
       full: '9999px',
     },
     boxShadow: {
-      sm: '0 1px 2px rgba(15, 27, 45, 0.05)',
-      DEFAULT: '0 1px 2px rgba(15, 27, 45, 0.06)',
-      md: '0 1px 3px rgba(15, 27, 45, 0.08)',
-      lg: '0 6px 20px rgba(15, 27, 45, 0.06)',
-      xl: '0 12px 32px rgba(15, 27, 45, 0.08)',
-      '2xl': '0 16px 40px rgba(15, 27, 45, 0.14)',
-      inner: 'inset 0 1px 2px rgba(15, 27, 45, 0.06)',
+      sm: '0 1px 2px rgba(13, 27, 45, 0.05)',
+      DEFAULT: '0 1px 2px rgba(13, 27, 45, 0.06)',
+      md: '0 1px 3px rgba(13, 27, 45, 0.08)',
+      lg: '0 6px 20px rgba(13, 27, 45, 0.06)',
+      xl: '0 12px 32px rgba(13, 27, 45, 0.08)',
+      '2xl': '0 16px 40px rgba(13, 27, 45, 0.14)',
+      inner: 'inset 0 1px 2px rgba(13, 27, 45, 0.06)',
       none: 'none',
     },
   },

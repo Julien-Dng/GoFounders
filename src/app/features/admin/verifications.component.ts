@@ -48,7 +48,7 @@ import { MaService, VerificationRequest } from '../../core/services/ma.service';
                     <div class="grid gap-1.5 sm:grid-cols-2">
                       @for (check of checkOptions; track check.value) {
                         <label class="flex cursor-pointer items-center gap-2 text-sm">
-                          <input type="checkbox" [checked]="isChecked(request.id, check.value)" (change)="toggleCheck(request.id, check.value)" class="h-4 w-4 rounded border-input accent-[#1D4ED8]">
+                          <input type="checkbox" [checked]="isChecked(request.id, check.value)" (change)="toggleCheck(request.id, check.value)" class="h-4 w-4 rounded border-input accent-[#2450E8]">
                           {{ check.label }}
                         </label>
                       }

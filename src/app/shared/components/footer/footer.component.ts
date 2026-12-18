@@ -8,7 +8,7 @@ import { FEATURES } from '../../../core/config/features';
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <footer class="bg-primary text-primary-foreground">
+    <footer class="border-t border-border bg-[#F8F9FD] text-primary">
       <div class="mx-auto max-w-[78rem] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
@@ -16,26 +16,26 @@ import { FEATURES } from '../../../core/config/features';
               <div class="brand-logo-mark h-8 w-8">
                 <img src="/assets/images/gofounders-logo-256.png" alt="" class="h-full w-full object-contain">
               </div>
-              <span class="font-display text-xl font-semibold">GoFounders</span>
+              <span class="font-display text-xl font-extrabold">GoFounders</span>
             </div>
-            <p class="mt-4 max-w-sm text-sm leading-relaxed text-primary-foreground/70">
-              Reprendre ou céder une entreprise en France, et trouver ses associés. Annonces anonymisées, sans commission sur la vente
+            <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              Des entreprises à transmettre.<br>Des rencontres pour entreprendre
             </p>
           </div>
 
           <!-- Téléphones : rubriques dépliables pour raccourcir la page. -->
-          <div class="-mt-4 divide-y divide-primary-foreground/15 border-y border-primary-foreground/15 sm:hidden">
+          <div class="-mt-4 divide-y divide-border border-y border-border sm:hidden">
             @for (section of footerSections; track section.category) {
               <details class="group">
-                <summary class="flex cursor-pointer list-none items-center justify-between py-3.5 text-sm font-semibold text-primary-foreground">
+                <summary class="flex cursor-pointer list-none items-center justify-between py-3.5 text-sm font-semibold text-primary">
                   {{ section.category }}
-                  <span class="text-lg leading-none text-primary-foreground/60 transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                  <span class="text-lg leading-none text-muted-foreground transition-transform group-open:rotate-45" aria-hidden="true">+</span>
                 </summary>
                 <nav [attr.aria-label]="section.category">
                   <ul class="space-y-2.5 pb-4">
                     @for (link of section.links; track link.label) {
                       <li>
-                        <a [routerLink]="link.href" class="text-sm text-primary-foreground/70 transition-colors hover:text-primary-foreground">{{ link.label }}</a>
+                        <a [routerLink]="link.href" class="text-sm text-muted-foreground transition-colors hover:text-accent">{{ link.label }}</a>
                       </li>
                     }
                   </ul>
@@ -46,11 +46,11 @@ import { FEATURES } from '../../../core/config/features';
 
           @for (section of footerSections; track section.category) {
             <nav class="hidden sm:block" [attr.aria-label]="section.category">
-              <h2 class="font-sans text-sm font-semibold text-primary-foreground">{{ section.category }}</h2>
+              <h2 class="font-sans text-sm font-semibold text-primary">{{ section.category }}</h2>
               <ul class="mt-3 space-y-2">
                 @for (link of section.links; track link.label) {
                   <li>
-                    <a [routerLink]="link.href" class="text-sm text-primary-foreground/70 transition-colors hover:text-primary-foreground">{{ link.label }}</a>
+                    <a [routerLink]="link.href" class="text-sm text-muted-foreground transition-colors hover:text-accent">{{ link.label }}</a>
                   </li>
                 }
               </ul>
@@ -58,7 +58,7 @@ import { FEATURES } from '../../../core/config/features';
           }
         </div>
 
-        <div class="mt-6 text-sm text-primary-foreground/60 sm:mt-10 sm:border-t sm:border-primary-foreground/15 sm:pt-6">
+        <div class="mt-6 text-sm text-muted-foreground sm:mt-10 sm:border-t sm:border-border sm:pt-6">
           <p>© 2026 GoFounders. GoFounders met en relation et n'assure pas de conseil juridique ou financier</p>
         </div>
       </div>
@@ -68,29 +68,29 @@ import { FEATURES } from '../../../core/config/features';
 export class FooterComponent {
   readonly footerSections = [
     {
-      category: 'Services',
+      category: 'Explorer',
       links: [
         { label: 'Entreprises à reprendre', href: '/ma' },
-        { label: 'Céder mon entreprise', href: '/ma/deposer' },
-        { label: 'Estimer mon entreprise', href: '/estimation' },
-        ...(FEATURES.associates ? [{ label: 'Associés & équipe', href: '/associes' }] : []),
-        ...(FEATURES.pros ? [{ label: 'Annuaire des professionnels', href: '/pros' }] : []),
-        { label: 'Tarifs', href: '/tarifs' },
+        ...(FEATURES.associates ? [{ label: 'Associés & projets', href: '/associes' }] : []),
+        ...(FEATURES.pros ? [{ label: 'Annuaire des pros', href: '/pros' }] : []),
       ],
     },
     {
-      category: 'Aide & FAQ',
+      category: 'Entreprendre',
+      links: [
+        { label: 'Vendre mon entreprise', href: '/ma/deposer' },
+        { label: 'Estimer mon entreprise', href: '/estimation' },
+        { label: 'Les tarifs', href: '/tarifs' },
+      ],
+    },
+    {
+      category: 'À votre écoute',
       links: [
         { label: 'Questions fréquentes', href: '/faq' },
-        { label: 'Nous contacter', href: '/contact' },
-      ],
-    },
-    {
-      category: 'Informations légales',
-      links: [
+        { label: 'Contact', href: '/contact' },
         { label: 'Conditions générales', href: '/conditions-generales' },
-        { label: 'Confidentialité', href: '/confidentialite' },
         { label: 'Mentions légales', href: '/mentions-legales' },
+        { label: 'Confidentialité', href: '/confidentialite' },
       ],
     },
   ];

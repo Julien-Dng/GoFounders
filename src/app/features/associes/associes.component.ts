@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { StickyBarDirective } from '../../shared/directives/sticky-bar.directive';
 import { AuthService } from '../../core/services/auth.service';
 import { ShowcaseEntry, ShowcaseService } from '../../core/services/showcase.service';
@@ -398,7 +398,15 @@ export class AssociesComponent implements OnInit {
   readonly isAuthenticated = this.auth.isAuthenticated;
 
 
+  private readonly route = inject(ActivatedRoute);
+
   async ngOnInit(): Promise<void> {
+    // Recherche lancée depuis l'accueil : ?onglet=projets&q=…
+    const params = this.route.snapshot.queryParamMap;
+    if (params.get('onglet') === 'projets') {
+      this.tab.set('project');
+    }
+    this.query.set(params.get('q') ?? '');
     this.entries.set(await this.showcase.list());
     this.loaded.set(true);
   }

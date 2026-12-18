@@ -227,7 +227,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                           @for (option of listingTypes; track option.value) {
                             <label class="flex cursor-pointer flex-col rounded-xl p-4 ring-1 transition-colors" [class]="listingType() === option.value ? 'bg-accent/[0.06] ring-2 ring-accent' : 'bg-white ring-border hover:ring-accent/40'">
                               <span class="flex items-center gap-2 font-semibold text-primary">
-                                <input type="radio" name="listing-type" [value]="option.value" [checked]="listingType() === option.value" (change)="listingType.set(option.value)" class="accent-[#1D4ED8]">
+                                <input type="radio" name="listing-type" [value]="option.value" [checked]="listingType() === option.value" (change)="listingType.set(option.value)" class="accent-[#2450E8]">
                                 {{ option.label }}
                               </span>
                               <span class="mt-1 text-sm text-muted-foreground">{{ option.hint }}</span>
@@ -321,7 +321,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                       <div class="mt-3 grid gap-2 sm:grid-cols-2">
                         @for (asset of assetOptions; track asset.value) {
                           <label class="flex cursor-pointer items-center gap-3 rounded-lg px-4 py-3 ring-1 transition-colors" [class]="includedAssets().includes(asset.value) ? 'bg-accent/[0.06] ring-accent' : 'bg-white ring-border hover:ring-accent/40'">
-                            <input type="checkbox" [checked]="includedAssets().includes(asset.value)" (change)="toggle(includedAssets, asset.value)" class="h-4 w-4 accent-[#1D4ED8]">
+                            <input type="checkbox" [checked]="includedAssets().includes(asset.value)" (change)="toggle(includedAssets, asset.value)" class="h-4 w-4 accent-[#2450E8]">
                             <span>{{ asset.label }}</span>
                           </label>
                         }

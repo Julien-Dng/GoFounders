@@ -162,7 +162,7 @@ import { ListingCardComponent } from '../../../shared/components/listing-card/li
                 </select>
               </div>
               <label class="flex cursor-pointer items-center gap-3 self-end pb-2.5 text-base text-foreground/85">
-                <input type="checkbox" [checked]="verifiedOnly()" (change)="verifiedOnly.set($any($event.target).checked)" class="h-4 w-4 rounded border-input accent-[#1D4ED8]">
+                <input type="checkbox" [checked]="verifiedOnly()" (change)="verifiedOnly.set($any($event.target).checked)" class="h-4 w-4 rounded border-input accent-[#2450E8]">
                 Justificatifs contrôlés uniquement
               </label>
             </div>
@@ -252,7 +252,7 @@ import { ListingCardComponent } from '../../../shared/components/listing-card/li
 
       <section class="relative overflow-hidden bg-primary px-4 py-20 text-primary-foreground sm:px-6 lg:px-8 lg:py-24" aria-labelledby="ma-sell-title">
         <img src="/assets/images/provisoire/statistiques-ecran.jpg" alt="" aria-hidden="true" width="1400" height="933" loading="lazy" class="absolute inset-0 h-full w-full object-cover">
-        <div class="absolute inset-0" style="background: rgba(15, 27, 45, 0.86)" aria-hidden="true"></div>
+        <div class="absolute inset-0" style="background: rgba(13, 27, 45, 0.86)" aria-hidden="true"></div>
         <div class="relative mx-auto flex max-w-[78rem] flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 id="ma-sell-title" class="text-3xl sm:text-4xl">Vous souhaitez vendre votre entreprise ?</h2>

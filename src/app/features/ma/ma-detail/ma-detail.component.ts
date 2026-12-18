@@ -268,7 +268,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                       </div>
                     </details>
                     <label class="mt-4 flex cursor-pointer items-start gap-3">
-                      <input type="checkbox" [checked]="ndaAccepted()" (change)="ndaAccepted.set($any($event.target).checked)" class="mt-1 h-5 w-5 flex-shrink-0 accent-[#1D4ED8]">
+                      <input type="checkbox" [checked]="ndaAccepted()" (change)="ndaAccepted.set($any($event.target).checked)" class="mt-1 h-5 w-5 flex-shrink-0 accent-[#2450E8]">
                       <span class="text-base text-foreground/85">J'ai lu et j'accepte l'engagement de confidentialité envers le cédant de cette entreprise</span>
                     </label>
 

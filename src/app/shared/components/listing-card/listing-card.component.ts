@@ -7,8 +7,8 @@ import { FavoriteButtonComponent } from '../favorite-button/favorite-button.comp
 import { SectorIconComponent } from '../sector-icon/sector-icon.component';
 import { VerifiedBadgeComponent } from '../verified-badge/verified-badge.component';
 
-// Carte d'une entreprise à vendre, identique partout (/ma, accueil), connecté ou non : pictogramme du secteur, titre,
-// secteur · région, chiffre d'affaires, prix demandé et indicateur du type d'activité ; toute la carte mène à l'annonce.
+// Carte d'une entreprise à vendre, identique partout (/ma, accueil), connecté ou non : bandeau avec le pictogramme du secteur,
+// région, titre, secteur, chiffre d'affaires, prix demandé et indicateur du type d'activité ; toute la carte mène à l'annonce.
 @Component({
   selector: 'app-listing-card',
   standalone: true,
@@ -16,30 +16,43 @@ import { VerifiedBadgeComponent } from '../verified-badge/verified-badge.compone
   imports: [RouterLink, FavoriteButtonComponent, SectorIconComponent, VerifiedBadgeComponent],
   host: { class: 'block h-full' },
   template: `
-    <article class="group relative flex h-full flex-col rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border transition-shadow hover:shadow-xl" [attr.aria-labelledby]="'listing-' + listing().id">
-      <div class="mb-4 flex items-start gap-3 pr-10">
-        <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="listing().sector" />
-        <div class="min-w-0">
-          @if (listing().featured && showFeatured()) {
-            <span class="mb-1 inline-flex rounded-full border border-amber-500/40 bg-white px-2 py-0.5 text-sm font-medium text-amber-700">En vedette</span>
-          }
-          <h3 [id]="'listing-' + listing().id" class="text-lg font-bold leading-snug text-primary group-hover:text-accent">
-            <a [routerLink]="['/ma/annonce', listing().id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:underline">{{ listing().title || listing().sector }}</a>
-            @if (listing().verified) { <app-verified-badge [size]="18" class="ml-1" label="Justificatifs contrôlés par GoFounders" /> }
-          </h3>
-          <p class="mt-1 text-sm text-muted-foreground">{{ listing().sector }} · {{ listing().region }}</p>
-        </div>
+    <!-- V3 : bandeau du secteur en tête (pictogramme, jamais de photo), puis région, titre et chiffres en deux colonnes. -->
+    <article class="group relative flex h-full flex-col overflow-hidden rounded-[1.125rem] bg-white ring-1 ring-border transition-shadow hover:shadow-lg" [attr.aria-labelledby]="'listing-' + listing().id">
+      <div class="relative flex h-28 items-center justify-center bg-secondary">
+        <app-sector-icon class="!h-14 !w-14 !rounded-2xl !bg-white shadow-sm" [sector]="listing().sector" />
+        @if (listing().featured && showFeatured()) {
+          <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 text-xs font-semibold text-white">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>
+            En vedette
+          </span>
+        }
       </div>
       <app-favorite-button class="absolute right-3 top-3 z-10" [listingId]="listing().id" [label]="listing().title || listing().sector" />
-      <div class="mt-auto flex items-end justify-between gap-3 border-t border-border pt-3">
-        <div class="tabular space-y-0.5 text-sm text-muted-foreground">
-          <p>{{ revenueLabel() }} : <span class="font-bold text-primary">{{ revenue() }}</span></p>
-          <p>Prix demandé : <span class="font-bold text-amber-600">{{ priceRange() }}</span></p>
+      <div class="flex flex-1 flex-col px-5 pb-5 pt-4">
+        <p class="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span class="truncate">{{ listing().region }}</span>
+        </p>
+        <h3 [id]="'listing-' + listing().id" class="mt-1.5 text-lg font-bold leading-snug text-primary group-hover:text-accent">
+          <a [routerLink]="['/ma/annonce', listing().id]" class="after:absolute after:inset-0 after:rounded-[1.125rem] focus:outline-none focus-visible:underline">{{ listing().title || listing().sector }}</a>
+          @if (listing().verified) { <app-verified-badge [size]="18" class="ml-1" label="Justificatifs contrôlés par GoFounders" /> }
+        </h3>
+        <p class="mt-0.5 text-sm text-muted-foreground">{{ listing().sector }}</p>
+        <div class="tabular mt-auto border-t border-border pt-3">
+          <div class="mt-1 flex items-end justify-between gap-3">
+            <div>
+              <p class="text-xs text-muted-foreground">{{ revenueLabel() }}</p>
+              <p class="font-bold text-primary">{{ revenue() }}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs text-muted-foreground">Prix demandé</p>
+              <p class="font-bold text-accent">{{ priceRange() }}</p>
+            </div>
+          </div>
           @if (sectorFact(); as fact) {
-            <p>{{ fact.shortLabel }} : <span class="font-semibold text-primary">{{ fact.value }}</span></p>
+            <p class="mt-2 text-sm text-muted-foreground">{{ fact.shortLabel }} : <span class="font-semibold text-primary">{{ fact.value }}</span></p>
           }
         </div>
-        <svg class="mb-0.5 flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
       </div>
     </article>
   `,

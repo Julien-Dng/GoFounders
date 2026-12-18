@@ -144,11 +144,11 @@ type SearchProfileType = ProfileType;
 
               <div class="space-y-4">
                 <label class="flex cursor-pointer items-center gap-3 text-base text-foreground/85">
-                  <input type="checkbox" [checked]="isAvailableNow()" (change)="isAvailableNow.set(!isAvailableNow())" class="h-4 w-4 rounded border-input accent-[#1D4ED8]">
+                  <input type="checkbox" [checked]="isAvailableNow()" (change)="isAvailableNow.set(!isAvailableNow())" class="h-4 w-4 rounded border-input accent-[#2450E8]">
                   Démarrage immédiat
                 </label>
                 <label class="flex cursor-pointer items-start gap-3 text-base text-foreground/85">
-                  <input type="checkbox" [checked]="openToEquityOnly()" (change)="openToEquityOnly.set(!openToEquityOnly())" class="mt-1 h-4 w-4 flex-shrink-0 rounded border-input accent-[#1D4ED8]" aria-describedby="equity-filter-help">
+                  <input type="checkbox" [checked]="openToEquityOnly()" (change)="openToEquityOnly.set(!openToEquityOnly())" class="mt-1 h-4 w-4 flex-shrink-0 rounded border-input accent-[#2450E8]" aria-describedby="equity-filter-help">
                   <span>
                     Ouvert à un associé avec apport
                     <span id="equity-filter-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">Les conditions se négocient en privé ; GoFounders ne propose pas d'investissement</span>
@@ -174,7 +174,7 @@ type SearchProfileType = ProfileType;
                       <span>Compatibilité minimale</span>
                       <span class="text-accent">{{ minScore() === 0 ? 'Toutes' : minScore() + ' %' }}</span>
                     </label>
-                    <input id="search-min-score" type="range" min="0" max="90" step="10" [value]="minScore()" (input)="onMinScoreInput($event)" class="w-full accent-[#1D4ED8]">
+                    <input id="search-min-score" type="range" min="0" max="90" step="10" [value]="minScore()" (input)="onMinScoreInput($event)" class="w-full accent-[#2450E8]">
                   </div>
                   @if (skillOptions().length > 0) {
                     <div class="md:col-span-2">
