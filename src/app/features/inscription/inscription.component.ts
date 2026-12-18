@@ -1,3 +1,4 @@
+import { AuthAsideComponent } from '../../shared/components/auth-aside/auth-aside.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -27,22 +28,25 @@ interface ProfileOption {
 @Component({
   selector: 'app-inscription',
   standalone: true,
-  imports: [NgClass, ReactiveFormsModule, RouterLink, PasswordCriteriaComponent, ClosedSelectComponent],
+  imports: [NgClass, ReactiveFormsModule, RouterLink, PasswordCriteriaComponent, ClosedSelectComponent, AuthAsideComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-white px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
-      <div class="mx-auto w-full max-w-5xl">
-        <div class="mb-10 animate-fade-in-up sm:mb-12">
+    <div class="grid min-h-screen bg-white lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <app-auth-aside />
+    <div class="px-4 py-8 sm:px-8 lg:px-12 lg:py-12">
+      <div class="mx-auto w-full max-w-3xl">
+        <a routerLink="/" class="text-sm font-medium text-accent hover:underline">Retour au site</a>
+        <div class="mb-8 mt-6 animate-fade-in-up sm:mb-10">
           <div class="mb-3 flex items-center justify-between gap-4">
             <span class="text-sm font-semibold text-muted-foreground">Étape {{ currentStep() }} sur {{ totalSteps }}</span>
             <span class="text-sm font-semibold text-accent">{{ progressPercent() }}%</span>
           </div>
           <div class="h-2 overflow-hidden rounded-full bg-secondary">
-            <div class="h-full rounded-full bg-primary transition-all duration-500" [style.width]="progressPercent() + '%'"></div>
+            <div class="h-full rounded-full bg-accent transition-all duration-500" [style.width]="progressPercent() + '%'"></div>
           </div>
         </div>
 
-        <div class="animate-fade-in-scale delay-100 rounded-2xl border border-border bg-white p-6 sm:p-8 lg:p-12">
+        <div class="animate-fade-in-scale delay-100">
           @if (currentStep() === 1) {
             <div>
               <div class="mb-8 text-center sm:mb-10">
@@ -121,7 +125,7 @@ interface ProfileOption {
                 (click)="goToStep(2)"
                 [disabled]="selectedTypes().length === 0"
                 [ngClass]="selectedTypes().length > 0
-                  ? 'w-full rounded-lg bg-primary py-4 text-lg font-semibold text-white  transition-all hover:bg-primary/90'
+                  ? 'w-full rounded-[10px] bg-accent py-3.5 text-lg font-semibold text-white transition-all hover:bg-[#173bc3]'
                   : 'w-full cursor-not-allowed rounded-lg bg-muted py-4 text-lg font-semibold text-muted-foreground opacity-50'"
               >
                 Continuer
@@ -269,7 +273,7 @@ interface ProfileOption {
                 <button
                   type="button"
                   (click)="goToStep(3)"
-                  class="flex-1 rounded-lg bg-primary py-4 text-lg font-semibold text-white transition-colors hover:bg-primary/90"
+                  class="flex-1 rounded-[10px] bg-accent py-3.5 text-lg font-semibold text-white transition-colors hover:bg-[#173bc3]"
                 >
                   Continuer
                 </button>
@@ -528,7 +532,7 @@ interface ProfileOption {
                   (click)="submitRegistration()"
                   [disabled]="isSubmitting()"
                   [ngClass]="isSubmitting() ? 'cursor-wait opacity-70' : ''"
-                  class="flex-1 rounded-lg bg-primary py-4 text-lg font-semibold text-white transition-colors hover:bg-primary/90"
+                  class="flex-1 rounded-[10px] bg-accent py-3.5 text-lg font-semibold text-white transition-colors hover:bg-[#173bc3]"
                 >
                   {{ isSubmitting() ? 'Création du compte...' : 'Créer mon compte' }}
                 </button>
@@ -551,6 +555,7 @@ interface ProfileOption {
           >Se connecter</a>
         </p>
       </div>
+    </div>
     </div>
   `
 })

@@ -396,7 +396,8 @@ export class NavbarComponent {
   readonly isHidden = computed(() => {
     const url = this.currentUrl() ?? '';
     // Le tableau de bord utilise la même barre que les autres pages ; seul l'assistant IA garde sa mise en page.
-    return url.startsWith('/coaching-ia');
+    // Connexion et inscription (V3) : pleine page avec leur propre volet, sans barre du haut.
+    return url.startsWith('/coaching-ia') || url.startsWith('/connexion') || url.startsWith('/inscription');
   });
 
   readonly logoLink = computed(() =>

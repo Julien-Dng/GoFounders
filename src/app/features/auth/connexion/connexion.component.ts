@@ -2,22 +2,26 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgClass } from '@angular/common';
 import { AuthService } from '../../../core/services/auth.service';
+import { AuthAsideComponent } from '../../../shared/components/auth-aside/auth-aside.component';
 
 @Component({
   selector: 'app-connexion',
   standalone: true,
-  imports: [RouterLink, NgClass],
+  imports: [RouterLink, NgClass, AuthAsideComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-white flex items-center justify-center px-8 py-12">
-      <div class="w-full max-w-md">
+    <div class="grid min-h-screen bg-white lg:grid-cols-2">
+      <app-auth-aside />
+      <div class="flex justify-center px-5 py-10 sm:px-10 lg:items-center lg:px-16">
+      <div class="w-full max-w-[36rem]">
+        <a routerLink="/" class="text-sm font-medium text-accent hover:underline">Retour au site</a>
 
-        <div class="text-center mb-10 animate-fade-in-up">
-          <h1 class="text-4xl font-semibold text-primary mb-2">Bon retour !</h1>
-          <p class="text-muted-foreground">Connectez-vous à votre compte GoFounders</p>
+        <div class="mb-8 mt-6">
+          <h1 class="text-[length:calc(2.4rem*var(--text-scale,1))] text-primary sm:text-[length:calc(2.8rem*var(--text-scale,1))]">Heureux de vous retrouver</h1>
+          <p class="mt-3 text-muted-foreground">Connectez-vous à votre compte GoFounders</p>
         </div>
 
-        <div class="bg-white rounded-2xl border border-border p-10 animate-fade-in-scale delay-100">
+        <div>
           @if (infoMessage()) {
             <div class="mb-6 rounded-xl border border-success/20 bg-success/5 px-4 py-3 text-sm text-success">
               {{ infoMessage() }}
@@ -32,7 +36,7 @@ import { AuthService } from '../../../core/services/auth.service';
               [value]="email()"
               (input)="onEmailInput($event)"
               placeholder="vous@exemple.fr"
-              class="w-full px-4 py-3 bg-secondary border border-border rounded-lg focus:border-accent outline-none transition-colors"
+              class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
             >
           </div>
 
@@ -46,7 +50,7 @@ import { AuthService } from '../../../core/services/auth.service';
                 (input)="onPasswordInput($event)"
                 (keyup.enter)="handleLogin()"
                 placeholder="••••••••"
-                class="w-full rounded-lg border border-border bg-secondary py-3 pl-4 pr-12 outline-none transition-colors focus:border-accent"
+                class="w-full rounded-[10px] border border-input bg-white py-3 pl-4 pr-12 outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
               >
               <button
                 type="button"
@@ -108,13 +112,13 @@ import { AuthService } from '../../../core/services/auth.service';
             (click)="handleLogin()"
             [disabled]="isSubmitting()"
             [ngClass]="isSubmitting() ? 'opacity-70 cursor-wait' : ''"
-            class="w-full py-4 bg-primary text-white rounded-lg font-semibold text-lg hover:bg-primary/90 transition-colors"
+            class="w-full rounded-[10px] bg-accent py-3.5 text-lg font-semibold text-white transition-colors hover:bg-[#173bc3]"
           >
             {{ isSubmitting() ? 'Connexion...' : 'Se connecter' }}
           </button>
         </div>
 
-        <p class="text-center text-sm text-muted-foreground mt-6 animate-fade-in delay-300">
+        <p class="mt-6 text-sm text-muted-foreground">
           Pas encore de compte ?
           <a
             routerLink="/inscription"
@@ -123,6 +127,7 @@ import { AuthService } from '../../../core/services/auth.service';
           >S'inscrire gratuitement</a>
         </p>
 
+      </div>
       </div>
     </div>
   `
