@@ -23,7 +23,7 @@ import { AuthAsideComponent } from '../../../shared/components/auth-aside/auth-a
 
         <div>
           @if (infoMessage()) {
-            <div class="mb-6 rounded-xl border border-success/20 bg-success/5 px-4 py-3 text-sm text-success">
+            <div class="mb-6 rounded-[14px] border border-success/20 bg-success/5 px-4 py-3 text-sm text-success" role="status">
               {{ infoMessage() }}
             </div>
           }
@@ -78,14 +78,14 @@ import { AuthAsideComponent } from '../../../shared/components/auth-aside/auth-a
           </div>
 
           <div class="mb-6 text-right">
-            <button type="button" (click)="toggleResetForm()" class="text-sm text-accent hover:underline" [attr.aria-expanded]="isResetFormOpen()">
+            <button type="button" (click)="toggleResetForm()" class="text-sm font-semibold text-accent hover:underline" [attr.aria-expanded]="isResetFormOpen()">
               Mot de passe oublié ?
             </button>
           </div>
 
           @if (isResetFormOpen()) {
-            <div class="mb-6 rounded-xl border border-accent/20 bg-accent/5 p-4 text-sm">
-              <p class="mb-3 text-foreground/80">
+            <div class="mb-6 rounded-[14px] bg-[#EAF0FF] p-4 text-sm">
+              <p class="mb-3 text-primary">
                 Indiquez votre email ci-dessus : nous vous envoyons un lien pour choisir un nouveau mot de passe
               </p>
               <button
@@ -103,7 +103,7 @@ import { AuthAsideComponent } from '../../../shared/components/auth-aside/auth-a
           }
 
           @if (errorMessage()) {
-            <div class="mb-6 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+            <div class="mb-6 rounded-[14px] border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive" role="alert">
               {{ errorMessage() }}
             </div>
           }
@@ -138,11 +138,11 @@ export class ConnexionComponent {
 
   readonly returnUrl = signal<string | null>(this.route.snapshot.queryParamMap.get('returnUrl'));
   readonly infoMessage = signal(this.route.snapshot.queryParamMap.get('confirmation') === '1'
-    ? "Compte cree. Confirmez votre email si Supabase vous l'envoie, puis connectez-vous."
+    ? "Compte créé. Confirmez votre email si vous avez reçu un message, puis connectez-vous"
     : this.route.snapshot.queryParamMap.get('reinitialisation') === '1'
-      ? 'Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.'
+      ? 'Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe'
       : this.route.snapshot.queryParamMap.get('compteSupprime') === '1'
-        ? 'Votre compte et vos données ont été supprimés.'
+        ? 'Votre compte et vos données ont été supprimés'
         : ''
   );
   readonly email = signal(this.route.snapshot.queryParamMap.get('email') ?? '');
