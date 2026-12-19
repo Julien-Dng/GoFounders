@@ -21,17 +21,16 @@ import { StatsService } from '../../core/services/stats.service';
         </a>
 
         @if (loading()) {
-          <div class="rounded-2xl bg-white p-10 text-center text-muted-foreground shadow-lg ring-1 ring-border" role="status">Chargement de la fiche…</div>
+          <div class="rounded-[1.125rem] bg-white p-10 text-center text-muted-foreground ring-1 ring-border" role="status">Chargement de la fiche…</div>
         } @else {
         @if (pro(); as entry) {
           <!-- En-tête : identité, accroche, métier, ville et mode d'intervention. -->
-          <header class="overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-border">
-            <div class="h-1.5 bg-accent" aria-hidden="true"></div>
+          <header class="overflow-hidden rounded-[1.125rem] bg-white ring-1 ring-border">
             <div class="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:gap-7 sm:p-8">
               @if (entry.photo_url) {
                 <img [src]="entry.photo_url" [alt]="'Photo de ' + entry.display_name" class="h-24 w-24 flex-shrink-0 rounded-2xl object-cover sm:h-28 sm:w-28">
               } @else {
-                <span class="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-3xl font-bold text-primary sm:h-28 sm:w-28" aria-hidden="true">{{ initials() }}</span>
+                <span class="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-3xl font-bold text-accent sm:h-28 sm:w-28" aria-hidden="true">{{ initials() }}</span>
               }
               <div class="min-w-0 flex-1 sm:border-l sm:border-border sm:pl-7">
                 <h1 class="text-2xl font-bold text-primary sm:text-4xl">{{ entry.display_name }}</h1>
@@ -67,13 +66,13 @@ import { StatsService } from '../../core/services/stats.service';
 
           <div class="mt-6 grid gap-6 lg:grid-cols-3">
             <div class="space-y-6 lg:col-span-2">
-              <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="pro-presentation">
+              <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7" aria-labelledby="pro-presentation">
                 <h2 id="pro-presentation" class="text-xl font-bold text-primary">Présentation</h2>
                 <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ entry.bio || 'Ce professionnel n’a pas encore rédigé sa présentation' }}</p>
               </section>
 
               @if (services().length > 0) {
-                <section class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7" aria-labelledby="pro-domaines">
+                <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7" aria-labelledby="pro-domaines">
                   <h2 id="pro-domaines" class="text-xl font-bold text-primary">Domaines d'intervention</h2>
                   <ul class="mt-4 grid gap-3 sm:grid-cols-2">
                     @for (service of services(); track service.value) {
@@ -110,11 +109,11 @@ import { StatsService } from '../../core/services/stats.service';
             </div>
 
             <!-- Contact et repères pratiques. -->
-            <aside class="h-fit rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-7 lg:sticky lg:top-24" aria-labelledby="pro-contact">
+            <aside class="h-fit rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7 lg:sticky lg:top-24" aria-labelledby="pro-contact">
               <h2 id="pro-contact" class="text-xl font-bold text-primary">Parlons de votre projet</h2>
               <p class="mt-1 text-muted-foreground">Présentez votre besoin à {{ firstName() }}</p>
               @if (!isOwn()) {
-                <button type="button" (click)="contact()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
+                <button type="button" (click)="contact()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                   Envoyer un message
                 </button>
@@ -166,7 +165,7 @@ import { StatsService } from '../../core/services/stats.service';
             GoFounders facilite la mise en relation. Les prestations sont convenues directement avec le professionnel, et GoFounders n'assure pas de conseil juridique
           </p>
         } @else {
-          <div class="rounded-2xl bg-white p-10 text-center shadow-lg ring-1 ring-border" role="alert">
+          <div class="rounded-[1.125rem] bg-white p-10 text-center ring-1 ring-border" role="alert">
             <h1 class="text-xl font-semibold text-primary">Cette fiche n'est pas accessible</h1>
             <p class="mt-2 text-muted-foreground">Ce professionnel n'apparaît plus dans l'annuaire</p>
             <a routerLink="/pros" class="mt-5 inline-block rounded-lg bg-primary px-6 py-3 font-semibold text-white hover:bg-primary/90">Voir l'annuaire</a>

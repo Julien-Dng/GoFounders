@@ -23,6 +23,9 @@ Le site doit ressembler à un **dossier de cession bien tenu**, pas à une appli
 - Cartes : rayon 18 px, filet, ombre au survol. Entreprises : bandeau pâle avec le pictogramme du secteur (jamais de photo),
   région, titre, secteur, CA et prix en deux colonnes, indicateur du type d'activité. Associés : photo. Projets : logo ou pictogramme.
 - Boutons : rayon 10 px, bleu `#2450E8` (survol `#173BC3`) ; surtitres en capitales espacées (`.eyebrow`).
+- Annuaire des pros : surtitre « Des professionnels pour vous accompagner », cartes plates (photo ou initiales en carré
+  bleu pâle, métier en surtitre, nom, « cabinet · lieu », accroche, « Découvrir le professionnel »), badge « Compte pro »
+  bleu nuit. Pied de page clair sur toutes les pages publiques pour les visiteurs (`/ma`, fiche entreprise, `/pros`, `/tarifs` compris).
 - Tarifs : onglets soulignés en bleu, cartes plates, offre mise en avant au filet bleu, bouton bleu pour l'offre payante
   et blanc à filet pour la gratuite. FAQ : surtitre « Quelques réponses », titre à gauche, questions d'un thème
   regroupées dans une carte (lignes séparées par un filet).

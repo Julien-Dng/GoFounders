@@ -18,12 +18,13 @@ import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { MetricFact, guessActivityKind, metricFacts } from '../../../core/ma/activity-kinds';
 import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
 import { ListingCardComponent } from '../../../shared/components/listing-card/listing-card.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 
 @Component({
   selector: 'app-ma-home',
   standalone: true,
-  imports: [NgClass, RouterLink, StickyBarDirective, VerifiedBadgeComponent, RevealDirective, FavoriteButtonComponent, SectorIconComponent, ListingCardComponent],
+  imports: [FooterComponent, NgClass, RouterLink, StickyBarDirective, VerifiedBadgeComponent, RevealDirective, FavoriteButtonComponent, SectorIconComponent, ListingCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary">
@@ -272,6 +273,9 @@ import { ListingCardComponent } from '../../../shared/components/listing-card/li
         </div>
       </section>
     </div>
+    @if (!isMember()) {
+      <app-footer />
+    }
   `
 })
 export class MaHomeComponent implements OnInit {

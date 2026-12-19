@@ -3,18 +3,20 @@ import { RouterLink } from '@angular/router';
 import { PRO_CATEGORY_LABELS, ProCategory } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MaService, ProDirectoryEntry } from '../../core/services/ma.service';
+import { FooterComponent } from '../../shared/components/footer/footer.component';
 
 // Annuaire public des professionnels de la transmission (refonte « reprise »).
 @Component({
   selector: 'app-pros',
   standalone: true,
-  imports: [RouterLink],
+  imports: [FooterComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-6xl">
         <div class="mb-8">
-          <h1 class="text-2xl font-semibold text-primary sm:text-4xl"><span class="sm:hidden">Annuaire des pros</span><span class="hidden sm:inline">Annuaire des professionnels</span></h1>
+          <p class="eyebrow">Des professionnels pour vous accompagner</p>
+          <h1 class="mt-3 text-2xl font-semibold text-primary sm:text-4xl">L'annuaire des pros</h1>
           <p class="mt-2 max-w-3xl text-muted-foreground">
             Experts-comptables, avocats, notaires et cabinets de cession qui accompagnent les cessions et les reprises
           </p>
@@ -28,44 +30,39 @@ import { MaService, ProDirectoryEntry } from '../../core/services/ma.service';
         </div>
 
         @if (entries().length === 0) {
-          <div class="rounded-2xl bg-white shadow-lg ring-1 ring-border p-10 text-center text-muted-foreground">Aucun professionnel dans cette catégorie pour l'instant.</div>
+          <div class="rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Aucun professionnel dans cette catégorie pour l'instant.</div>
         } @else {
           <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             @for (entry of entries(); track entry.id) {
-              <article class="flex flex-col rounded-2xl border bg-white p-6" [class]="entry.has_pro_account ? 'border-accent/40' : 'border-border'">
-                <div class="flex items-start gap-3">
+              <article class="group relative flex flex-col rounded-[1.125rem] bg-white p-6 ring-1 transition-shadow hover:shadow-lg" [class]="entry.has_pro_account ? 'ring-accent/40' : 'ring-border'">
+                <div class="flex items-start justify-between gap-3">
                   @if (entry.photo_url) {
-                    <img [src]="entry.photo_url" [alt]="'Photo de ' + entry.display_name" class="h-12 w-12 flex-shrink-0 rounded-full object-cover">
+                    <img [src]="entry.photo_url" [alt]="'Photo de ' + entry.display_name" class="h-16 w-16 flex-shrink-0 rounded-xl object-cover">
                   } @else {
-                    <span class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-white" aria-hidden="true">{{ initials(entry.display_name) }}</span>
-                  }
-                  <div class="min-w-0">
-                    <h2 class="font-semibold">{{ entry.display_name }}</h2>
-                    @if (entry.title) {
-                      <p class="text-sm text-muted-foreground">{{ entry.title }}</p>
-                    }
-                  </div>
-                </div>
-                <div class="mt-3 flex flex-wrap gap-2">
-                  @if (entry.pro_category) {
-                    <span class="rounded-full bg-accent/10 px-2.5 py-0.5 text-sm font-semibold text-accent">{{ categoryLabel(entry.pro_category) }}</span>
-                  }
-                  @if (entry.location) {
-                    <span class="rounded-full bg-secondary px-2.5 py-0.5 text-sm font-semibold text-foreground/80">{{ entry.location }}</span>
+                    <span class="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-xl bg-accent/10 text-xl font-bold text-accent" aria-hidden="true">{{ initials(entry.display_name) }}</span>
                   }
                   @if (entry.has_pro_account) {
-                    <span class="rounded-full bg-amber-500 px-2.5 py-0.5 text-sm font-semibold text-white">Compte pro</span>
+                    <span class="rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white">Compte pro</span>
                   }
                 </div>
-                @if (entry.bio) {
-                  <p class="mt-3 flex-1 text-sm leading-relaxed text-foreground/80">{{ entry.bio }}</p>
+                @if (entry.pro_category) {
+                  <p class="eyebrow mt-5">{{ categoryLabel(entry.pro_category) }}</p>
                 }
-                <div class="mt-5 flex flex-wrap gap-2">
+                <h2 class="mt-1.5 text-xl font-bold text-primary">{{ entry.display_name }}</h2>
+                @if (entry.title || entry.location) {
+                  <p class="mt-1 text-sm text-muted-foreground">{{ subtitle(entry) }}</p>
+                }
+                @if (entry.pro_details?.tagline || entry.bio) {
+                  <p class="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-foreground/80">{{ entry.pro_details?.tagline || entry.bio }}</p>
+                } @else {
+                  <span class="flex-1"></span>
+                }
+                <div class="mt-5 border-t border-border pt-4">
                   @if (isAuthenticated()) {
-                    <a [routerLink]="['/pros', entry.id]" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">Voir la fiche</a>
+                    <a [routerLink]="['/pros', entry.id]" class="font-semibold text-accent after:absolute after:inset-0 hover:underline">Découvrir le professionnel</a>
                   } @else {
                     <!-- Visiteur : connexion ou inscription, puis retour sur la fiche de ce professionnel. -->
-                    <a routerLink="/connexion" [queryParams]="{ returnUrl: '/pros/' + entry.id }" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">Voir la fiche</a>
+                    <a routerLink="/connexion" [queryParams]="{ returnUrl: '/pros/' + entry.id }" class="font-semibold text-accent after:absolute after:inset-0 hover:underline">Découvrir le professionnel</a>
                   }
                 </div>
               </article>
@@ -73,7 +70,7 @@ import { MaService, ProDirectoryEntry } from '../../core/services/ma.service';
           </div>
         }
 
-        <div class="mt-12 rounded-2xl bg-white shadow-lg ring-1 ring-border p-6 text-center">
+        <div class="mt-12 rounded-[1.125rem] bg-white ring-1 ring-border p-6 text-center">
           <p class="font-semibold">Vous êtes un professionnel de la transmission ?</p>
           <a routerLink="/tarifs" fragment="pros" class="mt-2 inline-block text-sm font-semibold text-accent hover:underline">Apparaître dans l'annuaire</a>
         </div>
@@ -83,6 +80,9 @@ import { MaService, ProDirectoryEntry } from '../../core/services/ma.service';
         </p>
       </div>
     </div>
+    @if (!isAuthenticated()) {
+      <app-footer />
+    }
   `,
 })
 export class ProsComponent implements OnInit {
@@ -105,8 +105,13 @@ export class ProsComponent implements OnInit {
 
   chipClass(active: boolean): string {
     return active
-      ? 'rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white'
-      : 'rounded-full border border-border bg-white px-4 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:border-accent';
+      ? 'rounded-full bg-white px-4 py-2 text-sm font-semibold text-accent ring-2 ring-accent'
+      : 'rounded-full bg-white px-4 py-2 text-sm font-semibold text-foreground/80 ring-1 ring-border transition-colors hover:ring-accent';
+  }
+
+  // « Cabinet · Lieu » : seulement ce qui est renseigné.
+  subtitle(entry: ProDirectoryEntry): string {
+    return [entry.title, entry.location].filter(Boolean).join(' · ');
   }
 
   categoryLabel(category: ProCategory): string {

@@ -7,6 +7,7 @@ import { hasBuyerPlus, isActiveUntil } from '../../core/models/user.model';
 import { PaymentService, PremiumTopic } from '../../core/services/payment.service';
 import { AuthService } from '../../core/services/auth.service';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
+import { FooterComponent } from '../../shared/components/footer/footer.component';
 
 // Offres « reprise » (refonte) : action = achat (paiement simulé tant que Stripe n'est pas branché) ou lien.
 interface RepriseOffer {
@@ -45,7 +46,7 @@ interface PricingFeature {
 @Component({
   selector: 'app-tarifs',
   standalone: true,
-  imports: [RouterLink, RevealDirective],
+  imports: [FooterComponent, RouterLink, RevealDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-20 pt-20 sm:px-6 lg:px-8 lg:pt-32">
@@ -433,6 +434,7 @@ interface PricingFeature {
         }
       </div>
     </div>
+    <app-footer />
   `
 })
 export class TarifsComponent {

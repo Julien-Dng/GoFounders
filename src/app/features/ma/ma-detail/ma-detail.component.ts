@@ -20,11 +20,12 @@ import { FavoriteButtonComponent } from '../../../shared/components/favorite-but
 import { VerifiedBadgeComponent } from '../../../shared/components/verified-badge/verified-badge.component';
 import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
 import { canBuyMaDossier } from '../../../core/models/user.model';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 @Component({
   selector: 'app-ma-detail',
   standalone: true,
-  imports: [RouterLink, VerifiedBadgeComponent, FavoriteButtonComponent, SectorIconComponent],
+  imports: [FooterComponent, RouterLink, VerifiedBadgeComponent, FavoriteButtonComponent, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary pb-28 pt-20 lg:pb-16">
@@ -467,6 +468,10 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
         }
       </div>
     </div>
+    @if (!isAuthenticated()) {
+      <!-- Téléphones : place pour la barre fixe du prix, qui sinon couvre le bas du pied de page. -->
+      <div class="bg-[#F8F9FD] pb-24 lg:pb-0"><app-footer /></div>
+    }
   `
 })
 export class MaDetailComponent implements OnInit {
