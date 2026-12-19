@@ -39,34 +39,34 @@ import { AuthService } from '../../../core/services/auth.service';
 
       @if (isMenuOpen()) {
         <div
-          class="absolute right-0 top-full z-[120] mt-2 w-56 overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-border shadow-2xl"
+          class="absolute right-0 top-full z-[120] mt-3 w-64 overflow-hidden rounded-[1.125rem] bg-white shadow-[0_18px_50px_-12px_rgba(13,27,45,0.25)] ring-1 ring-border"
           role="menu"
           (click)="$event.stopPropagation()"
         >
-          <div class="flex items-center gap-2.5 border-b border-border bg-secondary/60 px-3 py-3">
+          <div class="flex items-center gap-3 border-b border-border px-4 py-3.5">
             @if (showPhoto()) {
               <img
                 [src]="photoUrl()"
                 [alt]="'Photo de profil de ' + displayName()"
                 (error)="handlePhotoError()"
-                class="h-9 w-9 rounded-full border border-border object-cover shadow-sm"
+                class="h-10 w-10 rounded-full border border-border object-cover"
               >
             } @else {
-              <div class="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white shadow-md">
+              <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
                 {{ initials() }}
               </div>
             }
 
             <div class="min-w-0">
               <div class="truncate text-sm font-semibold text-primary">{{ displayName() }}</div>
-              <div class="text-xs text-muted-foreground">{{ planLabel() }}</div>
+              <span class="mt-0.5 inline-block rounded-full bg-[#EAF0FF] px-2 py-0.5 text-xs font-semibold text-accent">{{ planLabel() }}</span>
             </div>
           </div>
 
           <div class="p-1.5">
             <a
               [routerLink]="profileLink()"
-              class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              class="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-sm font-medium text-primary transition-colors hover:bg-secondary"
               role="menuitem"
               (click)="closeMenu()"
             >
@@ -76,12 +76,12 @@ import { AuthService } from '../../../core/services/auth.service';
                   <circle cx="12" cy="8" r="4"/>
                 </svg>
               </span>
-              <span>Voir le profil</span>
+              <span>Mon profil</span>
             </a>
 
             <a
               routerLink="/messages"
-              class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              class="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-sm font-medium text-primary transition-colors hover:bg-secondary"
               role="menuitem"
               (click)="closeMenu()"
             >
@@ -96,7 +96,7 @@ import { AuthService } from '../../../core/services/auth.service';
             <!-- Offre et facturation : ici plutôt que dans le bandeau (rarement utile au quotidien). -->
             <a
               routerLink="/abonnement"
-              class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              class="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-sm font-medium text-primary transition-colors hover:bg-secondary"
               role="menuitem"
               (click)="closeMenu()"
             >
@@ -111,7 +111,7 @@ import { AuthService } from '../../../core/services/auth.service';
 
             <a
               routerLink="/parametres"
-              class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              class="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-sm font-medium text-primary transition-colors hover:bg-secondary"
               role="menuitem"
               (click)="closeMenu()"
             >
@@ -128,7 +128,7 @@ import { AuthService } from '../../../core/services/auth.service';
 
             <button
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/5"
+              class="flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/5"
               role="menuitem"
               (click)="openLogoutConfirm()"
             >
@@ -148,15 +148,19 @@ import { AuthService } from '../../../core/services/auth.service';
 
     @if (isLogoutConfirmOpen()) {
       <div
-        class="fixed inset-0 z-[80] flex items-center justify-center bg-primary/25 p-6 backdrop-blur-sm"
+        class="fixed inset-0 z-[130] flex items-center justify-center bg-primary/25 p-6 backdrop-blur-sm"
         (click)="cancelLogout()"
       >
         <div
-          class="w-full max-w-md rounded-3xl bg-white shadow-lg ring-1 ring-border p-7 shadow-2xl"
+          class="w-full max-w-md rounded-[1.125rem] bg-white p-6 shadow-[0_18px_50px_-12px_rgba(13,27,45,0.35)] ring-1 ring-border sm:p-7"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="logout-title"
+          aria-describedby="logout-text"
           (click)="$event.stopPropagation()"
         >
           <div class="mb-5 flex items-center gap-3">
-            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                 <path d="m16 17 5-5-5-5"/>
@@ -164,26 +168,22 @@ import { AuthService } from '../../../core/services/auth.service';
               </svg>
             </div>
             <div>
-              <h3 class="text-xl font-semibold text-primary">Se déconnecter ?</h3>
-              <p class="text-sm text-muted-foreground">Votre session actuelle sera fermée</p>
+              <h3 id="logout-title" class="text-xl font-semibold text-primary">Se déconnecter ?</h3>
+              <p id="logout-text" class="text-sm text-muted-foreground">Vous pourrez vous reconnecter à tout moment avec votre email</p>
             </div>
           </div>
 
-          <p class="mb-6 text-sm leading-relaxed text-foreground/80">
-            Êtes-vous sûr de vouloir vous déconnecter maintenant ?
-          </p>
-
-          <div class="flex items-center justify-end gap-3">
+          <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
             <button
               type="button"
-              class="rounded-xl border border-border px-4 py-2.5 text-sm font-semibold transition-colors hover:border-accent"
+              class="rounded-[10px] border border-input bg-white px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
               (click)="cancelLogout()"
             >
               Annuler
             </button>
             <button
               type="button"
-              class="rounded-xl bg-destructive px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-opacity hover:opacity-90"
+              class="rounded-[10px] bg-destructive px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
               (click)="confirmLogout()"
             >
               Oui, me déconnecter
@@ -213,11 +213,24 @@ export class UserMenuComponent {
   readonly displayName = computed(() => this.currentUser()?.displayName ?? 'Mon compte');
   readonly userId = computed(() => this.currentUser()?.uid ?? '');
   readonly profileLink = computed(() => this.userId() ? ['/profil', this.userId()] : ['/dashboard']);
-  readonly planLabel = computed(() => `Plan ${this.currentUser()?.plan ?? 'FREE'}`);
+  // Compte pro à part ; sinon l'offre « trouver un associé » (même libellé que le bandeau du compte).
+  readonly planLabel = computed(() => {
+    const user = this.currentUser();
+    if (user?.profileType === 'pro') {
+      return 'Compte pro';
+    }
+    return { FREE: 'Offre gratuite', PRO: 'Offre PRO', PREMIUM: 'Offre PREMIUM' }[user?.plan ?? 'FREE'];
+  });
 
   @HostListener('document:click')
   handleDocumentClick(): void {
     this.closeMenu();
+  }
+
+  @HostListener('document:keydown.escape')
+  handleEscape(): void {
+    this.closeMenu();
+    this.isLogoutConfirmOpen.set(false);
   }
 
   toggleMenu(event: Event): void {

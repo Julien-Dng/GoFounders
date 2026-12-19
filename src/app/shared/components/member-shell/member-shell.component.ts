@@ -141,7 +141,7 @@ import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.compo
         <span class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/15 font-semibold">{{ initials() }}</span>
         <span class="min-w-0">
           <span class="block truncate text-sm font-semibold">{{ displayName() }}</span>
-          <span class="mt-0.5 inline-block rounded bg-accent px-1.5 py-0.5 text-xs font-bold">{{ plan() }}</span>
+          <span class="mt-0.5 inline-block rounded-full bg-accent px-2 py-0.5 text-xs font-semibold">{{ plan() }}</span>
         </span>
       </a>
     </aside>
@@ -163,7 +163,13 @@ export class MemberShellComponent {
   readonly displayName = computed(() => this.auth.currentUser()?.displayName ?? 'Mon compte');
   readonly initials = this.auth.initials;
   // Compte pro : son offre d'associé (FREE, PRO) ne le concerne pas.
-  readonly plan = computed(() => (this.auth.currentUser()?.profileType === 'pro' ? 'Compte pro' : this.auth.currentUser()?.plan ?? 'FREE'));
+  readonly plan = computed(() => {
+    const user = this.auth.currentUser();
+    if (user?.profileType === 'pro') {
+      return 'Compte pro';
+    }
+    return { FREE: 'Offre gratuite', PRO: 'Offre PRO', PREMIUM: 'Offre PREMIUM' }[user?.plan ?? 'FREE'];
+  });
   readonly profilePath = computed(() => {
     const uid = this.auth.currentUser()?.uid;
     return uid ? `/profil/${uid}` : '/profil/modifier';
