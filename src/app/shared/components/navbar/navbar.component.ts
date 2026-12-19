@@ -31,7 +31,8 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
             [class]="auth.isAuthenticated()
               ? 'absolute left-4 top-0 z-10 flex h-14 items-center sm:h-16 px-1 transition-colors sm:left-6 ' + (onDark() ? 'text-white/70 hover:text-white' : 'text-muted-foreground hover:text-foreground')
               : 'absolute left-4 top-0 z-10 flex h-14 items-center sm:h-16 px-1 transition-colors lg:hidden ' + (onDark() ? 'text-white/70 hover:text-white' : 'text-muted-foreground hover:text-foreground')"
-            aria-label="Menu de navigation"
+            aria-label="Ouvrir le menu"
+            [attr.aria-expanded]="drawerOpen()"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="3" y1="6" x2="21" y2="6"/>
@@ -105,25 +106,32 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
       <!-- OVERLAY drawer -->
       @if (drawerOpen()) {
         <div
-          class="fixed inset-0 bg-black/25 backdrop-blur-[1px] z-40"
+          class="fixed inset-0 z-[110] bg-primary/40"
           (click)="drawerOpen.set(false)"
+          aria-hidden="true"
         ></div>
       }
 
       <!-- DRAWER -->
       <aside
-        class="fixed top-16 left-0 bottom-0 w-64 bg-white border-r border-border shadow-xl z-50 flex flex-col transition-transform duration-300 ease-in-out"
+        class="fixed bottom-0 left-0 top-0 z-[120] flex w-64 flex-col bg-primary text-white transition-transform duration-300 ease-in-out"
         [style.transform]="drawerOpen() ? 'translateX(0)' : 'translateX(-100%)'"
+        [attr.aria-hidden]="!drawerOpen()"
+        [attr.inert]="drawerOpen() ? null : ''"
+        aria-label="Menu de navigation"
       >
-        <div class="flex items-center justify-between px-5 py-4 border-b border-border">
-          <span class="font-bold text-base">Navigation</span>
+        <div class="flex h-14 items-center justify-between border-b border-white/10 px-5 sm:h-16">
+          <a routerLink="/" (click)="drawerOpen.set(false)" class="flex items-center gap-2.5">
+            <span class="brand-logo-mark h-9 w-9"><img src="/assets/images/gofounders-logo-256.png" alt="Logo GoFounders" class="h-full w-full object-contain"></span>
+            <span class="font-display text-xl font-extrabold">GoFounders</span>
+          </a>
           <button
             type="button"
             (click)="drawerOpen.set(false)"
-            class="p-1.5 rounded-lg text-muted-foreground hover:bg-secondary transition-colors"
-            aria-label="Fermer"
+            class="rounded-lg p-1 text-white/70 transition-colors hover:text-white"
+            aria-label="Fermer le menu"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18"/>
               <line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
@@ -137,16 +145,16 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
               @if (memberNavStatus() === 'loading') {
                 @for (slot of [1, 2, 3, 4, 5]; track slot) {
                   <div class="flex items-center gap-3 px-3 py-2.5" aria-hidden="true">
-                    <span class="h-5 w-5 rounded bg-secondary"></span>
-                    <span class="h-3 flex-1 rounded bg-secondary" [style.max-width.%]="50 + slot * 8"></span>
+                    <span class="h-5 w-5 rounded bg-white/10"></span>
+                    <span class="h-3 flex-1 rounded bg-white/10" [style.max-width.%]="50 + slot * 8"></span>
                   </div>
                 }
                 <span class="sr-only">Chargement du menu</span>
               }
               @for (item of memberNavStatus() === 'loading' ? [] : memberItems(); track item.id) {
                 <a [routerLink]="item.path" (click)="drawerOpen.set(false)" [attr.aria-current]="isMemberActive(item) ? 'page' : null"
-                   class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
-                   [class]="isMemberActive(item) ? 'bg-accent text-white' : 'text-foreground/75 hover:bg-secondary hover:text-foreground'">
+                   class="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[length:calc(0.95rem*var(--text-scale,1))] font-medium transition-colors"
+                   [class]="isMemberActive(item) ? 'bg-accent text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'">
                   <app-member-nav-icon [icon]="item.icon" />
                   <span class="flex-1">{{ item.label }}</span>
                   @if (item.badge) {
@@ -155,29 +163,29 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
                 </a>
               }
               @if (memberNavStatus() === 'error') {
-                <p class="mt-2 rounded-lg bg-secondary px-3 py-2.5 text-sm text-muted-foreground" role="status">
+                <p class="mt-2 rounded-[10px] bg-white/10 px-3 py-2.5 text-sm text-white/75" role="status">
                   Menu incomplet
-                  <button type="button" (click)="retryMemberNav()" class="ml-1 font-semibold text-accent hover:underline">Réessayer</button>
+                  <button type="button" (click)="retryMemberNav()" class="ml-1 font-semibold text-white underline">Réessayer</button>
                 </p>
               }
             </nav>
             @if (memberNavStatus() !== 'loading' && discoverActions().length) {
-              <nav aria-label="Découvrir d’autres usages" class="mt-4 space-y-0.5 border-t border-border pt-4">
-                <p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Découvrir d’autres usages</p>
+              <nav aria-label="Découvrir d’autres usages" class="mt-4 space-y-0.5 border-t border-white/10 pt-4">
+                <p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-white/50">Découvrir d’autres usages</p>
                 @for (action of discoverActions(); track action.id) {
-                  <a [routerLink]="action.path" (click)="drawerOpen.set(false)" class="block rounded-lg px-3 py-2 transition-colors hover:bg-secondary">
-                    <span class="block text-sm font-medium text-foreground/85">{{ action.label }}</span>
-                    <span class="block text-xs text-muted-foreground">{{ action.description }}</span>
+                  <a [routerLink]="action.path" (click)="drawerOpen.set(false)" class="block rounded-[10px] px-3 py-2 transition-colors hover:bg-white/10">
+                    <span class="block text-sm font-medium text-white/85">{{ action.label }}</span>
+                    <span class="block text-xs text-white/50">{{ action.description }}</span>
                   </a>
                 }
               </nav>
             }
             @if (siteLinks().length) {
-              <nav aria-label="Sur le site" class="mt-4 space-y-0.5 border-t border-border pt-4">
-                <p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Sur le site</p>
+              <nav aria-label="Sur le site" class="mt-4 space-y-0.5 border-t border-white/10 pt-4">
+                <p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-white/50">Sur le site</p>
                 @for (link of siteLinks(); track link.href) {
-                  <a [routerLink]="link.href" routerLinkActive="text-accent" [routerLinkActiveOptions]="{ exact: true }" (click)="drawerOpen.set(false)"
-                     class="block rounded-lg px-3 py-2 text-sm font-medium text-foreground/75 transition-colors hover:bg-secondary hover:text-foreground">{{ link.label }}</a>
+                  <a [routerLink]="link.href" routerLinkActive="!text-white !bg-white/10" [routerLinkActiveOptions]="{ exact: true }" (click)="drawerOpen.set(false)"
+                     class="block rounded-[10px] px-3 py-2 text-sm font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">{{ link.label }}</a>
                 }
               </nav>
             }
@@ -185,27 +193,27 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
             @for (item of navItems(); track item.id) {
               <a
                 [routerLink]="item.path"
-                routerLinkActive="bg-accent/10 text-accent"
+                routerLinkActive="!bg-accent !text-white"
                 [routerLinkActiveOptions]="{ exact: item.exact }"
                 (click)="drawerOpen.set(false)"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-foreground/70 hover:bg-secondary hover:text-foreground transition-all"
+                class="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
               >
-                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-secondary text-muted-foreground transition-colors group-hover:text-accent" aria-hidden="true">
+                <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true">
                   @switch (item.icon) {
                     @case ('home') {
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 10.5 12 3l9 7.5"/>
                         <path d="M5 9.5V21h14V9.5"/>
                       </svg>
                     }
                     @case ('search') {
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="7"/>
                         <path d="m20 20-3.5-3.5"/>
                       </svg>
                     }
                     @case ('users') {
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                         <circle cx="9" cy="7" r="4"/>
                         <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
@@ -213,22 +221,22 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
                       </svg>
                     }
                     @case ('chart') {
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 3v18h18"/>
                         <path d="m7 14 4-4 3 3 5-7"/>
                       </svg>
                     }
                     @case ('credit-card') {
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="2" y="5" width="20" height="14" rx="2"/>
                         <path d="M2 10h20"/>
                       </svg>
                     }
                   }
                 </span>
-                <span class="text-sm font-medium flex-1">{{ item.label }}</span>
+                <span class="flex-1 text-[length:calc(0.95rem*var(--text-scale,1))] font-medium">{{ item.label }}</span>
                 @if (item.badge) {
-                  <span class="w-5 h-5 bg-accent text-white rounded-full flex items-center justify-center text-xs font-bold">
+                  <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-white">
                     {{ item.badge }}
                   </span>
                 }
@@ -237,12 +245,12 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
           }
         </div>
 
-        <div class="border-t border-border p-4">
+        <div class="border-t border-white/10 p-4">
           @if (auth.isAuthenticated()) {
             <a
               [routerLink]="profilePath()"
               (click)="drawerOpen.set(false)"
-              class="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+              class="flex items-center gap-3 rounded-[14px] bg-white/5 p-2.5 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
               [attr.aria-label]="'Voir le profil de ' + displayName()"
             >
               @if (showPhoto()) {
@@ -250,22 +258,22 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
                   [src]="photoUrl()"
                   [alt]="'Photo de profil de ' + displayName()"
                   (error)="handlePhotoError()"
-                  class="h-9 w-9 flex-shrink-0 rounded-full border border-border object-cover shadow-sm"
+                  class="h-10 w-10 flex-shrink-0 rounded-full object-cover"
                 >
               } @else {
-                <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white" aria-hidden="true">
+                <span class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white" aria-hidden="true">
                   {{ auth.initials() }}
                 </span>
               }
               <div class="min-w-0">
                 <div class="truncate text-sm font-semibold">{{ displayName() }}</div>
-                <span class="text-xs text-muted-foreground">{{ auth.currentUser()?.plan ?? 'FREE' }}</span>
+                <span class="mt-0.5 inline-block rounded-full bg-accent px-2 py-0.5 text-xs font-semibold">{{ planLabel() }}</span>
               </div>
             </a>
           } @else {
             <div class="grid gap-2">
-              <a routerLink="/connexion" (click)="drawerOpen.set(false)" class="rounded-xl border border-border px-4 py-2.5 text-center text-sm font-semibold">Connexion</a>
-              <a routerLink="/inscription" (click)="drawerOpen.set(false)" class="rounded-xl bg-accent px-4 py-2.5 text-center text-sm font-semibold text-white">S'inscrire</a>
+              <a routerLink="/connexion" (click)="drawerOpen.set(false)" class="rounded-[10px] border border-white/25 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-white/10">Connexion</a>
+              <a routerLink="/inscription" (click)="drawerOpen.set(false)" class="rounded-[10px] bg-accent px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">S'inscrire</a>
             </div>
           }
         </div>
@@ -279,6 +287,14 @@ export class NavbarComponent {
   protected readonly auth = inject(AuthService);
 
   readonly drawerOpen = signal(false);
+  // Même libellé que le bandeau de l'espace membre et le menu du compte.
+  readonly planLabel = computed(() => {
+    const user = this.auth.currentUser();
+    if (user?.profileType === 'pro') {
+      return 'Compte pro';
+    }
+    return { FREE: 'Offre gratuite', PRO: 'Offre PRO', PREMIUM: 'Offre PREMIUM' }[user?.plan ?? 'FREE'];
+  });
   private readonly failedPhotoUrl = signal('');
 
   readonly displayName = computed(() => this.auth.currentUser()?.displayName ?? 'Mon compte');
