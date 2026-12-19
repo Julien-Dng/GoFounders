@@ -23,6 +23,8 @@ Le site doit ressembler à un **dossier de cession bien tenu**, pas à une appli
 - Cartes : rayon 18 px, filet, ombre au survol. Entreprises : bandeau pâle avec le pictogramme du secteur (jamais de photo),
   région, titre, secteur, CA et prix en deux colonnes, indicateur du type d'activité. Associés : photo. Projets : logo ou pictogramme.
 - Boutons : rayon 10 px, bleu `#2450E8` (survol `#173BC3`) ; surtitres en capitales espacées (`.eyebrow`).
+- Dépôt d'annonce : surtitre « Transmission d'entreprise », lien « Mes annonces », frise en barres (une par étape,
+  cliquable une fois vue), formulaire dans une seule carte plate, boutons Retour et brouillon blancs à filet.
 - Fiche entreprise : en-tête en carte (pictogramme, secteur en surtitre, région · ancienneté · type · date), cartes séparées
   (« L'activité », « Les chiffres essentiels » avec le prix demandé…), encadré « Découvrez le dossier complet » avec le prix du dossier.
 - Espace membre, /recherche, /associes et fiches de membres : cartes plates (fond blanc, filet, pas d'ombre, rayon 18 px), états vides en pointillés, onglets soulignés en

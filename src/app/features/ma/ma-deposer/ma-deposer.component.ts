@@ -46,14 +46,15 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-14 pt-20 sm:px-6 sm:pt-24 lg:px-8">
-      <div class="mx-auto max-w-6xl">
-        <div class="mb-5 sm:mb-10">
-          <nav class="mb-3 hidden sm:flex items-center gap-2 text-sm" aria-label="Fil d'Ariane">
-            <a routerLink="/ma/mes-annonces" class="font-semibold text-accent hover:underline">Mes entreprises</a>
-            <span class="text-muted-foreground" aria-hidden="true">›</span>
-            <span class="text-muted-foreground" aria-current="page">{{ pageTitle() }}</span>
-          </nav>
-          <h1 class="mb-2 text-2xl font-semibold text-primary sm:text-4xl">{{ pageTitle() }}</h1>
+      <div class="mx-auto max-w-4xl">
+        <div class="mb-5 sm:mb-8">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="eyebrow">Transmission d'entreprise</p>
+              <h1 class="mb-2 mt-2 text-2xl font-semibold text-primary sm:text-4xl">{{ pageTitle() }}</h1>
+            </div>
+            <a routerLink="/ma/mes-annonces" class="mt-1 flex-shrink-0 text-sm font-medium text-accent hover:underline sm:mt-6">Mes annonces</a>
+          </div>
           <p class="text-sm text-muted-foreground sm:text-base">{{ pageIntro() }}</p>
         </div>
 
@@ -79,25 +80,20 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
           <div class="h-full rounded-full bg-accent transition-all" [style.width.%]="currentStep() / totalSteps * 100"></div>
         </div>
         <!-- Étapes : on revient librement sur une étape déjà vue. -->
-        <ol class="mb-8 hidden sm:flex max-w-4xl items-start" aria-label="Étapes du dépôt">
-          @for (label of stepLabels; track label; let i = $index; let last = $last) {
-            <li class="flex flex-1 items-start" [class.flex-none]="last">
+        <!-- Frise V3 : une barre par étape, cliquable pour revenir sur une étape déjà vue. -->
+        <ol class="mb-8 hidden gap-2 sm:grid" [style.grid-template-columns]="'repeat(' + totalSteps + ', minmax(0, 1fr))'" aria-label="Étapes du dépôt">
+          @for (label of stepLabels; track label; let i = $index) {
+            <li>
               <button type="button" (click)="goToStep(i + 1)" [disabled]="i + 1 > maxStepReached()" [attr.aria-current]="currentStep() === i + 1 ? 'step' : null"
-                      class="flex w-9 flex-col items-center text-center disabled:cursor-default sm:w-20">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition-colors"
-                      [class]="currentStep() === i + 1 ? 'bg-accent text-white' : i + 1 < currentStep() ? 'bg-accent/15 text-accent' : 'bg-white text-muted-foreground ring-1 ring-border'">
-                  {{ i + 1 < currentStep() ? '✓' : i + 1 }}
-                </span>
-                <span class="mt-2 hidden text-xs font-semibold sm:block" [class]="currentStep() === i + 1 ? 'text-accent' : 'text-muted-foreground'">{{ label }}</span>
+                      class="group block w-full text-left disabled:cursor-default">
+                <span class="block h-1 rounded-full transition-colors" [class]="i + 1 <= currentStep() ? 'bg-accent' : 'bg-[#DCE3F2] group-enabled:group-hover:bg-accent/40'" aria-hidden="true"></span>
+                <span class="mt-2 block truncate text-xs font-semibold" [class]="currentStep() === i + 1 ? 'text-accent' : 'text-muted-foreground'"><span class="sr-only">Étape {{ i + 1 }} : </span>{{ label }}</span>
               </button>
-              @if (!last) {
-                <span class="mt-[1.1rem] h-0.5 flex-1" [class]="i + 1 < currentStep() ? 'bg-accent' : 'bg-border'" aria-hidden="true"></span>
-              }
             </li>
           }
         </ol>
 
-        <div class="max-w-4xl rounded-2xl bg-white shadow-lg ring-1 ring-border p-4 sm:p-10">
+        <div class="rounded-[1.125rem] bg-white ring-1 ring-border p-4 sm:p-10">
           @if (!canPublish()) {
             <div class="text-center">
               <h2 class="mb-2 text-2xl font-semibold">{{ proAccountOffered ? 'Compte pro requis' : 'Bientôt pour les cabinets' }}</h2>
@@ -109,9 +105,9 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                 }
               </p>
               @if (proAccountOffered) {
-                <a routerLink="/tarifs" fragment="pros" class="rounded-lg bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent/90">Voir les offres professionnelles</a>
+                <a routerLink="/tarifs" fragment="pros" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les offres professionnelles</a>
               } @else {
-                <a routerLink="/contact" class="rounded-lg bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent/90">Nous contacter</a>
+                <a routerLink="/contact" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Nous contacter</a>
               }
             </div>
           } @else if (listingStatus() === 'refused') {
@@ -121,7 +117,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                 <p class="mx-auto mb-2 max-w-xl text-muted-foreground">Motif : {{ moderationNote() }}</p>
               }
               <p class="mx-auto mb-6 max-w-xl text-muted-foreground">Cette décision est définitive : l'annonce ne peut pas être modifiée ni republiée. Si vous pensez qu'il s'agit d'une erreur, écrivez-nous</p>
-              <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="rounded-lg bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent/90">Nous contacter</a>
+              <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Nous contacter</a>
             </div>
           } @else if (!checkoutRequested()) {
             <div class="space-y-8">
@@ -490,22 +486,22 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
               }
 
               <div class="grid grid-cols-2 gap-3 border-t border-border pt-5 sm:flex sm:items-center sm:justify-between sm:pt-6">
-                <button type="button" (click)="previousStep()" [disabled]="currentStep() === 1" class="rounded-lg border border-border px-5 py-3 font-semibold transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-40" [class]="currentStep() === totalSteps ? 'max-sm:order-2 max-sm:col-span-2 max-sm:border-0 max-sm:py-2 max-sm:text-accent' : ''">
+                <button type="button" (click)="previousStep()" [disabled]="currentStep() === 1" class="rounded-[10px] border border-input bg-white px-5 py-3 font-semibold text-primary transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40" [class]="currentStep() === totalSteps ? 'max-sm:order-2 max-sm:col-span-2 max-sm:border-0 max-sm:py-2 max-sm:text-accent' : ''">
                   Retour
                 </button>
 
                 @if (canSaveDraft()) {
                   <!-- Brouillon privé : enregistrer à toute étape et revenir plus tard (« Mes annonces »). -->
-                  <button type="button" (click)="saveDraft()" [disabled]="isSubmitting()" class="rounded-lg border border-accent px-5 py-3 font-semibold text-accent transition-colors hover:bg-accent/5 disabled:opacity-60 sm:ml-auto max-sm:col-span-2" [class]="currentStep() === totalSteps ? 'max-sm:order-3' : ''">
+                  <button type="button" (click)="saveDraft()" [disabled]="isSubmitting()" class="rounded-[10px] border border-input bg-white px-5 py-3 font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-60 sm:ml-auto max-sm:col-span-2" [class]="currentStep() === totalSteps ? 'max-sm:order-3' : ''">
                     {{ listingStatus() === 'changes_requested' ? 'Enregistrer sans envoyer' : 'Enregistrer le brouillon' }}
                   </button>
                 }
                 @if (currentStep() < totalSteps) {
-                  <button type="button" (click)="nextStep()" class="rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
+                  <button type="button" (click)="nextStep()" class="rounded-[10px] bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">
                     Continuer
                   </button>
                 } @else {
-                  <button type="button" (click)="submitListing()" [disabled]="isSubmitting()" class="max-sm:order-1 max-sm:col-span-2 rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-wait disabled:opacity-60">
+                  <button type="button" (click)="submitListing()" [disabled]="isSubmitting()" class="max-sm:order-1 max-sm:col-span-2 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">
                     {{ finalActionLabel() }}
                   </button>
                 }
@@ -526,7 +522,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                   nous vérifions qu'elle est sérieuse et qu'elle ne permet pas de vous reconnaître. Vous serez prévenu dès qu'elle sera visible
                 </p>
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
-                  <a routerLink="/dashboard" class="rounded-lg bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
+                  <a routerLink="/dashboard" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">
                     Mon tableau de bord
                   </a>
                   <a routerLink="/ma/mes-annonces" class="rounded-lg border border-border px-6 py-3 font-semibold transition-colors hover:border-primary">
@@ -545,7 +541,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                   Votre annonce n'a pas pu être enregistrée. Vérifiez votre connexion puis réessayez
                 </p>
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
-                  <button type="button" (click)="checkoutRequested.set(false)" class="rounded-lg bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent/90">
+                  <button type="button" (click)="checkoutRequested.set(false)" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">
                     Revenir à mon annonce
                   </button>
                 </div>
