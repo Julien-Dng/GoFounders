@@ -141,7 +141,7 @@ interface PaymentRow {
         </div>
 
         @if (isSimulation) {
-        <div class="mt-6 rounded-lg bg-white ring-1 ring-border p-5 text-sm text-muted-foreground">
+        <div class="mt-6 max-w-4xl rounded-[14px] bg-white ring-1 ring-border p-5 text-sm text-muted-foreground">
           <strong class="text-primary">Mode démonstration :</strong>
           les boutons ci-dessus simulent l'état après paiement. Le paiement réel par Stripe s'active avec paymentMode: 'stripe' (voir backend/README.md).
         </div>

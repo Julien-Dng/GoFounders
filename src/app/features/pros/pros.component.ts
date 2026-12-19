@@ -13,7 +13,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-6xl">
+      <div class="mx-auto max-w-[78rem]">
         <div class="mb-8">
           <p class="eyebrow">Des professionnels pour vous accompagner</p>
           <h1 class="mt-3 text-2xl font-semibold text-primary sm:text-4xl">L'annuaire des pros</h1>
@@ -105,8 +105,8 @@ export class ProsComponent implements OnInit {
 
   chipClass(active: boolean): string {
     return active
-      ? 'rounded-full bg-white px-4 py-2 text-sm font-semibold text-accent ring-2 ring-accent'
-      : 'rounded-full bg-white px-4 py-2 text-sm font-semibold text-foreground/80 ring-1 ring-border transition-colors hover:ring-accent';
+      ? 'rounded-full bg-white px-4 py-2 text-sm font-semibold text-primary ring-2 ring-primary'
+      : 'rounded-full bg-white px-4 py-2 text-sm font-semibold text-foreground/80 ring-1 ring-border transition-colors hover:ring-primary/40';
   }
 
   // « Cabinet · Lieu » : seulement ce qui est renseigné.
