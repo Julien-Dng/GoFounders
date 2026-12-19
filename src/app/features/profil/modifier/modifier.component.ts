@@ -1014,7 +1014,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 <a
                   [routerLink]="profileLink()"
                   class="inline-flex items-center justify-center rounded-[10px] border border-input bg-white px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
-                  [ngClass]="mode === 'projet' ? 'max-sm:order-3 max-sm:col-span-2' : 'max-sm:order-2'"
+                  [ngClass]="mode === 'projet' ? 'max-sm:order-3 max-sm:col-span-2' : 'max-sm:order-2 max-sm:col-span-2'"
                 >
                   Voir mon profil
                 </a>
@@ -1036,7 +1036,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   (click)="saveProfile()"
                   [disabled]="isSaving()"
                   [ngClass]="isSaving() ? 'cursor-wait opacity-70' : ''"
-                  class="inline-flex items-center justify-center gap-2 rounded-[10px] bg-accent px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] max-sm:order-1"
+                  class="inline-flex items-center justify-center gap-2 rounded-[10px] bg-accent px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] max-sm:order-1 max-sm:col-span-2"
                 >
                   @if (isSaving()) {
                     Enregistrement...

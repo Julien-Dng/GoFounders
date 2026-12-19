@@ -13,7 +13,7 @@ import {
   inject,
   signal
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FavoriteButtonComponent } from '../../shared/components/favorite-button/favorite-button.component';
 import { StickyBarDirective } from '../../shared/directives/sticky-bar.directive';
 import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
@@ -351,6 +351,7 @@ type SearchProfileType = ProfileType;
 })
 export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
   readonly canSeeReasons = computed(() => canSeeMatchReasons(this.auth.plan()));
   readonly reasonsUpsell = MATCH_REASONS_UPSELL;
   readonly shortName = shortDisplayName;
@@ -679,6 +680,14 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   // Onglet ouvert d'abord : un associé voit les projets, un porteur qui a un projet voit les associés. Avec les deux
   // (ou aucun), l'objectif choisi départage : « Rejoindre un projet » seul → projets, sinon associés.
   private async defaultSide(): Promise<SearchProfileType> {
+    // Lien explicite (accueil « Voir les projets », « Tous les projets ») : ?onglet=projets ou ?onglet=associes.
+    const requested = this.route.snapshot.queryParamMap.get('onglet');
+    if (requested === 'projets') {
+      return 'entrepreneur';
+    }
+    if (requested === 'associes') {
+      return 'talent';
+    }
     const user = this.auth.currentUser();
     if (!user) {
       return 'talent';

@@ -492,7 +492,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
 
                 @if (canSaveDraft()) {
                   <!-- Brouillon privé : enregistrer à toute étape et revenir plus tard (« Mes annonces »). -->
-                  <button type="button" (click)="saveDraft()" [disabled]="isSubmitting()" class="rounded-[10px] border border-input bg-white px-5 py-3 font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-60 sm:ml-auto max-sm:col-span-2" [class]="currentStep() === totalSteps ? 'max-sm:order-3' : ''">
+                  <button type="button" (click)="saveDraft()" [disabled]="isSubmitting()" class="rounded-[10px] border border-input bg-white px-5 py-3 font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-60 sm:ml-auto max-sm:order-3 max-sm:col-span-2">
                     {{ listingStatus() === 'changes_requested' ? 'Enregistrer sans envoyer' : 'Enregistrer le brouillon' }}
                   </button>
                 }
