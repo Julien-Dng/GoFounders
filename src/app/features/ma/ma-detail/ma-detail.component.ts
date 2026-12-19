@@ -18,20 +18,18 @@ import { ACTIVITY_KINDS, guessActivityKind, metricFacts } from '../../../core/ma
 import { ACQUISITION_CHANNELS, AcquisitionChannel, INCLUDED_ASSETS, IncludedAsset, labelOf, lastGrowth, revenueSeries, VERIFIED_CHECKS } from '../../../core/ma/listing-options';
 import { FavoriteButtonComponent } from '../../../shared/components/favorite-button/favorite-button.component';
 import { VerifiedBadgeComponent } from '../../../shared/components/verified-badge/verified-badge.component';
+import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
 import { canBuyMaDossier } from '../../../core/models/user.model';
 
 @Component({
   selector: 'app-ma-detail',
   standalone: true,
-  imports: [RouterLink, VerifiedBadgeComponent, FavoriteButtonComponent],
+  imports: [RouterLink, VerifiedBadgeComponent, FavoriteButtonComponent, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary pb-28 pt-20 lg:pb-16">
       <div class="mx-auto max-w-[78rem] px-4 py-8 sm:px-6 lg:px-8">
-        <a routerLink="/ma" class="inline-flex items-center gap-2 text-base text-muted-foreground transition-colors hover:text-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-          Toutes les annonces
-        </a>
+        <a routerLink="/ma" class="text-base font-medium text-accent hover:underline">Retour aux entreprises</a>
 
         @if (listing(); as item) {
           @if (item.isPublished === false) {
@@ -44,39 +42,53 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
               }
             </p>
           }
-          <header class="mt-6 max-w-[62ch]">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-base text-muted-foreground">
-              <span>{{ item.type }}</span>
-              @if (published()) {
-                <span aria-hidden="true">·</span>
-                <span>{{ published() }}</span>
-              }
-              @if (item.verified) {
-                <a href="#justificatifs" class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-sm font-semibold text-sky-700 hover:underline"><app-verified-badge [size]="16" label="Justificatifs contrôlés par GoFounders" />Justificatifs contrôlés</a>
-              }
-              @if (item.featured) {
-                <span class="rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white">En vedette</span>
+          <!-- En-tête (V3) : pictogramme du secteur, secteur en surtitre, titre, région et ancienneté ; « Enregistrer » à droite. -->
+          <header class="mt-6 flex flex-col gap-5 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:flex-row sm:items-center sm:p-8">
+            <app-sector-icon class="!h-20 !w-20 !rounded-2xl sm:!h-24 sm:!w-24" [sector]="item.sector" />
+            <div class="min-w-0 flex-1">
+              <p class="eyebrow">{{ item.sector }}</p>
+              <h1 class="mt-1.5 text-[length:calc(1.9rem*var(--text-scale,1))] leading-tight text-primary sm:text-[length:calc(2.6rem*var(--text-scale,1))]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="28" class="ml-2" label="Justificatifs contrôlés par GoFounders" /> }</h1>
+              <p class="mt-2 text-base text-muted-foreground">{{ headerLine() }}</p>
+              @if (item.verified || item.featured) {
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                  @if (item.verified) {
+                    <a href="#justificatifs" class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-sm font-semibold text-sky-700 hover:underline"><app-verified-badge [size]="16" label="Justificatifs contrôlés par GoFounders" />Justificatifs contrôlés</a>
+                  }
+                  @if (item.featured) {
+                    <span class="rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white">En vedette</span>
+                  }
+                </div>
               }
             </div>
-            <h1 class="mt-3 text-[length:calc(2rem*var(--text-scale,1))] leading-tight text-primary sm:text-[length:calc(2.75rem*var(--text-scale,1))]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="32" class="ml-2" label="Justificatifs contrôlés par GoFounders" /> }</h1>
-            @if (item.title) {
-              <p class="mt-2 text-base font-medium text-muted-foreground">{{ item.sector }} · {{ item.region }}</p>
-            }
-            <p class="mt-4 text-lg leading-relaxed text-foreground/80">{{ item.summary }}</p>
-            <app-favorite-button class="mt-5 inline-block" [listingId]="item.id" [label]="item.title || item.sector" [withText]="true" />
+            <app-favorite-button class="self-start sm:self-center" [listingId]="item.id" [label]="item.title || item.sector" [withText]="true" />
           </header>
 
-          <dl class="tabular mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-border shadow-lg ring-1 ring-border sm:grid-cols-3 lg:grid-cols-6">
-            @for (figure of figures(); track figure.label) {
-              <div class="bg-white p-4 sm:p-5">
-                <dt class="text-sm text-muted-foreground">{{ figure.label }}</dt>
-                <dd class="mt-1 text-xl font-bold text-primary sm:text-2xl lg:text-xl xl:text-2xl">{{ figure.value }}</dd>
-              </div>
-            }
-          </dl>
-          <p class="mt-2 text-sm text-muted-foreground">Chiffres déclarés par le cédant. Bénéfice et multiple calculés à partir du chiffre d'affaires, de la marge et du milieu de la fourchette de prix. Prix demandé indicatif, non contractuel.</p>
+          <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr),24rem]">
+            <div class="min-w-0 space-y-6">
+              <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="summary-title">
+                <h2 id="summary-title" class="text-2xl text-primary">L'activité</h2>
+                <p class="mt-3 text-lg leading-relaxed text-foreground/80">{{ item.summary }}</p>
+              </section>
+
+              <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="figures-title">
+                <h2 id="figures-title" class="text-2xl text-primary">Les chiffres essentiels</h2>
+                <dl class="tabular mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+                  @for (figure of figures(); track figure.label) {
+                    <div>
+                      <dt class="text-sm text-muted-foreground">{{ figure.label }}</dt>
+                      <dd class="mt-0.5 text-xl font-bold text-primary">{{ figure.value }}</dd>
+                    </div>
+                  }
+                  <div>
+                    <dt class="text-sm text-muted-foreground">Prix demandé</dt>
+                    <dd class="mt-0.5 text-xl font-bold text-accent"><span class="whitespace-nowrap">{{ item.priceMin }}</span> à <span class="whitespace-nowrap">{{ item.priceMax }}</span></dd>
+                  </div>
+                </dl>
+                <p class="mt-5 text-sm text-muted-foreground">Chiffres déclarés par le cédant. Bénéfice et multiple calculés à partir du chiffre d'affaires, de la marge et du milieu de la fourchette de prix. Prix demandé indicatif, non contractuel</p>
+              </section>
+
           @if (item.verified) {
-            <section id="justificatifs" class="mt-6 scroll-mt-32 rounded-2xl border border-sky-200 bg-sky-50/60 p-5" aria-labelledby="justificatifs-title">
+            <section id="justificatifs" class="scroll-mt-32 rounded-[1.125rem] border border-sky-200 bg-sky-50/60 p-6" aria-labelledby="justificatifs-title">
               <h2 id="justificatifs-title" class="flex items-center gap-2 text-lg font-bold text-primary">
                 <app-verified-badge [size]="20" label="Justificatifs contrôlés par GoFounders" />
                 <span>Justificatifs contrôlés par GoFounders@if (verifiedDate()) { <span class="font-semibold"> le {{ verifiedDate() }}</span> }</span>
@@ -95,10 +107,9 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
             </section>
           }
 
-          <div class="mt-10 grid gap-10 lg:grid-cols-[1fr,22rem]">
-            <div class="min-w-0 rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-8">
+
               @if (series().length >= 2) {
-                <section class="mb-10 border-b border-border pb-8" aria-labelledby="revenue-title">
+                <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="revenue-title">
                   <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                     <h2 id="revenue-title" class="text-2xl text-primary">Évolution du chiffre d'affaires</h2>
                     @if (growth() !== null) {
@@ -136,7 +147,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
               }
 
               @if (activityFacts().length > 0 || includedLabels().length > 0) {
-                <section class="mb-10 border-b border-border pb-8" aria-labelledby="activity-title">
+                <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="activity-title">
                   <h2 id="activity-title" class="text-2xl text-primary">L'activité en bref</h2>
                   <p class="mt-1 text-sm text-muted-foreground">{{ activityKindLabel() }} · chiffres déclarés par le cédant</p>
                   @if (activityFacts().length > 0) {
@@ -164,13 +175,13 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
               }
 
               @if (hasDossier()) {
-              <section aria-labelledby="presentation-title">
+              <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="presentation-title">
                 <h2 id="presentation-title" class="text-2xl text-primary">Présentation de l'activité</h2>
                 <p class="mt-3 whitespace-pre-line text-lg leading-relaxed text-foreground/85">{{ item.description }}</p>
               </section>
 
               @if (item.highlights.length > 0) {
-                <section class="mt-10 border-t border-border pt-8" aria-labelledby="highlights-title">
+                <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="highlights-title">
                   <h2 id="highlights-title" class="text-2xl text-primary">Points clés</h2>
                   <ul class="mt-4 grid gap-3 sm:grid-cols-2">
                     @for (highlight of item.highlights; track highlight) {
@@ -183,13 +194,13 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                 </section>
               }
 
-              <section class="mt-10 border-t border-border pt-8" aria-labelledby="reason-title">
+              <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="reason-title">
                 <h2 id="reason-title" class="text-2xl text-primary">Pourquoi c'est à vendre</h2>
                 <p class="mt-3 whitespace-pre-line text-lg leading-relaxed text-foreground/85">{{ item.reason }}</p>
               </section>
 
               @if (item.growthNotes) {
-                <section class="mt-10 border-t border-border pt-8" aria-labelledby="growth-title">
+                <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="growth-title">
                   <h2 id="growth-title" class="text-2xl text-primary">Pistes de croissance</h2>
                   <p class="mt-3 whitespace-pre-line text-lg leading-relaxed text-foreground/85">{{ item.growthNotes }}</p>
                 </section>
@@ -197,15 +208,15 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
 
               } @else {
                 @if (paymentNotice()) {
-                  <p class="mb-4 rounded-lg bg-accent/10 px-4 py-3 text-base font-medium text-primary" role="status">{{ paymentNotice() }}</p>
+                  <p class="rounded-lg bg-accent/10 px-4 py-3 text-base font-medium text-primary" role="status">{{ paymentNotice() }}</p>
                 }
-                <section aria-labelledby="locked-title" class="relative min-h-[30rem] overflow-hidden rounded-xl bg-secondary">
+                <section aria-labelledby="locked-title" class="relative min-h-[30rem] overflow-hidden rounded-[1.125rem] bg-white ring-1 ring-border">
                   <div class="space-y-3 p-6 blur-[3px] sm:p-8" aria-hidden="true">
                     @for (width of skeleton; track $index) {
                       <div class="h-3.5 rounded bg-border" [style.width.%]="width"></div>
                     }
                   </div>
-                  <div class="absolute inset-0 flex items-center justify-center bg-secondary/60 p-4">
+                  <div class="absolute inset-0 flex items-center justify-center bg-white/60 p-4">
                     <div class="w-full max-w-md rounded-xl border border-border bg-white p-6 shadow-sm">
                       <h2 id="locked-title" class="text-xl text-primary">Dans le dossier complet</h2>
                       <ul class="mt-3 space-y-2 text-base text-foreground/85">
@@ -221,7 +232,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                         @if (needsCommitment()) {
                           <button type="button" (click)="scrollToRequest()" class="mt-4 block w-full rounded-lg border border-primary px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-primary hover:text-white">Débloquer le dossier</button>
                         } @else if (needsUnlock()) {
-                          <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-lg bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : unlockLabel }}</button>
+                          <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : unlockLabel }}</button>
                           @if (buyError()) {
                             <p class="mt-3 text-sm font-medium text-red-700" role="alert">{{ buyError() }}</p>
                           }
@@ -243,7 +254,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                 </section>
 
                 @if (needsCommitment()) {
-                  <section id="demande-acces" class="mt-8 scroll-mt-24 rounded-xl bg-secondary p-6" aria-labelledby="request-title">
+                  <section id="demande-acces" class="scroll-mt-24 rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="request-title">
                     <h2 id="request-title" class="text-2xl text-primary">Débloquer le dossier et le contact</h2>
                     <p class="mt-2 text-base text-muted-foreground">
                       Acceptez l'engagement de confidentialité envers le cédant, puis payez {{ introPrice }} : le dossier complet,
@@ -275,14 +286,14 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                     @if (requestError()) {
                       <p class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-base text-red-800" role="alert">{{ requestError() }}</p>
                     }
-                    <button type="button" (click)="sendRequest()" [disabled]="requestBusy() || buying() || !ndaAccepted()" class="mt-5 rounded-lg bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-50">
+                    <button type="button" (click)="sendRequest()" [disabled]="requestBusy() || buying() || !ndaAccepted()" class="mt-5 rounded-lg bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
                       {{ requestBusy() || buying() ? 'Ouverture du paiement…' : unlockLabel }}
                     </button>
                   </section>
                 }
               }
 
-              <section class="mt-10 border-t border-border pt-8" aria-labelledby="next-title">
+              <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="next-title">
                 <h2 id="next-title" class="text-2xl text-primary">Les prochaines étapes</h2>
                 <ol class="mt-5 space-y-5">
                   @for (step of steps; track step.title; let index = $index) {
@@ -301,7 +312,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
               </section>
 
               @if (isBuyer() && hasDossier()) {
-                <section class="mt-10 border-t border-border pt-8" aria-labelledby="analyse-title" aria-live="polite">
+                <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="analyse-title" aria-live="polite">
                   <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                       <h2 id="analyse-title" class="text-2xl text-primary">Analyse du dossier</h2>
@@ -348,11 +359,19 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
             </div>
 
             <aside class="lg:order-none" aria-label="Contacter le cédant">
-              <div class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border lg:sticky lg:top-24">
-                <p class="text-sm text-muted-foreground">Prix demandé</p>
-                <p class="tabular mt-1 text-[length:calc(1.75rem*var(--text-scale,1))] font-semibold leading-tight text-accent"><span class="whitespace-nowrap">{{ item.priceMin }}</span> à <span class="whitespace-nowrap">{{ item.priceMax }}</span></p>
-                @if (metrics()?.multiple !== null && metrics()?.multiple !== undefined) {
-                  <p class="tabular mt-1 text-base text-muted-foreground">Soit {{ multipleLabel(metrics()!.multiple) }} le bénéfice annuel</p>
+              <div class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8 lg:sticky lg:top-24">
+                @if (!isOwner() && !hasDossier()) {
+                  <!-- V3 : le dossier complet et son prix, avant les actions. -->
+                  <p class="eyebrow">Pour aller plus loin</p>
+                  <h2 class="mt-2 text-2xl text-primary">Découvrez le dossier complet</h2>
+                  <p class="mt-3 text-base leading-relaxed text-muted-foreground">Les informations détaillées et le contact du cédant, après engagement de confidentialité</p>
+                  <p class="tabular mt-6 flex items-baseline gap-2"><span class="text-[length:calc(2.6rem*var(--text-scale,1))] font-extrabold leading-none tracking-[-0.04em] text-primary">{{ introPrice }}</span><span class="text-muted-foreground">paiement unique</span></p>
+                } @else {
+                  <p class="text-sm text-muted-foreground">Prix demandé</p>
+                  <p class="tabular mt-1 text-[length:calc(1.75rem*var(--text-scale,1))] font-bold leading-tight text-accent"><span class="whitespace-nowrap">{{ item.priceMin }}</span> à <span class="whitespace-nowrap">{{ item.priceMax }}</span></p>
+                  @if (metrics()?.multiple !== null && metrics()?.multiple !== undefined) {
+                    <p class="tabular mt-1 text-base text-muted-foreground">Soit {{ multipleLabel(metrics()!.multiple) }} le bénéfice annuel</p>
+                  }
                 }
 
                 @if (isOwner()) {
@@ -360,7 +379,7 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                   <a routerLink="/ma/statistiques" class="mt-4 block rounded bg-primary px-5 py-3 text-center font-medium text-white transition-colors hover:bg-primary/90">Voir les statistiques</a>
                   <a routerLink="/ma/mes-annonces" class="mt-3 block text-center font-medium text-accent underline-offset-4 hover:underline">Gérer mes annonces</a>
                 } @else if (canContact()) {
-                  <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="mt-5 block rounded-lg bg-accent px-5 py-3.5 font-semibold text-center font-medium text-white transition-colors hover:bg-accent/90">Contacter le cédant</a>
+                  <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="mt-5 block rounded-[10px] bg-accent px-5 py-3.5 font-semibold text-center font-medium text-white transition-colors hover:bg-[#173bc3]">Contacter le cédant</a>
                   @if (item.contactInfo) {
                     <div class="mt-5 border-t border-border pt-5">
                       <p class="text-sm text-muted-foreground">Coordonnées transmises par le cédant</p>
@@ -379,9 +398,9 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                   <div class="mt-5 border-t border-border pt-5">
                     <p class="text-base font-semibold" [class]="requestStatusCss()">{{ requestStatusText() }}</p>
                     @if (needsCommitment()) {
-                      <button type="button" (click)="scrollToRequest()" class="mt-4 block w-full rounded-lg bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-accent/90">Débloquer le dossier</button>
+                      <button type="button" (click)="scrollToRequest()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Débloquer le dossier</button>
                     } @else if (needsUnlock()) {
-                      <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-lg bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : unlockLabel }}</button>
+                      <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : unlockLabel }}</button>
                       @if (buyError()) {
                         <p class="mt-3 text-sm font-medium text-red-700" role="alert">{{ buyError() }}</p>
                       }
@@ -395,13 +414,13 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                     <p class="text-base text-foreground/85">{{ lockedMessage() }}</p>
                     @if (cta(); as action) {
                       @if (action.buy) {
-                        <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-lg bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : action.label }}</button>
+                        <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : action.label }}</button>
                         @if (buyError()) {
                           <p class="mt-3 text-sm font-medium text-red-700" role="alert">{{ buyError() }}</p>
                         }
                         <a routerLink="/tarifs" fragment="repreneurs" class="mt-3 block text-center font-medium text-accent underline-offset-4 hover:underline">Ce que comprend l'accès</a>
                       } @else {
-                        <a [routerLink]="action.link" [queryParams]="action.params" [fragment]="action.fragment" class="mt-4 block rounded-lg bg-accent px-5 py-3.5 font-semibold text-center font-medium text-white transition-colors hover:bg-accent/90">{{ action.label }}</a>
+                        <a [routerLink]="action.link" [queryParams]="action.params" [fragment]="action.fragment" class="mt-4 block rounded-[10px] bg-accent px-5 py-3.5 font-semibold text-center font-medium text-white transition-colors hover:bg-[#173bc3]">{{ action.label }}</a>
                       }
                       @if (!isAuthenticated()) {
                         <a routerLink="/connexion" [queryParams]="{ returnUrl: currentUrl() }" class="mt-3 block text-center font-medium text-accent underline-offset-4 hover:underline">J'ai déjà un compte</a>
@@ -410,16 +429,11 @@ import { canBuyMaDossier } from '../../../core/models/user.model';
                   </div>
                 }
 
-                <ul class="mt-5 space-y-2.5 border-t border-border pt-5 text-base text-foreground/85">
-                  <li class="flex gap-2.5">
-                    <svg class="mt-1 flex-shrink-0 text-muted-foreground" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    Échanges confidentiels dans la messagerie
-                  </li>
-                  <li class="flex gap-2.5">
-                    <svg class="mt-1 flex-shrink-0 text-muted-foreground" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                    Aucune commission sur la vente
-                  </li>
-                </ul>
+                <dl class="mt-6 divide-y divide-border border-t border-border text-sm">
+                  <div class="flex items-center justify-between gap-4 py-3.5"><dt class="text-muted-foreground">Commission sur la vente</dt><dd class="font-medium text-primary">Aucune</dd></div>
+                  <div class="flex items-center justify-between gap-4 py-3.5"><dt class="text-muted-foreground">Confidentialité</dt><dd class="font-medium text-primary">Engagement préalable</dd></div>
+                  <div class="flex items-center justify-between gap-4 pt-3.5"><dt class="text-muted-foreground">Échanges</dt><dd class="font-medium text-primary">Messagerie confidentielle</dd></div>
+                </dl>
               </div>
             </aside>
           </div>
@@ -480,6 +494,15 @@ export class MaDetailComponent implements OnInit {
     return listing ? listingMetrics(listing) : null;
   });
   readonly published = computed(() => publishedLabel(this.metrics()?.publishedAt ?? null));
+  // « Île-de-France · 7 ans d'activité · Cession · Publiée hier » : seulement ce qui est renseigné.
+  readonly headerLine = computed(() => {
+    const listing = this.listing();
+    if (!listing) {
+      return '';
+    }
+    const age = (listing.age ?? '').trim();
+    return [listing.region, age && /\d/.test(age) ? `${age} d'activité` : '', listing.type, this.published()].filter(Boolean).join(' · ');
+  });
   readonly figures = computed(() => {
     const listing = this.listing();
     const metrics = this.metrics();
