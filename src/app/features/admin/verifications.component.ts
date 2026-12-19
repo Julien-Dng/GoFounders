@@ -15,7 +15,8 @@ import { MaService, VerificationRequest } from '../../core/services/ma.service';
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-4xl">
-        <h1 class="text-3xl font-semibold text-primary">Dossiers à vérifier</h1>
+        <p class="eyebrow">Administration</p>
+        <h1 class="mt-3 text-3xl font-semibold text-primary">Dossiers à vérifier</h1>
 
         @if (!isAdmin()) {
           <p class="mt-4 text-muted-foreground">Page réservée aux administrateurs</p>
@@ -25,11 +26,11 @@ import { MaService, VerificationRequest } from '../../core/services/ma.service';
           </p>
 
           @if (requests().length === 0) {
-            <div class="mt-6 rounded-2xl bg-white shadow-lg ring-1 ring-border p-10 text-center text-muted-foreground">Aucune demande en attente.</div>
+            <div class="mt-6 rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Aucune demande en attente.</div>
           } @else {
             <ul class="mt-6 space-y-6">
               @for (request of requests(); track request.id) {
-                <li class="rounded-2xl bg-white shadow-lg ring-1 ring-border p-6">
+                <li class="rounded-[1.125rem] bg-white ring-1 ring-border p-6">
                   <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                       <h2 class="font-semibold">{{ request.listing?.sector ?? 'Annonce' }} · {{ request.listing?.region ?? '' }}</h2>
@@ -42,7 +43,7 @@ import { MaService, VerificationRequest } from '../../core/services/ma.service';
                       CA {{ request.listing.revenue }} · marge {{ request.listing.margin }} · {{ request.listing.age }} · prix {{ request.listing.priceMin }} – {{ request.listing.priceMax }}
                     </p>
                   }
-                  <div class="mt-3 whitespace-pre-line rounded-lg bg-secondary/60 p-3 text-sm">{{ request.evidence }}</div>
+                  <div class="mt-3 whitespace-pre-line rounded-[10px] bg-secondary p-3 text-sm">{{ request.evidence }}</div>
                   <fieldset class="mt-4">
                     <legend class="mb-1 text-sm font-semibold">Points contrôlés (affichés sur la fiche, au moins un pour valider)</legend>
                     <div class="grid gap-1.5 sm:grid-cols-2">
@@ -55,10 +56,10 @@ import { MaService, VerificationRequest } from '../../core/services/ma.service';
                     </div>
                   </fieldset>
                   <label class="mb-1 mt-4 block text-sm font-semibold" [attr.for]="'note-' + request.id">Note au cédant (facultatif, obligatoire en cas de refus)</label>
-                  <input [id]="'note-' + request.id" type="text" maxlength="300" [value]="notes()[request.id] ?? ''" (input)="setNote(request.id, $any($event.target).value)" class="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-accent">
+                  <input [id]="'note-' + request.id" type="text" maxlength="300" [value]="notes()[request.id] ?? ''" (input)="setNote(request.id, $any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-3 py-2 text-sm outline-none focus:border-accent">
                   <div class="mt-3 flex gap-2">
-                    <button type="button" (click)="decide(request, true)" [disabled]="busy() || checksOf(request.id).length === 0" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Valider le dossier</button>
-                    <button type="button" (click)="decide(request, false)" [disabled]="busy() || !(notes()[request.id] ?? '').trim()" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-destructive hover:text-destructive disabled:opacity-50">Refuser</button>
+                    <button type="button" (click)="decide(request, true)" [disabled]="busy() || checksOf(request.id).length === 0" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-[#173bc3] disabled:opacity-50">Valider le dossier</button>
+                    <button type="button" (click)="decide(request, false)" [disabled]="busy() || !(notes()[request.id] ?? '').trim()" class="rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-destructive hover:text-destructive disabled:opacity-50">Refuser</button>
                   </div>
                 </li>
               }

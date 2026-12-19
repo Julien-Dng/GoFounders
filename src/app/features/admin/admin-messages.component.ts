@@ -12,7 +12,8 @@ type InboxFilter = 'open' | 'all' | 'contact' | 'premium';
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-4xl">
-        <h1 class="text-3xl text-primary">Messages reçus</h1>
+        <p class="eyebrow">Administration</p>
+        <h1 class="mt-3 text-3xl font-semibold text-primary">Messages reçus</h1>
 
         @if (!isAdmin()) {
           <p class="mt-4 text-muted-foreground">Page réservée aux administrateurs</p>
@@ -21,18 +22,18 @@ type InboxFilter = 'open' | 'all' | 'contact' | 'premium';
 
           <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filtrer les messages">
             @for (option of filters; track option.value) {
-              <button type="button" (click)="filter.set(option.value)" [attr.aria-pressed]="filter() === option.value" class="rounded-full px-4 py-2 text-sm font-semibold transition-colors" [class]="filter() === option.value ? 'bg-primary text-white' : 'bg-white text-primary ring-1 ring-border hover:text-accent'">
+              <button type="button" (click)="filter.set(option.value)" [attr.aria-pressed]="filter() === option.value" class="rounded-full px-4 py-2 text-sm font-semibold transition-colors" [class]="filter() === option.value ? 'border border-primary bg-white text-primary ring-1 ring-primary' : 'border border-input bg-white text-primary hover:border-primary'">
                 {{ option.label }}
               </button>
             }
           </div>
 
           @if (visible().length === 0) {
-            <div class="mt-6 rounded-2xl bg-white p-10 text-center text-muted-foreground shadow-lg ring-1 ring-border">Aucun message.</div>
+            <div class="mt-6 rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Aucun message.</div>
           } @else {
             <ul class="mt-6 space-y-4">
               @for (item of visible(); track item.kind + item.id) {
-                <li class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border">
+                <li class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border">
                   <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                     <div class="min-w-0">
                       <div class="flex flex-wrap items-center gap-2">
@@ -48,18 +49,18 @@ type InboxFilter = 'open' | 'all' | 'contact' | 'premium';
                       </p>
                     </div>
                   </div>
-                  <p class="mt-4 whitespace-pre-line rounded-xl bg-secondary p-4 text-base leading-relaxed text-foreground/85">{{ item.message }}</p>
+                  <p class="mt-4 whitespace-pre-line rounded-[10px] bg-secondary p-4 text-base leading-relaxed text-foreground/85">{{ item.message }}</p>
                   <div class="mt-4 flex flex-wrap gap-2">
                     @if (item.email) {
-                      <a [href]="replyLink(item)" class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90">Répondre par email</a>
+                      <a [href]="replyLink(item)" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-[#173bc3]">Répondre par email</a>
                     }
                     @if (item.status !== 'contacted') {
-                      <button type="button" (click)="setStatus(item, 'contacted')" [disabled]="busy()" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-primary ring-1 ring-border hover:text-accent disabled:opacity-50">Marquer répondu</button>
+                      <button type="button" (click)="setStatus(item, 'contacted')" [disabled]="busy()" class="rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-50">Marquer répondu</button>
                     }
                     @if (item.status !== 'closed') {
-                      <button type="button" (click)="setStatus(item, 'closed')" [disabled]="busy()" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-primary ring-1 ring-border hover:text-accent disabled:opacity-50">Clore</button>
+                      <button type="button" (click)="setStatus(item, 'closed')" [disabled]="busy()" class="rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-50">Clore</button>
                     } @else {
-                      <button type="button" (click)="setStatus(item, 'new')" [disabled]="busy()" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-primary ring-1 ring-border hover:text-accent disabled:opacity-50">Rouvrir</button>
+                      <button type="button" (click)="setStatus(item, 'new')" [disabled]="busy()" class="rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-50">Rouvrir</button>
                     }
                   </div>
                 </li>

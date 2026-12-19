@@ -13,7 +13,8 @@ import { ModeratedListing, ModerationAction, ModerationFilter, ModerationService
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-5xl">
-        <h1 class="text-3xl font-semibold text-primary">Modération des annonces</h1>
+        <p class="eyebrow">Administration</p>
+        <h1 class="mt-3 text-3xl font-semibold text-primary">Modération des annonces</h1>
 
         @if (!isAdmin()) {
           <p class="mt-4 text-muted-foreground">Page réservée aux administrateurs</p>
@@ -32,8 +33,8 @@ import { ModeratedListing, ModerationAction, ModerationFilter, ModerationService
                 [attr.aria-selected]="filter() === tab.value"
                 (click)="setFilter(tab.value)"
                 [class]="filter() === tab.value
-                  ? 'rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white'
-                  : 'rounded-full border border-border bg-white px-4 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:border-primary'"
+                  ? 'rounded-full border border-primary bg-white px-4 py-2 text-sm font-semibold text-primary ring-1 ring-primary'
+                  : 'rounded-full border border-input bg-white px-4 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:border-primary'"
               >{{ tab.label }}</button>
             }
           </div>
@@ -45,11 +46,11 @@ import { ModeratedListing, ModerationAction, ModerationFilter, ModerationService
           @if (isLoading()) {
             <p class="mt-6 text-muted-foreground">Chargement…</p>
           } @else if (listings().length === 0) {
-            <div class="mt-6 rounded-2xl bg-white shadow-lg ring-1 ring-border p-10 text-center text-muted-foreground">Aucune annonce dans cette liste.</div>
+            <div class="mt-6 rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Aucune annonce dans cette liste.</div>
           } @else {
             <ul class="mt-6 space-y-6">
               @for (listing of listings(); track listing.id) {
-                <li class="rounded-2xl bg-white shadow-lg ring-1 ring-border p-6">
+                <li class="rounded-[1.125rem] bg-white ring-1 ring-border p-6">
                   <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                       <div class="flex flex-wrap items-center gap-2">
@@ -93,7 +94,7 @@ import { ModeratedListing, ModerationAction, ModerationFilter, ModerationService
                       </div>
                     </div>
                     @if (listing.moderation_note) {
-                      <p class="rounded-lg bg-secondary/70 px-3 py-2 text-sm"><span class="font-semibold">Note de modération :</span> {{ listing.moderation_note }}</p>
+                      <p class="rounded-[10px] bg-secondary px-3 py-2 text-sm"><span class="font-semibold">Note de modération :</span> {{ listing.moderation_note }}</p>
                     }
                   </div>
 
@@ -105,22 +106,22 @@ import { ModeratedListing, ModerationAction, ModerationFilter, ModerationService
                     [value]="notes()[listing.id] ?? ''"
                     (input)="setNote(listing.id, $any($event.target).value)"
                     placeholder="Ex. Le résumé public cite le nom de la boutique"
-                    class="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-accent"
+                    class="w-full rounded-[10px] border border-input bg-white px-3 py-2 text-sm outline-none focus:border-accent"
                   >
                   <div class="mt-3 flex flex-wrap gap-2">
                     <!-- À corriger : incomplète, le vendeur modifie et renvoie. Refuser / retirer : définitif (fraude, contenu interdit). -->
                     @if (listing.status === 'active' && !listing.reviewed_at) {
-                      <button type="button" (click)="act(listing, 'approve')" [disabled]="busy()" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Publier l'annonce</button>
-                      <button type="button" (click)="act(listing, 'request_changes')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-lg border border-amber-400 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50">Demander des corrections</button>
-                      <button type="button" (click)="act(listing, 'reject')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50">Refuser définitivement</button>
+                      <button type="button" (click)="act(listing, 'approve')" [disabled]="busy()" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-[#173bc3] disabled:opacity-50">Publier l'annonce</button>
+                      <button type="button" (click)="act(listing, 'request_changes')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-[10px] border border-amber-400 bg-white px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50">Demander des corrections</button>
+                      <button type="button" (click)="act(listing, 'reject')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50">Refuser définitivement</button>
                     } @else if (listing.status === 'active') {
-                      <button type="button" (click)="act(listing, 'request_changes')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-lg border border-amber-400 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50">Demander des corrections</button>
-                      <button type="button" (click)="act(listing, 'withdraw')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50">Retirer définitivement</button>
+                      <button type="button" (click)="act(listing, 'request_changes')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-[10px] border border-amber-400 bg-white px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50">Demander des corrections</button>
+                      <button type="button" (click)="act(listing, 'withdraw')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50">Retirer définitivement</button>
                     } @else if (listing.status === 'changes_requested') {
                       <p class="text-sm text-muted-foreground">En attente des corrections du vendeur</p>
-                      <button type="button" (click)="act(listing, 'reject')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50">Refuser définitivement</button>
+                      <button type="button" (click)="act(listing, 'reject')" [disabled]="busy() || (notes()[listing.id] ?? '').trim().length < 5" class="rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50">Refuser définitivement</button>
                     } @else if (listing.status === 'refused') {
-                      <button type="button" (click)="act(listing, 'restore')" [disabled]="busy()" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50">Remettre en ligne</button>
+                      <button type="button" (click)="act(listing, 'restore')" [disabled]="busy()" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-[#173bc3] disabled:opacity-50">Remettre en ligne</button>
                     }
                   </div>
                 </li>

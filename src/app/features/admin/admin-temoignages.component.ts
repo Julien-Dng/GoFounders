@@ -12,7 +12,8 @@ import { PendingSuccessStory, PriceDisplay, SuccessStoriesService } from '../../
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-4xl">
-        <h1 class="text-3xl font-semibold text-primary">Ventes à valider</h1>
+        <p class="eyebrow">Administration</p>
+        <h1 class="mt-3 text-3xl font-semibold text-primary">Ventes à valider</h1>
 
         @if (!isAdmin()) {
           <p class="mt-4 text-muted-foreground">Page réservée aux administrateurs</p>
@@ -27,11 +28,11 @@ import { PendingSuccessStory, PriceDisplay, SuccessStoriesService } from '../../
           }
 
           @if (stories().length === 0) {
-            <div class="mt-6 rounded-2xl bg-white shadow-lg ring-1 ring-border p-10 text-center text-muted-foreground">Aucune vente en attente.</div>
+            <div class="mt-6 rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Aucune vente en attente.</div>
           } @else {
             <ul class="mt-6 space-y-6">
               @for (story of stories(); track story.id) {
-                <li class="rounded-2xl bg-white shadow-lg ring-1 ring-border p-6">
+                <li class="rounded-[1.125rem] bg-white ring-1 ring-border p-6">
                   <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                       <h2 class="font-semibold">{{ story.sector }} · {{ story.region }}</h2>
@@ -44,13 +45,13 @@ import { PendingSuccessStory, PriceDisplay, SuccessStoriesService } from '../../
                     <div><dt class="text-sm font-semibold text-muted-foreground">Fourchette de l'annonce</dt><dd>{{ money(story.price_min) }} – {{ money(story.price_max) }}</dd></div>
                     <div><dt class="text-sm font-semibold text-muted-foreground">Affichage choisi</dt><dd>{{ displayLabel(story.price_display) }}</dd></div>
                   </dl>
-                  <blockquote class="mt-4 rounded-lg bg-secondary/60 p-3 text-sm italic">« {{ story.quote }} »</blockquote>
+                  <blockquote class="mt-4 rounded-[10px] bg-secondary p-3 text-sm italic">« {{ story.quote }} »</blockquote>
                   <p class="mt-2 text-sm font-semibold">{{ story.author_label }}</p>
                   <label class="mb-1 mt-4 block text-sm font-semibold" [attr.for]="'note-' + story.id">Note au vendeur (obligatoire en cas de refus)</label>
-                  <input [id]="'note-' + story.id" type="text" maxlength="500" [value]="notes()[story.id] ?? ''" (input)="setNote(story.id, $any($event.target).value)" class="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-accent">
+                  <input [id]="'note-' + story.id" type="text" maxlength="500" [value]="notes()[story.id] ?? ''" (input)="setNote(story.id, $any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-3 py-2 text-sm outline-none focus:border-accent">
                   <div class="mt-3 flex gap-2">
-                    <button type="button" (click)="decide(story, true)" [disabled]="busy()" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Publier</button>
-                    <button type="button" (click)="decide(story, false)" [disabled]="busy() || !(notes()[story.id] ?? '').trim()" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-destructive hover:text-destructive disabled:opacity-50">Refuser</button>
+                    <button type="button" (click)="decide(story, true)" [disabled]="busy()" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-[#173bc3] disabled:opacity-50">Publier</button>
+                    <button type="button" (click)="decide(story, false)" [disabled]="busy() || !(notes()[story.id] ?? '').trim()" class="rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-destructive hover:text-destructive disabled:opacity-50">Refuser</button>
                   </div>
                 </li>
               }
