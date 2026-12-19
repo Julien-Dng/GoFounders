@@ -147,7 +147,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                     maxlength="6000"
                     [value]="aiInput()"
                     (input)="aiInput.set($any($event.target).value)"
-                    class="mt-3 w-full resize-y rounded-xl border border-border bg-white px-4 py-3 text-sm outline-none focus:border-accent"
+                    class="mt-3 w-full resize-y rounded-[10px] border border-input bg-white px-4 py-3 text-sm outline-none focus:border-accent"
                     placeholder="Ex. : Boutique Shopify de décoration créée en 2021, 180 k€ de CA l'an dernier, environ 25 % de marge, 3 000 clients dont 40 % reviennent. Je vends pour me consacrer à un nouveau projet, idéalement entre 150 et 220 k€."
                   ></textarea>
                   <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -156,7 +156,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                       type="button"
                       (click)="prepareWithAi()"
                       [disabled]="aiLoading() || aiInput().trim().length < 40"
-                      class="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                      class="rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {{ aiLoading() ? 'Préparation…' : 'Préparer mon annonce' }}
                     </button>
@@ -188,7 +188,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                     <div class="grid gap-5 sm:grid-cols-2">
                       <label class="space-y-2">
                         <span class="font-semibold">Secteur<span class="text-destructive" aria-hidden="true"> *</span></span>
-                        <select aria-required="true" [attr.aria-invalid]="sectorMissing() ? 'true' : null" (change)="chooseSector($any($event.target).value)" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                        <select aria-required="true" [attr.aria-invalid]="sectorMissing() ? 'true' : null" (change)="chooseSector($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
                           <option value="" [selected]="!sector()">Choisir un secteur</option>
                           @if (sector() && !isSector(sector())) {
                             <option [value]="sector()" selected>Ancienne saisie : {{ sector() }}</option>
@@ -203,7 +203,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                       </label>
                       <label class="space-y-2">
                         <span class="font-semibold">Région</span>
-                        <select (change)="region.set($any($event.target).value)" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                        <select (change)="region.set($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
                           <option value="" [selected]="!region()">Choisir une région</option>
                           @if (region() && !isRegionChoice(region())) {
                             <option [value]="region()" selected>Ancienne saisie : {{ region() }}</option>
@@ -215,7 +215,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                       </label>
                       <label class="space-y-2 sm:col-span-2">
                         <span class="font-semibold">Type d'activité <span class="font-normal text-muted-foreground">(adapte les indicateurs demandés à l'étape 3)</span></span>
-                        <select (change)="chooseKind($any($event.target).value)" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                        <select (change)="chooseKind($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
                           @for (kind of activityKinds; track kind.value) {
                             <option [value]="kind.value" [selected]="kind.value === activityKind()">{{ kind.label }}</option>
                           }
@@ -237,20 +237,20 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                       </fieldset>
                       <label class="space-y-2 sm:col-span-2">
                         <span class="font-semibold">Titre de l'annonce <span class="font-normal text-muted-foreground">(court, visible par tous)</span></span>
-                        <input type="text" maxlength="80" [value]="listingTitle()" (input)="listingTitle.set($any($event.target).value)" placeholder="Ex. Logiciel de signature pour agences immobilières" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                        <input type="text" maxlength="80" [value]="listingTitle()" (input)="listingTitle.set($any($event.target).value)" placeholder="Ex. Logiciel de signature pour agences immobilières" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
                         <span class="block text-sm text-muted-foreground">Dites précisément l'activité, sans nom d'entreprise ni ville</span>
                       </label>
                       <label class="space-y-2 sm:col-span-2">
                         <span class="font-semibold">Accroche publique <span class="font-normal text-muted-foreground">(visible par tous, sans détail identifiant)</span></span>
-                        <textarea rows="2" maxlength="220" [value]="teaser()" (input)="teaser.set($any($event.target).value)" placeholder="Boutique en ligne de décoration rentable, clientèle fidèle." class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-none"></textarea>
+                        <textarea rows="2" maxlength="220" [value]="teaser()" (input)="teaser.set($any($event.target).value)" placeholder="Boutique en ligne de décoration rentable, clientèle fidèle." class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-none"></textarea>
                       </label>
                       <label class="space-y-2 sm:col-span-2">
                         <span class="font-semibold">Description détaillée <span class="font-normal text-muted-foreground">(réservée aux repreneurs avec un accès)</span></span>
-                        <textarea rows="5" maxlength="1500" [value]="details()" (input)="details.set($any($event.target).value)" placeholder="Activité, clients, modèle économique, organisation." class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-y"></textarea>
+                        <textarea rows="5" maxlength="1500" [value]="details()" (input)="details.set($any($event.target).value)" placeholder="Activité, clients, modèle économique, organisation." class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-y"></textarea>
                       </label>
                       <label class="space-y-2 sm:col-span-2">
                         <span class="font-semibold">Raison de la cession <span class="font-normal text-muted-foreground">(réservée aux repreneurs avec un accès)</span></span>
-                        <input type="text" maxlength="400" [value]="saleReason()" (input)="saleReason.set($any($event.target).value)" placeholder="Nouveau projet, départ à la retraite…" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                        <input type="text" maxlength="400" [value]="saleReason()" (input)="saleReason.set($any($event.target).value)" placeholder="Nouveau projet, départ à la retraite…" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
                       </label>
                     </div>
                   </div>
@@ -262,7 +262,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                     <div class="grid gap-5 sm:grid-cols-2">
                       <label class="space-y-2">
                         <span class="font-semibold">Dernier exercice</span>
-                        <select [value]="revenueYear()" (change)="revenueYear.set(+$any($event.target).value)" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                        <select [value]="revenueYear()" (change)="revenueYear.set(+$any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
                           @for (year of yearOptions; track year) {
                             <option [value]="year" [selected]="year === revenueYear()">{{ year }}</option>
                           }
@@ -270,15 +270,15 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                       </label>
                       <label class="space-y-2">
                         <span class="font-semibold">Chiffre d'affaires {{ revenueYear() }}</span>
-                        <input type="text" inputmode="decimal" [value]="revenue()" (input)="revenue.set($any($event.target).value)" placeholder="Ex. 280 k€" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
+                        <input type="text" inputmode="decimal" [value]="revenue()" (input)="revenue.set($any($event.target).value)" placeholder="Ex. 280 k€" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
                       </label>
                       <label class="space-y-2">
                         <span class="font-semibold">Marge nette</span>
-                        <input type="text" inputmode="decimal" [value]="margin()" (input)="margin.set($any($event.target).value)" placeholder="Ex. 22 %" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
+                        <input type="text" inputmode="decimal" [value]="margin()" (input)="margin.set($any($event.target).value)" placeholder="Ex. 22 %" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
                       </label>
                       <label class="space-y-2">
                         <span class="font-semibold">Ancienneté</span>
-                        <input type="text" inputmode="numeric" [value]="age()" (input)="age.set($any($event.target).value)" placeholder="Ex. 5 ans" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
+                        <input type="text" inputmode="numeric" [value]="age()" (input)="age.set($any($event.target).value)" placeholder="Ex. 5 ans" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
                       </label>
                     </div>
 
@@ -288,7 +288,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                         @for (year of historyYears(); track year; let index = $index) {
                           <label class="space-y-2">
                             <span class="text-sm font-semibold text-muted-foreground">{{ year }}</span>
-                            <input type="text" inputmode="decimal" [value]="history()[index]" (input)="setHistory(index, $any($event.target).value)" placeholder="Ex. 230 k€" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
+                            <input type="text" inputmode="decimal" [value]="history()[index]" (input)="setHistory(index, $any($event.target).value)" placeholder="Ex. 230 k€" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
                           </label>
                         }
                       </div>
@@ -302,11 +302,11 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                     <div class="mt-8 grid gap-5 sm:grid-cols-2">
                       <label class="space-y-2">
                         <span class="font-semibold">Personnes dans l'équipe <span class="font-normal text-muted-foreground">(hors vous)</span></span>
-                        <input type="number" min="0" max="10000" inputmode="numeric" [value]="teamSize()" (input)="teamSize.set($any($event.target).value)" placeholder="Ex. 2" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
+                        <input type="number" min="0" max="10000" inputmode="numeric" [value]="teamSize()" (input)="teamSize.set($any($event.target).value)" placeholder="Ex. 2" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
                       </label>
                       <label class="space-y-2">
                         <span class="font-semibold">Votre temps par semaine <span class="font-normal text-muted-foreground">(heures)</span></span>
-                        <input type="number" min="0" max="100" inputmode="numeric" [value]="ownerHours()" (input)="ownerHours.set($any($event.target).value)" placeholder="Ex. 20" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
+                        <input type="number" min="0" max="100" inputmode="numeric" [value]="ownerHours()" (input)="ownerHours.set($any($event.target).value)" placeholder="Ex. 20" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
                       </label>
                     </div>
                   </div>
@@ -345,13 +345,13 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                           @for (metric of kindMetrics(); track metric.key) {
                             <label class="space-y-2">
                               <span class="font-semibold">{{ metric.label }}</span>
-                              <input type="text" inputmode="decimal" [value]="metricValues()[metric.key] ?? ''" (input)="setMetric(metric.key, $any($event.target).value)" [placeholder]="metric.placeholder" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
+                              <input type="text" inputmode="decimal" [value]="metricValues()[metric.key] ?? ''" (input)="setMetric(metric.key, $any($event.target).value)" [placeholder]="metric.placeholder" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
                             </label>
                           }
                           @if (withLicence()) {
                             <label class="space-y-2">
                               <span class="font-semibold">Licence</span>
-                              <select (change)="licence.set($any($event.target).value)" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                              <select (change)="licence.set($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
                                 <option value="" [selected]="licence() === ''">Non précisé</option>
                                 @for (option of licences; track option.value) {
                                   <option [value]="option.value" [selected]="option.value === licence()">{{ option.label }}</option>
@@ -362,7 +362,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                           @if (withVisitors()) {
                             <label class="space-y-2">
                               <span class="font-semibold">Visiteurs du site par mois</span>
-                              <input type="number" min="0" inputmode="numeric" [value]="monthlyVisitors()" (input)="monthlyVisitors.set($any($event.target).value)" placeholder="Ex. 12000" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
+                              <input type="number" min="0" inputmode="numeric" [value]="monthlyVisitors()" (input)="monthlyVisitors.set($any($event.target).value)" placeholder="Ex. 12000" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
                             </label>
                           }
                         </div>
@@ -371,7 +371,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
 
                     <label class="mt-8 block space-y-2">
                       <span class="font-semibold">Pistes de croissance <span class="font-normal text-muted-foreground">(réservées aux repreneurs avec un accès)</span></span>
-                      <textarea rows="4" maxlength="1500" [value]="growthNotes()" (input)="growthNotes.set($any($event.target).value)" placeholder="Ce que vous n'avez pas eu le temps de faire : nouveaux marchés, publicité, nouvelles offres…" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-y"></textarea>
+                      <textarea rows="4" maxlength="1500" [value]="growthNotes()" (input)="growthNotes.set($any($event.target).value)" placeholder="Ce que vous n'avez pas eu le temps de faire : nouveaux marchés, publicité, nouvelles offres…" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-y"></textarea>
                     </label>
                   </div>
                 }
@@ -382,11 +382,11 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                     <div class="grid gap-5 sm:grid-cols-2">
                       <label class="space-y-2">
                         <span class="font-semibold">Prix minimum</span>
-                        <input type="text" inputmode="decimal" [value]="priceMin()" (input)="priceMin.set($any($event.target).value)" placeholder="Ex. 350 k€" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
+                        <input type="text" inputmode="decimal" [value]="priceMin()" (input)="priceMin.set($any($event.target).value)" placeholder="Ex. 350 k€" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
                       </label>
                       <label class="space-y-2">
                         <span class="font-semibold">Prix maximum</span>
-                        <input type="text" inputmode="decimal" [value]="priceMax()" (input)="priceMax.set($any($event.target).value)" placeholder="Ex. 420 k€" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
+                        <input type="text" inputmode="decimal" [value]="priceMax()" (input)="priceMax.set($any($event.target).value)" placeholder="Ex. 420 k€" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 tabular">
                       </label>
                     </div>
                     @if (multiplePreview()) {
@@ -425,7 +425,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                       Visibles uniquement par les repreneurs qui acceptent l'engagement de confidentialité et débloquent votre dossier (50 €).
                       Vous êtes prévenu à chaque ouverture. Ils peuvent aussi vous écrire dans la messagerie.
                     </p>
-                    <textarea id="contact-info" rows="3" maxlength="500" [value]="contactInfo()" (input)="contactInfo.set($any($event.target).value)" placeholder="Ex. Jean D., 06 12 34 56 78, jean@exemple.fr, disponible le soir" class="mt-2 w-full resize-y rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"></textarea>
+                    <textarea id="contact-info" rows="3" maxlength="500" [value]="contactInfo()" (input)="contactInfo.set($any($event.target).value)" placeholder="Ex. Jean D., 06 12 34 56 78, jean@exemple.fr, disponible le soir" class="mt-2 w-full resize-y rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"></textarea>
 
                     <div class="mt-6">
                       <app-nda-options context="annonce" [options]="ndaOptions()" (optionsChange)="ndaOptions.set($event)" />

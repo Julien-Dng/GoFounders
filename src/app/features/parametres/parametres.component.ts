@@ -32,7 +32,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
 
         <div class="max-w-3xl space-y-4 animate-fade-in-up delay-100">
           <!-- Volets dépliables : Compte, Notifications, Mes objectifs, suppression du compte. -->
-          <details class="group rounded-2xl bg-white shadow-lg ring-1 ring-border" open>
+          <details class="group rounded-[1.125rem] bg-white ring-1 ring-border" open>
             <summary class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-semibold text-primary [&::-webkit-details-marker]:hidden">
               <svg class="flex-shrink-0 text-primary" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>
               <span class="flex-1">Compte</span>
@@ -55,9 +55,9 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
                   <label for="new-email" class="mb-2 block text-sm font-semibold">Nouvelle adresse email</label>
                   <div class="flex flex-col gap-3 sm:flex-row">
                     <input id="new-email" type="email" formControlName="email" autocomplete="email" (keyup.enter)="saveEmail()"
-                      class="flex-1 rounded-lg border border-border bg-secondary px-4 py-2.5 outline-none focus:border-accent">
+                      class="flex-1 rounded-[10px] border border-input bg-white px-4 py-2.5 outline-none focus:border-accent">
                     <button type="button" (click)="saveEmail()" [disabled]="busy() || emailForm.invalid"
-                      class="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50">Envoyer le lien</button>
+                      class="rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#173bc3] disabled:opacity-50">Envoyer le lien</button>
                   </div>
                 </div>
               }
@@ -82,9 +82,9 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
                   <div class="flex flex-col gap-3 sm:flex-row">
                     <input id="new-password" type="password" formControlName="password" autocomplete="new-password" (keyup.enter)="savePassword()"
                       aria-describedby="settings-password-criteria"
-                      class="flex-1 rounded-lg border border-border bg-secondary px-4 py-2.5 outline-none focus:border-accent">
+                      class="flex-1 rounded-[10px] border border-input bg-white px-4 py-2.5 outline-none focus:border-accent">
                     <button type="button" (click)="savePassword()" [disabled]="busy() || passwordForm.invalid"
-                      class="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50">Enregistrer</button>
+                      class="rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#173bc3] disabled:opacity-50">Enregistrer</button>
                   </div>
                   <app-password-criteria id="settings-password-criteria" [password]="passwordForm.controls.password.value" />
                 </div>
@@ -97,7 +97,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
           </details>
 
           <!-- NOTIFICATIONS ET VISIBILITÉ -->
-          <details class="group rounded-2xl bg-white shadow-lg ring-1 ring-border">
+          <details class="group rounded-[1.125rem] bg-white ring-1 ring-border">
             <summary class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-semibold text-primary [&::-webkit-details-marker]:hidden">
               <svg class="flex-shrink-0 text-primary" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
               <span class="flex-1">Notifications</span>
@@ -174,7 +174,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
 
           @if (!isPro()) {
             <!-- MES OBJECTIFS : personnalisent le site (suggestions, contenus), n'ouvrent aucun droit. -->
-            <details class="group rounded-2xl bg-white shadow-lg ring-1 ring-border">
+            <details class="group rounded-[1.125rem] bg-white ring-1 ring-border">
               <summary class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-semibold text-primary [&::-webkit-details-marker]:hidden">
               <svg class="flex-shrink-0 text-primary" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
               <span class="flex-1">Mes objectifs</span>
@@ -218,7 +218,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
                     }
                   </ul>
                 }
-                <button type="button" (click)="saveUsages()" [disabled]="busy() || !usagesChanged()" class="mt-4 w-full rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90 disabled:opacity-50">Enregistrer</button>
+                <button type="button" (click)="saveUsages()" [disabled]="busy() || !usagesChanged()" class="mt-4 w-full rounded-[10px] bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-50">Enregistrer</button>
                 @if (usagesFeedback(); as feedback) {
                   <p class="mt-3 text-sm" [class.text-success]="feedback.ok" [class.text-destructive]="!feedback.ok" role="status">{{ feedback.text }}</p>
                 }
@@ -227,7 +227,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
           }
 
           <!-- SUPPRESSION DU COMPTE : repliée par défaut -->
-          <details class="group rounded-2xl bg-white shadow-lg ring-1 ring-border">
+          <details class="group rounded-[1.125rem] bg-white ring-1 ring-border">
             <summary class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-semibold text-primary [&::-webkit-details-marker]:hidden">
               <svg class="flex-shrink-0 text-primary" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
               <span class="flex-1">Supprimer mon compte</span>

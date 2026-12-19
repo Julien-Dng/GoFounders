@@ -88,8 +88,8 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               <nav class="mt-3 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none] sm:mt-5 [&::-webkit-scrollbar]:hidden" aria-label="Mon profil">
                 @for (item of visibleTabs(); track item.path) {
                   <a [routerLink]="item.path" [attr.aria-current]="mode === item.mode ? 'page' : null"
-                     class="-mb-px flex-1 whitespace-nowrap border-b-2 px-2 py-2.5 text-center text-sm font-semibold transition-colors sm:flex-none sm:px-4"
-                     [class]="mode === item.mode ? 'border-accent text-primary' : 'border-transparent text-muted-foreground hover:text-primary'"><span class="sm:hidden">{{ item.short }}</span><span class="hidden sm:inline">{{ item.label }}</span></a>
+                     class="-mb-px flex-1 whitespace-nowrap border-b-2 px-2 py-2.5 text-center text-sm font-semibold transition-colors sm:flex-none sm:px-4 sm:text-base"
+                     [class]="mode === item.mode ? 'border-accent text-accent' : 'border-transparent text-muted-foreground hover:text-primary'"><span class="sm:hidden">{{ item.short }}</span><span class="hidden sm:inline">{{ item.label }}</span></a>
                 }
               </nav>
               }
@@ -122,7 +122,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
         @if (mode === 'profil' && !sellerOnly() && !buyerOnly()) {
 
-        <div class="mb-6 rounded-lg bg-white shadow-lg ring-1 ring-border p-5 sm:p-6">
+        <div class="mb-6 rounded-lg bg-white ring-1 ring-border p-5 sm:p-6">
           <h2 class="text-2xl text-primary">Un profil complet inspire plus vite confiance</h2>
           <p class="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Ajoutez une photo nette, une bio concrète et quelques liens utiles. L'objectif n'est pas de faire long, mais de donner assez de signaux pour déclencher une conversation qualifiée
@@ -143,7 +143,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
             </p>
             <div class="flex flex-shrink-0 flex-wrap items-center gap-3">
               @if (returnReady()) {
-                <button type="button" (click)="goWrite()" class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90">Écrire {{ returnName ? 'à ' + returnName : 'maintenant' }}</button>
+                <button type="button" (click)="goWrite()" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-[#173bc3]">Écrire {{ returnName ? 'à ' + returnName : 'maintenant' }}</button>
               }
               <button type="button" (click)="goBack()" class="text-sm font-semibold text-accent hover:underline">{{ returnIsConversation ? 'Revenir à la conversation' : 'Revenir à son profil' }}</button>
             </div>
@@ -152,7 +152,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
         <div class="grid gap-6" [class]="mode === 'profil' ? 'xl:grid-cols-[340px_minmax(0,1fr)]' : 'mx-auto max-w-3xl'">
           @if (mode === 'profil') {
-          <aside class="self-start rounded-3xl bg-white shadow-lg ring-1 ring-border p-6">
+          <aside class="self-start rounded-[1.125rem] bg-white ring-1 ring-border p-6">
             <div class="text-center">
               <div class="mx-auto mb-4 h-32 w-32 overflow-hidden rounded-3xl border border-border bg-primary">
                 @if (previewPhoto()) {
@@ -168,7 +168,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
               <label
                 for="profile-photo-input"
-                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-primary/90"
+                class="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-accent px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-[#173bc3]"
               >
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
@@ -203,7 +203,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
           </aside>
           }
 
-          <section class="rounded-3xl bg-white shadow-lg ring-1 ring-border p-6 sm:p-8">
+          <section class="rounded-[1.125rem] bg-white ring-1 ring-border p-6 sm:p-8">
             <div [formGroup]="profileForm" class="space-y-8">
               <p class="-mb-4 text-sm text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Champ obligatoire</p>
               @if (mode === 'associe') {
@@ -239,14 +239,14 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       aria-required="true"
                       type="text"
                       formControlName="displayName"
-                      class="w-full rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                       placeholder="Marie Dupont"
                     >
                   </div>
 
                   <div>
                     <label for="profile-location" class="mb-2 block text-sm font-semibold">Département<span class="text-destructive" aria-hidden="true"> *</span></label>
-                    <app-closed-select inputId="profile-location" kind="location" formControlName="location" selectClass="w-full rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent" [required]="true" />
+                    <app-closed-select inputId="profile-location" kind="location" formControlName="location" selectClass="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent" [required]="true" />
                   </div>
                   }
 
@@ -257,7 +257,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       id="profile-title"
                       type="text"
                       formControlName="profileTitle"
-                      class="w-full rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                       [placeholder]="rolePlaceholder()"
                     >
                   </div>
@@ -270,7 +270,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       id="profile-availability"
                       type="text"
                       formControlName="availabilityLabel"
-                      class="w-full rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                       placeholder="Disponible 2 jours par semaine"
                     >
                   </div>
@@ -285,7 +285,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   formControlName="bio"
                   rows="6"
                   maxlength="700"
-                  class="w-full resize-none rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                  class="w-full resize-none rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                   [placeholder]="showTeamFields() ? 'Présentez votre parcours, ce que vous construisez ou ce que vous pouvez apporter à un projet...' : 'Présentez votre parcours et ce qui vous amène sur GoFounders...'"
                 ></textarea>
                 <div class="mt-2 flex items-center justify-between text-sm text-muted-foreground">
@@ -322,13 +322,13 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   <label for="associate-wanted" class="mb-2 mt-4 block text-sm font-semibold">En quelques mots</label>
                   <textarea id="associate-wanted" rows="3" [maxLength]="associateWantedMax" [value]="associateDetails().wantedProject" (input)="setAssociateWanted($any($event.target).value)"
                             placeholder="Ex. un projet B2B avec un produit déjà lancé, pour construire la stratégie commerciale avec les fondateurs"
-                            class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent"></textarea>
+                            class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none focus:border-accent"></textarea>
                   <p class="mt-1 text-xs text-muted-foreground">{{ associateDetails().wantedProject.length }} / {{ associateWantedMax }} caractères</p>
 
                   <div class="mt-4 grid gap-4 sm:grid-cols-2">
                     <div>
                       <label for="associate-role" class="mb-2 block text-sm font-semibold">Rôle souhaité<span class="text-destructive" aria-hidden="true"> *</span></label>
-                      <select id="associate-role" aria-required="true" [value]="associateDetails().role ?? ''" (change)="setAssociateRole($any($event.target).value)" class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent">
+                      <select id="associate-role" aria-required="true" [value]="associateDetails().role ?? ''" (change)="setAssociateRole($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none focus:border-accent">
                         <option value="">Choisir…</option>
                         @for (role of associateRoles; track role.value) {
                           <option [value]="role.value">{{ role.label }}</option>
@@ -337,7 +337,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                     </div>
                     <div>
                       <label for="associate-mobility" class="mb-2 block text-sm font-semibold">Mobilité<span class="text-destructive" aria-hidden="true"> *</span></label>
-                      <select id="associate-mobility" aria-required="true" [value]="associateDetails().mobility ?? ''" (change)="setAssociateMobility($any($event.target).value)" class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent">
+                      <select id="associate-mobility" aria-required="true" [value]="associateDetails().mobility ?? ''" (change)="setAssociateMobility($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none focus:border-accent">
                         <option value="">Choisir…</option>
                         @for (mobility of associateMobilities; track mobility.value) {
                           <option [value]="mobility.value">{{ mobility.label }}</option>
@@ -409,7 +409,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   @if (associateOffer() && previewPhoto()) {
                     <div class="mt-4 ml-7">
                       <p class="text-sm font-semibold text-primary">Aperçu de votre carte sur la vitrine</p>
-                      <div class="mt-2 max-w-sm rounded-2xl bg-white p-5 shadow-md ring-1 ring-border" aria-label="Aperçu de la carte publique">
+                      <div class="mt-2 max-w-sm rounded-[1.125rem] bg-white p-5 ring-1 ring-border" aria-label="Aperçu de la carte publique">
                         <app-showcase-talent [title]="vitrinePreview().title" [availability]="vitrinePreview().availability" [skills]="vitrinePreview().skills" [photo]="vitrinePreview().photo" [name]="vitrinePreview().name" />
                       </div>
                     </div>
@@ -437,7 +437,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                     quand votre fiche est active
                   </p>
                   <label for="pro-category" class="mb-2 mt-4 block text-sm font-semibold">Métier</label>
-                  <select id="pro-category" [value]="proCategory()" (change)="proCategory.set($any($event.target).value)" class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent sm:max-w-sm">
+                  <select id="pro-category" [value]="proCategory()" (change)="proCategory.set($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none focus:border-accent sm:max-w-sm">
                     <option value="">Non renseigné</option>
                     @for (category of proCategories; track category.value) {
                       <option [value]="category.value">{{ category.label }}</option>
@@ -445,14 +445,14 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   </select>
 
                   <label for="pro-tagline" class="mb-2 mt-5 block text-sm font-semibold">Accroche <span class="font-normal text-muted-foreground">(facultative)</span></label>
-                  <input id="pro-tagline" type="text" [maxLength]="proTaglineMax" [value]="proDetails().tagline" (input)="setProTagline($any($event.target).value)" placeholder="Ex. Conseil en cession et reprise de TPE et PME" class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-accent">
+                  <input id="pro-tagline" type="text" [maxLength]="proTaglineMax" [value]="proDetails().tagline" (input)="setProTagline($any($event.target).value)" placeholder="Ex. Conseil en cession et reprise de TPE et PME" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none focus:border-accent">
                   <p class="mt-1 text-xs text-muted-foreground">{{ proDetails().tagline.length }} / {{ proTaglineMax }} caractères</p>
 
                   <fieldset class="mt-5">
                     <legend class="mb-2 text-sm font-semibold">Domaines d'intervention<span class="text-destructive" aria-hidden="true"> *</span>&nbsp;<span class="font-normal text-muted-foreground">(au moins un)</span></legend>
                     <div class="grid gap-2 sm:grid-cols-2">
                       @for (service of proServices; track service.value) {
-                        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-sm" [class.border-accent]="proDetails().services.includes(service.value)">
+                        <label class="flex cursor-pointer items-center gap-3 rounded-[10px] border border-input bg-white px-4 py-3 text-sm" [class.border-accent]="proDetails().services.includes(service.value)">
                           <input type="checkbox" class="h-4 w-4 accent-accent" [checked]="proDetails().services.includes(service.value)" (change)="toggleProService(service.value)">
                           {{ service.label }}
                         </label>
@@ -513,13 +513,13 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                     <h2 class="text-lg font-semibold text-primary">Votre entreprise à céder</h2>
                     <p class="mt-1 text-sm text-muted-foreground">Ses informations se gèrent dans votre annonce, relue avant publication. Vos coordonnées pour les repreneurs restent dans le dossier</p>
                   </div>
-                  <a routerLink="/ma/mes-annonces" class="flex-shrink-0 rounded-lg bg-accent px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-accent/90">Voir mes annonces</a>
+                  <a routerLink="/ma/mes-annonces" class="flex-shrink-0 rounded-[10px] bg-accent px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#173bc3]">Voir mes annonces</a>
                 </div>
               }
 
               @if (mode === 'profil' && showRepriseBlock()) {
-                <div class="rounded-2xl border border-[#D97706]/30 bg-[#D97706]/[0.04] p-5 sm:p-6" [formGroup]="maForm">
-                  <div class="text-sm font-semibold text-amber-700">Marketplace M&A</div>
+                <div class="rounded-[1.125rem] border border-accent/20 bg-accent/[0.035] p-5 sm:p-6" [formGroup]="maForm">
+                  <div class="eyebrow">Reprise d'entreprise</div>
                   <h2 class="mt-1 text-xl font-semibold text-primary">Ma recherche de reprise</h2>
                   <p class="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">Ce que vous souhaitez reprendre, présenté au cédant quand vous débloquez son dossier. Votre propre entreprise à céder se décrit dans une annonce</p>
 
@@ -536,17 +536,17 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   <div class="mt-6 grid gap-5 md:grid-cols-2">
                     <div>
                       <label for="ma-sector" class="mb-2 block text-sm font-semibold">Type d'entreprise recherchée</label>
-                      <app-closed-select inputId="ma-sector" kind="sector" formControlName="sector" selectClass="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent" />
+                      <app-closed-select inputId="ma-sector" kind="sector" formControlName="sector" selectClass="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent" />
                     </div>
 
                     <div>
                       <label for="ma-budget" class="mb-2 block text-sm font-semibold">Budget indicatif</label>
-                      <app-closed-select inputId="ma-budget" kind="budget" formControlName="budget" selectClass="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent" />
+                      <app-closed-select inputId="ma-budget" kind="budget" formControlName="budget" selectClass="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent" />
                     </div>
 
                     <div class="md:col-span-2">
                       <label for="ma-region" class="mb-2 block text-sm font-semibold">Zone ou région visée</label>
-                      <app-closed-select inputId="ma-region" kind="region" formControlName="region" selectClass="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent" />
+                      <app-closed-select inputId="ma-region" kind="region" formControlName="region" selectClass="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent" />
                     </div>
                   </div>
                   }
@@ -588,7 +588,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   </div>
 
                   @if (isProjectLoading()) {
-                    <div class="mt-5 rounded-xl border border-border bg-white px-4 py-3 text-sm text-muted-foreground">
+                    <div class="mt-5 rounded-[10px] border border-input bg-white px-4 py-3 text-sm text-muted-foreground">
                       Chargement de votre annonce...
                     </div>
                   } @else {
@@ -599,13 +599,13 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       <div>
                         <label for="project-name" class="mb-2 block text-sm font-semibold">Nom du projet<span class="text-destructive" aria-hidden="true"> *</span> <span class="font-normal text-muted-foreground">(un nom provisoire suffit)</span></label>
                         <input id="project-name" aria-required="true" type="text" formControlName="name" maxlength="120"
-                               class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                               class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                                placeholder="Nom de votre projet">
                       </div>
 
                       <div>
                         <label for="project-sector" class="mb-2 block text-sm font-semibold">Secteur<span class="text-destructive" aria-hidden="true"> *</span></label>
-                        <app-closed-select inputId="project-sector" kind="sector" formControlName="sector" selectClass="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent" [required]="true" />
+                        <app-closed-select inputId="project-sector" kind="sector" formControlName="sector" selectClass="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent" [required]="true" />
                       </div>
 
                       <div class="md:col-span-2 flex items-center gap-4">
@@ -633,7 +633,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                           Accroche <span class="font-normal text-muted-foreground">(une phrase, affichée sur les cartes)</span>
                         </label>
                         <input id="project-tagline" type="text" formControlName="tagline" [attr.maxlength]="taglineMax"
-                               class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                               class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                                placeholder="Les exercices de rééducation suivis entre deux séances">
                         <div class="mt-2 text-right text-sm text-muted-foreground">{{ projectForm.controls.tagline.getRawValue().length }}/{{ taglineMax }}</div>
                       </div>
@@ -644,7 +644,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                           <span class="font-normal text-muted-foreground">(au moins 50 caractères pour publier ou écrire à un associé)</span>
                         </label>
                         <textarea id="project-description" formControlName="description" rows="5" maxlength="900"
-                                  class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                                  class="w-full resize-none rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                                   placeholder="Le problème, pour qui, et votre solution."></textarea>
                         <div class="mt-2 text-right text-sm text-muted-foreground">{{ projectForm.controls.description.getRawValue().length }}/900</div>
                       </div>
@@ -655,7 +655,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       <div>
                         <label for="project-stage" class="mb-2 block text-sm font-semibold">Stade du projet<span class="text-destructive" aria-hidden="true"> *</span></label>
                         <select id="project-stage" formControlName="stage"
-                                class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                                class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
                           @for (stage of projectStages; track stage.value) {
                             <option [value]="stage.value">{{ stage.label }}</option>
                           }
@@ -666,13 +666,13 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       <div>
                         <label for="project-built" class="mb-2 block text-sm font-semibold">Ce qui existe déjà</label>
                         <textarea id="project-built" formControlName="alreadyBuilt" rows="3" [attr.maxlength]="textMax"
-                                  class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                                  class="w-full resize-none rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                                   placeholder="Prototype testé avec dix clients, étude de marché…"></textarea>
                       </div>
                       <div>
                         <label for="project-to-build" class="mb-2 block text-sm font-semibold">Ce qui reste à construire</label>
                         <textarea id="project-to-build" formControlName="toBuild" rows="3" [attr.maxlength]="textMax"
-                                  class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                                  class="w-full resize-none rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                                   placeholder="Version publique, premiers clients payants…"></textarea>
                       </div>
 
@@ -683,15 +683,15 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                         <div class="grid gap-3 sm:grid-cols-3">
                           <label class="block text-sm text-muted-foreground">Utilisateurs
                             <input type="number" min="0" inputmode="numeric" formControlName="tractionUsers"
-                                   class="mt-1 w-full rounded-xl border border-border bg-white px-4 py-3 text-foreground outline-none transition-colors focus:border-accent">
+                                   class="mt-1 w-full rounded-[10px] border border-input bg-white px-4 py-3 text-foreground outline-none transition-colors focus:border-accent">
                           </label>
                           <label class="block text-sm text-muted-foreground">Clients payants
                             <input type="number" min="0" inputmode="numeric" formControlName="tractionCustomers"
-                                   class="mt-1 w-full rounded-xl border border-border bg-white px-4 py-3 text-foreground outline-none transition-colors focus:border-accent">
+                                   class="mt-1 w-full rounded-[10px] border border-input bg-white px-4 py-3 text-foreground outline-none transition-colors focus:border-accent">
                           </label>
                           <label class="block text-sm text-muted-foreground">Revenus mensuels (€)
                             <input type="number" min="0" inputmode="numeric" formControlName="tractionRevenue"
-                                   class="mt-1 w-full rounded-xl border border-border bg-white px-4 py-3 text-foreground outline-none transition-colors focus:border-accent">
+                                   class="mt-1 w-full rounded-[10px] border border-input bg-white px-4 py-3 text-foreground outline-none transition-colors focus:border-accent">
                           </label>
                         </div>
                       </fieldset>
@@ -718,7 +718,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                               <div>
                                 <label [for]="'role-' + i" class="mb-2 block text-sm font-semibold">Rôle<span class="text-destructive" aria-hidden="true"> *</span></label>
                                 <select [id]="'role-' + i" formControlName="role" aria-required="true"
-                                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                                        class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
                                   <option value="">Choisir</option>
                                   @for (option of projectRoles; track option) {
                                     <option [value]="option">{{ option }}</option>
@@ -735,13 +735,13 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                               <div class="md:col-span-2">
                                 <label [for]="'role-resp-' + i" class="mb-2 block text-sm font-semibold">Ce qu'il ou elle prendra en charge</label>
                                 <textarea [id]="'role-resp-' + i" formControlName="responsibilities" rows="2" [attr.maxlength]="textMax"
-                                          class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                                          class="w-full resize-none rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                                           placeholder="Construire la plateforme, recruter les premiers développeurs…"></textarea>
                               </div>
                               <div>
                                 <label [for]="'role-commit-' + i" class="mb-2 block text-sm font-semibold">Temps attendu<span class="text-destructive" aria-hidden="true"> *</span></label>
                                 <select [id]="'role-commit-' + i" formControlName="commitment"
-                                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                                        class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
                                   <option value="">Choisir</option>
                                   @for (option of projectCommitments; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
                                 </select>
@@ -749,7 +749,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                               <div>
                                 <label [for]="'role-start-' + i" class="mb-2 block text-sm font-semibold">Démarrage</label>
                                 <select [id]="'role-start-' + i" formControlName="start"
-                                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                                        class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
                                   <option value="">Choisir</option>
                                   @for (option of projectStarts; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
                                 </select>
@@ -757,7 +757,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                               <div>
                                 <label [for]="'role-rem-' + i" class="mb-2 block text-sm font-semibold">Rémunération<span class="text-destructive" aria-hidden="true"> *</span></label>
                                 <select [id]="'role-rem-' + i" formControlName="remuneration"
-                                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                                        class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
                                   <option value="">Choisir</option>
                                   @for (option of projectRemunerations; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
                                 </select>
@@ -765,7 +765,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                               <div>
                                 <label [for]="'role-equity-' + i" class="mb-2 block text-sm font-semibold">Place au capital<span class="text-destructive" aria-hidden="true"> *</span></label>
                                 <select [id]="'role-equity-' + i" formControlName="equity"
-                                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                                        class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
                                   <option value="">Choisir</option>
                                   @for (option of projectEquities; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
                                 </select>
@@ -773,7 +773,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                               <div class="md:col-span-2">
                                 <label [for]="'role-contrib-' + i" class="mb-2 block text-sm font-semibold">Apport financier de l'associé</label>
                                 <select [id]="'role-contrib-' + i" formControlName="contribution" [attr.aria-describedby]="'role-contrib-help-' + i"
-                                        class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent md:max-w-sm">
+                                        class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent md:max-w-sm">
                                   <option value="">Choisir</option>
                                   @for (option of projectContributions; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
                                 </select>
@@ -797,12 +797,12 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       </div>
                       <div>
                         <label for="project-location" class="mb-2 block text-sm font-semibold">Département</label>
-                        <app-closed-select inputId="project-location" kind="location" formControlName="location" selectClass="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent" />
+                        <app-closed-select inputId="project-location" kind="location" formControlName="location" selectClass="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent" />
                       </div>
                       <div>
                         <label for="project-work-mode" class="mb-2 block text-sm font-semibold">Mode de travail</label>
                         <select id="project-work-mode" formControlName="workMode"
-                                class="w-full rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                                class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
                           <option value="">Choisir</option>
                           @for (option of projectWorkModes; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
                         </select>
@@ -815,7 +815,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       <div class="md:col-span-2">
                         <label for="project-team" class="mb-2 block text-sm font-semibold">Qui porte le projet aujourd'hui</label>
                         <textarea id="project-team" formControlName="team" rows="3" [attr.maxlength]="textMax"
-                                  class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                                  class="w-full resize-none rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                                   placeholder="Votre parcours, et celui des autres membres s'il y en a."></textarea>
                       </div>
                       <div>
@@ -827,7 +827,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       <div>
                         <label for="project-motivation" class="mb-2 block text-sm font-semibold">Pourquoi ce projet</label>
                         <textarea id="project-motivation" formControlName="motivation" rows="3" [attr.maxlength]="textMax"
-                                  class="w-full resize-none rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                                  class="w-full resize-none rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                                   placeholder="Ce qui vous a donné envie de vous lancer."></textarea>
                       </div>
 
@@ -864,7 +864,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                           formControlName="confidentialDetails"
                           rows="5"
                           maxlength="3000"
-                          class="w-full resize-y rounded-xl border border-border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                          class="w-full resize-y rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                           placeholder="Ce que seuls les associés que vous acceptez pourront lire."
                         ></textarea>
                         <div class="mt-2 text-right text-sm text-muted-foreground">{{ projectForm.controls.confidentialDetails.getRawValue().length }}/3000</div>
@@ -902,7 +902,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 </div>
 
                 @if (projectId()) {
-                  <div id="demandes-acces" class="rounded-2xl bg-white shadow-lg ring-1 ring-border p-5 sm:p-6">
+                  <div id="demandes-acces" class="rounded-[1.125rem] bg-white ring-1 ring-border p-5 sm:p-6">
                     <h2 class="text-xl font-semibold text-primary">Demandes d'accès à la partie confidentielle</h2>
                     <p class="mt-1 text-sm text-muted-foreground">Acceptez les associés avec qui vous voulez aller plus loin. Vous pouvez retirer un accès à tout moment</p>
 
@@ -933,7 +933,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                                 </button>
                               }
                               @if (request.status !== 'approved') {
-                                <button type="button" (click)="decideAccess(request, true)" class="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90">
+                                <button type="button" (click)="decideAccess(request, true)" class="rounded-[10px] bg-accent px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">
                                   Accepter
                                 </button>
                               }
@@ -959,7 +959,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               @if (mode === 'associe') {
               <div>
                 <label for="profile-github" class="mb-2 block text-sm font-semibold">GitHub <span class="font-normal text-muted-foreground">(facultatif)</span></label>
-                <input id="profile-github" type="text" formControlName="githubUrl" class="w-full rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent md:w-1/2" placeholder="github.com/votreprofil">
+                <input id="profile-github" type="text" formControlName="githubUrl" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent md:w-1/2" placeholder="github.com/votreprofil">
               </div>
               }
 
@@ -975,7 +975,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       id="profile-linkedin"
                       type="text"
                       formControlName="linkedinUrl"
-                      class="w-full rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                       placeholder="linkedin.com/in/vous"
                     >
                   </div>
@@ -986,7 +986,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       id="profile-website"
                       type="text"
                       formControlName="websiteUrl"
-                      class="w-full rounded-xl border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                       placeholder="votresite.fr"
                     >
                   </div>
@@ -1004,7 +1004,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 <div class="flex flex-col gap-3 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700 sm:flex-row sm:items-center sm:justify-between">
                   <span>{{ successMessage() }}</span>
                   @if (returnReady()) {
-                    <button type="button" (click)="goWrite()" class="flex-shrink-0 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90">Écrire {{ returnName ? 'à ' + returnName : 'maintenant' }}</button>
+                    <button type="button" (click)="goWrite()" class="flex-shrink-0 rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-[#173bc3]">Écrire {{ returnName ? 'à ' + returnName : 'maintenant' }}</button>
                   }
                 </div>
               }
@@ -1026,7 +1026,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       {{ isProjectPublished() ? 'Repasser en brouillon' : 'Enregistrer le brouillon' }}
                     </button>
                     <button type="button" (click)="saveProjectAs(true)" [disabled]="isSaving()"
-                            class="inline-flex items-center justify-center rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent/90 disabled:opacity-60">
+                            class="inline-flex items-center justify-center rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-60">
                       {{ isSaving() ? 'Enregistrement...' : isProjectPublished() ? 'Enregistrer et garder publié' : 'Publier mon projet' }}
                     </button>
                   </div>
@@ -1036,7 +1036,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   (click)="saveProfile()"
                   [disabled]="isSaving()"
                   [ngClass]="isSaving() ? 'cursor-wait opacity-70' : ''"
-                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary/90 max-sm:order-1"
+                  class="inline-flex items-center justify-center gap-2 rounded-[10px] bg-accent px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] max-sm:order-1"
                 >
                   @if (isSaving()) {
                     Enregistrement...

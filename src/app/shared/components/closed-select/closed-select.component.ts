@@ -57,7 +57,7 @@ export class ClosedSelectComponent implements ControlValueAccessor {
   readonly required = input<boolean>(false);
   readonly describedBy = input<string>('');
   readonly selectClass = input<string>(
-    'w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent',
+    'w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent',
   );
 
   readonly franceEntiere = FRANCE_ENTIERE;

@@ -21,18 +21,18 @@ import { MesEntreprisesTabsComponent } from '../../../shared/components/mes-entr
         @if (!loaded()) {
           <p class="py-16 text-center text-muted-foreground" role="status">Chargement…</p>
         } @else if (items().length === 0) {
-          <div class="mt-6 rounded-2xl bg-white p-10 text-center shadow-lg ring-1 ring-border">
+          <div class="mt-6 rounded-[1.125rem] bg-white p-10 text-center  border border-dashed border-input">
             <h2 class="text-2xl text-primary">Aucun dossier débloqué</h2>
             <p class="mx-auto mt-3 max-w-[48ch] text-base leading-relaxed text-muted-foreground">
               Depuis la fiche d'une entreprise, acceptez l'engagement de confidentialité puis débloquez son dossier : il s'affichera ici
             </p>
-            <a routerLink="/ma" class="mt-6 inline-block rounded-lg bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-accent/90">Explorer les entreprises</a>
+            <a routerLink="/ma" class="mt-6 inline-block rounded-[10px] bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Explorer les entreprises</a>
           </div>
         } @else {
           <ul class="mt-6 space-y-3">
             @for (item of items(); track item.listing_id) {
               <li>
-                <a [routerLink]="['/ma/annonce', item.listing_id]" class="group flex items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-md ring-1 ring-border transition-shadow hover:shadow-lg">
+                <a [routerLink]="['/ma/annonce', item.listing_id]" class="group flex items-center justify-between gap-4 rounded-[1.125rem] bg-white p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
                   <span class="min-w-0">
                     <span class="block text-sm text-muted-foreground">{{ item.sector }} · {{ item.region }}</span>
                     <span class="mt-1 block truncate text-lg font-bold text-primary group-hover:text-accent">{{ item.title }}</span>

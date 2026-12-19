@@ -106,7 +106,7 @@ interface Tile {
         <!-- Téléphones : deux chiffres côte à côte. -->
         @if (sellerCard(); as card) {
           <!-- Mon annonce : celle qui demande une action d'abord, avec son titre et la prochaine étape (listing-state.ts). -->
-          <section class="rounded-2xl bg-white p-4 shadow-md ring-1 ring-border sm:p-6" aria-labelledby="seller-card-title">
+          <section class="rounded-[1.125rem] bg-white p-4 ring-1 ring-border sm:p-6" aria-labelledby="seller-card-title">
             <div class="flex flex-wrap items-center gap-2">
               <p class="text-sm font-bold uppercase tracking-wide text-accent">Mon annonce</p>
               <span class="rounded-full px-2.5 py-0.5 text-sm font-semibold" [class]="card.state.css">{{ card.state.label }}</span>
@@ -118,7 +118,7 @@ interface Tile {
             <p class="mt-2 text-sm text-muted-foreground sm:text-base">{{ card.state.explanation }}</p>
             <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
               @if (card.state.action; as action) {
-                <a [routerLink]="action.link" [queryParams]="action.queryParams" [fragment]="action.fragment" class="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90">{{ action.label }} <span aria-hidden="true">→</span></a>
+                <a [routerLink]="action.link" [queryParams]="action.queryParams" [fragment]="action.fragment" class="inline-flex items-center gap-2 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ action.label }} <span aria-hidden="true">→</span></a>
               }
               @if (card.others > 0) {
                 <a routerLink="/ma/mes-annonces" class="text-sm font-semibold text-accent hover:underline">{{ card.others === 1 ? '1 autre annonce' : card.others + ' autres annonces' }} <span aria-hidden="true">→</span></a>
@@ -129,7 +129,7 @@ interface Tile {
 
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 max-sm:[&>*:nth-child(3)]:hidden">
           @for (tile of tiles(); track tile.label) {
-            <a [routerLink]="tile.path" [fragment]="tile.fragment" class="flex items-start gap-3 rounded-2xl bg-white p-4 shadow-md sm:items-center sm:gap-4 sm:p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
+            <a [routerLink]="tile.path" [fragment]="tile.fragment" class="flex items-start gap-3 rounded-[1.125rem] bg-white p-4  sm:items-center sm:gap-4 sm:p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
               <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent sm:h-11 sm:w-11" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   @switch (tile.icon) {
@@ -162,7 +162,7 @@ interface Tile {
           @if (favoriteCards().length) {
             <ul class="mt-3 grid grid-cols-1 gap-3 sm:mt-4 sm:gap-4 md:grid-cols-3">
               @for (card of favoriteCards(); track card.kind + card.id) {
-                <li class="group relative flex flex-col rounded-2xl bg-white p-4 shadow-md sm:p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
+                <li class="group relative flex flex-col rounded-[1.125rem] bg-white p-4  sm:p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
                   <span class="self-start rounded-md bg-accent/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-accent">{{ kindLabel(card.kind) }}</span>
                   <h3 class="mt-2 text-base font-bold leading-snug text-primary group-hover:text-accent sm:mt-3 sm:text-lg">
                     <a [routerLink]="card.link" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:underline">{{ card.title }}</a>
@@ -178,7 +178,7 @@ interface Tile {
               }
             </ul>
           } @else {
-            <p class="mt-3 rounded-2xl bg-white p-5 text-sm text-muted-foreground ring-1 ring-border">
+            <p class="mt-3 rounded-[1.125rem] bg-white p-5 text-sm text-muted-foreground ring-1 ring-border">
               Touchez le cœur sur une entreprise, un projet ou un associé : vos trois derniers favoris s'afficheront ici
             </p>
           }
@@ -192,7 +192,7 @@ interface Tile {
           @if (suggestedProfiles().length) {
             <ul class="mt-4 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
               @for (profile of suggestedProfiles(); track profile.id) {
-                <li class="group relative min-w-0 rounded-2xl bg-white p-4 shadow-md ring-1 ring-border transition-shadow hover:shadow-lg sm:p-5">
+                <li class="group relative min-w-0 rounded-[1.125rem] bg-white p-4 ring-1 ring-border transition-shadow hover:shadow-lg sm:p-5">
                   <div class="flex items-start gap-3">
                     <app-avatar class="h-11 w-11 flex-shrink-0" [photoUrl]="profile.photoURL" [initials]="profile.initials" [name]="profile.profileType === 'talent' ? shortName(profile.displayName) : profile.displayName" />
                     <div class="min-w-0 flex-1">
@@ -217,7 +217,7 @@ interface Tile {
           } @else if (suggestedListings().length) {
             <ul class="mt-4 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
               @for (listing of suggestedListings(); track listing.id) {
-                <li class="group relative min-w-0 rounded-2xl bg-white p-4 shadow-md ring-1 ring-border transition-shadow hover:shadow-lg sm:p-5">
+                <li class="group relative min-w-0 rounded-[1.125rem] bg-white p-4 ring-1 ring-border transition-shadow hover:shadow-lg sm:p-5">
                   <p class="text-sm text-muted-foreground">{{ listing.sector }} · {{ listing.region }}</p>
                   <h3 class="mt-1 font-bold leading-snug text-primary group-hover:text-accent">
                     <a [routerLink]="['/ma/annonce', listing.id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none">{{ listing.title || listing.sector }}</a>
@@ -227,13 +227,13 @@ interface Tile {
               }
             </ul>
           } @else {
-            <p class="mt-3 rounded-2xl bg-white p-5 text-sm text-muted-foreground ring-1 ring-border">Rien à vous proposer pour le moment. Complétez votre profil pour affiner les suggestions</p>
+            <p class="mt-3 rounded-[1.125rem] bg-white p-5 text-sm text-muted-foreground ring-1 ring-border">Rien à vous proposer pour le moment. Complétez votre profil pour affiner les suggestions</p>
           }
         </section>
         }
 
         <div class="grid gap-5 sm:gap-6 lg:grid-cols-[3fr_2fr]">
-          <section class="rounded-2xl bg-white p-4 shadow-md ring-1 ring-border sm:p-6" aria-labelledby="activity-title">
+          <section class="rounded-[1.125rem] bg-white p-4 ring-1 ring-border sm:p-6" aria-labelledby="activity-title">
             <h2 id="activity-title" class="text-xl text-primary">Activité récente</h2>
             <ul class="mt-4 space-y-3">
               @for (activity of activities(); track activity.id) {
@@ -257,7 +257,7 @@ interface Tile {
 
           <!-- Cédant seul : pas de pourcentage (son annonce compte). Repreneur seul : sa recherche, ce qui sert au cédant. -->
           @if (buyerOnly()) {
-          <section class="rounded-2xl bg-white p-4 shadow-md ring-1 ring-border sm:p-6" aria-labelledby="profile-title">
+          <section class="rounded-[1.125rem] bg-white p-4 ring-1 ring-border sm:p-6" aria-labelledby="profile-title">
             <h2 id="profile-title" class="text-xl text-primary">Ma recherche de reprise · <span class="text-accent">{{ searchProgress().done }}/{{ searchProgress().total }}</span></h2>
             <ul class="mt-3 space-y-1 text-sm">
               @for (item of searchProgress().items; track item.label) {
@@ -270,7 +270,7 @@ interface Tile {
             }
           </section>
           } @else if (!sellerOnly()) {
-          <section class="rounded-2xl bg-white p-4 shadow-md ring-1 ring-border sm:p-6" aria-labelledby="profile-title">
+          <section class="rounded-[1.125rem] bg-white p-4 ring-1 ring-border sm:p-6" aria-labelledby="profile-title">
             <h2 id="profile-title" class="text-xl text-primary">Votre profil · <span class="text-accent">{{ profileComplete() }} %</span></h2>
             <div class="mt-4 h-2 overflow-hidden rounded-full bg-secondary" role="progressbar" [attr.aria-valuenow]="profileComplete()" aria-valuemin="0" aria-valuemax="100" aria-label="Complétion du profil">
               <div class="h-full rounded-full bg-accent" [style.width.%]="profileComplete()"></div>

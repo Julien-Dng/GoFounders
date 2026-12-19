@@ -62,7 +62,7 @@ interface PaymentRow {
                       <p class="tabular font-semibold text-primary">{{ proPrice }}</p>
                     </div>
                     @if (currentPlan() === 'FREE') {
-                      <button type="button" (click)="activatePlan('PRO')" class="flex-shrink-0 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90">
+                      <button type="button" (click)="activatePlan('PRO')" class="flex-shrink-0 rounded-[10px] bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">
                         {{ isSimulation ? 'Activer PRO (simulé)' : 'Passer en PRO' }}
                       </button>
                     } @else {
@@ -83,7 +83,7 @@ interface PaymentRow {
 
           <section aria-labelledby="abo-unite">
             <h2 id="abo-unite" class="text-xl text-primary">Achats de dossiers</h2>
-            <div class="mt-3 rounded-2xl bg-white p-5 shadow-md ring-1 ring-border sm:p-6">
+            <div class="mt-3 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:p-6">
               <div class="flex items-start justify-between gap-3">
                 <p class="font-semibold text-primary">Dossier entreprise</p>
                 <p class="tabular flex-shrink-0 font-bold text-accent">{{ introPrice }} / dossier</p>
@@ -103,7 +103,7 @@ interface PaymentRow {
 
           <section aria-labelledby="abo-paiements">
             <h2 id="abo-paiements" class="text-xl text-primary">Factures et reçus</h2>
-            <div class="mt-3 rounded-2xl bg-white p-5 shadow-md ring-1 ring-border sm:p-6">
+            <div class="mt-3 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:p-6">
               @if (payments().length === 0) {
                 <div class="py-3 text-center">
                   <svg class="mx-auto text-muted-foreground" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
@@ -124,7 +124,7 @@ interface PaymentRow {
                 </ul>
               }
               @if (!isSimulation) {
-                <button type="button" (click)="openPortal()" class="mt-4 w-full rounded-lg border border-accent px-5 py-2.5 font-semibold text-accent transition-colors hover:bg-accent/5">Gérer la facturation</button>
+                <button type="button" (click)="openPortal()" class="mt-4 w-full rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary">Gérer la facturation</button>
                 <p class="mt-2 text-center text-sm text-muted-foreground">Moyens de paiement, factures et résiliation, dans l'espace sécurisé de Stripe</p>
               }
             </div>
@@ -141,7 +141,7 @@ interface PaymentRow {
         </div>
 
         @if (isSimulation) {
-        <div class="mt-6 rounded-lg bg-white shadow-lg ring-1 ring-border p-5 text-sm text-muted-foreground">
+        <div class="mt-6 rounded-lg bg-white ring-1 ring-border p-5 text-sm text-muted-foreground">
           <strong class="text-primary">Mode démonstration :</strong>
           les boutons ci-dessus simulent l'état après paiement. Le paiement réel par Stripe s'active avec paymentMode: 'stripe' (voir backend/README.md).
         </div>

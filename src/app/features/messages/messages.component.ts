@@ -47,7 +47,7 @@ interface ConversationPreview {
       <div class="min-h-screen bg-secondary px-4 pb-14 pt-24 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-4xl">
           <h1 class="text-3xl font-semibold text-primary sm:text-4xl">Messages</h1>
-          <div class="mt-6 rounded-2xl bg-white px-6 py-14 text-center shadow-lg ring-1 ring-border">
+          <div class="mt-6 rounded-[1.125rem] bg-white px-6 py-14 text-center  border border-dashed border-input">
             <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent/10 text-accent" aria-hidden="true">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             </span>
@@ -55,7 +55,7 @@ interface ConversationPreview {
             <p class="mx-auto mt-2 max-w-[48ch] text-base text-muted-foreground">Découvrez un projet, un associé ou une entreprise pour démarrer une conversation</p>
             <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               @if (associatesEnabled) {
-                <a routerLink="/recherche" class="rounded-lg bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent/90">Explorer les profils et projets</a>
+                <a routerLink="/recherche" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Explorer les profils et projets</a>
               }
               <a routerLink="/ma" class="rounded-lg border border-border px-6 py-3 font-semibold text-primary transition-colors hover:border-primary">Voir les entreprises</a>
             </div>
@@ -68,7 +68,7 @@ interface ConversationPreview {
 
       <!-- ZONE DE CHAT -->
       <!-- Téléphones et tablettes : une seule colonne, la liste ou la conversation ouverte. -->
-      <div class="order-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-border" [ngClass]="selectedConv() ? '' : 'max-md:hidden'">
+      <div class="order-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-[1.125rem] bg-white ring-1 ring-border" [ngClass]="selectedConv() ? '' : 'max-md:hidden'">
         @if (selectedConv()) {
           <button type="button" (click)="backToList()" class="flex flex-shrink-0 items-center gap-1.5 border-b border-border bg-secondary/60 px-4 py-2 text-left text-sm font-semibold text-accent md:hidden">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -216,7 +216,7 @@ interface ConversationPreview {
                 type="button"
                 (click)="sendMessage()"
                 [disabled]="!newMessage().trim()"
-                class="px-3.5 py-2.5 sm:px-5 bg-primary text-white rounded-xl font-semibold text-sm hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+                class="px-3.5 py-2.5 sm:px-5 bg-accent text-white rounded-[10px] font-semibold text-sm hover:bg-[#173bc3] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
                 aria-label="Envoyer"
               >
                 <svg class="sm:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
@@ -243,7 +243,7 @@ interface ConversationPreview {
       <!-- Liste à gauche, conversation au centre, contexte (profil, projet) à droite sur grand écran. -->
       <div class="contents">
         <!-- MINI PROFIL -->
-        <aside class="order-3 ml-3 hidden h-full w-72 flex-shrink-0 overflow-y-auto rounded-2xl bg-white shadow-lg ring-1 ring-border 2xl:block">
+        <aside class="order-3 ml-3 hidden h-full w-72 flex-shrink-0 overflow-y-auto rounded-[1.125rem] bg-white ring-1 ring-border 2xl:block">
           @if (selectedConv()) {
             <div class="h-20 bg-primary" aria-hidden="true"></div>
 
@@ -337,9 +337,9 @@ interface ConversationPreview {
               }
 
               @if (!selectedProfile() && selectedConv()!.topic?.link) {
-                <a [routerLink]="selectedConv()!.topic!.link" class="mt-4 block rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-primary/90">Voir l'annonce</a>
+                <a [routerLink]="selectedConv()!.topic!.link" class="mt-4 block rounded-[10px] bg-accent px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#173bc3]">Voir l'annonce</a>
               } @else if (selectedConv()!.participantProfileId) {
-                <a [routerLink]="['/profil', selectedConv()!.participantProfileId]" class="mt-4 block rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-primary/90">Voir le profil complet</a>
+                <a [routerLink]="['/profil', selectedConv()!.participantProfileId]" class="mt-4 block rounded-[10px] bg-accent px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#173bc3]">Voir le profil complet</a>
               }
             </div>
           } @else {
@@ -357,7 +357,7 @@ interface ConversationPreview {
         </aside>
 
         <!-- LISTE DES CONVERSATIONS -->
-        <aside class="order-1 flex min-h-0 w-full flex-shrink-0 flex-col overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-border md:mr-3 md:w-72" [ngClass]="selectedConv() ? 'max-md:hidden' : ''">
+        <aside class="order-1 flex min-h-0 w-full flex-shrink-0 flex-col overflow-hidden rounded-[1.125rem] bg-white ring-1 ring-border md:mr-3 md:w-72" [ngClass]="selectedConv() ? 'max-md:hidden' : ''">
 
         <div class="border-b border-border px-4 py-4">
           <h2 class="text-lg font-semibold">Messages</h2>

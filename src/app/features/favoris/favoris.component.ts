@@ -114,20 +114,20 @@ export function buildFavoriteCards(
         @if (!loaded()) {
           <p class="py-16 text-center text-muted-foreground" role="status">Chargement…</p>
         } @else if (cards().length === 0) {
-          <div class="mt-5 rounded-2xl bg-white p-6 text-center shadow-lg ring-1 ring-border sm:mt-6 sm:p-10">
+          <div class="mt-5 rounded-[1.125rem] bg-white p-6 text-center  border border-dashed border-input sm:mt-6 sm:p-10">
             <h2 class="text-2xl text-primary">{{ allCards().length === 0 ? 'Aucun favori pour le moment' : 'Aucun favori ne correspond' }}</h2>
             <p class="mx-auto mt-3 max-w-[50ch] text-base leading-relaxed text-muted-foreground">
               Touchez le cœur sur une entreprise, un projet ou un profil d'associé pour le retrouver ici
             </p>
             <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              <a routerLink="/ma" class="rounded-lg bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent/90">Voir les entreprises</a>
+              <a routerLink="/ma" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les entreprises</a>
               <a routerLink="/recherche" class="rounded-lg border border-border bg-white px-6 py-3 font-semibold text-primary transition-colors hover:border-primary">Voir les associés et projets</a>
             </div>
           </div>
         } @else {
           <ul class="mt-5 grid grid-cols-1 gap-3 sm:mt-6 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
             @for (card of cards(); track card.kind + card.id) {
-              <li class="group relative flex flex-col rounded-2xl bg-white p-4 shadow-md ring-1 ring-border transition-shadow hover:shadow-lg sm:p-5">
+              <li class="group relative flex flex-col rounded-[1.125rem] bg-white p-4 ring-1 ring-border transition-shadow hover:shadow-lg sm:p-5">
                 <div class="flex items-start justify-between gap-3">
                   <span class="rounded-md bg-accent/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-accent">{{ kindLabel(card.kind) }}</span>
                   <app-favorite-button [listingId]="card.id" [kind]="card.kind" [label]="card.title" />

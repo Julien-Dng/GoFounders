@@ -23,7 +23,7 @@ import { NavStateService } from '../../../core/services/nav-state.service';
       </div>
       <div class="flex items-center gap-4">
         @if (showAnnonces()) {
-          <a routerLink="/ma/deposer" class="rounded-lg bg-accent px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-accent/90">Déposer une annonce</a>
+          <a routerLink="/ma/deposer" class="rounded-[10px] bg-accent px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">Déposer une annonce</a>
           @if (showDossiers()) {
             <a routerLink="/ma" class="text-sm font-semibold text-accent hover:underline sm:hidden">Explorer les entreprises&nbsp;<span aria-hidden="true">→</span></a>
           }
@@ -33,9 +33,9 @@ import { NavStateService } from '../../../core/services/nav-state.service';
     @if (tabs().length > 1) {
     <nav class="mt-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Mes entreprises">
       @for (tab of tabs(); track tab.path) {
-        <a [routerLink]="tab.path" routerLinkActive="border-accent text-primary" [routerLinkActiveOptions]="{ exact: true }"
+        <a [routerLink]="tab.path" routerLinkActive="border-accent !text-accent" [routerLinkActiveOptions]="{ exact: true }"
            #active="routerLinkActive" [attr.aria-current]="active.isActive ? 'page' : null"
-           class="-mb-px flex-1 whitespace-nowrap border-b-2 border-transparent px-4 py-2.5 text-center sm:flex-none text-sm font-semibold text-muted-foreground transition-colors hover:text-primary">
+           class="-mb-px flex-1 whitespace-nowrap border-b-2 border-transparent px-4 py-2.5 text-center sm:flex-none text-base font-semibold text-muted-foreground transition-colors hover:text-primary">
           {{ tab.label }}
         </a>
       }

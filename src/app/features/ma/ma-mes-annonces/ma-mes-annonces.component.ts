@@ -43,14 +43,14 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
         } @else if (isLoading()) {
           <p class="text-muted-foreground">Chargement…</p>
         } @else if (listings().length === 0) {
-          <div class="rounded-2xl bg-white shadow-lg ring-1 ring-border p-10 text-center">
+          <div class="rounded-[1.125rem] bg-white  border border-dashed border-input p-10 text-center">
             <p class="text-muted-foreground">Vous n'avez pas encore d'annonce</p>
-            <a routerLink="/ma/deposer" class="mt-4 inline-block rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-accent/90">Déposer une annonce</a>
+            <a routerLink="/ma/deposer" class="mt-4 inline-block rounded-[10px] bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-[#173bc3]">Déposer une annonce</a>
           </div>
         } @else {
           <ul class="space-y-6">
             @for (listing of listings(); track listing.id) {
-              <li [id]="'annonce-' + listing.id" class="scroll-mt-24 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border sm:p-6">
+              <li [id]="'annonce-' + listing.id" class="scroll-mt-24 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:p-6">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
@@ -69,7 +69,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                     <!-- Prochaine étape selon le statut (core/ma/listing-state.ts). -->
                     <p class="mt-2 text-sm text-muted-foreground">{{ state(listing).explanation }}</p>
                     @if (state(listing).action; as action) {
-                      <a [routerLink]="action.link" [queryParams]="action.queryParams" [fragment]="action.fragment" class="mt-3 inline-block rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent/90">{{ action.label }}</a>
+                      <a [routerLink]="action.link" [queryParams]="action.queryParams" [fragment]="action.fragment" class="mt-3 inline-block rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ action.label }}</a>
                     }
                   </div>
                   <div class="flex flex-shrink-0 flex-wrap gap-x-4 gap-y-2">
@@ -139,7 +139,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                     <p class="mt-1 text-sm text-muted-foreground">Votre annonce en tête de liste avec le badge « En vedette »</p>
                     <div class="mt-3 flex flex-wrap gap-2">
                       <button type="button" (click)="buy('FEATURE_7D', listing)" [disabled]="busy()" class="rounded-lg border border-border bg-white px-3 py-2 text-sm font-semibold transition-colors hover:border-primary disabled:opacity-50">7 jours · {{ prices.FEATURE_7D.amount }} €</button>
-                      <button type="button" (click)="buy('FEATURE_30D', listing)" [disabled]="busy()" class="rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent/90 disabled:opacity-50">30 jours · {{ prices.FEATURE_30D.amount }} €</button>
+                      <button type="button" (click)="buy('FEATURE_30D', listing)" [disabled]="busy()" class="rounded-[10px] bg-accent px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-50">30 jours · {{ prices.FEATURE_30D.amount }} €</button>
                     </div>
                   </div>
 
@@ -162,7 +162,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                       </p>
                       <label class="sr-only" [attr.for]="'evidence-' + listing.id">Justificatifs</label>
                       <textarea [id]="'evidence-' + listing.id" rows="3" maxlength="3000" [value]="evidence()[listing.id] ?? ''" (input)="setEvidence(listing.id, $any($event.target).value)" class="mt-2 w-full resize-y rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-accent" placeholder="Lien vers vos justificatifs et précisions utiles"></textarea>
-                      <button type="button" (click)="requestVerification(listing)" [disabled]="busy() || (evidence()[listing.id] ?? '').trim().length < 20" class="mt-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50">{{ canRetryFree(listing.id) ? 'Renvoyer gratuitement' : 'Demander la vérification' }}</button>
+                      <button type="button" (click)="requestVerification(listing)" [disabled]="busy() || (evidence()[listing.id] ?? '').trim().length < 20" class="mt-2 rounded-[10px] bg-accent px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">{{ canRetryFree(listing.id) ? 'Renvoyer gratuitement' : 'Demander la vérification' }}</button>
                     }
                   </div>
                 </div>
