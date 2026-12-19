@@ -218,7 +218,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                     }
                   </div>
                   <div class="absolute inset-0 flex items-center justify-center bg-white/60 p-4">
-                    <div class="w-full max-w-md rounded-xl border border-border bg-white p-6 shadow-sm">
+                    <div class="w-full max-w-md rounded-[14px] border border-border bg-white p-6">
                       <h2 id="locked-title" class="text-xl text-primary">Dans le dossier complet</h2>
                       <ul class="mt-3 space-y-2 text-base text-foreground/85">
                         @for (entry of dossierContents; track entry) {
@@ -229,9 +229,8 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                         }
                       </ul>
                       @if (canRequest()) {
-                        <p class="mt-4 text-base font-semibold" [class]="requestStatusCss()">{{ requestStatusText() }}</p>
                         @if (needsCommitment()) {
-                          <button type="button" (click)="scrollToRequest()" class="mt-4 block w-full rounded-lg border border-primary px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-primary hover:text-white">Débloquer le dossier</button>
+                          <button type="button" (click)="scrollToRequest()" class="mt-5 block w-full rounded-[10px] border border-input bg-white px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-secondary">Débloquer le dossier</button>
                         } @else if (needsUnlock()) {
                           <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : unlockLabel }}</button>
                           @if (buyError()) {
@@ -240,12 +239,12 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                         }
                       } @else if (cta()) {
                         @if (cta()!.buy) {
-                          <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-5 block w-full rounded border border-primary px-5 py-3 text-center font-medium text-primary transition-colors hover:bg-primary hover:text-white disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : cta()!.label }}</button>
+                          <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-5 block w-full rounded-[10px] border border-input bg-white px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-secondary disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : cta()!.label }}</button>
                         @if (buyError()) {
                           <p class="mt-3 text-sm font-medium text-red-700" role="alert">{{ buyError() }}</p>
                         }
                         } @else {
-                          <a [routerLink]="cta()!.link" [queryParams]="cta()!.params" [fragment]="cta()!.fragment" class="mt-5 block rounded border border-primary px-5 py-3 text-center font-medium text-primary transition-colors hover:bg-primary hover:text-white">{{ cta()!.label }}</a>
+                          <a [routerLink]="cta()!.link" [queryParams]="cta()!.params" [fragment]="cta()!.fragment" class="mt-5 block rounded-[10px] border border-input bg-white px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-secondary">{{ cta()!.label }}</a>
                         }
                       } @else {
                         <p class="mt-4 text-base text-muted-foreground">{{ lockedMessage() }}</p>
@@ -299,11 +298,19 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                 <ol class="mt-5 space-y-5">
                   @for (step of steps; track step.title; let index = $index) {
                     <li class="flex gap-4">
-                      <span class="tabular flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-border font-semibold text-primary">{{ index + 1 }}</span>
-                      <div>
-                        <p class="text-lg font-semibold text-primary">{{ step.title }}</p>
-                        <p class="mt-1 text-base leading-relaxed text-muted-foreground">{{ step.text }}</p>
-                      </div>
+                      @if (index === 0 && unlockedForMe()) {
+                        <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                        <div>
+                          <p class="text-lg font-semibold text-primary">Dossier débloqué<span class="sr-only"> : étape terminée</span></p>
+                          <p class="mt-1 text-base leading-relaxed text-muted-foreground">Le dossier complet, les coordonnées du cédant et la messagerie sont ouverts</p>
+                        </div>
+                      } @else {
+                        <span class="tabular flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-border font-semibold text-primary">{{ index + 1 }}</span>
+                        <div>
+                          <p class="text-lg font-semibold text-primary">{{ step.title }}</p>
+                          <p class="mt-1 text-base leading-relaxed text-muted-foreground">{{ step.text }}</p>
+                        </div>
+                      }
                     </li>
                   }
                 </ol>
@@ -322,7 +329,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                       </p>
                     </div>
                     @if (!analysis()) {
-                      <button type="button" (click)="analyse()" [disabled]="analysing()" class="flex-shrink-0 rounded border border-primary px-5 py-2.5 font-medium text-primary transition-colors hover:bg-primary hover:text-white disabled:cursor-wait disabled:opacity-60">
+                      <button type="button" (click)="analyse()" [disabled]="analysing()" class="flex-shrink-0 rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary disabled:cursor-wait disabled:opacity-60">
                         {{ analysing() ? 'Analyse en cours…' : 'Analyser ce dossier' }}
                       </button>
                     }
@@ -368,6 +375,9 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                   <p class="mt-3 text-base leading-relaxed text-muted-foreground">Les informations détaillées et le contact du cédant, après engagement de confidentialité</p>
                   <p class="tabular mt-6 flex items-baseline gap-2"><span class="text-[length:calc(2.6rem*var(--text-scale,1))] font-extrabold leading-none tracking-[-0.04em] text-primary">{{ introPrice }}</span><span class="text-muted-foreground">paiement unique</span></p>
                 } @else {
+                  @if (unlockedForMe()) {
+                    <p class="mb-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Dossier débloqué</p>
+                  }
                   <p class="text-sm text-muted-foreground">Prix demandé</p>
                   <p class="tabular mt-1 text-[length:calc(1.75rem*var(--text-scale,1))] font-bold leading-tight text-accent"><span class="whitespace-nowrap">{{ item.priceMin }}</span> à <span class="whitespace-nowrap">{{ item.priceMax }}</span></p>
                   @if (metrics()?.multiple !== null && metrics()?.multiple !== undefined) {
@@ -377,7 +387,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 
                 @if (isOwner()) {
                   <p class="mt-5 border-t border-border pt-5 text-base text-foreground/85">C'est votre annonce. Les repreneurs la voient telle qu'affichée ici</p>
-                  <a routerLink="/ma/statistiques" class="mt-4 block rounded bg-primary px-5 py-3 text-center font-medium text-white transition-colors hover:bg-primary/90">Voir les statistiques</a>
+                  <a routerLink="/ma/statistiques" class="mt-4 block rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les statistiques</a>
                   <a routerLink="/ma/mes-annonces" class="mt-3 block text-center font-medium text-accent underline-offset-4 hover:underline">Gérer mes annonces</a>
                 } @else if (canContact()) {
                   <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="mt-5 block rounded-[10px] bg-accent px-5 py-3.5 font-semibold text-center font-medium text-white transition-colors hover:bg-[#173bc3]">Contacter le cédant</a>
@@ -446,16 +456,16 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                 <p class="tabular truncate text-lg font-semibold text-accent">{{ item.priceMin }} à {{ item.priceMax }}</p>
               </div>
               @if (canContact()) {
-                <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white">Contacter</a>
+                <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3]">Contacter</a>
               } @else if (needsCommitment()) {
-                <button type="button" (click)="scrollToRequest()" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white">Débloquer le dossier</button>
+                <button type="button" (click)="scrollToRequest()" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3]">Débloquer le dossier</button>
               } @else if (needsUnlock()) {
-                <button type="button" (click)="buyAccess()" [disabled]="buying()" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white disabled:opacity-60">{{ buying() ? 'Ouverture…' : 'Débloquer le dossier' }}</button>
+                <button type="button" (click)="buyAccess()" [disabled]="buying()" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3] disabled:opacity-60">{{ buying() ? 'Ouverture…' : 'Débloquer le dossier' }}</button>
               } @else if (cta()) {
                 @if (cta()!.buy) {
-                  <button type="button" (click)="buyAccess()" [disabled]="buying()" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white disabled:opacity-60">{{ buying() ? 'Ouverture…' : cta()!.short }}</button>
+                  <button type="button" (click)="buyAccess()" [disabled]="buying()" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3] disabled:opacity-60">{{ buying() ? 'Ouverture…' : cta()!.short }}</button>
                 } @else {
-                  <a [routerLink]="cta()!.link" [queryParams]="cta()!.params" [fragment]="cta()!.fragment" class="flex-shrink-0 rounded bg-accent px-5 py-3 font-medium text-white">{{ cta()!.short }}</a>
+                  <a [routerLink]="cta()!.link" [queryParams]="cta()!.params" [fragment]="cta()!.fragment" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3]">{{ cta()!.short }}</a>
                 }
               }
             </div>
@@ -647,6 +657,7 @@ export class MaDetailComponent implements OnInit {
 
     return null;
   });
+  readonly unlockedForMe = computed(() => !this.isOwner() && this.hasDossier());
   readonly steps = [
     { title: 'Débloquez le dossier', text: "Acceptez l'engagement de confidentialité et payez 50 € : le dossier complet, les coordonnées du cédant et la messagerie s'ouvrent aussitôt, sans attendre son accord" },
     { title: 'Demandez les justificatifs', text: "Bilans des trois derniers exercices, relevés de chiffre d'affaires, accès en lecture aux outils (analytics, paiements, comptabilité)" },
