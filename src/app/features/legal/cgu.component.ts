@@ -195,22 +195,21 @@ const CGV: readonly LegalSection[] = [
   template: `
     <div class="min-h-screen bg-secondary">
       <section class="px-4 pb-16 pt-28 sm:px-6 sm:pt-32 lg:px-8">
-        <article class="mx-auto max-w-4xl rounded-3xl border border-border bg-white p-6 sm:p-10 lg:p-12">
+        <article class="mx-auto max-w-4xl rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-10 lg:p-12">
           <a routerLink="/" class="mb-8 flex w-fit text-sm font-semibold text-accent hover:underline">
             Retour à l'accueil
           </a>
 
-          <p class="mb-4 inline-flex rounded-full bg-accent/10 px-4 py-2 text-sm font-semibold text-accent">
-            Projet en cours de validation juridique
-          </p>
-          <h1 class="mb-4 text-3xl font-semibold text-primary sm:text-5xl">Conditions générales</h1>
-          <p class="mb-6 text-sm text-muted-foreground">Utilisation et vente · version du {{ version }}</p>
+          <p class="eyebrow">Informations légales</p>
+          <h1 class="mt-3 mb-4 text-3xl font-semibold text-primary sm:text-5xl">Conditions générales</h1>
+          <p class="mb-3 text-sm text-muted-foreground">Utilisation et vente · version du {{ version }}</p>
+          <p class="mb-6 inline-flex rounded-md bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">Projet en cours de validation juridique</p>
           <nav aria-label="Sommaire" class="mb-10 flex flex-wrap gap-3 text-sm">
-            <a routerLink="." fragment="utilisation" class="rounded-full border border-border px-4 py-2 font-semibold text-primary hover:border-accent hover:text-accent">Conditions d'utilisation</a>
-            <a routerLink="." fragment="vente" class="rounded-full border border-border px-4 py-2 font-semibold text-primary hover:border-accent hover:text-accent">Conditions de vente</a>
+            <a routerLink="." fragment="utilisation" class="rounded-[10px] border border-input bg-white px-4 py-2 font-semibold text-primary transition-colors hover:bg-secondary">Conditions d'utilisation</a>
+            <a routerLink="." fragment="vente" class="rounded-[10px] border border-input bg-white px-4 py-2 font-semibold text-primary transition-colors hover:bg-secondary">Conditions de vente</a>
           </nav>
 
-          <h2 id="utilisation" class="mb-6 scroll-mt-28 text-2xl font-bold text-primary">Conditions d'utilisation</h2>
+          <h2 id="utilisation" class="mb-6 scroll-mt-28 text-2xl font-semibold text-primary">Conditions d'utilisation</h2>
           <div class="space-y-8 text-muted-foreground">
             @for (section of cgu; track section.title) {
               <section>
@@ -228,7 +227,7 @@ const CGV: readonly LegalSection[] = [
             }
           </div>
 
-          <h2 id="vente" class="mb-6 mt-12 scroll-mt-28 text-2xl font-bold text-primary">Conditions de vente</h2>
+          <h2 id="vente" class="mb-6 mt-12 scroll-mt-28 text-2xl font-semibold text-primary">Conditions de vente</h2>
           <div class="space-y-8 text-muted-foreground">
             @for (section of cgv; track section.title) {
               <section>
@@ -246,7 +245,7 @@ const CGV: readonly LegalSection[] = [
             }
           </div>
 
-          <section class="mt-12 rounded-2xl bg-secondary p-5 text-sm leading-relaxed text-muted-foreground sm:p-6">
+          <section class="mt-12 rounded-[10px] bg-secondary p-5 text-sm leading-relaxed text-muted-foreground sm:p-6">
             <h2 class="mb-2 text-base font-semibold text-primary">Contact</h2>
             <p>
               Oasis Web Agency (GoFounders), 15 rue des Halles, 75001 Paris ·

@@ -140,16 +140,15 @@ const SECTIONS: readonly LegalSection[] = [
   template: `
     <div class="min-h-screen bg-secondary">
       <section class="px-4 pb-16 pt-28 sm:px-6 sm:pt-32 lg:px-8">
-        <article class="mx-auto max-w-4xl rounded-3xl border border-border bg-white p-6 sm:p-10 lg:p-12">
+        <article class="mx-auto max-w-4xl rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-10 lg:p-12">
           <a routerLink="/" class="mb-8 flex w-fit text-sm font-semibold text-accent hover:underline">
             Retour à l'accueil
           </a>
 
-          <p class="mb-4 inline-flex rounded-full bg-accent/10 px-4 py-2 text-sm font-semibold text-accent">
-            Projet en cours de validation juridique
-          </p>
-          <h1 class="mb-4 text-3xl font-semibold text-primary sm:text-5xl">Politique de confidentialité</h1>
-          <p class="mb-10 text-sm text-muted-foreground">Version du {{ version }}</p>
+          <p class="eyebrow">Informations légales</p>
+          <h1 class="mt-3 mb-4 text-3xl font-semibold text-primary sm:text-5xl">Politique de confidentialité</h1>
+          <p class="mb-3 text-sm text-muted-foreground">Version du {{ version }}</p>
+          <p class="mb-10 inline-flex rounded-md bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">Projet en cours de validation juridique</p>
 
           <div class="space-y-8 text-muted-foreground">
             @for (section of sections; track section.title) {
@@ -168,7 +167,7 @@ const SECTIONS: readonly LegalSection[] = [
             }
           </div>
 
-          <section class="mt-12 rounded-2xl bg-secondary p-5 text-sm leading-relaxed text-muted-foreground sm:p-6">
+          <section class="mt-12 rounded-[10px] bg-secondary p-5 text-sm leading-relaxed text-muted-foreground sm:p-6">
             <h2 class="mb-2 text-base font-semibold text-primary">Contact</h2>
             <p>
               Oasis Web Agency (GoFounders), 15 rue des Halles, 75001 Paris ·

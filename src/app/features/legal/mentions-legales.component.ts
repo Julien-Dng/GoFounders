@@ -11,12 +11,13 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
   template: `
     <div class="min-h-screen bg-secondary">
       <section class="px-4 pb-16 pt-28 sm:px-6 sm:pt-32 lg:px-8">
-        <article class="mx-auto max-w-4xl rounded-3xl border border-border bg-white p-6 sm:p-10 lg:p-12">
+        <article class="mx-auto max-w-4xl rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-10 lg:p-12">
           <a routerLink="/" class="mb-8 inline-flex text-sm font-semibold text-accent hover:underline">
             Retour à l'accueil
           </a>
 
-          <h1 class="mb-6 text-3xl font-semibold text-primary sm:text-5xl">Mentions légales</h1>
+          <p class="eyebrow">Informations légales</p>
+          <h1 class="mt-3 mb-6 text-3xl font-semibold text-primary sm:text-5xl">Mentions légales</h1>
           <p class="mb-10 text-lg leading-relaxed text-muted-foreground">
             GoFounders est un service édité par la société Oasis Web Agency.
           </p>
