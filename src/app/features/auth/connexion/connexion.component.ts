@@ -92,7 +92,7 @@ import { AuthAsideComponent } from '../../../shared/components/auth-aside/auth-a
                 type="button"
                 (click)="handlePasswordReset()"
                 [disabled]="isSendingReset()"
-                class="w-full rounded-lg border border-accent py-2.5 font-semibold text-accent transition-colors hover:bg-accent hover:text-white disabled:cursor-wait disabled:opacity-60"
+                class="w-full rounded-[10px] border border-input bg-white py-2.5 font-semibold text-primary transition-colors hover:bg-secondary disabled:cursor-wait disabled:opacity-60"
               >
                 {{ isSendingReset() ? 'Envoi…' : 'Recevoir le lien de réinitialisation' }}
               </button>

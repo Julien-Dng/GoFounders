@@ -49,9 +49,9 @@ interface ProfileOption {
         <div class="animate-fade-in-scale delay-100">
           @if (currentStep() === 1) {
             <div>
-              <div class="mb-8 text-center sm:mb-10">
+              <div class="mb-8 sm:mb-10">
                 <h1 class="mb-3 text-3xl font-semibold text-primary sm:text-4xl">Vous êtes plutôt…</h1>
-                <p class="mx-auto max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                <p class="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                   Plusieurs choix possibles. Ils personnalisent votre espace et restent modifiables dans les paramètres
                 </p>
               </div>
@@ -63,8 +63,8 @@ interface ProfileOption {
                     (click)="toggleType(type.id)"
                     [attr.aria-pressed]="isSelected(type.id)"
                     [ngClass]="isSelected(type.id)
-                      ? 'relative flex items-start gap-3.5 rounded-xl border border-accent bg-accent/5 p-4 pr-11 text-left ring-1 ring-accent transition-colors sm:p-5 sm:pr-12'
-                      : 'relative flex items-start gap-3.5 rounded-xl border border-border bg-card p-4 pr-11 text-left transition-colors hover:border-accent/50 sm:p-5 sm:pr-12'"
+                      ? 'relative flex items-start gap-3.5 rounded-[10px] border border-accent bg-accent/5 p-4 pr-11 text-left ring-1 ring-accent transition-colors sm:p-5 sm:pr-12'
+                      : 'relative flex items-start gap-3.5 rounded-[10px] border border-border bg-card p-4 pr-11 text-left transition-colors hover:border-accent/50 sm:p-5 sm:pr-12'"
                   >
                     <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-primary" [ngClass]="isSelected(type.id) ? 'bg-white' : 'bg-primary/5'">
                       @switch (type.icon) {
@@ -126,7 +126,7 @@ interface ProfileOption {
                 [disabled]="selectedTypes().length === 0"
                 [ngClass]="selectedTypes().length > 0
                   ? 'w-full rounded-[10px] bg-accent py-3.5 text-lg font-semibold text-white transition-all hover:bg-[#173bc3]'
-                  : 'w-full cursor-not-allowed rounded-lg bg-muted py-4 text-lg font-semibold text-muted-foreground opacity-50'"
+                  : 'w-full cursor-not-allowed rounded-[10px] bg-muted py-4 text-lg font-semibold text-muted-foreground opacity-50'"
               >
                 Continuer
               </button>
@@ -135,7 +135,7 @@ interface ProfileOption {
 
           @if (currentStep() === 2) {
             <div [formGroup]="basicsForm">
-              <div class="mb-8 text-center sm:mb-10">
+              <div class="mb-8 sm:mb-10">
                 <h2 class="mb-3 text-3xl font-semibold text-primary sm:text-4xl">Créez votre accès</h2>
                 <p class="text-sm text-muted-foreground sm:text-base">
                   Quelques informations pour ouvrir votre compte {{ selectedTypeLabel() }}
@@ -149,7 +149,7 @@ interface ProfileOption {
                     id="signup-name"
                     type="text"
                     formControlName="displayName"
-                    class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                    class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                     placeholder="Marie Dupont"
                   >
                 </div>
@@ -165,7 +165,7 @@ interface ProfileOption {
                     id="signup-email"
                     type="email"
                     formControlName="email"
-                    class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                    class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                     placeholder="vous@exemple.fr"
                   >
                   @if (emailErrorMessage()) {
@@ -180,7 +180,7 @@ interface ProfileOption {
                       id="signup-password"
                       [type]="isPasswordVisible() ? 'text' : 'password'"
                       formControlName="password"
-                      class="w-full rounded-lg border border-border bg-secondary py-3 pl-4 pr-12 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border border-input bg-white py-3 pl-4 pr-12 outline-none transition-colors focus:border-accent"
                       placeholder="8 caractères minimum"
                       aria-describedby="signup-password-criteria"
                     >
@@ -222,7 +222,7 @@ interface ProfileOption {
                       [type]="isConfirmVisible() ? 'text' : 'password'"
                       formControlName="passwordConfirm"
                       autocomplete="new-password"
-                      class="w-full rounded-lg border border-border bg-secondary py-3 pl-4 pr-12 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border border-input bg-white py-3 pl-4 pr-12 outline-none transition-colors focus:border-accent"
                       placeholder="Saisissez-le une seconde fois"
                       [attr.aria-invalid]="passwordMismatch()"
                       [attr.aria-describedby]="passwordMismatch() ? 'signup-password-confirm-error' : null"
@@ -266,7 +266,7 @@ interface ProfileOption {
                 <button
                   type="button"
                   (click)="goToStep(1)"
-                  class="rounded-lg border border-border px-6 py-3 font-semibold transition-colors hover:border-accent"
+                  class="rounded-[10px] border border-input bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-secondary"
                 >
                   Retour
                 </button>
@@ -283,21 +283,21 @@ interface ProfileOption {
 
           @if (currentStep() === 3) {
             <div [formGroup]="detailsForm">
-              <div class="mb-8 text-center sm:mb-10">
+              <div class="mb-8 sm:mb-10">
                 <h2 class="mb-3 text-3xl font-semibold text-primary sm:text-4xl">Derniers détails</h2>
-                <p class="mx-auto max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{{ detailStepPrompt() }}</p>
+                <p class="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{{ detailStepPrompt() }}</p>
                 <p class="mt-2 text-sm text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Champ obligatoire</p>
               </div>
 
               @if (isSelected('entrepreneur')) {
-                <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
+                <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="project-name">Nom du projet<span class="text-destructive" aria-hidden="true"> *</span></label>
                     <input
                       id="project-name"
                       type="text"
                       formControlName="projectName"
-                      class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                       placeholder="Nom du projet"
                     >
                   </div>
@@ -312,7 +312,7 @@ interface ProfileOption {
                     <select
                       id="project-stage"
                       formControlName="projectStage"
-                      class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                     >
                       @for (stage of projectStages; track stage.value) {
                         <option [value]="stage.value">{{ stage.label }}</option>
@@ -323,14 +323,14 @@ interface ProfileOption {
               }
 
               @if (isSelected('talent')) {
-                <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
+                <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="talent-headline">Votre métier<span class="text-destructive" aria-hidden="true"> *</span></label>
                     <input
                       id="talent-headline"
                       type="text"
                       formControlName="talentHeadline"
-                      class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                       placeholder="Développeur full-stack, sales, product..."
                     >
                   </div>
@@ -341,12 +341,12 @@ interface ProfileOption {
                       id="talent-skill"
                       type="text"
                       formControlName="talentSkill"
-                      class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                       placeholder="Angular, closing, growth..."
                     >
                   </div>
 
-                  <label class="flex items-center justify-between gap-4 rounded-xl border border-border bg-secondary px-4 py-4 md:col-span-2">
+                  <label class="flex items-center justify-between gap-4 rounded-[10px] border border-input bg-white px-4 py-4 md:col-span-2">
                     <span>
                       <span class="block font-semibold text-primary">Disponible rapidement</span>
                       <span class="text-sm text-muted-foreground">Les entrepreneurs verront si vous êtes joignable tout de suite</span>
@@ -357,7 +357,7 @@ interface ProfileOption {
                   <!-- Choix rapides obligatoires : ils remplissent la fiche d'associé (2026-12-10d-inscription-fiches.sql). -->
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="talent-role">Rôle souhaité dans un projet<span class="text-destructive" aria-hidden="true"> *</span></label>
-                    <select id="talent-role" formControlName="talentRole" class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent">
+                    <select id="talent-role" formControlName="talentRole" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
                       <option value="">Choisir…</option>
                       @for (role of associateRoles; track role.value) {
                         <option [value]="role.value">{{ role.label }}</option>
@@ -367,7 +367,7 @@ interface ProfileOption {
 
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="talent-mobility">Mobilité<span class="text-destructive" aria-hidden="true"> *</span></label>
-                    <select id="talent-mobility" formControlName="talentMobility" class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent">
+                    <select id="talent-mobility" formControlName="talentMobility" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
                       <option value="">Choisir…</option>
                       @for (mobility of associateMobilities; track mobility.value) {
                         <option [value]="mobility.value">{{ mobility.label }}</option>
@@ -379,9 +379,9 @@ interface ProfileOption {
 
               @if (isSelected('buyer')) {
                 @if (isSelected('seller')) {
-                  <h3 class="mb-4 text-lg font-semibold text-primary">Votre recherche de reprise</h3>
+                  <h3 class="mb-4 mt-8 text-lg font-semibold text-primary">Votre recherche de reprise</h3>
                 }
-                <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
+                <div class="mt-8 grid grid-cols-1 [h3+&]:mt-0 gap-5 md:grid-cols-2 md:gap-6">
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="buyer-sector">Type d'entreprise recherchée@if (repriseFieldsRequired()) {<span class="text-destructive" aria-hidden="true"> *</span>}</label>
                     <app-closed-select inputId="buyer-sector" kind="sector" formControlName="maSector" />
@@ -420,13 +420,13 @@ interface ProfileOption {
               }
 
               @if (isSelected('pro')) {
-                <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
+                <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="pro-category">Votre métier<span class="text-destructive" aria-hidden="true"> *</span></label>
                     <select
                       id="pro-category"
                       formControlName="proCategory"
-                      class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                     >
                       <option value="">Choisir…</option>
                       @for (category of proCategories; track category.value) {
@@ -441,7 +441,7 @@ interface ProfileOption {
                       id="pro-company"
                       type="text"
                       formControlName="proCompany"
-                      class="w-full rounded-lg border border-border bg-secondary px-4 py-3 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                       placeholder="Cabinet Martin & Associés"
                     >
                   </div>
@@ -451,8 +451,8 @@ interface ProfileOption {
                     <legend class="mb-2 text-sm font-semibold">Vos domaines d'intervention<span class="text-destructive" aria-hidden="true"> *</span>&nbsp;<span class="font-normal text-muted-foreground">(au moins un)</span></legend>
                     <div class="grid gap-2 sm:grid-cols-2">
                       @for (service of proServiceOptions; track service.value) {
-                        <label class="flex cursor-pointer items-center gap-3 rounded-lg border bg-secondary px-4 py-3 text-sm"
-                               [class]="proServices().includes(service.value) ? 'border-accent text-primary' : 'border-border'">
+                        <label class="flex cursor-pointer items-center gap-3 rounded-[10px] border bg-white px-4 py-3 text-sm"
+                               [class]="proServices().includes(service.value) ? 'border-accent text-primary' : 'border-input'">
                           <input type="checkbox" class="h-4 w-4 accent-accent" [checked]="proServices().includes(service.value)" (change)="toggleProService(service.value)">
                           {{ service.label }}
                         </label>
@@ -466,11 +466,11 @@ interface ProfileOption {
                   <fieldset class="md:col-span-2">
                     <legend class="mb-2 text-sm font-semibold">Comment intervenez-vous ?<span class="text-destructive" aria-hidden="true"> *</span>&nbsp;<span class="font-normal text-muted-foreground">(l'un, l'autre ou les deux)</span></legend>
                     <div class="grid gap-2 sm:grid-cols-2">
-                      <label class="flex cursor-pointer items-center gap-3 rounded-lg border bg-secondary px-4 py-3 text-sm" [class]="proOnSite() ? 'border-accent text-primary' : 'border-border'">
+                      <label class="flex cursor-pointer items-center gap-3 rounded-[10px] border bg-white px-4 py-3 text-sm" [class]="proOnSite() ? 'border-accent text-primary' : 'border-input'">
                         <input type="checkbox" class="h-4 w-4 accent-accent" [checked]="proOnSite()" (change)="proOnSite.set(!proOnSite())">
                         Sur place
                       </label>
-                      <label class="flex cursor-pointer items-center gap-3 rounded-lg border bg-secondary px-4 py-3 text-sm" [class]="proRemote() ? 'border-accent text-primary' : 'border-border'">
+                      <label class="flex cursor-pointer items-center gap-3 rounded-[10px] border bg-white px-4 py-3 text-sm" [class]="proRemote() ? 'border-accent text-primary' : 'border-input'">
                         <input type="checkbox" class="h-4 w-4 accent-accent" [checked]="proRemote()" (change)="proRemote.set(!proRemote())">
                         À distance
                       </label>
@@ -487,7 +487,7 @@ interface ProfileOption {
               }
 
               @if (isSelected('seller') && !isSelected('buyer')) {
-                <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
+                <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="seller-sector">Secteur de l'entreprise</label>
                     <app-closed-select inputId="seller-sector" kind="sector" formControlName="maSector" />
@@ -523,7 +523,7 @@ interface ProfileOption {
                 <button
                   type="button"
                   (click)="goToStep(2)"
-                  class="rounded-lg border border-border px-6 py-3 font-semibold transition-colors hover:border-accent"
+                  class="rounded-[10px] border border-input bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-secondary"
                 >
                   Retour
                 </button>

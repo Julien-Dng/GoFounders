@@ -23,6 +23,8 @@ Le site doit ressembler à un **dossier de cession bien tenu**, pas à une appli
 - Cartes : rayon 18 px, filet, ombre au survol. Entreprises : bandeau pâle avec le pictogramme du secteur (jamais de photo),
   région, titre, secteur, CA et prix en deux colonnes, indicateur du type d'activité. Associés : photo. Projets : logo ou pictogramme.
 - Boutons : rayon 10 px, bleu `#2450E8` (survol `#173BC3`) ; surtitres en capitales espacées (`.eyebrow`).
+- Inscription et connexion : titres d'étape à gauche, champs blancs à filet (rayon 10 px), cartes de choix arrondies à
+  10 px, « Retour » blanc à filet ; nouveau mot de passe sur fond bleu très pâle, carte plate, bouton bleu.
 - Pages légales : carte plate, surtitre « Informations légales », mention « Projet en cours de validation juridique »
   en petite étiquette sous la version, sommaire en boutons blancs à filet.
 - Messagerie : liste en éléments arrondis (conversation ouverte sur fond bleu pâle `#EAF0FF`), zone de messages blanche,

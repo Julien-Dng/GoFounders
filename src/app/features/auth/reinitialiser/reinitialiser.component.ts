@@ -13,14 +13,15 @@ import { PasswordCriteriaComponent } from '../../../shared/components/password-c
   imports: [ReactiveFormsModule, RouterLink, PasswordCriteriaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex min-h-screen items-center justify-center bg-white px-4 py-12 sm:px-8">
+    <div class="flex min-h-screen items-center justify-center bg-secondary px-4 py-12 sm:px-8">
       <div class="w-full max-w-md">
-        <div class="mb-10 text-center">
-          <h1 class="mb-2 text-3xl font-semibold text-primary sm:text-4xl">Nouveau mot de passe</h1>
+        <div class="mb-8 text-center">
+          <p class="eyebrow">Mon compte</p>
+          <h1 class="mb-2 mt-3 text-3xl font-semibold text-primary sm:text-4xl">Nouveau mot de passe</h1>
           <p class="text-muted-foreground">Choisissez le mot de passe de votre compte GoFounders</p>
         </div>
 
-        <div class="rounded-2xl border border-border bg-white p-6 sm:p-10">
+        <div class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-10">
           @switch (state()) {
             @case ('loading') {
               <p class="text-center text-muted-foreground" role="status">Vérification du lien…</p>
@@ -29,7 +30,7 @@ import { PasswordCriteriaComponent } from '../../../shared/components/password-c
               <p class="mb-6 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive" role="alert">
                 Ce lien a expiré ou a déjà été utilisé. Refaites une demande depuis la page de connexion
               </p>
-              <a routerLink="/connexion" class="block w-full rounded-lg bg-primary py-3 text-center font-semibold text-white hover:bg-primary/90">
+              <a routerLink="/connexion" class="block w-full rounded-[10px] bg-accent py-3 text-center font-semibold text-white hover:bg-[#173bc3]">
                 Retour à la connexion
               </a>
             }
@@ -44,7 +45,7 @@ import { PasswordCriteriaComponent } from '../../../shared/components/password-c
                     autocomplete="new-password"
                     (keyup.enter)="submit()"
                     aria-describedby="new-password-criteria"
-                    class="w-full rounded-lg border border-border bg-secondary py-3 pl-4 pr-24 outline-none transition-colors focus:border-accent"
+                    class="w-full rounded-[10px] border border-input bg-white py-3 pl-4 pr-24 outline-none transition-colors focus:border-accent"
                   >
                   <button
                     type="button"
@@ -67,7 +68,7 @@ import { PasswordCriteriaComponent } from '../../../shared/components/password-c
                 type="button"
                 (click)="submit()"
                 [disabled]="isSubmitting() || form.invalid"
-                class="mt-6 w-full rounded-lg bg-primary py-4 text-lg font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                class="mt-6 w-full rounded-[10px] bg-accent py-3.5 text-lg font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {{ isSubmitting() ? 'Enregistrement…' : 'Enregistrer le mot de passe' }}
               </button>
