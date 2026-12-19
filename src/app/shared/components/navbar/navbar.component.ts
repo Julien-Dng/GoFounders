@@ -391,7 +391,9 @@ export class NavbarComponent {
 
   // En-têtes sombres (accueil, /ma) : la barre prend la couleur encre, comme le haut de page.
   // V3 : barre du haut toujours blanche, même au-dessus des en-têtes foncés.
-  readonly onDark = computed(() => false);
+  // Accueil visiteur (maquette V3) : barre bleu nuit, dans la continuité du haut de page. Partout ailleurs, et pour un
+  // membre connecté (cloche et menu du compte prévus sur fond clair), barre blanche.
+  readonly onDark = computed(() => !this.auth.isAuthenticated() && (this.currentUrl() ?? '').split(/[?#]/)[0] === '/');
 
   readonly isHidden = computed(() => {
     const url = this.currentUrl() ?? '';
