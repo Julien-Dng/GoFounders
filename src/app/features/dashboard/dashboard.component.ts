@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { MaListingData, MarketplaceProfile } from '../../core/data/mock-platform.data';
 import { FEATURES } from '../../core/config/features';
-import { hasUsage, isAssociateProfileComplete, shortDisplayName, isBuyerOnly, isProjectPresented, isSellerOnly, repriseSearchProgress, usesTeamMarketplace, profileTabsFor } from '../../core/models/user.model';
+import { hasUsage, offersAssociateProfile, isAssociateProfileComplete, shortDisplayName, isBuyerOnly, isProjectPresented, isSellerOnly, repriseSearchProgress, usesTeamMarketplace, profileTabsFor } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { FavoritesService } from '../../core/services/favorites.service';
 import { StatsService } from '../../core/services/stats.service';
@@ -16,6 +16,7 @@ import { NotificationService } from '../../core/services/notification.service';
 import { EditableProject, ProjectService } from '../../core/services/project.service';
 import { KIND_LABELS, buildFavoriteCards } from '../favoris/favoris.component';
 import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
+import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
 
 interface NextStep {
   id: 'projet' | 'associe' | 'cession' | 'pro-annuaire' | 'pro-fiche' | 'associe-fiche';
@@ -41,7 +42,7 @@ interface Tile {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, AvatarComponent],
+  imports: [RouterLink, AvatarComponent, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-14 pt-20 sm:px-6 sm:pt-24 lg:px-8">
@@ -178,7 +179,7 @@ interface Tile {
               }
             </ul>
           } @else {
-            <p class="mt-3 rounded-[1.125rem] bg-white p-5 text-sm text-muted-foreground ring-1 ring-border">
+            <p class="mt-3 rounded-[1.125rem] border border-dashed border-input p-5 text-sm text-muted-foreground">
               Touchez le cœur sur une entreprise, un projet ou un associé : vos trois derniers favoris s'afficheront ici
             </p>
           }
@@ -192,12 +193,30 @@ interface Tile {
           @if (suggestedProfiles().length) {
             <ul class="mt-4 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
               @for (profile of suggestedProfiles(); track profile.id) {
+                @if (profile.profileType === 'entrepreneur') {
+                  <!-- Projet : logo ou pictogramme du secteur, comme les cartes de la recherche. -->
+                  <li class="group relative flex min-w-0 items-start gap-3.5 rounded-[1.125rem] bg-white p-4 ring-1 ring-border transition-shadow hover:shadow-lg sm:p-5">
+                    <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="profile.sector" [logo]="profile.logoUrl" />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-start justify-between gap-2">
+                        <h3 class="truncate font-bold text-primary group-hover:text-accent">
+                          <a [routerLink]="['/profil', profile.id]" class="after:absolute after:inset-0 after:rounded-[1.125rem] focus:outline-none">{{ profile.displayName }}</a>
+                        </h3>
+                        @if (profile.match > 0) {
+                          <span class="tabular flex-shrink-0 whitespace-nowrap text-sm font-bold text-accent">{{ profile.match }} %<span class="sr-only"> de compatibilité</span></span>
+                        }
+                      </div>
+                      <p class="truncate text-sm text-muted-foreground">{{ projectMeta(profile) }}</p>
+                      <p class="mt-2 line-clamp-2 text-sm text-foreground/80">{{ profile.projectDetails?.tagline || profile.bio }}</p>
+                    </div>
+                  </li>
+                } @else {
                 <li class="group relative min-w-0 rounded-[1.125rem] bg-white p-4 ring-1 ring-border transition-shadow hover:shadow-lg sm:p-5">
                   <div class="flex items-start gap-3">
                     <app-avatar class="h-11 w-11 flex-shrink-0" [photoUrl]="profile.photoURL" [initials]="profile.initials" [name]="profile.profileType === 'talent' ? shortName(profile.displayName) : profile.displayName" />
                     <div class="min-w-0 flex-1">
                       <h3 class="truncate font-bold text-primary group-hover:text-accent">
-                        <a [routerLink]="['/profil', profile.id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none">{{ profile.profileType === 'talent' ? (profile.title || shortName(profile.displayName)) : profile.displayName }}</a>
+                        <a [routerLink]="['/profil', profile.id]" class="after:absolute after:inset-0 after:rounded-[1.125rem] focus:outline-none">{{ profile.profileType === 'talent' ? (profile.title || shortName(profile.displayName)) : profile.displayName }}</a>
                       </h3>
                       <p class="truncate text-sm text-muted-foreground">{{ profile.location }}</p>
                       @if (profile.availabilityLabel) {
@@ -212,22 +231,26 @@ interface Tile {
                     }
                   </div>
                 </li>
+                }
               }
             </ul>
           } @else if (suggestedListings().length) {
             <ul class="mt-4 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
               @for (listing of suggestedListings(); track listing.id) {
-                <li class="group relative min-w-0 rounded-[1.125rem] bg-white p-4 ring-1 ring-border transition-shadow hover:shadow-lg sm:p-5">
-                  <p class="text-sm text-muted-foreground">{{ listing.sector }} · {{ listing.region }}</p>
-                  <h3 class="mt-1 font-bold leading-snug text-primary group-hover:text-accent">
-                    <a [routerLink]="['/ma/annonce', listing.id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none">{{ listing.title || listing.sector }}</a>
-                  </h3>
-                  <p class="tabular mt-2 text-sm text-foreground/80">CA {{ listing.revenue }} · <span class="font-semibold text-accent">{{ listing.priceMin }} à {{ listing.priceMax }}</span></p>
+                <li class="group relative flex min-w-0 items-start gap-3.5 rounded-[1.125rem] bg-white p-4 ring-1 ring-border transition-shadow hover:shadow-lg sm:p-5">
+                  <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="listing.sector" />
+                  <div class="min-w-0 flex-1">
+                    <h3 class="font-bold leading-snug text-primary group-hover:text-accent">
+                      <a [routerLink]="['/ma/annonce', listing.id]" class="after:absolute after:inset-0 after:rounded-[1.125rem] focus:outline-none">{{ listing.title || listing.sector }}</a>
+                    </h3>
+                    <p class="mt-0.5 truncate text-sm text-muted-foreground">{{ listing.sector }} · {{ listing.region }}</p>
+                    <p class="tabular mt-2 text-sm text-foreground/80">CA {{ listing.revenue }} · <span class="font-semibold text-accent">{{ listing.priceMin }} à {{ listing.priceMax }}</span></p>
+                  </div>
                 </li>
               }
             </ul>
           } @else {
-            <p class="mt-3 rounded-[1.125rem] bg-white p-5 text-sm text-muted-foreground ring-1 ring-border">Rien à vous proposer pour le moment. Complétez votre profil pour affiner les suggestions</p>
+            <p class="mt-3 rounded-[1.125rem] border border-dashed border-input p-5 text-sm text-muted-foreground">Rien à vous proposer pour le moment. Complétez votre profil pour affiner les suggestions</p>
           }
         </section>
         }
@@ -276,7 +299,7 @@ interface Tile {
               <div class="h-full rounded-full bg-accent" [style.width.%]="profileComplete()"></div>
             </div>
             <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
-              {{ profileComplete() >= 100 ? 'Votre profil est complet' : isPro() ? 'Ajoutez une présentation, une photo et vos domaines d’intervention pour être davantage visible' : 'Ajoutez quelques informations (parcours, compétences, présentation) pour être davantage visible' }}
+              {{ profileComplete() >= 100 ? 'Votre profil est complet' : isPro() ? 'Ajoutez une présentation, une photo et vos domaines d’intervention pour être davantage visible' : teamProfile() ? 'Ajoutez quelques informations (parcours, compétences, présentation) pour être davantage visible' : 'Ajoutez une photo et une courte présentation pour inspirer confiance' }}
             </p>
             <a routerLink="/profil/modifier" class="mt-3 inline-block text-sm font-semibold text-accent hover:underline">Compléter mon profil <span aria-hidden="true">→</span></a>
           </section>
@@ -284,7 +307,7 @@ interface Tile {
         </div>
 
         @if (showProUpsell()) {
-          <a routerLink="/tarifs" fragment="associes" class="flex items-center justify-between gap-3 rounded-2xl bg-accent/[0.06] px-4 py-3 text-sm ring-1 ring-accent/15 transition-colors hover:bg-accent/10 sm:justify-start sm:px-5 sm:py-4 sm:text-base">
+          <a routerLink="/tarifs" fragment="associes" class="flex items-center justify-between gap-3 rounded-[1.125rem] bg-white px-4 py-3 text-sm ring-1 ring-border transition-colors hover:bg-secondary sm:justify-start sm:px-5 sm:py-4 sm:text-base">
             <span class="font-semibold text-primary">Besoin de plus de contacts ?</span>
             <span class="whitespace-nowrap font-semibold text-accent">Découvrir PRO&nbsp;<span aria-hidden="true">→</span></span>
           </a>
@@ -310,12 +333,18 @@ export class DashboardComponent {
 
   readonly currentUser = this.auth.currentUser;
   readonly isPro = computed(() => this.currentUser()?.profileType === 'pro');
+  readonly teamProfile = computed(() => usesTeamMarketplace(this.currentUser()));
+
+  projectMeta(profile: MarketplaceProfile): string {
+    return [profile.sector, profile.stage].filter(Boolean).join(' · ');
+  }
   readonly shortName = shortDisplayName;
   readonly firstName = computed(() => (this.currentUser()?.displayName ?? '').split(' ')[0] || 'et bienvenue');
   readonly profileComplete = computed(() => this.currentUser()?.profileComplete ?? 0);
   readonly activities = computed(() => this.notifications.notifications().slice(0, 3));
   private readonly usesTeam = computed(() => FEATURES.associates && usesTeamMarketplace(this.currentUser()));
-  readonly showProUpsell = computed(() => this.usesTeam() && (this.currentUser()?.plan ?? 'FREE') === 'FREE');
+  // Seuls les porteurs de projet ont une limite de contacts en FREE ; un associé écrit sans limite.
+  readonly showProUpsell = computed(() => hasUsage(this.currentUser(), 'projet') && (this.currentUser()?.plan ?? 'FREE') === 'FREE');
 
   private readonly ownProject = signal<EditableProject | null>(null);
   private readonly listings = signal<MaListingData[]>([]);
@@ -531,6 +560,9 @@ export class DashboardComponent {
       tiles.push({ value: project ? (project.isActive ? 'Publié' : 'Brouillon') : 'À créer', label: 'mon projet', path: '/mon-projet', icon: 'file' });
     } else if (hasUsage(user, 'cession') || this.myListings().length > 0) {
       tiles.push({ value: this.myListingsCount() === null ? '…' : String(this.myListingsCount()), label: 'annonces en ligne', path: '/ma/mes-annonces', icon: 'building' });
+    } else if (hasUsage(user, 'associe') && !hasUsage(user, 'reprise') && (this.unlockedCount() ?? 0) === 0) {
+      // Associé : la visibilité de son profil compte plus que des dossiers d'entreprise qu'il n'achète pas.
+      tiles.push({ value: offersAssociateProfile(user) && !!user?.photoURL ? 'Visible' : 'Masqué', label: 'mon profil d’associé', path: '/profil/associe', icon: 'users' });
     } else {
       tiles.push({ value: this.unlockedCount() === null ? '…' : String(this.unlockedCount()), label: 'dossiers débloqués', path: '/ma/dossiers', icon: 'building' });
     }

@@ -7,7 +7,7 @@ import { Timestamp } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
 import { User as SupabaseAuthUser } from '@supabase/supabase-js';
 import { SupabaseProfileInsert, SupabaseProfileRow, SupabaseProjectInsert, PROFILE_COLUMNS } from '../models/supabase-database.model';
-import { InvestmentReadiness, MaFieldsPurpose, Plan, ProCategory, ProfileType, Usage, User, isAssociateProfileComplete, primaryProfileType, usagesOf } from '../models/user.model';
+import { InvestmentReadiness, MaFieldsPurpose, Plan, ProCategory, ProfileType, Usage, User, isAssociateProfileComplete, primaryProfileType, usagesOf, usesTeamMarketplace } from '../models/user.model';
 import { validateRegistrationEmail } from '../validators/email-policy.validator';
 import { SupabaseService } from './supabase.service';
 
@@ -1306,16 +1306,12 @@ export class AuthService {
       lastActive: Timestamp.fromDate(new Date(profile.updated_at)),
       profileComplete: profile.role === 'pro'
         ? this.computeProCompleteFromFields(profile.display_name, profile.location, profile.title, profile.bio, profile.photo_url, parseProDetails(profile.pro_details))
-        : this.computeProfileCompleteFromFields([
-            profile.display_name,
-            profile.location,
+        : this.computeMemberComplete(
+            usesTeamMarketplace({ profileType: profile.role, usages: profile.usages ?? undefined }),
+            [profile.display_name, profile.location, profile.bio, profile.photo_url],
+            [profile.title, profile.skills, profile.looking_for, profile.availability_label],
             profile.title,
-            profile.bio,
-            profile.photo_url,
-            profile.skills,
-            profile.looking_for,
-            profile.availability_label,
-          ]),
+          ),
       verified: Boolean(authUser?.email_confirmed_at),
     };
   }
@@ -1392,16 +1388,19 @@ export class AuthService {
     if (user.profileType === 'pro') {
       return this.computeProCompleteFromFields(user.displayName, user.location, user.profileTitle, user.bio, user.photoURL, user.proDetails);
     }
-    return this.computeProfileCompleteFromFields([
-      user.displayName,
-      user.location,
+    return this.computeMemberComplete(
+      usesTeamMarketplace(user),
+      [user.displayName, user.location, user.bio, user.photoURL],
+      [user.profileTitle, user.skills, user.lookingFor, user.availabilityLabel],
       user.profileTitle,
-      user.bio,
-      user.photoURL,
-      user.skills,
-      user.lookingFor,
-      user.availabilityLabel,
-    ]);
+    );
+  }
+
+  // Compétences, recherche et disponibilité ne comptent que pour un membre qui cherche des associés ou un projet :
+  // un repreneur ou un cédant seul ne les voit pas sur son profil (showTeamFields). Son intitulé, facultatif
+  // (absent du profil d'un cédant seul), compte seulement s'il est renseigné.
+  private computeMemberComplete(team: boolean, base: Array<string | string[] | null | undefined>, teamFields: Array<string | string[] | null | undefined>, title: string | null | undefined): number {
+    return this.computeProfileCompleteFromFields(team ? [...base, ...teamFields] : title?.trim() ? [...base, title] : base);
   }
 
   // Compte pro : sa fiche d'annuaire (accroche, domaines, projets) plutôt que les champs d'associé.
