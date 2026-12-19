@@ -62,7 +62,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-14 pt-20 sm:px-6 sm:pt-24 lg:px-8">
       <div class="mx-auto w-full max-w-6xl">
-        <div class="mb-5 sm:mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="mb-5 sm:mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between" [ngClass]="mode === 'profil' ? '' : 'mx-auto max-w-3xl'">
           <div>
             @if (mode !== 'projet') {
             <a
@@ -108,7 +108,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
           <!-- Cédant seul : aucun pourcentage (rien d'obligatoire dans son profil). Repreneur seul : progression de sa
                recherche (ce qui sert au cédant). Les autres : complétion du profil. -->
           @if (mode === 'profil' && !sellerOnly()) {
-          <div class="rounded-2xl border border-border bg-white px-5 py-4">
+          <div class="rounded-[1.125rem] bg-white px-5 py-4 ring-1 ring-border">
             @if (buyerOnly()) {
               <div class="text-sm font-semibold text-muted-foreground">Ma recherche de reprise</div>
               <div class="mt-1 text-2xl font-semibold text-accent">{{ searchProgress().done }}/{{ searchProgress().total }}</div>
@@ -181,7 +181,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 <button
                   type="button"
                   (click)="removePhoto()"
-                  class="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
+                  class="mt-3 inline-flex w-full items-center justify-center rounded-[10px] border border-input bg-white px-4 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
                 >
                   Supprimer la photo
                 </button>
@@ -315,7 +315,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
               @if (mode === 'associe') {
                 <!-- Projet souhaité : affiché sur la fiche d'associé, jamais sur la vitrine (2026-12-10c-fiche-associe.sql). -->
-                <fieldset class="rounded-2xl border border-border p-5 sm:p-6">
+                <fieldset class="rounded-[14px] border border-border p-5 sm:p-6">
                   <legend class="px-1 font-semibold text-primary">Le projet que vous souhaitez rejoindre</legend>
                   <p class="text-sm text-muted-foreground">Le rôle souhaité et la mobilité sont obligatoires ; le reste apparaît sur votre fiche dès qu'il est renseigné</p>
 
@@ -364,7 +364,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
                 <!-- Profil complété : pour écrire aux porteurs (même sans être visible). Visible : choix explicite (set_associate_offer).
                      Vitrine : option en plus, seulement si le profil est visible (2026-11-17-visibilite-contact.sql). -->
-                <div class="rounded-2xl border border-border p-5 sm:p-6" aria-labelledby="associate-complete-title">
+                <div class="rounded-[14px] border border-border p-5 sm:p-6" aria-labelledby="associate-complete-title">
                   <h2 id="associate-complete-title" class="font-semibold text-primary">Profil complété {{ associateChecklistDone() ? '✓' : '' }}</h2>
                   <p class="mt-1 text-sm text-muted-foreground">Nécessaire pour écrire aux porteurs de projet et pour apparaître dans la recherche</p>
                   <ul class="mt-3 space-y-1 text-sm">
@@ -377,7 +377,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 </div>
 
                 <!-- Apport : miroir de « projet ouvert à un apport », sans montant (2026-11-25-apport-associe.sql). -->
-                <fieldset class="rounded-2xl border border-border p-5 sm:p-6">
+                <fieldset class="rounded-[14px] border border-border p-5 sm:p-6">
                   <legend class="px-1 font-semibold text-primary">Êtes-vous prêt à entrer au capital avec un apport ?</legend>
                   <p class="text-sm text-muted-foreground">Facultatif et sans montant : il se discute avec le porteur. Visible des membres, jamais sur la vitrine publique</p>
                   <div class="mt-3 grid gap-2 sm:grid-cols-2">
@@ -396,7 +396,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   </div>
                 </fieldset>
 
-                <div class="rounded-2xl border border-accent/20 bg-accent/[0.035] p-5 sm:p-6">
+                <div>
                   <label for="associate-offer" class="flex cursor-pointer items-start gap-3">
                     <input id="associate-offer" type="checkbox" class="mt-1 h-4 w-4 accent-accent" [checked]="associateOffer()" (change)="setAssociateOfferDraft($any($event.target).checked)">
                     <span>
@@ -421,7 +421,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 <!-- Mêmes règles que les onglets (Mon projet a sa rubrique dans le menu). -->
                 <div class="grid gap-3">
                   @if (tabFlags().associe) {
-                    <a routerLink="/profil/associe" class="group rounded-2xl border border-border p-4 transition-colors hover:border-accent">
+                    <a routerLink="/profil/associe" class="group rounded-[14px] border border-border p-4 transition-colors hover:border-accent">
                       <span class="block font-semibold text-primary group-hover:text-accent">Mon profil d'associé&nbsp;<span aria-hidden="true">→</span></span>
                       <span class="mt-1 block text-sm text-muted-foreground">Proposer vos compétences aux porteurs de projet</span>
                     </a>
@@ -430,7 +430,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               }
 
               @if (mode === 'profil' && isPro()) {
-                <div class="rounded-2xl border border-accent/20 bg-accent/[0.035] p-5 sm:p-6">
+                <div>
                   <h2 class="text-xl font-semibold text-primary">Votre fiche professionnelle</h2>
                   <p class="mt-1 text-sm text-muted-foreground">
                     Votre métier, votre intitulé, votre localisation, votre présentation et votre site apparaissent dans l'annuaire
@@ -518,7 +518,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               }
 
               @if (mode === 'profil' && showRepriseBlock()) {
-                <div class="rounded-[1.125rem] border border-accent/20 bg-accent/[0.035] p-5 sm:p-6" [formGroup]="maForm">
+                <div [formGroup]="maForm">
                   <div class="eyebrow">Reprise d'entreprise</div>
                   <h2 class="mt-1 text-xl font-semibold text-primary">Ma recherche de reprise</h2>
                   <p class="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">Ce que vous souhaitez reprendre, présenté au cédant quand vous débloquez son dossier. Votre propre entreprise à céder se décrit dans une annonce</p>
@@ -561,7 +561,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               }
 
               @if (mode === 'projet') {
-                <div class="rounded-2xl border border-accent/20 bg-accent/[0.035] p-5 sm:p-6" [formGroup]="projectForm">
+                <div [formGroup]="projectForm">
                   <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                       <div class="text-sm font-semibold text-accent">{{ isProjectPublished() ? 'Publié : visible de tous' : 'Brouillon : non publié' }}</div>
@@ -706,7 +706,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
                       <div class="md:col-span-2 space-y-4" formArrayName="roles">
                         @for (group of projectForm.controls.roles.controls; track group; let i = $index) {
-                          <div class="rounded-2xl border border-border bg-white p-4 sm:p-5" [formGroupName]="i">
+                          <div class="rounded-[14px] border border-border bg-white p-4 sm:p-5" [formGroupName]="i">
                             <div class="flex items-center justify-between gap-3">
                               <div class="text-sm font-semibold text-primary">Rôle {{ i + 1 }}</div>
                               @if (projectForm.controls.roles.length > 1) {
@@ -786,7 +786,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                         }
                         @if (projectForm.controls.roles.length < rolesMax) {
                           <button type="button" (click)="addRole()"
-                                  class="w-full rounded-xl border border-dashed border-accent/40 bg-white px-4 py-3 text-sm font-semibold text-accent hover:bg-accent/5">
+                                  class="w-full rounded-[10px] border border-dashed border-input bg-white px-4 py-3 text-sm font-semibold text-accent hover:bg-secondary">
                             + Ajouter un autre rôle
                           </button>
                         }
@@ -831,7 +831,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                                   placeholder="Ce qui vous a donné envie de vous lancer."></textarea>
                       </div>
 
-                      <div class="md:col-span-2 rounded-2xl border border-primary/15 bg-white p-4 sm:p-5">
+                      <div class="md:col-span-2 rounded-[14px] border border-border bg-white p-4 sm:p-5">
                         <button type="button" (click)="confidentialOpen.set(!confidentialOpen())" [attr.aria-expanded]="confidentialOpen()" class="flex w-full items-center gap-2 text-left sm:pointer-events-none">
                           <svg class="text-primary" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="3" y="11" width="18" height="11" rx="2"/>
@@ -869,7 +869,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                         ></textarea>
                         <div class="mt-2 text-right text-sm text-muted-foreground">{{ projectForm.controls.confidentialDetails.getRawValue().length }}/3000</div>
 
-                        <label for="project-nda-required" class="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-primary/20 bg-primary/[0.03] px-4 py-3">
+                        <label for="project-nda-required" class="mt-3 flex cursor-pointer items-start gap-3 rounded-[10px] border border-border bg-secondary px-4 py-3">
                           <input
                             id="project-nda-required"
                             type="checkbox"
@@ -1013,7 +1013,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               <div class="grid grid-cols-2 gap-3 border-t border-border pt-6 sm:flex sm:items-center sm:justify-between">
                 <a
                   [routerLink]="profileLink()"
-                  class="inline-flex items-center justify-center rounded-xl border border-border px-5 py-3 text-sm font-semibold transition-colors hover:border-accent hover:text-accent"
+                  class="inline-flex items-center justify-center rounded-[10px] border border-input bg-white px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
                   [ngClass]="mode === 'projet' ? 'max-sm:order-3 max-sm:col-span-2' : 'max-sm:order-2'"
                 >
                   Voir mon profil
@@ -1022,11 +1022,11 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 @if (mode === 'projet') {
                   <div class="contents sm:flex sm:flex-row sm:gap-3">
                     <button type="button" (click)="saveProjectAs(false)" [disabled]="isSaving()"
-                            class="inline-flex items-center justify-center rounded-xl border border-primary px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-60">
+                            class="inline-flex items-center justify-center rounded-[10px] border border-input bg-white px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-60">
                       {{ isProjectPublished() ? 'Repasser en brouillon' : 'Enregistrer le brouillon' }}
                     </button>
                     <button type="button" (click)="saveProjectAs(true)" [disabled]="isSaving()"
-                            class="inline-flex items-center justify-center rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-60">
+                            class="inline-flex items-center justify-center rounded-[10px] bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-60">
                       {{ isSaving() ? 'Enregistrement...' : isProjectPublished() ? 'Enregistrer et garder publié' : 'Publier mon projet' }}
                     </button>
                   </div>
