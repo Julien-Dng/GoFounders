@@ -435,6 +435,31 @@ export class MaService {
     return { success: true, message: done };
   }
 
+  // « J'ai vendu » sans témoignage : une annonce en ligne ou retirée passe en « vendue » (règle Supabase :
+  // enforce_ma_listing_moderation laisse le propriétaire poser ce statut, sauf sur un brouillon ou une annonce refusée).
+  async markListingSold(listingId: string): Promise<{ success: boolean; message: string }> {
+    const done = 'Vente déclarée : l’annonce n’apparaît plus dans les résultats. Les repreneurs qui ont débloqué le dossier le gardent';
+    const refused = 'Cette annonce ne peut pas être déclarée vendue pour le moment.';
+    if (!this.supabase.isConfigured) {
+      const rows = this.readLocalListings();
+      const row = rows.find(entry => entry.id === listingId && entry.owner_id === this.auth.currentUser()?.uid);
+      if (!row || !['active', 'withdrawn'].includes(row.status)) {
+        return { success: false, message: refused };
+      }
+      row.status = 'sold';
+      row.updated_at = new Date().toISOString();
+      this.writeLocalListings(rows);
+      return { success: true, message: done };
+    }
+    const { data, error } = await this.supabase.client
+      .from('ma_listings')
+      .update({ status: 'sold', updated_at: new Date().toISOString() })
+      .eq('id', listingId)
+      .in('status', ['active', 'withdrawn'])
+      .select('id');
+    return error || !data?.length ? { success: false, message: refused } : { success: true, message: done };
+  }
+
   async deleteListing(listingId: string): Promise<{ success: boolean; message: string }> {
     if (!this.supabase.isConfigured) {
       this.writeLocalListings(this.readLocalListings().filter(row => row.id !== listingId));

@@ -124,7 +124,8 @@ Membres (authGuard)
 /ma/mes-annonces           Mes annonces : états, retirer / remettre en ligne, dossiers ouverts par les repreneurs
 /ma/deposer                Déposer ou modifier une annonce (?modifier=id ; brouillon puis envoi en relecture)
 /ma/statistiques           Statistiques du cédant (vues, dossiers ouverts, contacts)
-/ma/vendue/:id             « J'ai vendu » : déclaration de la vente et témoignage facultatif
+/ma/vendue/:id             « J'ai vendu » : déclaration de la vente seule (`markListingSold`, annonce en ligne ou retirée) puis
+                           témoignage facultatif (`submit_success_story`, qui déclare aussi la vente)
 /coaching-ia               Assistant IA — module assistant, planGuard PRO
 /abonnement                Offre et facturation (portail Stripe)
 /parametres                Paramètres : Compte, Notifications, Mes objectifs, Supprimer mon compte
