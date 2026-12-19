@@ -76,7 +76,7 @@ import { StatsService } from '../../core/services/stats.service';
                   <h2 id="pro-domaines" class="text-xl font-bold text-primary">Domaines d'intervention</h2>
                   <ul class="mt-4 grid gap-3 sm:grid-cols-2">
                     @for (service of services(); track service.value) {
-                      <li class="flex items-center gap-3 rounded-xl border border-border px-4 py-3.5 font-semibold text-foreground">
+                      <li class="flex items-center gap-3 rounded-[14px] border border-border px-4 py-3.5 font-semibold text-foreground">
                         <span class="flex-shrink-0 text-accent" aria-hidden="true">
                           @switch (service.icon) {
                             @case ('document') { <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg> }
@@ -97,11 +97,11 @@ import { StatsService } from '../../core/services/stats.service';
               }
 
               @if (clientTypes().length > 0) {
-                <section class="rounded-2xl bg-accent/[0.06] p-6 ring-1 ring-accent/10 sm:p-7" aria-labelledby="pro-projets">
+                <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7" aria-labelledby="pro-projets">
                   <h2 id="pro-projets" class="text-xl font-bold text-primary">Pour quels projets ?</h2>
                   <ul class="mt-3 flex flex-wrap gap-2">
                     @for (client of clientTypes(); track client) {
-                      <li class="rounded-full border border-border bg-white px-4 py-1.5 text-base font-medium text-foreground">{{ client }}</li>
+                      <li class="rounded-full bg-secondary px-4 py-1.5 text-base font-medium text-foreground">{{ client }}</li>
                     }
                   </ul>
                 </section>

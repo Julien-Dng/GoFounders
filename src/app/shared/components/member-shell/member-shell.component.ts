@@ -162,7 +162,8 @@ export class MemberShellComponent {
 
   readonly displayName = computed(() => this.auth.currentUser()?.displayName ?? 'Mon compte');
   readonly initials = this.auth.initials;
-  readonly plan = computed(() => this.auth.currentUser()?.plan ?? 'FREE');
+  // Compte pro : son offre d'associé (FREE, PRO) ne le concerne pas.
+  readonly plan = computed(() => (this.auth.currentUser()?.profileType === 'pro' ? 'Compte pro' : this.auth.currentUser()?.plan ?? 'FREE'));
   readonly profilePath = computed(() => {
     const uid = this.auth.currentUser()?.uid;
     return uid ? `/profil/${uid}` : '/profil/modifier';

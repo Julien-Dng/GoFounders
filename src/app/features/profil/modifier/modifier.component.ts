@@ -286,7 +286,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   rows="6"
                   maxlength="700"
                   class="w-full resize-none rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                  [placeholder]="showTeamFields() ? 'Présentez votre parcours, ce que vous construisez ou ce que vous pouvez apporter à un projet...' : 'Présentez votre parcours et ce qui vous amène sur GoFounders...'"
+                  [placeholder]="isPro() ? 'Votre parcours, votre cabinet et la façon dont vous accompagnez cessions et reprises...' : showTeamFields() ? 'Présentez votre parcours, ce que vous construisez ou ce que vous pouvez apporter à un projet...' : 'Présentez votre parcours et ce qui vous amène sur GoFounders...'"
                 ></textarea>
                 <div class="mt-2 flex items-center justify-between text-sm text-muted-foreground">
                   <span>Un texte court, concret et humain fonctionne mieux qu'un CV complet</span>
@@ -331,7 +331,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       <select id="associate-role" aria-required="true" [value]="associateDetails().role ?? ''" (change)="setAssociateRole($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none focus:border-accent">
                         <option value="">Choisir…</option>
                         @for (role of associateRoles; track role.value) {
-                          <option [value]="role.value">{{ role.label }}</option>
+                          <option [value]="role.value" [selected]="role.value === associateDetails().role">{{ role.label }}</option>
                         }
                       </select>
                     </div>
@@ -340,7 +340,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       <select id="associate-mobility" aria-required="true" [value]="associateDetails().mobility ?? ''" (change)="setAssociateMobility($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none focus:border-accent">
                         <option value="">Choisir…</option>
                         @for (mobility of associateMobilities; track mobility.value) {
-                          <option [value]="mobility.value">{{ mobility.label }}</option>
+                          <option [value]="mobility.value" [selected]="mobility.value === associateDetails().mobility">{{ mobility.label }}</option>
                         }
                       </select>
                     </div>
@@ -438,9 +438,9 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   </p>
                   <label for="pro-category" class="mb-2 mt-4 block text-sm font-semibold">Métier</label>
                   <select id="pro-category" [value]="proCategory()" (change)="proCategory.set($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none focus:border-accent sm:max-w-sm">
-                    <option value="">Non renseigné</option>
+                    <option value="" [selected]="!proCategory()">Non renseigné</option>
                     @for (category of proCategories; track category.value) {
-                      <option [value]="category.value">{{ category.label }}</option>
+                      <option [value]="category.value" [selected]="category.value === proCategory()">{{ category.label }}</option>
                     }
                   </select>
 
@@ -1114,7 +1114,11 @@ export class ModifierComponent implements OnInit {
   });
   // Profil général d'un repreneur ou d'un cédant seul : sans disponibilité, compétences ni recherche d'associé.
   readonly showTeamFields = computed(() => {
-    if (this.mode !== 'profil' || this.isPro() || !this.associatesEnabled) {
+    // Compte pro : ni disponibilité, ni compétences, ni recherche d'associé ; sa fiche d'annuaire suffit.
+    if (this.mode === 'profil' && this.isPro()) {
+      return false;
+    }
+    if (this.mode !== 'profil' || !this.associatesEnabled) {
       return true;
     }
     const flags = this.tabFlags();

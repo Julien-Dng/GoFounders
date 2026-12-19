@@ -19,7 +19,8 @@ import {
   roleConditionRows,
 } from '../../core/config/project-details';
 import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
-import { INVESTMENT_OPTIONS, PROFILE_TYPE_LABELS, USAGE_SHORT_LABELS, isBuyerOnly, isSellerOnly, usagesOf, shortDisplayName, canSeeMatchReasons, hasUsage, hasRepriseSearch, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
+import { PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, proModesLabel } from '../../core/config/pro-details';
+import { isActiveUntil, INVESTMENT_OPTIONS, PROFILE_TYPE_LABELS, USAGE_SHORT_LABELS, isBuyerOnly, isSellerOnly, usagesOf, shortDisplayName, canSeeMatchReasons, hasUsage, hasRepriseSearch, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MatchingService } from '../../core/services/matching.service';
 import { StatsService } from '../../core/services/stats.service';
@@ -448,7 +449,7 @@ import { MessagingService } from '../../core/services/messaging.service';
             <!-- Mon profil : en-tête compact, puis une carte par rubrique (présentation, recherche de reprise, cession),
                  et l'aperçu de la fiche d'associé. Une rubrique vide devient une invitation, visible par soi seul. -->
             <h1 class="mb-5 text-2xl font-bold text-primary sm:text-4xl">Mon profil</h1>
-            <header class="rounded-[1.125rem] bg-white p-6 shadow-sm ring-1 ring-border sm:p-7 !py-5">
+            <header class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7 !py-5">
               <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
                 <div class="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
                   <div class="relative h-16 w-16 flex-shrink-0 sm:h-20 sm:w-20">
@@ -487,12 +488,12 @@ import { MessagingService } from '../../core/services/messaging.service';
             </header>
 
             <div class="mt-5 grid gap-5 md:grid-cols-2">
-              <section class="flex flex-col rounded-[1.125rem] bg-white p-6 shadow-sm ring-1 ring-border sm:p-7" aria-labelledby="own-about">
+              <section class="flex flex-col rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7" aria-labelledby="own-about">
                 <h2 id="own-about" class="text-xl font-bold text-primary">À propos</h2>
                 @if (currentUser()?.bio?.trim()) {
                   <p class="mt-3 whitespace-pre-line leading-relaxed text-foreground/85">{{ currentUser()?.bio }}</p>
                 } @else {
-                  <p class="mt-3 text-muted-foreground">Quelques mots sur votre parcours et votre projet</p>
+                  <p class="mt-3 text-muted-foreground">{{ currentUser()?.profileType === 'pro' ? 'Quelques mots sur votre parcours et votre cabinet' : 'Quelques mots sur votre parcours et votre projet' }}</p>
                   <a routerLink="/profil/modifier" class="mt-4 inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">Ajouter une présentation <span aria-hidden="true">→</span></a>
                 }
                 @if (socialLinks().length > 0) {
@@ -512,8 +513,38 @@ import { MessagingService } from '../../core/services/messaging.service';
                 }
               </section>
 
+              @if (currentUser()?.profileType === 'pro') {
+                <!-- Compte pro : aperçu de sa fiche d'annuaire, rien d'affiché qui n'a pas été renseigné. -->
+                <section class="flex flex-col rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7" aria-labelledby="own-pro">
+                  <div class="flex items-start justify-between gap-3">
+                    <h2 id="own-pro" class="text-xl font-bold text-primary">Ma fiche dans l’annuaire</h2>
+                    <span class="flex-shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold" [class]="proListed() ? 'bg-emerald-50 text-emerald-700' : 'bg-secondary text-muted-foreground'">{{ proListed() ? 'Visible' : 'À activer' }}</span>
+                  </div>
+                  @if (ownProRows().length > 0) {
+                    <dl class="mt-3 divide-y divide-border">
+                      @for (row of ownProRows(); track row.label) {
+                        <div class="grid grid-cols-[9rem_1fr] gap-3 py-3 sm:grid-cols-[11rem_1fr]">
+                          <dt class="text-sm text-muted-foreground">{{ row.label }}</dt>
+                          <dd class="text-sm font-medium text-primary">{{ row.value }}</dd>
+                        </div>
+                      }
+                    </dl>
+                  } @else {
+                    <p class="mt-3 text-muted-foreground">Votre accroche, vos domaines d’intervention et les projets que vous accompagnez</p>
+                  }
+                  <div class="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-5">
+                    <a routerLink="/profil/modifier" class="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">Compléter ma fiche <span aria-hidden="true">→</span></a>
+                    @if (proListed()) {
+                      <a [routerLink]="['/pros', currentUser()?.uid]" class="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">Voir ma fiche</a>
+                    } @else {
+                      <a routerLink="/abonnement" class="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">Apparaître dans l’annuaire</a>
+                    }
+                  </div>
+                </section>
+              }
+
               @if (ownRepriseRows(); as rows) {
-                <section class="flex flex-col rounded-[1.125rem] bg-white p-6 shadow-sm ring-1 ring-border sm:p-7" aria-labelledby="own-reprise">
+                <section class="flex flex-col rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7" aria-labelledby="own-reprise">
                   <div class="flex items-start justify-between gap-3">
                     <h2 id="own-reprise" class="text-xl font-bold text-primary">Ma recherche de reprise</h2>
                     @if (rows.length > 0) {
@@ -540,7 +571,7 @@ import { MessagingService } from '../../core/services/messaging.service';
               }
 
               @if (ownSeller()) {
-                <section class="flex flex-col rounded-[1.125rem] bg-white p-6 shadow-sm ring-1 ring-border sm:p-7" aria-labelledby="own-cession">
+                <section class="flex flex-col rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7" aria-labelledby="own-cession">
                   <h2 id="own-cession" class="text-xl font-bold text-primary">Ma cession</h2>
                   @if (ownListings().length > 0) {
                     <ul class="mt-3 divide-y divide-border border-b border-border">
@@ -874,6 +905,22 @@ export class ProfilComponent implements OnInit {
 
   readonly profileId = computed(() => this.routeId());
   readonly currentUser = this.auth.currentUser;
+  readonly proListed = computed(() => isActiveUntil(this.currentUser()?.proDirectoryUntil));
+  readonly ownProRows = computed(() => {
+    const user = this.currentUser();
+    const details = user?.profileType === 'pro' ? user.proDetails : undefined;
+    if (!details) {
+      return [];
+    }
+    const rows: { label: string; value: string }[] = [];
+    const labelOf = <T extends string>(list: ReadonlyArray<{ value: T; label: string }>, values: T[]) => values.map(value => list.find(item => item.value === value)?.label ?? value).join(', ');
+    if (details.tagline.trim()) rows.push({ label: 'Accroche', value: details.tagline.trim() });
+    if (details.services.length) rows.push({ label: 'Domaines', value: labelOf(PRO_SERVICES, details.services) });
+    if (details.clientTypes.length) rows.push({ label: 'Projets', value: labelOf(PRO_CLIENT_TYPES, details.clientTypes) });
+    if (details.coverage) rows.push({ label: 'Zone', value: PRO_COVERAGES.find(item => item.value === details.coverage)?.label ?? details.coverage });
+    if (details.onSite || details.remote) rows.push({ label: 'Intervention', value: proModesLabel(details) });
+    return rows;
+  });
   readonly isOwnProfile = computed(() => {
     const uid = this.currentUser()?.uid ?? '';
     return uid !== '' && uid === this.routeId();

@@ -1304,16 +1304,18 @@ export class AuthService {
       isAdmin: profile.is_admin ?? false,
       createdAt: Timestamp.fromDate(new Date(profile.created_at)),
       lastActive: Timestamp.fromDate(new Date(profile.updated_at)),
-      profileComplete: this.computeProfileCompleteFromFields([
-        profile.display_name,
-        profile.location,
-        profile.title,
-        profile.bio,
-        profile.photo_url,
-        profile.skills,
-        profile.looking_for,
-        profile.availability_label,
-      ]),
+      profileComplete: profile.role === 'pro'
+        ? this.computeProCompleteFromFields(profile.display_name, profile.location, profile.title, profile.bio, profile.photo_url, parseProDetails(profile.pro_details))
+        : this.computeProfileCompleteFromFields([
+            profile.display_name,
+            profile.location,
+            profile.title,
+            profile.bio,
+            profile.photo_url,
+            profile.skills,
+            profile.looking_for,
+            profile.availability_label,
+          ]),
       verified: Boolean(authUser?.email_confirmed_at),
     };
   }
@@ -1387,6 +1389,9 @@ export class AuthService {
   }
 
   private computeProfileComplete(user: StoredUserRecord): number {
+    if (user.profileType === 'pro') {
+      return this.computeProCompleteFromFields(user.displayName, user.location, user.profileTitle, user.bio, user.photoURL, user.proDetails);
+    }
     return this.computeProfileCompleteFromFields([
       user.displayName,
       user.location,
@@ -1397,6 +1402,11 @@ export class AuthService {
       user.lookingFor,
       user.availabilityLabel,
     ]);
+  }
+
+  // Compte pro : sa fiche d'annuaire (accroche, domaines, projets) plutôt que les champs d'associé.
+  private computeProCompleteFromFields(name: string | null | undefined, location: string | null | undefined, title: string | null | undefined, bio: string | null | undefined, photo: string | null | undefined, details: ProDetails | undefined): number {
+    return this.computeProfileCompleteFromFields([name, location, title, bio, photo, details?.tagline, details?.services, details?.clientTypes]);
   }
 
   private computeProfileCompleteFromFields(fields: Array<string | string[] | null | undefined>): number {
