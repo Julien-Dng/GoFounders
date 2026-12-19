@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -71,13 +71,14 @@ import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.compo
       <div class="fixed inset-0 z-[110] bg-primary/40 lg:hidden" (click)="drawerOpen.set(false)" aria-hidden="true"></div>
     }
     <aside class="fixed bottom-0 left-0 top-0 z-[120] flex w-64 flex-col bg-primary text-white transition-transform lg:z-[95] lg:translate-x-0"
-           [class]="drawerOpen() ? 'translate-x-0' : '-translate-x-full'" aria-label="Espace membre">
+           [class]="drawerOpen() ? 'translate-x-0' : '-translate-x-full'" aria-label="Espace membre"
+           [attr.inert]="drawerOpen() || isDesktop() ? null : ''">
       <div class="flex h-16 items-center justify-between border-b border-white/10 px-5">
         <a routerLink="/dashboard" class="flex items-center gap-2.5">
           <span class="brand-logo-mark h-9 w-9"><img src="/assets/images/gofounders-logo-256.png" alt="Logo GoFounders" class="h-full w-full object-contain"></span>
           <span class="font-display text-xl font-extrabold">GoFounders</span>
         </a>
-        <button type="button" (click)="drawerOpen.set(false)" class="rounded-lg p-1 text-white/70 hover:text-white lg:hidden" aria-label="Fermer le menu">
+        <button type="button" (click)="drawerOpen.set(false)" class="-mr-2 rounded-lg p-2 text-white/70 hover:text-white lg:hidden" aria-label="Fermer le menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </div>
@@ -155,6 +156,14 @@ export class MemberShellComponent {
   private readonly matching = inject(MatchingService);
 
   readonly drawerOpen = signal(false);
+  // Sur mobile, le tiroir fermé sort de l'écran : inert l'écarte aussi du clavier et des lecteurs d'écran.
+  private readonly desktopQuery = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+  readonly isDesktop = signal(this.desktopQuery?.matches ?? true);
+  private readonly watchDesktop = (() => {
+    const onChange = (event: MediaQueryListEvent) => this.isDesktop.set(event.matches);
+    this.desktopQuery?.addEventListener('change', onChange);
+    inject(DestroyRef).onDestroy(() => this.desktopQuery?.removeEventListener('change', onChange));
+  })();
   private readonly url = toSignal(
     this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd), map(event => event.urlAfterRedirects)),
     { initialValue: this.router.url },
