@@ -151,6 +151,12 @@ def test_checkout_params_subscription_carries_metadata():
     assert params["line_items"][0]["price_data"]["recurring"] == {"interval": "month"}
     assert params["subscription_data"]["metadata"] == {"user_id": "u", "product": "PRO_ACCOUNT"}
     assert params["success_url"].startswith("https://x.fr/paiement/merci?session_id=")
+    assert params["success_url"].endswith("&produit=PRO_ACCOUNT")
+
+
+def test_checkout_params_seller_offer_names_listing():
+    params = checkout_params("FEATURE_7D", user_id="u", customer_id="cus", site_url="https://x.fr", listing_id="abc", evidence=None)
+    assert params["success_url"].endswith("&produit=FEATURE_7D&annonce=abc")
 
 
 # --- Création de session -----------------------------------------------------------------------

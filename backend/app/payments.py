@@ -157,7 +157,9 @@ def checkout_params(
         "success_url": (
             f"{site_url}/ma/annonce/{listing_id}?paiement=merci"
             if offer.buyer_side and listing_id
-            else f"{site_url}/paiement/merci?session_id={{CHECKOUT_SESSION_ID}}"
+            # Produit et annonce : la page de retour dit ce qui vient d'être activé (aucun droit n'en dépend).
+            else f"{site_url}/paiement/merci?session_id={{CHECKOUT_SESSION_ID}}&produit={offer_code}"
+            + (f"&annonce={listing_id}" if listing_id else "")
         ),
         "cancel_url": f"{site_url}/ma/annonce/{listing_id}?paiement=annule" if offer.buyer_side and listing_id else f"{site_url}/tarifs?paiement=annule",
     }
