@@ -1,14 +1,15 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { OFFER_PRICES } from '../../../core/config/offers';
 import { ListingAccessService, UnlockedListing } from '../../../core/services/listing-access.service';
+import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
 import { MesEntreprisesTabsComponent } from '../../../shared/components/mes-entreprises-tabs/mes-entreprises-tabs.component';
 
 // « Mes entreprises > Dossiers débloqués » : achats à l'unité (50 € par entreprise), distincts de l'offre FREE / PRO.
 @Component({
   selector: 'app-ma-dossiers',
   standalone: true,
-  imports: [RouterLink, MesEntreprisesTabsComponent],
+  imports: [RouterLink, MesEntreprisesTabsComponent, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
@@ -21,7 +22,7 @@ import { MesEntreprisesTabsComponent } from '../../../shared/components/mes-entr
         @if (!loaded()) {
           <p class="py-16 text-center text-muted-foreground" role="status">Chargement…</p>
         } @else if (items().length === 0) {
-          <div class="mt-6 rounded-[1.125rem] bg-white p-10 text-center  border border-dashed border-input">
+          <div class="mt-6 rounded-[1.125rem] bg-white p-10 text-center border border-dashed border-input">
             <h2 class="text-2xl text-primary">Aucun dossier débloqué</h2>
             <p class="mx-auto mt-3 max-w-[48ch] text-base leading-relaxed text-muted-foreground">
               Depuis la fiche d'une entreprise, acceptez l'engagement de confidentialité puis débloquez son dossier : il s'affichera ici
@@ -32,17 +33,32 @@ import { MesEntreprisesTabsComponent } from '../../../shared/components/mes-entr
           <ul class="mt-6 space-y-3">
             @for (item of items(); track item.listing_id) {
               <li>
-                <a [routerLink]="['/ma/annonce', item.listing_id]" class="group flex items-center justify-between gap-4 rounded-[1.125rem] bg-white p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
-                  <span class="min-w-0">
-                    <span class="block text-sm text-muted-foreground">{{ item.sector }} · {{ item.region }}</span>
-                    <span class="mt-1 block truncate text-lg font-bold text-primary group-hover:text-accent">{{ item.title }}</span>
-                    <span class="mt-1 block text-sm text-muted-foreground">Débloqué le {{ formatDate(item.unlocked_at) }}@if (item.status === 'sold') { · vendue} @else if (item.status !== 'active') { · plus publiée, votre dossier reste accessible}</span>
+                <a [routerLink]="['/ma/annonce', item.listing_id]" class="group flex items-center gap-4 rounded-[1.125rem] bg-white p-4 ring-1 ring-border transition-colors hover:ring-primary/40 sm:p-5" [attr.aria-label]="'Ouvrir le dossier : ' + item.title">
+                  <app-sector-icon [sector]="item.sector" class="!h-11 !w-11 flex-shrink-0 !rounded-xl" />
+                  <span class="min-w-0 flex-1">
+                    <span class="flex flex-wrap items-center gap-2">
+                      <span class="truncate text-base font-semibold text-primary group-hover:text-accent sm:text-lg">{{ item.title }}</span>
+                      @if (item.status === 'sold') {
+                        <span class="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Vendue</span>
+                      } @else if (item.status !== 'active') {
+                        <span class="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Plus en ligne</span>
+                      }
+                    </span>
+                    <span class="mt-0.5 block text-sm text-muted-foreground">{{ item.sector }} · {{ item.region }}</span>
+                    <span class="mt-1 flex items-center gap-1.5 text-sm text-emerald-700">
+                      <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
+                      Débloqué le {{ formatDate(item.unlocked_at) }}
+                    </span>
                   </span>
-                  <span class="flex-shrink-0 text-sm font-semibold text-accent">Ouvrir le dossier →</span>
+                  <span class="hidden flex-shrink-0 rounded-[10px] border border-input bg-white px-4 py-2.5 text-sm font-semibold text-primary transition-colors group-hover:bg-secondary sm:inline-block">Ouvrir le dossier</span>
+                  <svg class="h-5 w-5 flex-shrink-0 text-muted-foreground sm:hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.3 4.3a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4-1.4L11.6 10 7.3 5.7a1 1 0 0 1 0-1.4Z" clip-rule="evenodd"/></svg>
                 </a>
               </li>
             }
           </ul>
+          @if (hasArchived()) {
+            <p class="mt-4 text-sm text-muted-foreground">Une annonce vendue ou retirée garde son dossier et sa conversation</p>
+          }
         }
       </div>
     </div>
@@ -53,6 +69,7 @@ export class MaDossiersComponent implements OnInit {
   readonly introPrice = OFFER_PRICES.INTRO.label;
   readonly items = signal<UnlockedListing[]>([]);
   readonly loaded = signal(false);
+  readonly hasArchived = computed(() => this.items().some(item => item.status !== 'active'));
 
   async ngOnInit(): Promise<void> {
     this.items.set(await this.access.listMyUnlocked());
