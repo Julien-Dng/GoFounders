@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { DailyViews, ProStats, SellerStats, StatsService } from '../../../core/services/stats.service';
 
@@ -9,11 +10,11 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
 @Component({
   selector: 'app-ma-statistiques',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-5xl">
+      <div class="mx-auto max-w-6xl">
         <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 class="text-3xl font-semibold text-primary sm:text-4xl">Mes statistiques</h1>
@@ -26,8 +27,8 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
                 (click)="setPeriod(option)"
                 [attr.aria-pressed]="days() === option"
                 [class]="days() === option
-                  ? 'rounded-lg border border-primary bg-white px-3 py-2 text-sm font-semibold text-primary ring-1 ring-primary'
-                  : 'rounded-lg border border-border bg-white px-3 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:border-primary'"
+                  ? 'rounded-full border border-primary bg-white px-4 py-2 text-sm font-semibold text-primary ring-1 ring-primary'
+                  : 'rounded-full border border-input bg-white px-4 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:border-primary/40'"
               >{{ option }} jours</button>
             }
           </div>
@@ -43,12 +44,12 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
             </div>
             @if (pro.is_listed) {
               <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                <div class="rounded-xl bg-secondary/60 p-4">
+                <div class="rounded-[14px] border border-border p-4">
                   <div class="text-sm font-semibold text-muted-foreground">Vues de votre fiche</div>
                   <div class="mt-1 text-3xl font-semibold text-primary">{{ pro.profile_views_period }}</div>
                   <div class="text-sm text-muted-foreground">sur {{ days() }} jours · {{ pro.profile_views_total }} au total</div>
                 </div>
-                <div class="rounded-xl bg-secondary/60 p-4">
+                <div class="rounded-[14px] border border-border p-4">
                   <div class="text-sm font-semibold text-muted-foreground">Clics vers votre site</div>
                   <div class="mt-1 text-3xl font-semibold text-primary">{{ pro.website_clicks_period }}</div>
                   <div class="text-sm text-muted-foreground">sur {{ days() }} jours · {{ pro.website_clicks_total }} au total</div>
@@ -64,24 +65,24 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
         @if (isLoading()) {
           <p class="text-muted-foreground">Chargement…</p>
         } @else if (stats().listings.length === 0) {
-          <div class="rounded-[1.125rem] bg-white  border border-dashed border-input p-10 text-center">
+          <div class="rounded-[1.125rem] bg-white border border-dashed border-input p-10 text-center">
             <p class="text-muted-foreground">Vous n'avez pas encore d'annonce</p>
             <p class="mt-1 text-sm text-muted-foreground">Contacts reçus sur {{ days() }} jours : {{ stats().contacts.contacts_period }} ({{ stats().contacts.contacts_total }} au total)</p>
             <a routerLink="/ma/deposer" class="mt-4 inline-block rounded-[10px] bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-[#173bc3]">Déposer une annonce</a>
           </div>
         } @else {
-          <div class="grid gap-4 sm:grid-cols-3">
+          <div class="grid grid-cols-3 gap-2 sm:gap-4">
             @for (tile of tiles(); track tile.label) {
-              <div class="rounded-[1.125rem] bg-white ring-1 ring-border p-5">
-                <div class="text-sm font-semibold text-muted-foreground">{{ tile.label }}</div>
-                <div class="mt-2 text-4xl font-semibold text-primary">{{ tile.value }}</div>
-                <div class="mt-1 text-sm text-muted-foreground">{{ tile.detail }}</div>
+              <div class="rounded-[1.125rem] bg-white p-3.5 ring-1 ring-border sm:p-5">
+                <div class="text-xs font-semibold text-muted-foreground sm:text-sm">{{ tile.label }}</div>
+                <div class="mt-1.5 text-2xl font-semibold text-primary sm:mt-2 sm:text-4xl">{{ tile.value }}</div>
+                <div class="mt-1 text-xs text-muted-foreground sm:text-sm">{{ tile.detail }}</div>
               </div>
             }
           </div>
 
-          <section class="mt-6 rounded-[1.125rem] bg-white ring-1 ring-border p-6" aria-labelledby="chart-title">
-            <div class="flex items-baseline justify-between gap-3">
+          <section class="mt-4 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:mt-6 sm:p-6" aria-labelledby="chart-title">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3">
               <h2 id="chart-title" class="text-lg font-semibold">Vues de vos annonces par jour</h2>
               <span class="h-5 text-sm text-foreground/80" aria-live="polite">{{ hoveredLabel() }}</span>
             </div>
@@ -105,7 +106,7 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
                     >
                       <div
                         class="w-full rounded-t-[4px] transition-colors"
-                        [class]="hovered() === index ? 'bg-primary' : 'bg-primary'"
+                        [class]="hovered() === index ? 'bg-primary' : 'bg-accent'"
                         [style.height.%]="barHeight(point)"
                         [style.min-height.px]="point.page_views > 0 ? 2 : 0"
                       ></div>
@@ -136,38 +137,34 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
             </details>
           </section>
 
-          <section class="mt-6 rounded-[1.125rem] bg-white ring-1 ring-border p-6">
-            <h2 class="text-lg font-semibold">Détail par annonce</h2>
-            <div class="mt-4 overflow-x-auto">
-              <table class="w-full min-w-[620px] text-left text-sm">
-                <thead class="text-sm text-muted-foreground">
-                  <tr>
-                    <th class="py-2 pr-4">Annonce</th>
-                    <th class="py-2 pr-4">Statut</th>
-                    <th class="py-2 pr-4">Vues ({{ days() }} j)</th>
-                    <th class="py-2 pr-4">Dossiers ({{ days() }} j)</th>
-                    <th class="py-2 pr-4">Depuis la publication</th>
-                    <th class="py-2"><span class="sr-only">Actions</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (listing of stats().listings; track listing.listing_id) {
-                    <tr class="border-t border-border">
-                      <td class="py-3 pr-4"><a [routerLink]="['/ma/annonce', listing.listing_id]" class="font-semibold text-accent hover:underline">{{ listing.sector }} · {{ listing.region }}</a></td>
-                      <td class="py-3 pr-4">{{ statusLabel(listing.status) }}</td>
-                      <td class="py-3 pr-4">{{ listing.page_views_period }}</td>
-                      <td class="py-3 pr-4">{{ listing.dossier_views_period }}</td>
-                      <td class="py-3 pr-4 text-muted-foreground">{{ listing.page_views_total }} vues · {{ listing.dossier_views_total }} dossiers</td>
-                      <td class="py-3 text-right">
-                        @if (listing.status !== 'withdrawn') {
-                          <a [routerLink]="['/ma/vendue', listing.listing_id]" class="whitespace-nowrap text-sm font-semibold text-amber-600 hover:underline">{{ listing.status === 'sold' ? 'Mon témoignage' : "J'ai vendu" }}</a>
-                        }
-                      </td>
-                    </tr>
+          <section class="mt-4 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:mt-6 sm:p-6" aria-labelledby="detail-title">
+            <h2 id="detail-title" class="text-lg font-semibold">Détail par annonce</h2>
+            <ul class="mt-4 space-y-3">
+              @for (listing of stats().listings; track listing.listing_id) {
+                <li class="rounded-[14px] border border-border p-4">
+                  <div class="flex items-start gap-3">
+                    <app-sector-icon [sector]="listing.sector" class="!h-10 !w-10 flex-shrink-0 !rounded-xl" />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <a [routerLink]="['/ma/annonce', listing.listing_id]" class="font-semibold text-primary hover:text-accent">{{ listing.sector }} · {{ listing.region }}</a>
+                        <span class="rounded-full px-2.5 py-0.5 text-xs font-medium" [class]="listing.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-secondary text-muted-foreground'">{{ statusLabel(listing.status) }}</span>
+                      </div>
+                      <dl class="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+                        <div><dt class="text-muted-foreground">Vues ({{ days() }} j)</dt><dd class="mt-0.5 text-base font-semibold text-primary">{{ listing.page_views_period }}</dd></div>
+                        <div><dt class="text-muted-foreground">Dossiers ({{ days() }} j)</dt><dd class="mt-0.5 text-base font-semibold text-primary">{{ listing.dossier_views_period }}</dd></div>
+                        <div class="col-span-2 sm:col-span-1"><dt class="text-muted-foreground">Depuis la publication</dt><dd class="mt-0.5 text-primary">{{ listing.page_views_total }} vues · {{ listing.dossier_views_total }} dossiers</dd></div>
+                      </dl>
+                    </div>
+                    @if (listing.status === 'active' || listing.status === 'sold') {
+                      <a [routerLink]="['/ma/vendue', listing.listing_id]" class="hidden flex-shrink-0 rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:inline-block">{{ listing.status === 'sold' ? 'Mon témoignage' : "J'ai vendu" }}</a>
+                    }
+                  </div>
+                  @if (listing.status === 'active' || listing.status === 'sold') {
+                    <a [routerLink]="['/ma/vendue', listing.listing_id]" class="mt-3 block rounded-[10px] border border-input bg-white px-4 py-2 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:hidden">{{ listing.status === 'sold' ? 'Mon témoignage' : "J'ai vendu" }}</a>
                   }
-                </tbody>
-              </table>
-            </div>
+                </li>
+              }
+            </ul>
             <p class="mt-4 text-sm text-muted-foreground">
               Une vue est comptée au plus une fois par jour pour un membre connecté ; vos propres visites ne sont pas comptées.
               « Dossier consulté » : un repreneur avec un accès en cours a ouvert le dossier complet
@@ -234,7 +231,8 @@ export class MaStatistiquesComponent implements OnInit {
   }
 
   statusLabel(status: string): string {
-    return status === 'active' ? 'En ligne' : status === 'sold' ? 'Vendue' : 'Retirée';
+    const labels: Record<string, string> = { active: 'En ligne', sold: 'Vendue', withdrawn: 'Retirée', draft: 'Brouillon', changes_requested: 'À corriger', refused: 'Refusée' };
+    return labels[status] ?? status;
   }
 
   private async load(): Promise<void> {
