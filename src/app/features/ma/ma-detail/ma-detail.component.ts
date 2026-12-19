@@ -61,7 +61,9 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                 </div>
               }
             </div>
+            @if (!isOwner()) {
             <app-favorite-button class="self-start sm:self-center" [listingId]="item.id" [label]="item.title || item.sector" [withText]="true" />
+            }
           </header>
 
           <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr),24rem]">
@@ -176,6 +178,13 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
               }
 
               @if (hasDossier()) {
+              @if (isOwner()) {
+                <!-- Le cédant voit tout : la suite n'est lue que par les repreneurs qui ont débloqué le dossier. -->
+                <p class="flex items-center gap-2.5 rounded-[14px] border border-dashed border-input px-4 py-3 text-sm text-muted-foreground">
+                  <svg class="flex-shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Dossier complet : visible seulement des repreneurs qui l'ont débloqué
+                </p>
+              }
               <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="presentation-title">
                 <h2 id="presentation-title" class="text-2xl text-primary">Présentation de l'activité</h2>
                 <p class="mt-3 whitespace-pre-line text-lg leading-relaxed text-foreground/85">{{ item.description }}</p>
@@ -293,6 +302,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                 }
               }
 
+              @if (!isOwner()) {
               <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="next-title">
                 <h2 id="next-title" class="text-2xl text-primary">Les prochaines étapes</h2>
                 <ol class="mt-5 space-y-5">
@@ -318,8 +328,9 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                 <a routerLink="/pros" class="mt-5 inline-block font-medium text-accent underline-offset-4 hover:underline">Trouver un expert-comptable ou un avocat dans l'annuaire</a>
                 }
               </section>
+              }
 
-              @if (isBuyer() && hasDossier()) {
+              @if (isBuyer() && hasDossier() && !isOwner()) {
                 <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="analyse-title" aria-live="polite">
                   <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
@@ -386,8 +397,13 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                 }
 
                 @if (isOwner()) {
-                  <p class="mt-5 border-t border-border pt-5 text-base text-foreground/85">C'est votre annonce. Les repreneurs la voient telle qu'affichée ici</p>
-                  <a routerLink="/ma/statistiques" class="mt-4 block rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les statistiques</a>
+                  <p class="mt-5 border-t border-border pt-5 text-base text-foreground/85">C'est votre annonce. Les repreneurs voient la partie publique ; le dossier complet et vos coordonnées, une fois débloqués</p>
+                  @if (item.contactInfo) {
+                    <p class="mt-4 text-sm text-muted-foreground">Coordonnées transmises aux repreneurs</p>
+                    <p class="mt-1 whitespace-pre-line break-words text-base font-medium text-primary">{{ item.contactInfo }}</p>
+                  }
+                  <a routerLink="/ma/statistiques" class="mt-5 block rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les statistiques</a>
+                  <a routerLink="/ma/deposer" [queryParams]="{ modifier: item.id }" class="mt-3 block rounded-[10px] border border-input bg-white px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-secondary">Modifier l'annonce</a>
                   <a routerLink="/ma/mes-annonces" class="mt-3 block text-center font-medium text-accent underline-offset-4 hover:underline">Gérer mes annonces</a>
                 } @else if (canContact()) {
                   <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="mt-5 block rounded-[10px] bg-accent px-5 py-3.5 font-semibold text-center font-medium text-white transition-colors hover:bg-[#173bc3]">Contacter le cédant</a>
@@ -440,11 +456,13 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                   </div>
                 }
 
+                @if (!isOwner()) {
                 <dl class="mt-6 divide-y divide-border border-t border-border text-sm">
                   <div class="flex items-center justify-between gap-4 py-3.5"><dt class="text-muted-foreground">Commission sur la vente</dt><dd class="font-medium text-primary">Aucune</dd></div>
                   <div class="flex items-center justify-between gap-4 py-3.5"><dt class="text-muted-foreground">Confidentialité</dt><dd class="font-medium text-primary">Engagement préalable</dd></div>
                   <div class="flex items-center justify-between gap-4 pt-3.5"><dt class="text-muted-foreground">Échanges</dt><dd class="font-medium text-primary">Messagerie confidentielle</dd></div>
                 </dl>
+                }
               </div>
             </aside>
           </div>
