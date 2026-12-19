@@ -23,10 +23,10 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
   imports: [ReactiveFormsModule, PasswordCriteriaComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-14 pt-20 sm:px-6 sm:pt-24 lg:px-8">
+    <div class="min-h-screen bg-secondary px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
       <div class="mx-auto max-w-6xl">
         <div class="mb-6 animate-fade-in-up">
-          <h1 class="mb-2 text-2xl font-semibold text-primary sm:text-4xl">Paramètres</h1>
+          <h1 class="mb-2 text-3xl font-semibold text-primary sm:text-4xl">Paramètres</h1>
           <p class="text-muted-foreground">Gérez votre compte, vos notifications et vos objectifs</p>
         </div>
 
@@ -35,7 +35,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
           <details class="group rounded-[1.125rem] bg-white ring-1 ring-border" open>
             <summary class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-semibold text-primary [&::-webkit-details-marker]:hidden">
               <svg class="flex-shrink-0 text-primary" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>
-              <span class="flex-1">Compte</span>
+              <span class="min-w-0 flex-1"><span class="block">Compte</span><span class="block text-sm font-normal text-muted-foreground">Email et mot de passe</span></span>
               <svg class="text-muted-foreground transition-transform group-open:rotate-180" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
           <section class="border-t border-border px-5 pb-4" aria-label="Compte">
@@ -43,7 +43,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
             <div class="border-b border-border py-3">
               <div class="flex items-center justify-between gap-4">
                 <div class="min-w-0">
-                  <div class="text-sm font-medium">Email</div>
+                  <div class="text-sm font-semibold text-primary">Email</div>
                   <div class="truncate text-sm text-muted-foreground">{{ email() }}</div>
                 </div>
                 <button type="button" (click)="toggle('email')" [attr.aria-expanded]="openPanel() === 'email'" class="text-sm font-semibold text-accent hover:underline">
@@ -69,7 +69,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
             <div class="py-3">
               <div class="flex items-center justify-between gap-4">
                 <div>
-                  <div class="text-sm font-medium">Mot de passe</div>
+                  <div class="text-sm font-semibold text-primary">Mot de passe</div>
                   <div class="text-sm text-muted-foreground">••••••••</div>
                 </div>
                 <button type="button" (click)="toggle('password')" [attr.aria-expanded]="openPanel() === 'password'" class="text-sm font-semibold text-accent hover:underline">
@@ -100,14 +100,14 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
           <details class="group rounded-[1.125rem] bg-white ring-1 ring-border">
             <summary class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-semibold text-primary [&::-webkit-details-marker]:hidden">
               <svg class="flex-shrink-0 text-primary" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-              <span class="flex-1">Notifications</span>
+              <span class="min-w-0 flex-1"><span class="block">Notifications</span><span class="block text-sm font-normal text-muted-foreground">E-mails et visibilité</span></span>
               <svg class="text-muted-foreground transition-transform group-open:rotate-180" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
           <section class="border-t border-border px-5 py-4" aria-label="Notifications et visibilité">
             @if (isPro()) {
             <div class="flex items-start justify-between gap-4">
               <div>
-                <div class="text-sm font-medium" id="visibilite-label">Fiche visible dans l'annuaire des pros</div>
+                <div class="text-sm font-semibold text-primary" id="visibilite-label">Fiche visible dans l'annuaire des pros</div>
                 <p class="mt-1 text-sm text-muted-foreground">
                   Masquée, votre fiche n'apparaît plus dans l'annuaire. Vos conversations en cours continuent normalement
                 </p>
@@ -152,7 +152,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
 
             <div class="mt-5 flex items-start justify-between gap-4 border-t border-border pt-5">
               <div>
-                <div class="text-sm font-medium" id="emails-label">E-mail à chaque nouveau message</div>
+                <div class="text-sm font-semibold text-primary" id="emails-label">E-mail à chaque nouveau message</div>
                 <p class="mt-1 text-sm text-muted-foreground">
                   Au plus un e-mail par conversation toutes les 3 heures, sans le contenu du message. Les e-mails sur vos annonces et vos demandes d'accès restent envoyés
                 </p>
@@ -177,22 +177,23 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
             <details class="group rounded-[1.125rem] bg-white ring-1 ring-border">
               <summary class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-semibold text-primary [&::-webkit-details-marker]:hidden">
               <svg class="flex-shrink-0 text-primary" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
-              <span class="flex-1">Mes objectifs</span>
+              <span class="min-w-0 flex-1"><span class="block">Mes objectifs</span><span class="block text-sm font-normal text-muted-foreground">Ce que vous venez faire sur GoFounders</span></span>
               <svg class="text-muted-foreground transition-transform group-open:rotate-180" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
               <section class="border-t border-border px-5 py-4" aria-label="Mes objectifs">
                 <p class="text-sm text-muted-foreground">Indiquez vos objectifs sur GoFounders</p>
-                <ul class="mt-3 space-y-2.5">
+                <ul class="mt-3 grid gap-2 sm:grid-cols-2">
                   @for (option of usageOptions; track option.value) {
                     <li>
-                      <label class="flex cursor-pointer items-center gap-3 text-base text-primary">
-                        <input type="checkbox" class="h-5 w-5 flex-shrink-0 accent-accent" [checked]="usages().includes(option.value)" (change)="toggleUsage(option.value)">
+                      <label class="flex h-full cursor-pointer items-center gap-3 rounded-[14px] border bg-white px-4 py-3 text-sm font-semibold text-primary transition-colors"
+                             [class]="usages().includes(option.value) ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-primary/40'">
+                        <input type="checkbox" class="h-4 w-4 flex-shrink-0 accent-[#2450E8]" [checked]="usages().includes(option.value)" (change)="toggleUsage(option.value)">
                         {{ option.label }}
                       </label>
                     </li>
                   }
                 </ul>
-                <p class="mt-4 flex gap-2 rounded-xl bg-accent/5 px-4 py-3 text-sm text-primary ring-1 ring-accent/15">
+                <p class="mt-4 flex gap-2 rounded-[14px] bg-[#EAF0FF] px-4 py-3 text-sm text-primary">
                   <svg class="mt-0.5 flex-shrink-0 text-accent" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
                   Cela personnalise votre expérience (suggestions et contenus), sans modifier vos accès
                 </p>
@@ -229,8 +230,8 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
           <!-- SUPPRESSION DU COMPTE : repliée par défaut -->
           <details class="group rounded-[1.125rem] bg-white ring-1 ring-border">
             <summary class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-semibold text-primary [&::-webkit-details-marker]:hidden">
-              <svg class="flex-shrink-0 text-primary" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
-              <span class="flex-1">Supprimer mon compte</span>
+              <svg class="flex-shrink-0 text-destructive" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
+              <span class="min-w-0 flex-1"><span class="block">Supprimer mon compte</span><span class="block text-sm font-normal text-muted-foreground">Effacement définitif de vos données</span></span>
               <svg class="text-muted-foreground transition-transform group-open:rotate-180" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="border-t border-border px-5 py-4">
@@ -239,7 +240,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
             </p>
             @if (!confirmingDelete()) {
               <button type="button" (click)="confirmingDelete.set(true)"
-                class="rounded-lg border border-destructive px-4 py-2 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/5">
+                class="rounded-[10px] border border-destructive bg-white px-4 py-2.5 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/5">
                 Continuer
               </button>
             } @else {
@@ -248,10 +249,10 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
               </label>
               <div class="flex flex-col gap-3 sm:flex-row">
                 <input id="delete-confirmation" type="text" [value]="deleteInput()" (input)="deleteInput.set($any($event.target).value)"
-                  autocomplete="off" class="flex-1 rounded-lg border border-destructive/40 bg-secondary px-4 py-2.5 outline-none focus:border-destructive">
+                  autocomplete="off" class="flex-1 rounded-[10px] border border-destructive/40 bg-white px-4 py-2.5 outline-none focus:border-destructive">
                 <button type="button" (click)="deleteAccount()" [disabled]="busy() || !canDelete()"
-                  class="rounded-lg bg-destructive px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40">Supprimer définitivement</button>
-                <button type="button" (click)="cancelDelete()" class="rounded-lg border border-border px-5 py-2.5 text-sm font-semibold">Annuler</button>
+                  class="rounded-[10px] bg-destructive px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40">Supprimer définitivement</button>
+                <button type="button" (click)="cancelDelete()" class="rounded-[10px] border border-input bg-white px-5 py-2.5 text-sm font-semibold text-primary hover:bg-secondary">Annuler</button>
               </div>
             }
             @if (deleteError()) {
