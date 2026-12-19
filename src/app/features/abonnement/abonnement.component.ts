@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { FEATURES } from '../../core/config/features';
 import { AuthService } from '../../core/services/auth.service';
-import { Plan, isActiveUntil } from '../../core/models/user.model';
+import { Plan, hasUsage, isActiveUntil, usesTeamMarketplace } from '../../core/models/user.model';
 import { PaymentService } from '../../core/services/payment.service';
 import { AccountProduct, FREE_CONTACTS_PER_MONTH, OFFER_PRICES, PRO_TRIAL_LABEL } from '../../core/config/offers';
 import { SupabaseService } from '../../core/services/supabase.service';
@@ -22,7 +22,7 @@ interface PaymentRow {
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-14 pt-20 sm:px-6 sm:pt-24 lg:px-8">
+    <div class="min-h-screen bg-secondary px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
       <div class="mx-auto max-w-6xl">
         <div class="mb-6 sm:mb-8">
           <h1 class="mb-2 text-2xl font-semibold text-primary sm:text-4xl">Offre et facturation</h1>
@@ -71,6 +71,17 @@ interface PaymentRow {
               </div>
               <a routerLink="/profil/modifier" class="mt-3 inline-block text-sm font-semibold text-accent hover:underline">Compléter ma fiche d’annuaire <span aria-hidden="true">→</span></a>
             </section>
+          } @else if (features.associates && !showTeamPlans()) {
+            <section class="flex flex-col gap-3 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:flex-row sm:items-center sm:justify-between sm:p-6" aria-labelledby="abo-free-only">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 id="abo-free-only" class="text-xl font-bold text-primary">Offre gratuite</h2>
+                  <span class="rounded-full bg-[#EAF0FF] px-3 py-1 text-sm font-semibold text-accent">Votre offre actuelle</span>
+                </div>
+                <p class="mt-1 text-sm text-muted-foreground">Reprendre ou céder une entreprise ne demande aucun abonnement : vous payez seulement ce que vous choisissez</p>
+              </div>
+              <a routerLink="/tarifs" fragment="associes" class="flex-shrink-0 text-sm font-semibold text-accent hover:underline">Offres pour trouver un associé <span aria-hidden="true">→</span></a>
+            </section>
           } @else if (features.associates) {
             <div class="space-y-3">
               <div class="grid gap-3 md:grid-cols-2 md:gap-6">
@@ -112,13 +123,15 @@ interface PaymentRow {
                   <p class="mt-3 text-sm text-muted-foreground">Sans engagement</p>
                 </section>
               </div>
+              @if (joinsProjects()) {
               <p class="flex gap-2 rounded-[14px] bg-white px-4 py-3 text-sm text-primary ring-1 ring-border"><svg class="mt-0.5 flex-shrink-0 text-accent" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Pour rejoindre un projet : échanges gratuits</p>
+              }
             </div>
           }
 
           @if (!isPro()) {
           <section aria-labelledby="abo-unite">
-            <h2 id="abo-unite" class="text-xl text-primary">Achats de dossiers</h2>
+            <h2 id="abo-unite" class="text-xl text-primary">Reprise et cession</h2>
             <div class="mt-3 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:p-6">
               <div class="flex items-start justify-between gap-3">
                 <p class="font-semibold text-primary">Dossier entreprise</p>
@@ -128,13 +141,35 @@ interface PaymentRow {
               @if (hasMaAccess()) {
                 <p class="mt-1 text-sm text-muted-foreground">Ancien accès repreneur actif jusqu’au {{ maAccessEnd() }}</p>
               }
-              <p class="mt-2 flex gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 flex-shrink-0 text-muted-foreground" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>PRO n'inclut pas les dossiers</p>
+              @if (showTeamPlans()) {
+                <p class="mt-2 flex gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 flex-shrink-0 text-muted-foreground" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>PRO n'inclut pas les dossiers</p>
+              }
+              @if (showSellerOffers()) {
+                <div class="mt-4 border-t border-border pt-4">
+                  <div class="flex items-start justify-between gap-3">
+                    <p class="font-semibold text-primary">Offres pour vos annonces</p>
+                    <span class="flex-shrink-0 text-sm text-muted-foreground">Publication gratuite</span>
+                  </div>
+                  <ul class="mt-2 space-y-1 text-sm text-foreground/85">
+                    <li class="flex justify-between gap-3"><span>Mise en avant</span><span class="tabular font-semibold text-primary">{{ feature7Price }} ou {{ feature30Price }}</span></li>
+                    <li class="flex justify-between gap-3"><span>Dossier vérifié</span><span class="tabular font-semibold text-primary">{{ verificationPrice }}</span></li>
+                  </ul>
+                  <p class="mt-2 text-sm text-muted-foreground">À commander depuis Mes annonces, annonce par annonce</p>
+                </div>
+              }
             </div>
             <a routerLink="/ma/dossiers" class="mt-1 flex items-center gap-3 border-b border-border px-1 py-3 font-semibold text-accent hover:underline">
               <svg class="flex-shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
               <span class="flex-1">Mes dossiers débloqués</span>
               <span aria-hidden="true">›</span>
             </a>
+            @if (showSellerOffers()) {
+              <a routerLink="/ma/mes-annonces" class="flex items-center gap-3 border-b border-border px-1 py-3 font-semibold text-accent hover:underline">
+                <svg class="flex-shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m4 0h1M9 13h1m4 0h1M9 17h1m4 0h1"/></svg>
+                <span class="flex-1">Mes annonces</span>
+                <span aria-hidden="true">›</span>
+              </a>
+            }
           </section>
           }
 
@@ -167,7 +202,7 @@ interface PaymentRow {
             </div>
           </section>
 
-          @if (!isPro()) {
+          @if (!isPro() && showTeamPlans()) {
           <p class="text-sm text-muted-foreground">
             Besoin d'un accompagnement humain ?
             @if (isSimulation) {
@@ -253,6 +288,13 @@ export class AbonnementComponent {
   readonly statusMessage = signal('');
   readonly busyProduct = signal<AccountProduct | null>(null);
   readonly isPro = computed(() => this.auth.currentUser()?.profileType === 'pro');
+  // Offres « trouver un associé » : pour qui a un projet ou veut en rejoindre un, ou a déjà un plan payant.
+  readonly showTeamPlans = computed(() => this.currentPlan() !== 'FREE' || usesTeamMarketplace(this.auth.currentUser()));
+  readonly joinsProjects = computed(() => hasUsage(this.auth.currentUser(), 'associe'));
+  readonly showSellerOffers = computed(() => FEATURES.sellerPaidOffers && hasUsage(this.auth.currentUser(), 'cession'));
+  readonly feature7Price = OFFER_PRICES.FEATURE_7D.label;
+  readonly feature30Price = OFFER_PRICES.FEATURE_30D.label;
+  readonly verificationPrice = OFFER_PRICES.VERIFICATION.label;
 
   // Mêmes offres que la page tarifs (« Vous êtes un professionnel ? »), compte pro selon FEATURES.proAccount.
   readonly proOffers: { product: 'PRO_DIRECTORY' | 'PRO_ACCOUNT'; title: string; price: string; features: string[] }[] = [
