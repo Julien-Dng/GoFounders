@@ -71,6 +71,13 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
             <a routerLink="/ma/deposer" class="mt-4 inline-block rounded-[10px] bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-[#173bc3]">Déposer une annonce</a>
           </div>
         } @else {
+          @if (!hasPublished()) {
+          <div class="rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:p-6" role="status">
+            <p class="font-semibold text-primary">Vos statistiques commenceront à la publication de votre annonce</p>
+            <p class="mt-1 text-sm text-muted-foreground">Une fois relue et en ligne, vous suivrez ici ses vues, les dossiers ouverts et les contacts reçus</p>
+            <a routerLink="/ma/mes-annonces" class="mt-4 inline-block rounded-[10px] bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-[#173bc3]">Voir mes annonces</a>
+          </div>
+          } @else {
           <div class="grid grid-cols-3 gap-2 sm:gap-4">
             @for (tile of tiles(); track tile.label) {
               <div class="rounded-[1.125rem] bg-white p-3.5 ring-1 ring-border sm:p-5">
@@ -136,6 +143,7 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
               </div>
             </details>
           </section>
+          }
 
           <section class="mt-4 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:mt-6 sm:p-6" aria-labelledby="detail-title">
             <h2 id="detail-title" class="text-lg font-semibold">Détail par annonce</h2>
@@ -146,7 +154,7 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
                     <app-sector-icon [sector]="listing.sector" class="!h-10 !w-10 flex-shrink-0 !rounded-xl" />
                     <div class="min-w-0 flex-1">
                       <div class="flex flex-wrap items-center gap-2">
-                        <a [routerLink]="['/ma/annonce', listing.listing_id]" class="font-semibold text-primary hover:text-accent">{{ listing.sector }} · {{ listing.region }}</a>
+                        <a [routerLink]="['/ma/annonce', listing.listing_id]" class="font-semibold text-primary hover:text-accent">{{ listing.sector }}@if (listing.region) { · {{ listing.region }}}</a>
                         <span class="rounded-full px-2.5 py-0.5 text-xs font-medium" [class]="listing.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-secondary text-muted-foreground'">{{ statusLabel(listing.status) }}</span>
                       </div>
                       <dl class="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
@@ -186,6 +194,9 @@ export class MaStatistiquesComponent implements OnInit {
   readonly hovered = signal<number | null>(null);
   // Professionnels uniquement : statistiques de la fiche annuaire.
   readonly proStats = signal<ProStats | null>(null);
+
+  // Annonce déjà publiée (en ligne, retirée ou vendue) : sinon, ni chiffres ni graphique.
+  readonly hasPublished = computed(() => this.stats().listings.some(listing => ['active', 'withdrawn', 'sold'].includes(listing.status)));
 
   readonly tiles = computed(() => {
     const { listings, contacts } = this.stats();

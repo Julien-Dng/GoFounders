@@ -1,3 +1,4 @@
+import { AuthService } from './auth.service';
 import { Injectable, inject } from '@angular/core';
 import { SupabaseService } from './supabase.service';
 
@@ -45,6 +46,7 @@ export interface SellerStats {
 @Injectable({ providedIn: 'root' })
 export class StatsService {
   private readonly supabase = inject(SupabaseService);
+  private readonly auth = inject(AuthService);
 
   // Appel silencieux : une statistique manquée ne doit jamais gêner la consultation.
   async recordListingView(listingId: string, kind: ListingViewKind): Promise<void> {
@@ -120,32 +122,58 @@ export class StatsService {
     };
   }
 
-  // Mode démo : chiffres d'exemple pour visualiser la page.
+  // Mode démo : les annonces du membre (enregistrées dans le navigateur), avec des vues d'exemple
+  // pour celles qui ont été publiées ; un brouillon ou une annonce en relecture n'a aucune vue.
   private demoStats(days: number): SellerStats {
+    const uid = this.auth.currentUser()?.uid;
+    const published = new Set(['active', 'withdrawn', 'sold']);
+    const own = readDemoListings().filter(row => row.owner_id === uid);
+    const publishedCount = own.filter(row => published.has(row.status)).length;
+
     const daily = Array.from({ length: days }, (_, index) => {
       const date = new Date(Date.now() - (days - 1 - index) * 864e5);
-      const pages = Math.round(3 + 4 * Math.abs(Math.sin(index / 3)) + (index % 7 === 1 ? 5 : 0));
+      const pages = publishedCount * Math.round(3 + 4 * Math.abs(Math.sin(index / 3)) + (index % 7 === 1 ? 5 : 0));
       return { day: date.toISOString().slice(0, 10), page_views: pages, dossier_views: Math.round(pages / 3) };
     });
     const pageViews = daily.reduce((total, row) => total + row.page_views, 0);
     const dossierViews = daily.reduce((total, row) => total + row.dossier_views, 0);
+    const share = (value: number) => (publishedCount ? Math.round(value / publishedCount) : 0);
 
     return {
-      listings: [
-        {
-          listing_id: 'MA-001',
-          sector: 'E-commerce',
-          region: 'Pays de la Loire',
-          status: 'active',
-          created_at: new Date(Date.now() - 40 * 864e5).toISOString(),
-          page_views_total: pageViews + 37,
-          page_views_period: pageViews,
-          dossier_views_total: dossierViews + 9,
-          dossier_views_period: dossierViews,
-        },
-      ],
+      listings: own.map(row => {
+        const isPublished = published.has(row.status);
+        return {
+          listing_id: row.id,
+          sector: row.sector,
+          region: row.region,
+          status: row.status,
+          created_at: row.created_at ?? new Date().toISOString(),
+          page_views_total: isPublished ? share(pageViews) + 37 : 0,
+          page_views_period: isPublished ? share(pageViews) : 0,
+          dossier_views_total: isPublished ? share(dossierViews) + 9 : 0,
+          dossier_views_period: isPublished ? share(dossierViews) : 0,
+        };
+      }),
       daily,
-      contacts: { contacts_total: 6, contacts_period: 4 },
+      contacts: publishedCount ? { contacts_total: 6, contacts_period: 4 } : { contacts_total: 0, contacts_period: 0 },
     };
+  }
+}
+
+// Annonces du mode démo, enregistrées par MaService (clé gofounders.mock.my-listings).
+interface DemoListingRow {
+  id: string;
+  owner_id: string;
+  sector: string;
+  region: string;
+  status: string;
+  created_at?: string;
+}
+
+function readDemoListings(): DemoListingRow[] {
+  try {
+    return JSON.parse(localStorage.getItem('gofounders.mock.my-listings') ?? '[]') as DemoListingRow[];
+  } catch {
+    return [];
   }
 }

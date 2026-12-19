@@ -457,8 +457,12 @@ export class AuthService {
   // E-mails de nouveaux messages (colonne email_notifications, 2026-10-28-lancement.sql).
   async getEmailNotifications(): Promise<boolean | null> {
     const user = this._currentUser();
-    if (!user || !this.supabase.isConfigured) {
+    if (!user) {
       return null;
+    }
+    // Mode démo : le réglage est gardé dans le navigateur (activé par défaut, comme dans Supabase).
+    if (!this.supabase.isConfigured) {
+      return localStorage.getItem(`gofounders.mock.email-notifications.${user.uid}`) !== 'off';
     }
 
     const { data, error } = await this.supabase.client.from('profiles').select('email_notifications').eq('id', user.uid).maybeSingle();
@@ -467,14 +471,20 @@ export class AuthService {
 
   async setEmailNotifications(enabled: boolean): Promise<AuthResult> {
     const user = this._currentUser();
-    if (!user || !this.supabase.isConfigured) {
-      return { success: false, message: 'Ce réglage nécessite Supabase (indisponible en mode local).' };
+    if (!user) {
+      return { success: false, message: 'Connectez-vous pour modifier ce réglage.' };
+    }
+
+    const message = enabled ? 'Vous serez prévenu par e-mail de vos nouveaux messages.' : 'Vous ne recevrez plus d’e-mail pour les nouveaux messages.';
+    if (!this.supabase.isConfigured) {
+      localStorage.setItem(`gofounders.mock.email-notifications.${user.uid}`, enabled ? 'on' : 'off');
+      return { success: true, message };
     }
 
     const { error } = await this.supabase.client.from('profiles').update({ email_notifications: enabled }).eq('id', user.uid);
     return error
       ? { success: false, message: 'Impossible de modifier ce réglage pour le moment.' }
-      : { success: true, message: enabled ? 'Vous serez prévenu par e-mail de vos nouveaux messages.' : 'Vous ne recevrez plus d’e-mail pour les nouveaux messages.' };
+      : { success: true, message };
   }
 
   // Suppression définitive du compte et de ses données (fonction Supabase delete_my_account).
