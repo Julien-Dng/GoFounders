@@ -57,7 +57,7 @@ interface ConversationPreview {
               @if (associatesEnabled) {
                 <a routerLink="/recherche" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Explorer les profils et projets</a>
               }
-              <a routerLink="/ma" class="rounded-lg border border-border px-6 py-3 font-semibold text-primary transition-colors hover:border-primary">Voir les entreprises</a>
+              <a routerLink="/ma" class="rounded-[10px] border border-input bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-secondary">Voir les entreprises</a>
             </div>
           </div>
         </div>
@@ -117,17 +117,15 @@ interface ConversationPreview {
 
         <!-- Messages -->
         @if (selectedConv()) {
-          <div class="flex-1 overflow-y-auto bg-secondary/20 p-4 sm:p-5 space-y-3">
+          <div class="flex-1 overflow-y-auto bg-white p-4 sm:p-6 space-y-3">
             @for (msg of activeMessages(); track msg.id) {
               <div class="flex" [class.justify-end]="msg.senderId === 'me'">
                 <div
-                  class="max-w-xs rounded-2xl px-4 py-2.5 text-sm leading-relaxed sm:max-w-md"
-                  [ngClass]="msg.senderId === 'me'
-                    ? 'text-white rounded-br-sm bubble-me'
-                    : 'bg-white border border-border rounded-bl-sm'"
+                  class="max-w-xs break-words rounded-[13px] px-4 py-3 text-sm leading-relaxed text-primary sm:max-w-md"
+                  [ngClass]="msg.senderId === 'me' ? 'bg-[#E9EFFF]' : 'bg-secondary'"
                 >
-                  {{ msg.content }}
-                  <div class="text-sm mt-1 opacity-60 text-right">{{ msg.time }}</div>
+                  <p class="whitespace-pre-wrap">{{ msg.content }}</p>
+                  <div class="mt-1.5 text-xs text-muted-foreground">{{ msg.time }}</div>
                 </div>
               </div>
             }
@@ -177,7 +175,7 @@ interface ConversationPreview {
                 (input)="newMessage.set($any($event.target).value)"
                 (keyup.enter)="sendMessage()"
                 placeholder="Votre message..."
-                class="flex-1 px-4 py-2.5 bg-secondary border border-border rounded-xl focus:border-accent outline-none transition-colors text-sm min-w-0"
+                class="flex-1 min-w-0 rounded-[10px] border border-input bg-white px-4 py-2.5 text-sm outline-none transition-colors focus:border-accent"
               >
 
               <div class="relative hidden flex-shrink-0 sm:block">
@@ -245,11 +243,9 @@ interface ConversationPreview {
         <!-- MINI PROFIL -->
         <aside class="order-3 ml-3 hidden h-full w-72 flex-shrink-0 overflow-y-auto rounded-[1.125rem] bg-white ring-1 ring-border 2xl:block">
           @if (selectedConv()) {
-            <div class="h-20 bg-primary" aria-hidden="true"></div>
-
-            <div class="-mt-8 px-5 pb-5 text-center">
+            <div class="px-5 pb-5 pt-6 text-center">
               <app-avatar
-                class="mx-auto mb-3 h-16 w-16 text-lg ring-4 ring-white"
+                class="mx-auto mb-3 h-16 w-16 text-lg"
                 [photoUrl]="selectedProfile()?.photoURL"
                 [initials]="selectedProfile()?.initials ?? selectedConv()!.initials"
                 [name]="selectedProfile()?.displayName ?? selectedConv()!.name"
@@ -326,7 +322,7 @@ interface ConversationPreview {
                       </p>
                       <p class="mt-1 text-sm text-muted-foreground">{{ accessLabel() }}</p>
                       @if (partnerAccess() !== 'approved' && partnerAccess() !== 'pending') {
-                        <a [routerLink]="['/profil', project.id]" class="mt-2 block rounded-lg border border-accent px-3 py-2 text-center text-sm font-semibold text-accent hover:bg-accent/5">Demander l'accès</a>
+                        <a [routerLink]="['/profil', project.id]" class="mt-2 block rounded-[10px] border border-input bg-white px-3 py-2 text-center text-sm font-semibold text-primary hover:bg-secondary">Demander l'accès</a>
                       } @else if (partnerAccess() === 'approved') {
                         <a [routerLink]="['/profil', project.id]" class="mt-2 block text-sm font-semibold text-accent hover:underline">Lire la partie confidentielle <span aria-hidden="true">→</span></a>
                       }
@@ -361,18 +357,17 @@ interface ConversationPreview {
 
         <div class="border-b border-border px-4 py-4">
           <h2 class="text-lg font-semibold">Messages</h2>
-          <p class="text-sm text-muted-foreground mt-0.5">{{ conversations().length }} conversation(s) active(s)</p>
+          <p class="text-sm text-muted-foreground mt-0.5">{{ conversations().length }} {{ conversations().length > 1 ? 'conversations' : 'conversation' }}</p>
         </div>
 
-        <div class="overflow-y-auto flex-1">
+        <div class="flex-1 space-y-1 overflow-y-auto p-2">
           @for (conv of conversations(); track conv.id) {
             <button
               type="button"
               (click)="selectConversation(conv)"
-              class="w-full flex items-center gap-3 border-b border-border px-4 py-3 text-left transition-colors"
-              [ngClass]="selectedConv()?.id === conv.id
-                ? 'bg-accent/5 border-l-4 border-l-accent'
-                : 'hover:bg-secondary'"
+              class="flex w-full items-center gap-3 rounded-[10px] px-3 py-3 text-left transition-colors"
+              [ngClass]="selectedConv()?.id === conv.id ? 'bg-[#EAF0FF]' : 'hover:bg-secondary'"
+              [attr.aria-current]="selectedConv()?.id === conv.id ? 'true' : null"
             >
               <app-avatar class="h-10 w-10 text-sm" [photoUrl]="conv.profile?.photoURL" [initials]="conv.initials" [name]="conv.name" />
               <div class="flex-1 min-w-0">
@@ -386,7 +381,7 @@ interface ConversationPreview {
                 <p class="text-sm text-muted-foreground truncate">{{ conv.lastMessage }}</p>
               </div>
               @if (conv.unread > 0) {
-                <span class="w-5 h-5 bg-primary text-white text-sm rounded-full flex items-center justify-center font-semibold flex-shrink-0 ml-1">
+                <span class="w-5 h-5 bg-accent text-white text-xs rounded-full flex items-center justify-center font-semibold flex-shrink-0 ml-1">
                   {{ conv.unread }}
                 </span>
               }
