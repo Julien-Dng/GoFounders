@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FEATURES } from '../../../core/config/features';
+import { SUPPORT_EMAIL } from '../../../core/config/offers';
 
 @Component({
   selector: 'app-footer',
@@ -21,10 +22,14 @@ import { FEATURES } from '../../../core/config/features';
             <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
               Des entreprises à transmettre.<br>Des rencontres pour entreprendre
             </p>
+            <a [href]="'mailto:' + supportEmail" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-accent">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              {{ supportEmail }}
+            </a>
           </div>
 
           <!-- Téléphones : rubriques dépliables pour raccourcir la page. -->
-          <div class="-mt-4 divide-y divide-border border-y border-border sm:hidden">
+          <div class="-mt-4 divide-y divide-border overflow-hidden rounded-[14px] bg-white px-4 ring-1 ring-border sm:hidden">
             @for (section of footerSections; track section.category) {
               <details class="group">
                 <summary class="flex cursor-pointer list-none items-center justify-between py-3.5 text-sm font-semibold text-primary">
@@ -59,13 +64,15 @@ import { FEATURES } from '../../../core/config/features';
         </div>
 
         <div class="mt-6 text-sm text-muted-foreground sm:mt-10 sm:border-t sm:border-border sm:pt-6">
-          <p>© 2026 GoFounders. GoFounders met en relation et n'assure pas de conseil juridique ou financier</p>
+          <p>© {{ year }} GoFounders. GoFounders met en relation et n'assure pas de conseil juridique ou financier</p>
         </div>
       </div>
     </footer>
   `
 })
 export class FooterComponent {
+  readonly supportEmail = SUPPORT_EMAIL;
+  readonly year = new Date().getFullYear();
   readonly footerSections = [
     {
       category: 'Explorer',
