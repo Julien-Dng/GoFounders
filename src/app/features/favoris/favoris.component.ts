@@ -5,6 +5,8 @@ import { MaListingData, MarketplaceProfile } from '../../core/data/mock-platform
 import { FavoriteKind, FavoritesService } from '../../core/services/favorites.service';
 import { MaService } from '../../core/services/ma.service';
 import { MatchingService } from '../../core/services/matching.service';
+import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
+import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
 import { FavoriteButtonComponent } from '../../shared/components/favorite-button/favorite-button.component';
 
 type Filter = 'all' | FavoriteKind;
@@ -18,6 +20,10 @@ export interface FavoriteCard {
   detail: string;
   tags: string[];
   initials: string;
+  // Visuel : pictogramme du secteur (entreprise), logo ou pictogramme (projet), photo (associé).
+  sector: string;
+  logo: string | null;
+  photo: string | null;
   link: string[];
   figures: Array<{ label: string; value: string }>;
 }
@@ -44,6 +50,9 @@ export function buildFavoriteCards(
           detail: '',
           tags: [],
           initials: (listing.sector || 'E').slice(0, 1).toUpperCase(),
+          sector: listing.sector,
+          logo: null,
+          photo: null,
           link: ['/ma/annonce', listing.id],
           figures: [{ label: 'CA', value: listing.revenue }, { label: 'Prix', value: `${listing.priceMin} à ${listing.priceMax}` }],
         });
@@ -63,6 +72,9 @@ export function buildFavoriteCards(
           : profile.availabilityLabel,
         tags: entry.kind === 'project' ? [profile.stage].filter(Boolean) : profile.skills.slice(0, 2),
         initials: profile.initials || profile.displayName.slice(0, 2).toUpperCase(),
+        sector: profile.sector ?? '',
+        logo: entry.kind === 'project' ? profile.logoUrl ?? null : null,
+        photo: entry.kind === 'associate' ? profile.photoURL ?? null : null,
         link: ['/profil', profile.id],
         figures: [],
       });
@@ -75,10 +87,10 @@ export function buildFavoriteCards(
 @Component({
   selector: 'app-favoris',
   standalone: true,
-  imports: [RouterLink, FavoriteButtonComponent],
+  imports: [RouterLink, FavoriteButtonComponent, SectorIconComponent, AvatarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-16 pt-20 sm:px-6 sm:pt-24 lg:px-8">
+    <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
       <div class="mx-auto max-w-6xl">
         <h1 class="text-2xl font-semibold text-primary sm:text-4xl">Mes favoris</h1>
         <p class="mt-2 text-muted-foreground">Entreprises, projets et associés : retrouvez tout ce que vous avez enregistré</p>
@@ -88,7 +100,7 @@ export function buildFavoriteCards(
           @for (option of filters; track option.value) {
             <button type="button" role="tab" [attr.aria-selected]="filter() === option.value" (click)="filter.set(option.value)"
                     class="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
-                    [class]="filter() === option.value ? 'bg-white text-primary ring-2 ring-primary' : 'bg-white text-primary ring-1 ring-border hover:text-accent'">
+                    [class]="filter() === option.value ? 'bg-white text-primary ring-2 ring-primary' : 'bg-white text-primary ring-1 ring-border hover:ring-primary/40'">
               {{ option.label }}
               <span class="rounded-full bg-secondary px-1.5 text-xs">{{ countOf(option.value) }}</span>
             </button>
@@ -100,13 +112,13 @@ export function buildFavoriteCards(
             <label for="favoris-search" class="sr-only">Rechercher dans mes favoris</label>
             <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
             <input id="favoris-search" type="search" [value]="query()" (input)="query.set($any($event.target).value)" placeholder="Rechercher dans mes favoris…"
-                   class="h-12 w-full rounded-xl border border-border bg-white pl-11 pr-4 text-base outline-none focus:border-accent">
+                   class="h-12 w-full rounded-[10px] border border-input bg-white pl-11 pr-4 text-base outline-none focus:border-accent">
           </div>
           <div class="flex items-center gap-3">
             <label for="favoris-sort" class="flex-shrink-0 text-sm font-medium text-muted-foreground sm:sr-only">Trier par</label>
-            <select id="favoris-sort" [value]="sort()" (change)="sort.set($any($event.target).value)" class="h-12 w-full rounded-xl border border-border bg-white px-4 text-base outline-none focus:border-accent sm:w-52">
-              <option value="recent">Ajout récent</option>
-              <option value="alpha">Ordre alphabétique</option>
+            <select id="favoris-sort" (change)="sort.set($any($event.target).value)" class="h-12 w-full rounded-[10px] border border-input bg-white px-4 text-base outline-none focus:border-accent sm:w-52">
+              <option value="recent" [selected]="sort() === 'recent'">Ajout récent</option>
+              <option value="alpha" [selected]="sort() === 'alpha'">Ordre alphabétique</option>
             </select>
           </div>
         </div>
@@ -114,28 +126,32 @@ export function buildFavoriteCards(
         @if (!loaded()) {
           <p class="py-16 text-center text-muted-foreground" role="status">Chargement…</p>
         } @else if (cards().length === 0) {
-          <div class="mt-5 rounded-[1.125rem] bg-white p-6 text-center  border border-dashed border-input sm:mt-6 sm:p-10">
+          <div class="mt-5 rounded-[1.125rem] bg-white p-6 text-center border border-dashed border-input sm:mt-6 sm:p-10">
             <h2 class="text-2xl text-primary">{{ allCards().length === 0 ? 'Aucun favori pour le moment' : 'Aucun favori ne correspond' }}</h2>
             <p class="mx-auto mt-3 max-w-[50ch] text-base leading-relaxed text-muted-foreground">
               Touchez le cœur sur une entreprise, un projet ou un profil d'associé pour le retrouver ici
             </p>
             <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <a routerLink="/ma" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les entreprises</a>
-              <a routerLink="/recherche" class="rounded-lg border border-border bg-white px-6 py-3 font-semibold text-primary transition-colors hover:border-primary">Voir les associés et projets</a>
+              <a routerLink="/recherche" class="rounded-[10px] border border-input bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-secondary">Voir les associés et projets</a>
             </div>
           </div>
         } @else {
           <ul class="mt-5 grid grid-cols-1 gap-3 sm:mt-6 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
             @for (card of cards(); track card.kind + card.id) {
-              <li class="group relative flex flex-col rounded-[1.125rem] bg-white p-4 ring-1 ring-border transition-shadow hover:shadow-lg sm:p-5">
+              <li class="group relative flex flex-col rounded-[1.125rem] bg-white p-4 ring-1 ring-border transition-colors hover:ring-primary/40 sm:p-5">
                 <div class="flex items-start justify-between gap-3">
-                  <span class="rounded-md bg-accent/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-accent">{{ kindLabel(card.kind) }}</span>
+                  <span class="rounded-full bg-[#EAF0FF] px-2.5 py-0.5 text-xs font-semibold text-accent">{{ kindLabel(card.kind) }}</span>
                   <app-favorite-button [listingId]="card.id" [kind]="card.kind" [label]="card.title" />
                 </div>
                 <div class="mt-2 flex items-start gap-3">
-                  <span class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-secondary font-bold text-primary" aria-hidden="true">{{ card.initials }}</span>
+                  @if (card.kind === 'associate') {
+                    <app-avatar [photoUrl]="card.photo" [initials]="card.initials" [name]="card.title" class="h-11 w-11 !rounded-xl text-sm" aria-hidden="true" />
+                  } @else {
+                    <app-sector-icon [sector]="card.sector" [logo]="card.logo" class="!h-11 !w-11 flex-shrink-0 !rounded-xl" />
+                  }
                   <div class="min-w-0">
-                    <h2 class="text-lg font-bold leading-snug text-primary group-hover:text-accent">
+                    <h2 class="text-base font-semibold leading-snug sm:text-lg text-primary group-hover:text-accent">
                       <a [routerLink]="card.link" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:underline">{{ card.title }}</a>
                     </h2>
                     <p class="text-sm text-muted-foreground">{{ card.subtitle }}</p>
@@ -154,7 +170,7 @@ export function buildFavoriteCards(
                 <div class="mt-auto flex items-end justify-between gap-3 pt-4">
                   <span class="flex flex-wrap gap-1.5">
                     @for (tag of card.tags; track tag) {
-                      <span class="rounded-md bg-secondary px-2 py-0.5 text-sm font-medium text-foreground">{{ tag }}</span>
+                      <span class="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-foreground">{{ tag }}</span>
                     }
                   </span>
                   <span class="text-accent" aria-hidden="true">→</span>

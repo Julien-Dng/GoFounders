@@ -163,8 +163,8 @@ interface Tile {
           @if (favoriteCards().length) {
             <ul class="mt-3 grid grid-cols-1 gap-3 sm:mt-4 sm:gap-4 md:grid-cols-3">
               @for (card of favoriteCards(); track card.kind + card.id) {
-                <li class="group relative flex flex-col rounded-[1.125rem] bg-white p-4  sm:p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
-                  <span class="self-start rounded-md bg-accent/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-accent">{{ kindLabel(card.kind) }}</span>
+                <li class="group relative flex flex-col rounded-[1.125rem] bg-white p-4 sm:p-5 ring-1 ring-border transition-colors hover:ring-primary/40">
+                  <span class="self-start rounded-full bg-[#EAF0FF] px-2.5 py-0.5 text-xs font-semibold text-accent">{{ kindLabel(card.kind) }}</span>
                   <h3 class="mt-2 text-base font-bold leading-snug text-primary group-hover:text-accent sm:mt-3 sm:text-lg">
                     <a [routerLink]="card.link" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:underline">{{ card.title }}</a>
                   </h3>
