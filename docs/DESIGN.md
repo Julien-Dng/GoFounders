@@ -25,7 +25,7 @@ Le site doit ressembler à un **dossier de cession bien tenu**, pas à une appli
 - Boutons : rayon 10 px, bleu `#2450E8` (survol `#173BC3`) ; surtitres en capitales espacées (`.eyebrow`).
 - Fiche entreprise : en-tête en carte (pictogramme, secteur en surtitre, région · ancienneté · type · date), cartes séparées
   (« L'activité », « Les chiffres essentiels » avec le prix demandé…), encadré « Découvrez le dossier complet » avec le prix du dossier.
-- Espace membre : cartes plates (fond blanc, filet, pas d'ombre, rayon 18 px), états vides en pointillés, onglets soulignés en
+- Espace membre, /recherche, /associes et fiches de membres : cartes plates (fond blanc, filet, pas d'ombre, rayon 18 px), états vides en pointillés, onglets soulignés en
   bleu (texte bleu pour l'onglet ouvert), champs blancs à filet `#D6DCE7` et rayon 10 px, bouton principal bleu, bouton
   secondaire blanc à filet et texte bleu nuit.
 

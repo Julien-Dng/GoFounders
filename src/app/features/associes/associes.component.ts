@@ -61,11 +61,11 @@ const STAGE_LABELS: Record<string, string> = {
         <div class="mx-auto max-w-[78rem]">
           <h2 id="showcase-title" class="text-3xl text-primary sm:text-4xl">{{ tab() === 'talent' ? 'Rencontrez votre prochain associé' : 'Projets qui recrutent' }}</h2>
 
-          <div class="mt-5 inline-grid grid-cols-2 gap-1 rounded-full bg-white p-1 ring-1 ring-input" role="tablist" aria-label="Type de profil">
+          <div class="mt-5 flex gap-6 border-b border-border" role="tablist" aria-label="Type de profil">
             @for (option of tabs; track option.value) {
               <button type="button" role="tab" [attr.aria-selected]="tab() === option.value" (click)="selectTab(option.value)"
-                      class="rounded-full px-5 py-2 font-semibold transition-colors"
-                      [class]="tab() === option.value ? 'bg-primary text-white' : 'text-muted-foreground hover:text-primary'">{{ option.label }}</button>
+                      class="-mb-px border-b-2 px-0.5 pb-3 pt-1 text-base font-semibold transition-colors"
+                      [class]="tab() === option.value ? 'border-accent text-accent' : 'border-transparent text-muted-foreground hover:text-primary'">{{ option.label }}</button>
             }
           </div>
 
@@ -122,17 +122,17 @@ const STAGE_LABELS: Record<string, string> = {
           @if (!loaded()) {
             <p class="mt-10 text-center text-muted-foreground" role="status">Chargement…</p>
           } @else if (visible().length === 0) {
-            <div class="mt-8 rounded-2xl bg-white p-10 text-center shadow-lg ring-1 ring-border">
+            <div class="mt-8 rounded-[1.125rem] bg-white p-10 text-center ring-1 ring-border">
               <h3 class="text-2xl text-primary">{{ tab() === 'talent' ? 'Les premiers associés arrivent' : 'Les premiers projets arrivent' }}</h3>
               <p class="mx-auto mt-3 max-w-[52ch] text-base leading-relaxed text-muted-foreground">
                 La communauté démarre. Inscrivez-vous pour être parmi les premiers visibles : vous serez prévenu dès qu'un profil compatible rejoint GoFounders
               </p>
-              <a routerLink="/inscription" [queryParams]="{ profil: tab() === 'talent' ? 'talent' : 'entrepreneur' }" class="mt-6 inline-block rounded-lg bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-accent/90">
+              <a routerLink="/inscription" [queryParams]="{ profil: tab() === 'talent' ? 'talent' : 'entrepreneur' }" class="mt-6 inline-block rounded-[10px] bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">
                 {{ tab() === 'talent' ? 'Rejoindre la liste des associés' : 'Présenter mon projet' }}
               </a>
             </div>
           } @else if (results().length === 0) {
-            <div class="mt-8 rounded-2xl bg-white p-8 text-center ring-1 ring-border" role="status">
+            <div class="mt-8 rounded-[1.125rem] bg-white p-8 text-center ring-1 ring-border" role="status">
               <p class="text-lg font-semibold text-primary">{{ query().trim() ? 'Aucun résultat pour « ' + query().trim() + ' »' : 'Aucun résultat avec ces filtres' }}</p>
               <p class="mt-1 text-muted-foreground">Essayez un autre mot ou retirez un filtre</p>
               <button type="button" (click)="resetSearch()" class="mt-4 font-semibold text-accent hover:underline">Tout effacer</button>
@@ -157,7 +157,7 @@ const STAGE_LABELS: Record<string, string> = {
                 </div>
                 <ul class="mt-4 grid gap-5 lg:grid-cols-2" aria-live="polite">
                   @for (entry of featuredVisible(); track entry.profile_id) {
-                    <li class="group relative flex h-full flex-col rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent"
+                    <li class="group relative flex h-full flex-col rounded-[1.125rem] bg-white p-5 ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent"
                     [class]="profileLink(entry).path ? 'hover:shadow-xl' : ''">
                       <ng-container *ngTemplateOutlet="projectCard; context: { $implicit: entry, large: true }" />
                     </li>
@@ -171,7 +171,7 @@ const STAGE_LABELS: Record<string, string> = {
             <ul class="mt-6 grid gap-5 md:auto-rows-fr md:grid-cols-2 xl:grid-cols-3">
               @for (entry of otherResults(); track entry.profile_id + entry.kind) {
                 <!-- Toute la carte est cliquable : le lien « Voir le profil ↗ » s'étend sur la carte (clavier compris). -->
-                <li class="group relative flex h-full flex-col rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent"
+                <li class="group relative flex h-full flex-col rounded-[1.125rem] bg-white p-5 ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent"
                     [class]="profileLink(entry).path ? 'hover:shadow-xl' : ''">
                   @if (entry.kind === 'project') {
                     <ng-container *ngTemplateOutlet="projectCard; context: { $implicit: entry, large: false }" />
@@ -221,7 +221,7 @@ const STAGE_LABELS: Record<string, string> = {
       <!-- Comment ça marche, adapté à l'onglet, puis l'appel à s'inscrire. -->
       <section class="px-4 pb-14 sm:px-6 lg:px-8 lg:pb-16" aria-labelledby="associes-steps-title">
         <div class="mx-auto max-w-[78rem] space-y-6">
-          <div class="rounded-2xl bg-white px-6 py-8 shadow-sm ring-1 ring-border sm:px-10">
+          <div class="rounded-[1.125rem] bg-white px-6 py-8 ring-1 ring-border sm:px-10">
             <h2 id="associes-steps-title" class="text-center text-2xl text-primary sm:text-3xl">Un profil. Un projet. Une rencontre</h2>
             <ol class="mt-8 grid gap-6 md:grid-cols-3 md:gap-0">
               @for (step of steps(); track step.title; let i = $index) {
@@ -242,7 +242,7 @@ const STAGE_LABELS: Record<string, string> = {
               @if (banner.text) {
                 <p class="mx-auto mt-3 max-w-[52ch] text-base leading-relaxed text-white/75">{{ banner.text }}</p>
               }
-              <a [routerLink]="banner.path" [queryParams]="banner.params" class="mt-6 inline-block rounded-lg bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-accent/90">{{ banner.label }}</a>
+              <a [routerLink]="banner.path" [queryParams]="banner.params" class="mt-6 inline-block rounded-[10px] bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ banner.label }}</a>
             </div>
           }
         </div>

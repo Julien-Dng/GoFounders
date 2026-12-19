@@ -40,13 +40,13 @@ type SearchProfileType = ProfileType;
           <h1 class="text-3xl font-bold text-primary sm:text-4xl">{{ visibleProfileType() === 'talent' ? 'Associés disponibles' : 'Projets qui recrutent' }}</h1>
           <p class="mt-2 text-muted-foreground sm:text-lg">{{ visibleProfileType() === 'talent' ? 'Des profils complémentaires pour lancer votre projet' : 'Un projet à rejoindre, une équipe à construire' }}</p>
 
-          <div class="mt-5 inline-grid grid-cols-2 gap-1 rounded-full bg-white p-1 ring-1 ring-input" role="tablist" aria-label="Que cherchez-vous ?">
+          <div class="mt-5 flex gap-6 border-b border-border" role="tablist" aria-label="Que cherchez-vous ?">
             <button type="button" role="tab" [attr.aria-selected]="visibleProfileType() === 'talent'" (click)="showSide('talent')"
-                    class="rounded-full px-5 py-2 font-semibold transition-colors"
-                    [ngClass]="visibleProfileType() === 'talent' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-primary'">Associés</button>
+                    class="-mb-px border-b-2 px-0.5 pb-3 pt-1 text-base font-semibold transition-colors"
+                    [ngClass]="visibleProfileType() === 'talent' ? 'border-accent text-accent' : 'border-transparent text-muted-foreground hover:text-primary'">Associés</button>
             <button type="button" role="tab" [attr.aria-selected]="visibleProfileType() === 'entrepreneur'" (click)="showSide('entrepreneur')"
-                    class="rounded-full px-5 py-2 font-semibold transition-colors"
-                    [ngClass]="visibleProfileType() === 'entrepreneur' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-primary'">Projets</button>
+                    class="-mb-px border-b-2 px-0.5 pb-3 pt-1 text-base font-semibold transition-colors"
+                    [ngClass]="visibleProfileType() === 'entrepreneur' ? 'border-accent text-accent' : 'border-transparent text-muted-foreground hover:text-primary'">Projets</button>
           </div>
 
         </div>
@@ -128,7 +128,7 @@ type SearchProfileType = ProfileType;
           </div>
 
           <div id="search-filters" [attr.inert]="filtersOpen() ? null : ''" [attr.aria-hidden]="!filtersOpen()"
-             class="absolute inset-x-0 top-full z-10 mt-1 origin-top transition-[opacity,transform,visibility] duration-200 ease-out grid max-h-[65vh] overflow-y-auto gap-5 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border md:grid-cols-2"
+             class="absolute inset-x-0 top-full z-10 mt-1 origin-top transition-[opacity,transform,visibility] duration-200 ease-out grid max-h-[65vh] overflow-y-auto gap-5 rounded-[1.125rem] bg-white p-5 ring-1 ring-border md:grid-cols-2"
              [ngClass]="filtersOpen() ? 'visible translate-y-0 opacity-100' : 'pointer-events-none invisible -translate-y-1 opacity-0'">
             @if (visibleProfileType() === 'entrepreneur') {
               <div>
@@ -266,7 +266,7 @@ type SearchProfileType = ProfileType;
                      toute la carte mène à la fiche. -->
                 <li
                   #searchCard
-                  class="search-card-reveal group relative flex flex-col rounded-2xl bg-white p-5 shadow-md ring-1 ring-border transition-all focus-within:ring-2 focus-within:ring-accent hover:shadow-lg hover:ring-accent/50"
+                  class="search-card-reveal group relative flex flex-col rounded-[1.125rem] bg-white p-5 ring-1 ring-border transition-all focus-within:ring-2 focus-within:ring-accent hover:shadow-lg hover:ring-accent/50"
                   [style.--reveal-delay]="revealDelay(profileIndex)"
                 >
                   <div class="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl bg-accent/10">
@@ -315,7 +315,7 @@ type SearchProfileType = ProfileType;
     <!-- Carte de projet, comme les cartes d'annonces : pictogramme du secteur, nom, secteur · stade, accroche et rôle recherché ;
          toute la carte mène au projet. -->
     <ng-template #projectCard let-profile let-large="large">
-      <article class="group relative flex h-full flex-col rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent hover:shadow-xl" [attr.aria-labelledby]="'project-' + profile.id">
+      <article class="group relative flex h-full flex-col rounded-[1.125rem] bg-white p-5 ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-accent hover:shadow-xl" [attr.aria-labelledby]="'project-' + profile.id">
         <app-favorite-button class="absolute right-3 top-3 z-10" [listingId]="profile.projectId ?? profile.id" kind="project" [label]="profile.displayName" />
         <div class="mb-3 flex items-start gap-3 pr-10">
           <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="profile.sector" [logo]="profile.logoUrl" />
