@@ -93,21 +93,22 @@ const CATEGORIES: FaqCategory[] = [
     <div class="min-h-screen bg-secondary">
       <section class="px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-36">
         <div class="mx-auto max-w-3xl">
-          <header class="text-center">
-            <h1 class="text-[length:calc(2.25rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">Questions fréquentes</h1>
+          <header>
+            <p class="eyebrow">Quelques réponses</p>
+            <h1 class="mt-3 text-[length:calc(2.25rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">Questions fréquentes</h1>
             <p class="mt-4 text-lg leading-relaxed text-muted-foreground">Vendre, reprendre, payer, protéger vos informations : l'essentiel en quelques réponses</p>
           </header>
 
           <div class="relative mt-8">
             <label for="faq-search" class="sr-only">Rechercher dans les questions</label>
             <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="faq-search" type="search" [value]="query()" (input)="query.set($any($event.target).value)" placeholder="Rechercher : commission, NDA, facture…" class="w-full rounded-xl border border-input bg-white py-3.5 pl-12 pr-4 text-base shadow-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+            <input id="faq-search" type="search" [value]="query()" (input)="query.set($any($event.target).value)" placeholder="Rechercher : commission, NDA, facture…" class="w-full rounded-[10px] border border-input bg-white py-3.5 pl-12 pr-4 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
           </div>
 
           @if (!query().trim()) {
-            <nav class="mt-5 flex flex-wrap justify-center gap-2" aria-label="Thèmes">
+            <nav class="mt-5 flex flex-wrap gap-2" aria-label="Thèmes">
               @for (category of categories; track category.id) {
-                <a routerLink="/faq" [fragment]="category.id" class="rounded-full bg-white px-4 py-2 text-base font-semibold text-primary shadow-sm ring-1 ring-border transition-colors hover:text-accent">{{ category.title }}</a>
+                <a routerLink="/faq" [fragment]="category.id" class="rounded-full bg-white px-4 py-2 text-base font-semibold text-primary ring-1 ring-border transition-colors hover:text-accent hover:ring-accent">{{ category.title }}</a>
               }
             </nav>
           }
@@ -115,9 +116,9 @@ const CATEGORIES: FaqCategory[] = [
           @for (category of visibleCategories(); track category.id) {
             <section [id]="category.id" class="mt-12 scroll-mt-24" [attr.aria-labelledby]="'faq-' + category.id">
               <h2 [id]="'faq-' + category.id" class="text-2xl text-primary">{{ category.title }}</h2>
-              <div class="mt-4 space-y-3">
+              <div class="mt-4 divide-y divide-border rounded-[1.125rem] bg-white px-6 ring-1 ring-border">
                 @for (entry of category.entries; track entry.question) {
-                  <details class="group rounded-2xl bg-white px-6 py-5 shadow-sm ring-1 ring-border" [open]="!!query().trim()">
+                  <details class="group py-5" [open]="!!query().trim()">
                     <summary class="flex cursor-pointer list-none items-start justify-between gap-6 font-bold text-primary">
                       {{ entry.question }}
                       <span class="mt-0.5 text-xl leading-none text-accent transition-transform group-open:rotate-45" aria-hidden="true">+</span>
@@ -131,10 +132,10 @@ const CATEGORIES: FaqCategory[] = [
             <p class="mt-12 text-center text-base text-muted-foreground" role="status">Aucune question ne correspond à « {{ query() }} »</p>
           }
 
-          <div class="mt-14 rounded-2xl bg-primary p-8 text-center text-white shadow-lg">
+          <div class="mt-14 rounded-[1.125rem] bg-primary p-8 text-center text-white">
             <h2 class="text-2xl">Vous n'avez pas trouvé votre réponse ?</h2>
             <p class="mt-2 text-base text-white/70">Écrivez-nous, nous vous répondons par email</p>
-            <a routerLink="/contact" class="mt-5 inline-block rounded-lg bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-accent/90">Nous contacter</a>
+            <a routerLink="/contact" class="mt-5 inline-block rounded-[10px] bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Nous contacter</a>
           </div>
         </div>
       </section>

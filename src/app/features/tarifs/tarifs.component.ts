@@ -61,7 +61,7 @@ interface PricingFeature {
             }
           </p>
           @if (features.associates) {
-            <div class="mt-8 inline-flex w-full flex-col gap-1.5 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-border sm:w-auto sm:flex-row" role="tablist" aria-label="Choisissez votre objectif">
+            <div class="mt-8 flex gap-6 overflow-x-auto border-b border-border [scrollbar-width:none]" role="tablist" aria-label="Choisissez votre objectif">
               @for (option of tabs; track option.id) {
                 <button
                   type="button"
@@ -70,8 +70,8 @@ interface PricingFeature {
                   [attr.aria-selected]="tab() === option.id"
                   [attr.aria-controls]="'panneau-' + option.id"
                   (click)="selectTab(option.id)"
-                  class="rounded-xl px-5 py-3 text-base font-semibold transition-colors"
-                  [class]="tab() === option.id ? 'bg-primary text-white shadow' : 'text-primary hover:bg-secondary'"
+                  class="-mb-px whitespace-nowrap border-b-2 px-0.5 pb-3 pt-1 text-base font-semibold transition-colors"
+                  [class]="tab() === option.id ? 'border-accent text-accent' : 'border-transparent text-muted-foreground hover:text-primary'"
                 >{{ option.label }}</button>
               }
             </div>
@@ -87,7 +87,7 @@ interface PricingFeature {
           <h2 class="mt-6 text-xl text-primary">Reprendre ou céder</h2>
           <div class="mt-3 space-y-3">
             @for (card of mobileMaCards; track card.title) {
-              <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-border">
+              <div class="rounded-[1.125rem] bg-white p-4 ring-1 ring-border">
                 <div class="flex gap-3">
                   <span class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent" aria-hidden="true">
                     @if (card.icon === 'shop') {
@@ -106,7 +106,7 @@ interface PricingFeature {
                     </ul>
                   </div>
                 </div>
-                <a [routerLink]="card.href" class="mt-4 block rounded-lg px-4 py-2.5 text-center font-semibold text-white transition-colors" [class]="card.icon === 'shop' ? 'bg-primary hover:bg-primary/90' : 'bg-accent hover:bg-accent/90'">{{ card.cta }}</a>
+                <a [routerLink]="card.href" class="mt-4 block rounded-[10px] px-4 py-2.5 text-center font-semibold transition-colors" [class]="card.icon === 'shop' ? 'border border-input bg-white text-primary hover:bg-secondary' : 'bg-accent text-white hover:bg-[#173bc3]'">{{ card.cta }}</a>
               </div>
             }
           </div>
@@ -115,7 +115,7 @@ interface PricingFeature {
             <h2 class="mt-7 text-xl text-primary">Associés et projets</h2>
             <div class="mt-3 grid grid-cols-2 gap-3">
               @for (card of mobilePlanCards; track card.plan.name) {
-                <div class="flex flex-col rounded-2xl bg-white p-3.5 shadow-sm ring-1" [class]="card.plan.variant === 'pro' ? 'ring-2 ring-accent' : 'ring-border'">
+                <div class="flex flex-col rounded-[1.125rem] bg-white p-3.5 ring-1" [class]="card.plan.variant === 'pro' ? 'ring-1 ring-accent' : 'ring-border'">
                   <h3 class="text-base font-bold text-primary">{{ card.plan.name }}</h3>
                   <p class="tabular font-bold text-accent">{{ card.price }}</p>
                   <ul class="mt-2 flex-1 space-y-1 text-sm text-foreground/85">
@@ -123,7 +123,7 @@ interface PricingFeature {
                       <li class="flex gap-1.5"><svg class="mt-0.5 flex-shrink-0 text-accent" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>{{ feature }}</span></li>
                     }
                   </ul>
-                  <a [routerLink]="planHref(card.plan)" [queryParams]="planParams(card.plan)" class="mt-3 block rounded-lg px-3 py-2.5 text-center text-sm font-semibold transition-colors" [class]="card.plan.variant === 'pro' ? 'bg-accent text-white hover:bg-accent/90' : 'border border-primary text-primary hover:bg-primary hover:text-white'">{{ card.cta }}</a>
+                  <a [routerLink]="planHref(card.plan)" [queryParams]="planParams(card.plan)" class="mt-3 block rounded-[10px] px-3 py-2.5 text-center text-sm font-semibold transition-colors" [class]="card.plan.variant === 'pro' ? 'bg-accent text-white hover:bg-[#173bc3]' : 'border border-input bg-white text-primary hover:bg-secondary'">{{ card.cta }}</a>
                 </div>
               }
             </div>
@@ -152,7 +152,7 @@ interface PricingFeature {
           <div class="mx-auto mt-10 hidden max-w-4xl gap-6 sm:grid md:grid-cols-2">
             @for (offer of mainOffers(); track offer.title; let first = $first; let i = $index) {
               <div [id]="first ? 'cedants' : null" class="flex scroll-mt-24">
-                <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-2xl bg-white p-7 shadow-lg" [class]="first ? 'w-full ring-1 ring-border' : 'w-full ring-2 ring-accent'">
+                <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-[1.125rem] bg-white p-7" [class]="first ? 'w-full ring-1 ring-border' : 'w-full ring-1 ring-accent'">
                   <h3 class="text-lg font-bold text-primary">{{ offer.title }}</h3>
                   <p class="tabular mt-3 text-[length:calc(2rem*var(--text-scale,1))] font-extrabold leading-tight tracking-tight text-primary">{{ offer.price }}</p>
                   <p class="mt-2 text-base text-muted-foreground">{{ offer.description }}</p>
@@ -172,7 +172,7 @@ interface PricingFeature {
                       @if (isOwned(offer.product)) {
                         <p class="rounded-lg bg-emerald-50 py-3 text-center font-semibold text-emerald-800">Actif sur votre compte</p>
                       } @else {
-                        <button type="button" (click)="buy(offer.product)" [disabled]="busyProduct() === offer.product" class="w-full rounded-lg bg-primary px-4 py-3 font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60">
+                        <button type="button" (click)="buy(offer.product)" [disabled]="busyProduct() === offer.product" class="w-full rounded-[10px] bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">
                           {{ busyProduct() === offer.product ? 'Activation…' : (offer.cta ?? 'Activer') }}
                         </button>
                         @if (statusProduct() === offer.product && statusMessage()) {
@@ -180,7 +180,7 @@ interface PricingFeature {
                         }
                       }
                     } @else if (offer.link) {
-                      <a [routerLink]="offer.link.href" [fragment]="offer.link.fragment" class="block w-full rounded-lg px-4 py-3 text-center font-semibold transition-colors" [class]="first ? 'bg-primary text-white hover:bg-primary/90' : 'bg-accent text-white hover:bg-accent/90'">{{ offer.link.label }}</a>
+                      <a [routerLink]="offer.link.href" [fragment]="offer.link.fragment" class="block w-full rounded-[10px] px-4 py-3 text-center font-semibold transition-colors" [class]="first ? 'border border-input bg-white text-primary hover:bg-secondary' : 'bg-accent text-white hover:bg-[#173bc3]'">{{ offer.link.label }}</a>
                     }
                   </div>
                 </div>
@@ -193,7 +193,7 @@ interface PricingFeature {
               <h3 class="text-center text-xl font-bold text-primary">Options pour donner plus de visibilité à votre annonce</h3>
               <div class="mt-6 grid gap-4 md:grid-cols-2">
                 @for (offer of extraOffers(); track offer.title; let i = $index) {
-                  <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-2xl bg-white p-6 ring-1 ring-border">
+                  <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-[1.125rem] bg-white p-6 ring-1 ring-border">
                     <div class="flex items-baseline justify-between gap-3">
                       <h4 class="text-lg font-bold text-primary">{{ offer.title }}</h4>
                       <p class="tabular flex-shrink-0 font-extrabold text-primary">{{ offer.price }}</p>
@@ -233,7 +233,7 @@ interface PricingFeature {
 
             <div class="mt-10 grid gap-6 md:grid-cols-3">
               @for (plan of plans; track plan.name; let i = $index) {
-                <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-2xl bg-white p-7 shadow-lg" [class]="plan.variant === 'pro' ? 'ring-2 ring-accent' : 'ring-1 ring-border'">
+                <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-[1.125rem] bg-white p-7" [class]="plan.variant === 'pro' ? 'ring-1 ring-accent' : 'ring-1 ring-border'">
                   <h3 class="text-lg font-bold text-primary">{{ plan.name }}</h3>
                   <p class="tabular mt-3 text-[length:calc(2rem*var(--text-scale,1))] font-extrabold leading-tight tracking-tight text-primary">{{ plan.price }}<span class="text-base font-normal text-muted-foreground">{{ plan.period === '/mois' ? ' par mois' : '' }}</span></p>
                   <p class="mt-2 text-base text-muted-foreground">{{ plan.description }}</p>
@@ -247,9 +247,9 @@ interface PricingFeature {
                   </ul>
                   <div class="mt-7">
                     @if (plan.variant === 'premium') {
-                      <button type="button" (click)="askAccompaniment()" class="block w-full rounded-lg border border-primary px-4 py-3 text-center font-semibold text-primary transition-colors hover:bg-primary hover:text-white">{{ plan.cta }}</button>
+                      <button type="button" (click)="askAccompaniment()" class="block w-full rounded-lg border border-input bg-white px-4 py-3 text-center font-semibold text-primary transition-colors hover:bg-secondary">{{ plan.cta }}</button>
                     } @else {
-                      <a [routerLink]="planHref(plan)" [queryParams]="planParams(plan)" class="block w-full rounded-lg px-4 py-3 text-center font-semibold transition-colors" [class]="plan.variant === 'pro' ? 'bg-accent text-white hover:bg-accent/90' : 'border border-primary text-primary hover:bg-primary hover:text-white'">{{ plan.cta }}</a>
+                      <a [routerLink]="planHref(plan)" [queryParams]="planParams(plan)" class="block w-full rounded-[10px] px-4 py-3 text-center font-semibold transition-colors" [class]="plan.variant === 'pro' ? 'bg-accent text-white hover:bg-[#173bc3]' : 'border border-input bg-white text-primary hover:bg-secondary'">{{ plan.cta }}</a>
                     }
                     @if (plan.reassurance) {
                       <p class="mt-2 text-center text-sm text-muted-foreground">{{ plan.reassurance }}</p>
@@ -271,12 +271,12 @@ interface PricingFeature {
                     [attr.aria-selected]="detailPlan() === index"
                     (click)="detailPlan.set(index)"
                     class="rounded-lg px-1 py-2.5 text-[length:calc(0.8rem*var(--text-scale,1))] font-semibold leading-tight transition-colors min-[400px]:text-sm"
-                    [class]="detailPlan() === index ? 'bg-primary text-white' : 'text-primary'"
+                    [class]="detailPlan() === index ? 'bg-accent text-white' : 'text-primary'"
                   >{{ plan.name }}</button>
                 }
               </div>
 
-              <div class="mt-4 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border" role="tabpanel">
+              <div class="mt-4 rounded-[1.125rem] bg-white p-5 ring-1 ring-border" role="tabpanel">
                 <div class="flex items-baseline justify-between gap-3 border-b border-border pb-4">
                   <p class="text-lg font-bold text-primary">{{ plans[detailPlan()].name }}</p>
                   <p class="tabular text-lg font-extrabold text-primary">{{ plans[detailPlan()].price }}<span class="text-sm font-normal text-muted-foreground">{{ plans[detailPlan()].period === '/mois' ? ' / mois' : '' }}</span></p>
@@ -303,7 +303,7 @@ interface PricingFeature {
               </div>
             </div>
 
-            <div class="relative mt-6 hidden overflow-x-auto rounded-2xl bg-white p-4 shadow-lg ring-1 ring-border sm:block sm:p-6">
+            <div class="relative mt-6 hidden overflow-x-auto rounded-[1.125rem] bg-white p-4 ring-1 ring-border sm:block sm:p-6">
               <table class="tabular w-full min-w-[680px] border-collapse text-left text-base">
                 <caption class="sr-only">Comparaison des formules Découverte, Projet PRO et Accompagnement</caption>
                 <thead>
@@ -341,7 +341,7 @@ interface PricingFeature {
         </div>
         }
 
-        <section id="premium" class="mt-20 grid scroll-mt-24 gap-8 overflow-hidden rounded-3xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-10 lg:grid-cols-12" aria-labelledby="premium-title">
+        <section id="premium" class="mt-20 grid scroll-mt-24 gap-8 overflow-hidden rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-10 lg:grid-cols-12" aria-labelledby="premium-title">
           <div class="lg:col-span-4">
             <h2 id="premium-title" class="text-3xl text-primary sm:text-4xl">Accompagnement</h2>
             <p class="mt-3 max-w-[40ch] text-base leading-relaxed text-muted-foreground">
@@ -382,7 +382,7 @@ interface PricingFeature {
             <textarea id="premium-message" rows="4" maxlength="3000" [value]="premiumMessage()" (input)="premiumMessage.set($any($event.target).value)" class="w-full resize-y rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary" placeholder="Activité, taille, calendrier souhaité"></textarea>
             <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p class="text-sm text-muted-foreground">20 caractères minimum</p>
-              <button type="button" (click)="sendPremium()" [disabled]="premiumSending() || premiumMessage().trim().length < 20" class="rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="button" (click)="sendPremium()" [disabled]="premiumSending() || premiumMessage().trim().length < 20" class="rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
                 {{ premiumSending() ? 'Envoi…' : 'Demander un devis' }}
               </button>
             </div>
@@ -400,7 +400,7 @@ interface PricingFeature {
             </div>
             <div class="mx-auto mt-10 grid gap-6" [class]="group.offers.length > 1 ? 'max-w-4xl md:grid-cols-2' : 'max-w-md'">
               @for (offer of group.offers; track offer.title; let i = $index) {
-                <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-2xl bg-white p-7 shadow-lg ring-1 ring-border">
+                <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-[1.125rem] bg-white p-7 ring-1 ring-border">
                   <h3 class="text-lg font-bold text-primary">{{ offer.title }}</h3>
                   <p class="tabular mt-3 text-[length:calc(2rem*var(--text-scale,1))] font-extrabold leading-tight tracking-tight text-primary">{{ offer.price }}</p>
                   <p class="mt-2 text-base text-muted-foreground">{{ offer.description }}</p>
@@ -417,13 +417,13 @@ interface PricingFeature {
                       @if (isOwned(offer.product)) {
                         <p class="rounded-lg bg-emerald-50 py-3 text-center font-semibold text-emerald-800">Actif sur votre compte</p>
                       } @else {
-                        <button type="button" (click)="buy(offer.product)" [disabled]="busyProduct() === offer.product" class="w-full rounded-lg bg-primary px-4 py-3 font-semibold text-white transition-colors hover:bg-primary/90 disabled:opacity-60">{{ busyProduct() === offer.product ? 'Activation…' : (offer.cta ?? 'Activer') }}</button>
+                        <button type="button" (click)="buy(offer.product)" [disabled]="busyProduct() === offer.product" class="w-full rounded-[10px] bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-60">{{ busyProduct() === offer.product ? 'Activation…' : (offer.cta ?? 'Activer') }}</button>
                         @if (statusProduct() === offer.product && statusMessage()) {
                           <p class="mt-3 text-sm font-medium" [class]="statusIsError() ? 'text-red-700' : 'text-emerald-700'" role="status">{{ statusMessage() }}</p>
                         }
                       }
                     } @else if (offer.link) {
-                      <a [routerLink]="offer.link.href" class="block w-full rounded-lg bg-primary px-4 py-3 text-center font-semibold text-white transition-colors hover:bg-primary/90">{{ offer.link.label }}</a>
+                      <a [routerLink]="offer.link.href" class="block w-full rounded-[10px] bg-accent px-4 py-3 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ offer.link.label }}</a>
                     }
                   </div>
                 </div>
