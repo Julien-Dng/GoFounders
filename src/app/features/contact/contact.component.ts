@@ -16,15 +16,16 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
     <div class="min-h-screen bg-secondary">
       <section class="px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-36">
         <div class="mx-auto max-w-[78rem]">
-          <header class="mx-auto max-w-[60ch] text-center">
-            <h1 class="text-[length:calc(2.25rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">Contactez-nous</h1>
+          <header class="max-w-[60ch]">
+            <p class="eyebrow">Faisons connaissance</p>
+            <h1 class="mt-3 text-[length:calc(2.25rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">Contactez-nous</h1>
             <p class="mt-4 text-lg leading-relaxed text-muted-foreground">
               Une question sur une annonce, un paiement ou la vente de votre entreprise ? Écrivez-nous, nous vous répondons par email
             </p>
           </header>
 
           <div class="mt-12 grid gap-6 lg:grid-cols-12">
-            <div class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border sm:p-8 lg:col-span-8">
+            <div class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8 lg:col-span-8">
               @if (sent()) {
                 <div class="py-10 text-center" role="status">
                   <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-700" aria-hidden="true">
@@ -39,14 +40,14 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                   <div class="grid gap-5 sm:grid-cols-2">
                     <div>
                       <label for="contact-name" class="mb-1.5 block font-semibold text-primary">Nom</label>
-                      <input id="contact-name" type="text" formControlName="name" autocomplete="name" maxlength="120" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" [attr.aria-invalid]="showError('name')">
+                      <input id="contact-name" type="text" formControlName="name" autocomplete="name" maxlength="120" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" [attr.aria-invalid]="showError('name')">
                       @if (showError('name')) {
                         <p class="mt-1 text-sm text-destructive">Indiquez votre nom</p>
                       }
                     </div>
                     <div>
                       <label for="contact-email" class="mb-1.5 block font-semibold text-primary">Email</label>
-                      <input id="contact-email" type="email" formControlName="email" autocomplete="email" maxlength="200" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" [attr.aria-invalid]="showError('email')">
+                      <input id="contact-email" type="email" formControlName="email" autocomplete="email" maxlength="200" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" [attr.aria-invalid]="showError('email')">
                       @if (showError('email')) {
                         <p class="mt-1 text-sm text-destructive">Indiquez une adresse email valide, nous vous répondrons à cette adresse</p>
                       }
@@ -55,7 +56,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
 
                   <div>
                     <label for="contact-topic" class="mb-1.5 block font-semibold text-primary">Sujet</label>
-                    <select id="contact-topic" formControlName="topic" class="w-full rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+                    <select id="contact-topic" formControlName="topic" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
                       @for (topic of topics; track topic.value) {
                         <option [value]="topic.value">{{ topic.label }}</option>
                       }
@@ -64,7 +65,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
 
                   <div>
                     <label for="contact-message" class="mb-1.5 block font-semibold text-primary">Message</label>
-                    <textarea id="contact-message" formControlName="message" rows="6" maxlength="3000" class="w-full resize-y rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" placeholder="Décrivez votre demande. Pour une annonce, indiquez son secteur et sa région." [attr.aria-invalid]="showError('message')"></textarea>
+                    <textarea id="contact-message" formControlName="message" rows="6" maxlength="3000" class="w-full resize-y rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" placeholder="Décrivez votre demande. Pour une annonce, indiquez son secteur et sa région." [attr.aria-invalid]="showError('message')"></textarea>
                     <div class="mt-1 flex justify-between gap-4 text-sm">
                       <span [class]="showError('message') ? 'text-destructive' : 'text-muted-foreground'">20 caractères minimum</span>
                       <span class="tabular text-muted-foreground">{{ form.controls.message.value.length }} / 3000</span>
@@ -86,7 +87,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                       Vos coordonnées servent uniquement à vous répondre.
                       <a routerLink="/confidentialite" class="font-semibold text-accent underline-offset-4 hover:underline">Confidentialité</a>
                     </p>
-                    <button type="button" (click)="submit()" [disabled]="sending()" class="rounded-lg bg-accent px-7 py-3.5 font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-wait disabled:opacity-60">
+                    <button type="button" (click)="submit()" [disabled]="sending()" class="rounded-[10px] bg-accent px-7 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">
                       {{ sending() ? 'Envoi…' : 'Envoyer le message' }}
                     </button>
                   </div>
@@ -95,7 +96,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
             </div>
 
             <aside class="space-y-6 lg:col-span-4">
-              <div class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border">
+              <div class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border">
                 <h2 class="text-lg font-bold text-primary">Une réponse tout de suite ?</h2>
                 <ul class="mt-4 space-y-3 text-base">
                   <li><a routerLink="/faq" class="font-semibold text-accent underline-offset-4 hover:underline">Questions fréquentes</a></li>
@@ -103,14 +104,14 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                   <li><a routerLink="/estimation" class="font-semibold text-accent underline-offset-4 hover:underline">Estimer la valeur de mon entreprise</a></li>
                 </ul>
               </div>
-              <div class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-border">
+              <div class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border">
                 <h2 class="text-lg font-bold text-primary">Être accompagné</h2>
                 <p class="mt-2 text-base leading-relaxed text-muted-foreground">
                   Pour préparer une cession ou une reprise avec nos experts partenaires, demandez un devis gratuit
                 </p>
-                <a routerLink="/tarifs" fragment="premium" class="mt-4 inline-block rounded-lg bg-primary px-5 py-3 font-semibold text-white transition-colors hover:bg-primary/90">Demander un devis</a>
+                <a routerLink="/tarifs" fragment="premium" class="mt-4 inline-block rounded-[10px] border border-input bg-white px-5 py-3 font-semibold text-primary transition-colors hover:bg-secondary">Demander un devis</a>
               </div>
-              <div class="rounded-2xl bg-primary p-6 text-white shadow-lg">
+              <div class="rounded-[1.125rem] bg-primary p-6 text-white">
                 <h2 class="text-lg font-bold">Par email</h2>
                 <a [href]="'mailto:' + supportEmail" class="mt-2 inline-block break-all text-lg font-semibold underline decoration-white/40 underline-offset-4 hover:decoration-white">{{ supportEmail }}</a>
                 <p class="mt-3 text-sm text-white/65">GoFounders met en relation et n'assure pas de conseil juridique ou financier</p>

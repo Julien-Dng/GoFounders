@@ -19,21 +19,22 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
   imports: [NgClass, RouterLink, FooterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-white">
+    <div class="min-h-screen bg-secondary">
       <section class="px-4 pb-12 pt-20 sm:px-6 sm:pb-16 sm:pt-24 lg:px-8 lg:pt-32">
         <div class="mx-auto max-w-[78rem]">
           <header class="max-w-[60ch]">
-            <h1 class="text-[length:calc(1.9rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">Combien vaut votre entreprise&nbsp;?</h1>
+            <p class="eyebrow">Préparer votre transmission</p>
+            <h1 class="text-[length:calc(1.9rem*var(--text-scale,1))] mt-3 leading-tight text-primary sm:text-5xl">Combien vaut votre entreprise&nbsp;?</h1>
             <p class="mt-2 text-base leading-relaxed text-muted-foreground sm:mt-4 sm:text-lg">
               Une première fourchette en deux minutes, gratuite et sans inscription. Le calcul est expliqué ligne par ligne
             </p>
           </header>
 
           <div class="mt-6 grid gap-6 sm:mt-10 sm:gap-10 lg:grid-cols-12">
-            <div class="space-y-4 sm:space-y-6 lg:col-span-7">
+            <div class="space-y-4 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:space-y-6 sm:p-8 lg:col-span-7 lg:self-start">
               <div>
                 <label for="est-kind" class="mb-1.5 block font-medium text-primary">Type d'activité</label>
-                <select id="est-kind" [value]="kind()" (change)="kind.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-3 text-base outline-none focus:border-accent">
+                <select id="est-kind" [value]="kind()" (change)="kind.set($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent">
                   @for (option of kindOptions; track option.value) {
                     <option [value]="option.value">{{ option.label }}</option>
                   }
@@ -43,11 +44,11 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
               <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
                 <div>
                   <label for="est-revenue" class="mb-1.5 block font-medium text-primary">Chiffre d'affaires annuel (€)</label>
-                  <input id="est-revenue" type="number" min="0" step="1000" inputmode="numeric" [value]="revenue() || ''" (input)="revenue.set(toNumber($event))" placeholder="Ex. 280000" class="tabular w-full rounded border border-input bg-white px-3 py-3 text-base outline-none focus:border-accent">
+                  <input id="est-revenue" type="number" min="0" step="1000" inputmode="numeric" [value]="revenue() || ''" (input)="revenue.set(toNumber($event))" placeholder="Ex. 280000" class="tabular w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent">
                 </div>
                 <div>
                   <label for="est-margin" class="mb-1.5 block font-medium text-primary">Marge nette (%)</label>
-                  <input id="est-margin" type="number" min="-100" max="100" step="1" inputmode="decimal" [value]="margin() || ''" (input)="margin.set(toNumber($event))" placeholder="Ex. 22" class="tabular w-full rounded border border-input bg-white px-3 py-3 text-base outline-none focus:border-accent">
+                  <input id="est-margin" type="number" min="-100" max="100" step="1" inputmode="decimal" [value]="margin() || ''" (input)="margin.set(toNumber($event))" placeholder="Ex. 22" class="tabular w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent">
                   <p class="mt-1 text-sm text-muted-foreground">Bénéfice net divisé par le chiffre d'affaires</p>
                 </div>
               </div>
@@ -55,10 +56,10 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
               <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
                 <div>
                   <label for="est-age" class="mb-1.5 block font-medium text-primary">Ancienneté (années)</label>
-                  <input id="est-age" type="number" min="0" max="100" step="1" inputmode="numeric" [value]="age()" (input)="age.set(toNumber($event))" class="tabular w-full rounded border border-input bg-white px-3 py-3 text-base outline-none focus:border-accent">
+                  <input id="est-age" type="number" min="0" max="100" step="1" inputmode="numeric" [value]="age()" (input)="age.set(toNumber($event))" class="tabular w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent">
                 </div>
                 <!-- Téléphones : croissance, récurrence et rôle du dirigeant regroupés sous « Affiner l'estimation ». -->
-                <button type="button" (click)="refineOpen.set(!refineOpen())" [attr.aria-expanded]="refineOpen()" class="flex w-full items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-left sm:hidden">
+                <button type="button" (click)="refineOpen.set(!refineOpen())" [attr.aria-expanded]="refineOpen()" class="flex w-full items-center gap-3 rounded-[10px] border border-input bg-white px-4 py-3 text-left sm:hidden">
                   <span class="flex-1">
                     <span class="block font-semibold text-primary">Affiner l'estimation</span>
                     <span class="block text-sm text-muted-foreground">Croissance, revenus récurrents, votre rôle</span>
@@ -67,7 +68,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                 </button>
                 <div [ngClass]="refineOpen() ? '' : 'max-sm:hidden'">
                   <label for="est-growth" class="mb-1.5 block font-medium text-primary">Évolution du chiffre d'affaires</label>
-                  <select id="est-growth" [value]="growth()" (change)="growth.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-3 text-base outline-none focus:border-accent">
+                  <select id="est-growth" [value]="growth()" (change)="growth.set($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent">
                     <option value="baisse">En baisse</option>
                     <option value="stable">Stable (moins de 10 % par an)</option>
                     <option value="croissance">En croissance (10 à 30 % par an)</option>
@@ -79,7 +80,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
               <div class="grid gap-4 sm:grid-cols-2 sm:gap-6" [ngClass]="refineOpen() ? '' : 'max-sm:hidden'">
                 <div>
                   <label for="est-recurring" class="mb-1.5 block font-medium text-primary">Revenus récurrents</label>
-                  <select id="est-recurring" [value]="recurring()" (change)="recurring.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-3 text-base outline-none focus:border-accent">
+                  <select id="est-recurring" [value]="recurring()" (change)="recurring.set($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent">
                     <option value="faible">Moins de 25 % (ventes ponctuelles)</option>
                     <option value="moyenne">25 à 60 % (abonnements, clients fidèles)</option>
                     <option value="forte">Plus de 60 % (abonnements, contrats)</option>
@@ -87,7 +88,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                 </div>
                 <div>
                   <label for="est-founder" class="mb-1.5 block font-medium text-primary">Votre rôle au quotidien</label>
-                  <select id="est-founder" [value]="founder()" (change)="founder.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-3 text-base outline-none focus:border-accent">
+                  <select id="est-founder" [value]="founder()" (change)="founder.set($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent">
                     <option value="forte">Je fais presque tout moi-même</option>
                     <option value="moyenne">J'ai de l'aide, mais je reste indispensable</option>
                     <option value="faible">L'activité tourne sans moi (équipe, process)</option>
@@ -97,7 +98,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
             </div>
 
             <aside class="lg:col-span-5" aria-live="polite">
-              <div class="rounded-xl border border-border bg-secondary p-5 sm:p-6 lg:sticky lg:top-24">
+              <div class="rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:p-8 lg:sticky lg:top-24">
                 @if (result(); as estimate) {
                   <p class="text-muted-foreground">Valeur estimée de votre entreprise</p>
                   <p class="tabular mt-2 text-[length:calc(1.9rem*var(--text-scale,1))] sm:text-[length:calc(2.5rem*var(--text-scale,1))] font-semibold leading-tight tracking-tight text-accent">{{ euros(estimate.valueLow) }} à {{ euros(estimate.valueHigh) }}</p>
@@ -108,7 +109,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                     <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Multiple appliqué</dt><dd class="font-semibold text-primary">{{ multiple(estimate.multipleLow) }} à {{ multiple(estimate.multipleHigh) }}</dd></div>
                   </dl>
 
-                  <button type="button" (click)="calcOpen.set(!calcOpen())" [attr.aria-expanded]="calcOpen()" class="mt-5 flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-white px-4 py-3 text-left font-semibold text-primary sm:hidden">
+                  <button type="button" (click)="calcOpen.set(!calcOpen())" [attr.aria-expanded]="calcOpen()" class="mt-5 flex w-full items-center justify-between gap-3 rounded-[10px] border border-input bg-white px-4 py-3 text-left font-semibold text-primary sm:hidden">
                     Comprendre le calcul
                     <svg class="flex-shrink-0 transition-transform" [class.rotate-180]="calcOpen()" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                   </button>
@@ -124,7 +125,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                     </ul>
                   </div>
 
-                  <a [routerLink]="'/ma/deposer'" [queryParams]="depositParams()" class="mt-6 block rounded bg-accent px-5 py-3.5 text-center font-medium text-white transition-colors hover:bg-accent/90">
+                  <a [routerLink]="'/ma/deposer'" [queryParams]="depositParams()" class="mt-6 block rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">
                     Déposer mon annonce avec ces chiffres
                   </a>
                   <p class="mt-2 text-center text-sm text-muted-foreground">Gratuit, anonyme, sans commission sur la vente</p>
