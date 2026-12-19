@@ -88,9 +88,9 @@ export function buildFavoriteCards(
           @for (option of filters; track option.value) {
             <button type="button" role="tab" [attr.aria-selected]="filter() === option.value" (click)="filter.set(option.value)"
                     class="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
-                    [class]="filter() === option.value ? 'bg-primary text-white' : 'bg-white text-primary ring-1 ring-border hover:text-accent'">
+                    [class]="filter() === option.value ? 'bg-white text-primary ring-2 ring-primary' : 'bg-white text-primary ring-1 ring-border hover:text-accent'">
               {{ option.label }}
-              <span class="rounded-full px-1.5 text-xs" [class]="filter() === option.value ? 'bg-white/20' : 'bg-secondary'">{{ countOf(option.value) }}</span>
+              <span class="rounded-full bg-secondary px-1.5 text-xs">{{ countOf(option.value) }}</span>
             </button>
           }
         </div>

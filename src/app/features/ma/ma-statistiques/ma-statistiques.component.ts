@@ -26,7 +26,7 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
                 (click)="setPeriod(option)"
                 [attr.aria-pressed]="days() === option"
                 [class]="days() === option
-                  ? 'rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white'
+                  ? 'rounded-lg border border-primary bg-white px-3 py-2 text-sm font-semibold text-primary ring-1 ring-primary'
                   : 'rounded-lg border border-border bg-white px-3 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:border-primary'"
               >{{ option }} jours</button>
             }
