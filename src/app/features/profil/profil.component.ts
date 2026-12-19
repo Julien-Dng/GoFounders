@@ -93,7 +93,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                       {{ associate.availabilityLabel }}
                     </p>
                   }
-                  @if (compatibilityScore() !== null) {
+                  @if (compatibilityScore()) {
                     <p class="mt-2 text-sm font-semibold text-accent">
                       <span class="compatibility-score-shine">{{ compatibilityScore() }}% compatible</span>
                       @if (canSeeReasons()) {
@@ -139,7 +139,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                       }
                     </ul>
                   }
-                @if (compatibilityScore() !== null) {
+                @if (compatibilityScore()) {
                   <p class="mt-3 text-sm font-semibold text-accent">
                     <span class="compatibility-score-shine">{{ compatibilityScore() }}% compatible</span>
                     @if (canSeeReasons()) {

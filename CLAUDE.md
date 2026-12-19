@@ -183,7 +183,7 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Barre de recherche et filtres fixés sous la barre du haut au défilement (`StickyBarDirective`, `.sticky-bar`), comme
   sur `/ma` et `/associes` ; le panneau « Filtres » flotte sous la barre, apparaît et disparaît en fondu, et se ferme après un
   vrai défilement (environ 80 px de molette, 40 px de doigt), au clic ailleurs et avec Échap (sortie `dismiss`) ; « Réinitialiser » efface filtres et recherche ; `html, body` en `overflow-x: clip` (pas `hidden`, qui casse `position: sticky`)
-- Profils illimités pour tous ; en FREE, le score s'affiche sans ses raisons (lien vers PRO) ; recherche avancée en PRO
+- Profils illimités pour tous ; en FREE, le score s'affiche sans ses raisons (lien vers PRO) ; recherche avancée en PRO ; score nul (membre sans projet ni profil d'associé) jamais affiché, ni sur les cartes ni sur la fiche
 - Mise en page calquée sur `/ma` : titre de l'onglet, onglets Associés / Projets, filtres en pastilles appliqués
   aussitôt, propres à chaque onglet (remis à zéro au changement d'onglet) : Projets → secteur, localisation, « Rôle
   recherché », et sous « Filtres » stade, démarrage immédiat, apport, recherche avancée ; Associés → localisation,

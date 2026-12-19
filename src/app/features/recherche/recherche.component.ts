@@ -258,7 +258,7 @@ type SearchProfileType = ProfileType;
           } @else {
             <div class="mb-6 mt-8 flex items-end justify-between gap-4">
               <h2 class="text-2xl text-primary sm:text-3xl">Les associés</h2>
-              <p class="tabular text-muted-foreground" aria-live="polite">{{ filteredProfiles().length }} associé{{ filteredProfiles().length > 1 ? 's' : '' }} · triés par compatibilité</p>
+              <p class="tabular text-muted-foreground" aria-live="polite">{{ filteredProfiles().length }} associé{{ filteredProfiles().length > 1 ? 's' : '' }}@if (hasScores()) { · triés par compatibilité }</p>
             </div>
             <ul class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               @for (profile of filteredProfiles(); track profile.id; let profileIndex = $index) {
@@ -276,7 +276,9 @@ type SearchProfileType = ProfileType;
                     }
                   </div>
                   <div class="absolute right-3 top-3 z-10 flex items-center gap-1.5">
-                    <span class="tabular rounded-full bg-accent/10 px-2.5 py-1 text-sm font-bold text-accent" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">{{ profile.match }}&nbsp;%<span class="sr-only"> de compatibilité</span></span>
+                    @if (profile.match > 0) {
+                      <span class="tabular rounded-full bg-accent/10 px-2.5 py-1 text-sm font-bold text-accent" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">{{ profile.match }}&nbsp;%<span class="sr-only"> de compatibilité</span></span>
+                    }
                     <app-favorite-button [listingId]="profile.id" kind="associate" [label]="shortName(profile.displayName)" />
                   </div>
 
@@ -338,7 +340,9 @@ type SearchProfileType = ProfileType;
         <p class="mb-4 line-clamp-2 text-foreground/80">{{ profile.projectDetails?.tagline || profile.bio }}</p>
         <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
           <p class="min-w-0 truncate font-semibold text-accent"><span class="sr-only">Recherche : </span>{{ projectSearch(profile) }}</p>
-          <span class="tabular ml-auto flex-shrink-0 rounded-full bg-accent/10 px-2.5 py-0.5 text-sm font-bold text-accent" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">{{ profile.match }}&nbsp;%<span class="sr-only"> de compatibilité</span></span>
+          @if (profile.match > 0) {
+            <span class="tabular ml-auto flex-shrink-0 rounded-full bg-accent/10 px-2.5 py-0.5 text-sm font-bold text-accent" [title]="canSeeReasons() ? (profile.matchReasons ?? []).join(' · ') : reasonsUpsell">{{ profile.match }}&nbsp;%<span class="sr-only"> de compatibilité</span></span>
+          }
           <svg class="flex-shrink-0 text-accent transition-transform group-hover:translate-x-1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
         </div>
       </article>
@@ -390,6 +394,9 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Onglet affiché : associés (pour un projet) ou projets (pour les rejoindre). Par défaut selon les usages du membre.
   readonly visibleProfileType = signal<SearchProfileType>('talent');
+
+  // Score nul (membre sans projet ni profil d'associé) : ni pastille « 0 % » ni mention du tri par compatibilité.
+  readonly hasScores = computed(() => this.filteredProfiles().some(profile => profile.match > 0));
 
   readonly filteredProfiles = computed<MarketplaceProfile[]>(() => {
     const targetType = this.visibleProfileType();
