@@ -97,13 +97,13 @@ const STAGE_LABELS: Record<string, string> = {
       <section class="px-4 py-12 sm:px-6 sm:py-16 lg:px-8" aria-labelledby="featured-title">
         <div class="mx-auto max-w-[78rem]">
           <div class="flex flex-wrap items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+            <div class="flex flex-wrap items-center gap-4 max-sm:w-full sm:gap-6">
               <h2 id="featured-title" class="text-3xl text-primary sm:text-4xl">À la une</h2>
               @if (showAssociates) {
-                <div class="inline-flex rounded-xl bg-secondary p-1" role="tablist" aria-label="Type de contenu">
+                <div class="inline-flex rounded-xl bg-secondary p-1 max-sm:flex max-sm:w-full" role="tablist" aria-label="Type de contenu">
                   @for (option of tabs; track option.value) {
                     <button type="button" role="tab" [attr.aria-selected]="tab() === option.value" (click)="tab.set(option.value)"
-                            class="rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors sm:px-4"
+                            class="rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors max-sm:flex-1 max-sm:py-2 sm:px-4"
                             [class]="tab() === option.value ? 'bg-white text-accent shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:text-primary'">{{ option.label }}</button>
                   }
                 </div>
@@ -184,7 +184,7 @@ const STAGE_LABELS: Record<string, string> = {
             <div>
               <h2 id="team-title" class="text-3xl text-primary sm:text-4xl">Un projet cherche peut-être vos compétences</h2>
               <p class="mt-4 max-w-[32rem] text-lg leading-relaxed text-muted-foreground">Choisissez le rôle qui vous intéresse. Vous pouvez écrire au porteur sans rendre votre profil public</p>
-              <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <div class="mt-7 flex flex-col items-stretch gap-3 text-center sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:text-left">
                 <a [routerLink]="associatesHref()" [queryParams]="{ onglet: 'projets' }" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les projets</a>
                 <a [routerLink]="associatesHref()" class="font-semibold text-accent hover:underline">Trouver un associé</a>
               </div>
@@ -213,7 +213,7 @@ const STAGE_LABELS: Record<string, string> = {
                 </li>
               }
             </ul>
-            <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div class="mt-8 flex flex-col items-stretch gap-3 text-center sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:text-left">
               <a routerLink="/ma/deposer" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Déposer mon annonce</a>
               <a routerLink="/estimation" class="font-semibold text-accent hover:underline">Estimer sa valeur</a>
             </div>
