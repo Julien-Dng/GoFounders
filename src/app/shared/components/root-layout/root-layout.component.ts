@@ -1,4 +1,3 @@
-import { animate, style, transition, trigger } from '@angular/animations';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -13,14 +12,6 @@ import { NavbarComponent } from '../navbar/navbar.component';
   standalone: true,
   imports: [RouterOutlet, NavbarComponent, MemberShellComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  animations: [
-    trigger('routeFade', [
-      transition('* <=> *', [
-        style({ opacity: 0, transform: 'translateY(6px)' }),
-        animate('180ms ease-out', style({ opacity: 1, transform: 'translateY(0)' }))
-      ])
-    ])
-  ],
   template: `
     <!-- Espace membre : bandeau bleu à gauche ; pages publiques : barre du haut (même connecté). -->
     @if (inMemberArea()) {
@@ -29,8 +20,8 @@ import { NavbarComponent } from '../navbar/navbar.component';
       <app-navbar />
     }
 
-    <main [@routeFade]="routeAnimationState(outlet)" [class]="inMemberArea() ? 'lg:pl-64' : ''">
-      <router-outlet #outlet="outlet" />
+    <main [class]="inMemberArea() ? 'lg:pl-64' : ''">
+      <router-outlet />
     </main>
   `
 })
@@ -42,12 +33,4 @@ export class RootLayoutComponent {
     { initialValue: this.router.url },
   );
   readonly inMemberArea = computed(() => this.auth.isAuthenticated() && isMemberAreaUrl(this.url()));
-
-  protected routeAnimationState(outlet: RouterOutlet): string {
-    if (!outlet.isActivated) {
-      return 'root-idle';
-    }
-
-    return outlet.activatedRoute?.snapshot.url.map(segment => segment.path).join('/') || 'root-home';
-  }
 }

@@ -1,4 +1,3 @@
-import { Timestamp } from '@angular/fire/firestore';
 import { NdaOptions } from '../legal/nda';
 
 export type MaListingType = 'cession' | 'fonds_commerce' | 'parts_sociales';
@@ -21,7 +20,7 @@ export interface MaListing {
   description: string;
   contactInfo: string;
   status: MaListingStatus;
-  createdAt: Timestamp;
+  createdAt: Date;
   // Offres « reprise » : mise en avant et badge « dossier vérifié ».
   featuredUntil?: string;
   verified?: boolean;

@@ -3,7 +3,6 @@ import { ProDetails, ProDetailsRow, parseProDetails, proDetailsToRow } from '../
 import { AssociateDetails, AssociateDetailsRow, associateDetailsToRow, parseAssociateDetails } from '../config/associate-details';
 import { SUPPORT_EMAIL } from '../config/offers';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Timestamp } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
 import { User as SupabaseAuthUser } from '@supabase/supabase-js';
 import { SupabaseProfileInsert, SupabaseProfileRow, SupabaseProjectInsert, PROFILE_COLUMNS } from '../models/supabase-database.model';
@@ -1263,8 +1262,8 @@ export class AuthService {
       associateDetails: user.associateDetails,
       isAdmin: user.isAdmin ?? false,
       stripeCustomerId: user.stripeCustomerId,
-      createdAt: Timestamp.fromDate(new Date(user.createdAt)),
-      lastActive: Timestamp.fromDate(new Date(user.lastActive)),
+      createdAt: new Date(user.createdAt),
+      lastActive: new Date(user.lastActive),
       profileComplete: user.profileComplete,
       verified: user.verified,
     };
@@ -1306,8 +1305,8 @@ export class AuthService {
       proDetails: parseProDetails(profile.pro_details),
       associateDetails: parseAssociateDetails(profile.associate_details),
       isAdmin: profile.is_admin ?? false,
-      createdAt: Timestamp.fromDate(new Date(profile.created_at)),
-      lastActive: Timestamp.fromDate(new Date(profile.updated_at)),
+      createdAt: new Date(profile.created_at),
+      lastActive: new Date(profile.updated_at),
       profileComplete: profile.role === 'pro'
         ? this.computeProCompleteFromFields(profile.display_name, profile.location, profile.title, profile.bio, profile.photo_url, parseProDetails(profile.pro_details))
         : this.computeMemberComplete(

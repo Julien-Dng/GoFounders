@@ -1,6 +1,5 @@
 import { ProDetailsRow } from '../config/pro-details';
 import { Injectable, inject } from '@angular/core';
-import { Timestamp } from '@angular/fire/firestore';
 import { MA_LISTINGS, MaListingData, findMaListingById } from '../data/mock-platform.data';
 import { NdaOptions, ndaOptionsToRow, parseNdaOptions } from '../legal/nda';
 import { VerifiedCheck, parseVerifiedChecks } from '../ma/listing-options';
@@ -561,7 +560,7 @@ export class MaService {
       description: row.confidential_description ?? row.public_summary,
       contactInfo: row.contact_info ?? '',
       status: row.status,
-      createdAt: Timestamp.fromDate(new Date(row.created_at)),
+      createdAt: new Date(row.created_at),
       featuredUntil: row.featured_until ?? undefined,
       verified: row.verified ?? false,
       title: (row.public_title ?? '').trim() || [row.sector, row.region].filter(value => value?.trim()).join(', ') || 'Annonce sans titre',

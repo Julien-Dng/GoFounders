@@ -825,3 +825,23 @@ html.dark .bubble-me {
 @media (prefers-reduced-motion: reduce) {
   .gf-dropdown { animation: none; }
 }
+
+/* Fondu à l'arrivée de chaque page (remplace le module d'animations d'Angular, plus lourd) */
+main router-outlet + * {
+  animation: gf-route-fade 180ms ease-out;
+}
+
+@keyframes gf-route-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main router-outlet + * {
+    animation: none;
+  }
+}

@@ -1,6 +1,5 @@
 import { ProDetails } from '../config/pro-details';
 import { AssociateDetails } from '../config/associate-details';
-import { Timestamp } from '@angular/fire/firestore';
 
 // Compte multi-usages (docs/PLAN-COMPTE-MULTI-USAGES.md) : un membre cumule des usages, modifiables à tout moment.
 // Les usages personnalisent le site ; les droits viennent des actions et des achats (règles Supabase).
@@ -269,8 +268,8 @@ export interface User {
   associateDetails?: AssociateDetails;
   isAdmin?: boolean;
   stripeCustomerId?: string;
-  createdAt: Timestamp;
-  lastActive: Timestamp;
+  createdAt: Date;
+  lastActive: Date;
   profileComplete: number;
   verified: boolean;
 }
