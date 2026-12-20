@@ -26,20 +26,20 @@ const SECTIONS: readonly LegalSection[] = [
   {
     title: '2. Données collectées',
     blocks: [
-      'Nous ne collectons que les données utiles au service :',
+      'Nous ne collectons que les données utiles au service :',
       [
-        'Compte : nom, adresse e-mail, mot de passe (enregistré sous forme chiffrée, nous ne le connaissons pas), localisation, objectifs choisis sur GoFounders',
-        'Profil : photo, présentation, intitulé, compétences, disponibilité, disposition à investir (sans montant), liens LinkedIn, site et GitHub, recherche de reprise (type d’entreprise, budget, région), selon ce que vous renseignez. La photo est obligatoire pour apparaître comme associé dans la recherche ; sur les cartes de résultats, seuls le prénom et l’initiale du nom sont affichés',
-        'Projet : description, secteur, stade, profils recherchés, partie confidentielle éventuelle',
-        'Annonce de cession : informations et chiffres de l’entreprise, prix, partie confidentielle du dossier, coordonnées que vous choisissez de communiquer aux repreneurs, justificatifs indiqués pour le dossier vérifié',
-        'Échanges : messages envoyés par la messagerie, favoris, notifications',
-        'Engagements de confidentialité : version du texte accepté, date et heure, adresse IP, navigateur et noms des parties au moment de l’acceptation',
-        'Paiements : produit acheté, montant, date, identifiant client chez Stripe ; nous n’avons jamais accès au numéro de carte',
-        'Essai gratuit des offres professionnelles : une empreinte chiffrée de l’adresse e-mail et l’empreinte de la carte fournie par Stripe, pour n’accorder l’essai qu’une fois',
-        'Vérification de profil : liens professionnels et numéro SIREN que vous transmettez ; jamais de pièce d’identité',
-        'Statistiques des annonces : une vue est enregistrée par membre, par annonce et par jour',
-        'Formulaire de contact, y compris pour les visiteurs sans compte : nom, adresse e-mail, sujet et message',
-        'Données techniques : journaux de connexion et de sécurité tenus par nos hébergeurs',
+        'Compte : nom, adresse e-mail, mot de passe (enregistré sous forme chiffrée, nous ne le connaissons pas), localisation, objectifs choisis sur GoFounders',
+        'Profil : photo, présentation, intitulé, compétences, disponibilité, disposition à investir (sans montant), liens LinkedIn, site et GitHub, recherche de reprise (type d’entreprise, budget, région), selon ce que vous renseignez. La photo est obligatoire pour apparaître comme associé dans la recherche ; sur les cartes de résultats, seuls le prénom et l’initiale du nom sont affichés',
+        'Projet : description, secteur, stade, profils recherchés, partie confidentielle éventuelle',
+        'Annonce de cession : informations et chiffres de l’entreprise, prix, partie confidentielle du dossier, coordonnées que vous choisissez de communiquer aux repreneurs, justificatifs indiqués pour le dossier vérifié',
+        'Échanges : messages envoyés par la messagerie, favoris, notifications',
+        'Engagements de confidentialité : version du texte accepté, date et heure, adresse IP, navigateur et noms des parties au moment de l’acceptation',
+        'Paiements : produit acheté, montant, date, identifiant client chez Stripe ; nous n’avons jamais accès au numéro de carte',
+        'Essai gratuit des offres professionnelles : une empreinte chiffrée de l’adresse e-mail et l’empreinte de la carte fournie par Stripe, pour n’accorder l’essai qu’une fois',
+        'Vérification de profil : liens professionnels et numéro SIREN que vous transmettez ; jamais de pièce d’identité',
+        'Statistiques des annonces : une vue est enregistrée par membre, par annonce et par jour',
+        'Formulaire de contact, y compris pour les visiteurs sans compte : nom, adresse e-mail, sujet et message',
+        'Données techniques : journaux de connexion et de sécurité tenus par nos hébergeurs',
       ],
     ],
   },
@@ -47,13 +47,13 @@ const SECTIONS: readonly LegalSection[] = [
     title: '3. Finalités et bases légales',
     blocks: [
       [
-        'Fournir le service (compte, profils, annonces, recherche, messagerie, mise en relation, e-mails liés à votre activité) : exécution du contrat qui vous lie à GoFounders',
-        'Encaisser les paiements, gérer les abonnements et tenir la comptabilité : exécution du contrat et obligations légales',
-        'Conserver la preuve des engagements de confidentialité : intérêt légitime des parties et de GoFounders à pouvoir prouver l’engagement',
-        'Relire les annonces, traiter les signalements, prévenir la fraude et les abus (limites de contacts, essai gratuit unique, limites du formulaire de contact) : intérêt légitime à assurer la sécurité et la qualité du service',
-        'Fournir aux cédants les statistiques de leurs annonces : intérêt légitime',
-        'Afficher votre profil ou votre projet de façon anonyme sur la page publique « Trouver un associé » : votre consentement, retirable à tout moment',
-        'Rédiger un brouillon d’annonce ou analyser un dossier avec l’intelligence artificielle : exécution du service que vous demandez',
+        'Fournir le service (compte, profils, annonces, recherche, messagerie, mise en relation, e-mails liés à votre activité) : exécution du contrat qui vous lie à GoFounders',
+        'Encaisser les paiements, gérer les abonnements et tenir la comptabilité : exécution du contrat et obligations légales',
+        'Conserver la preuve des engagements de confidentialité : intérêt légitime des parties et de GoFounders à pouvoir prouver l’engagement',
+        'Relire les annonces, traiter les signalements, prévenir la fraude et les abus (limites de contacts, essai gratuit unique, limites du formulaire de contact) : intérêt légitime à assurer la sécurité et la qualité du service',
+        'Fournir aux cédants les statistiques de leurs annonces : intérêt légitime',
+        'Afficher votre profil ou votre projet de façon anonyme sur la page publique « Trouver un associé » : votre consentement, retirable à tout moment',
+        'Rédiger un brouillon d’annonce ou analyser un dossier avec l’intelligence artificielle : exécution du service que vous demandez',
       ],
       'Vos données ne sont jamais vendues ni utilisées à des fins publicitaires.',
     ],
@@ -62,9 +62,9 @@ const SECTIONS: readonly LegalSection[] = [
     title: '4. Qui peut voir vos données',
     blocks: [
       [
-        'Les annonces de cession sont publiques sous une forme anonymisée : ni le nom de l’entreprise ni celui du cédant n’y figurent',
+        'Les annonces de cession sont publiques sous une forme anonymisée : ni le nom de l’entreprise ni celui du cédant n’y figurent',
         'Le dossier complet d’une annonce et les coordonnées choisies par le cédant ne sont accessibles qu’aux repreneurs qui ont accepté l’engagement de confidentialité et payé la mise en relation',
-        'Les profils et projets sont visibles par les membres connectés selon vos réglages de visibilité ; un profil masqué n’apparaît pas dans la recherche. La partie confidentielle d’un projet n’est ouverte qu’aux personnes que son porteur autorise',
+        'Les profils et projets sont visibles par les membres connectés selon vos réglages de visibilité ; un profil masqué n’apparaît pas dans la recherche. La partie confidentielle d’un projet n’est ouverte qu’aux personnes que son porteur autorise',
         'Votre adresse e-mail n’est jamais affichée aux autres membres',
         'L’équipe GoFounders accède aux données nécessaires à la relecture des annonces, au traitement des signalements et à l’assistance',
         'Nos prestataires techniques, uniquement pour ce qui est nécessaire à leur mission (article 6)',
@@ -74,18 +74,18 @@ const SECTIONS: readonly LegalSection[] = [
   {
     title: '5. Page publique « Trouver un associé »',
     blocks: [
-      'La page publique /associes est visible sans compte. Un associé dont le profil est visible (case « Rendre mon profil visible », décochée par défaut et retirable à tout moment) y apparaît, comme dans la recherche des membres : son prénom et l’initiale de son nom, sa photo, obligatoire pour être visible, l’intitulé du profil, les compétences et la disponibilité. Un projet publié y apparaît aussi : son logo s’il en a un (facultatif), son nom, son accroche, le secteur, le stade, les profils et compétences recherchés. Le nom complet de la personne, la localisation, la présentation détaillée du projet et sa partie confidentielle n’y sont jamais affichés. Un profil masqué dans les paramètres n’apparaît pas non plus sur cette page.',
+      'La page publique /associes est visible sans compte. Un associé dont le profil est visible (case « Rendre mon profil visible », décochée par défaut et retirable à tout moment) y apparaît, comme dans la recherche des membres : son prénom et l’initiale de son nom, sa photo, obligatoire pour être visible, l’intitulé du profil, les compétences et la disponibilité. Un projet publié y apparaît aussi : son logo s’il en a un (facultatif), son nom, son accroche, le secteur, le stade, les profils et compétences recherchés. Le nom complet de la personne, la localisation, la présentation détaillée du projet et sa partie confidentielle n’y sont jamais affichés. Un profil masqué dans les paramètres n’apparaît pas non plus sur cette page.',
     ],
   },
   {
     title: '6. Prestataires et transferts hors de l’Union européenne',
     blocks: [
       [
-        'Supabase : base de données, comptes et stockage des photos et des logos de projet',
-        'Vercel : hébergement du site et des services applicatifs',
-        'Stripe : paiements (Stripe traite également certaines données pour son propre compte, notamment pour lutter contre la fraude)',
-        'Resend : envoi des e-mails',
-        'OpenAI ou Anthropic : fonctions d’intelligence artificielle, uniquement pour les contenus que vous soumettez à ces fonctions',
+        'Supabase : base de données, comptes et stockage des photos et des logos de projet',
+        'Vercel : hébergement du site et des services applicatifs',
+        'Stripe : paiements (Stripe traite également certaines données pour son propre compte, notamment pour lutter contre la fraude)',
+        'Resend : envoi des e-mails',
+        'OpenAI ou Anthropic : fonctions d’intelligence artificielle, uniquement pour les contenus que vous soumettez à ces fonctions',
       ],
       'Certains de ces prestataires sont établis aux États-Unis ou y traitent des données. Ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne ou par le cadre de protection des données entre l’Union européenne et les États-Unis.',
     ],
@@ -94,13 +94,13 @@ const SECTIONS: readonly LegalSection[] = [
     title: '7. Durées de conservation',
     blocks: [
       [
-        'Compte, profil, projets, annonces, messages et favoris : tant que votre compte existe. Lorsque vous supprimez votre compte, ces données sont effacées immédiatement, y compris vos conversations, pour vous comme pour vos interlocuteurs, ainsi que vos photos et logos de projet. Seule exception : une annonce dont des repreneurs ont déjà payé le dossier reste consultable par eux, retirée et détachée de votre compte, car ils l’ont acquise',
-        'Preuves des engagements de confidentialité : tant que les comptes concernés existent, puis jusqu’à 10 ans après l’acceptation, pour permettre aux parties de faire valoir leurs droits',
-        'Paiements et factures : 10 ans, durée imposée par le Code de commerce',
-        'Empreintes servant à n’accorder l’essai gratuit qu’une fois : 3 ans',
-        'Messages envoyés par le formulaire de contact : 3 ans à compter de leur réception',
-        'E-mails envoyés par le service : effacés de notre file d’envoi 90 jours après leur envoi',
-        'Journaux techniques : selon les durées de nos hébergeurs, en général quelques semaines',
+        'Compte, profil, projets, annonces, messages et favoris : tant que votre compte existe. Lorsque vous supprimez votre compte, ces données sont effacées immédiatement, y compris vos conversations, pour vous comme pour vos interlocuteurs, ainsi que vos photos et logos de projet. Seule exception : une annonce dont des repreneurs ont déjà payé le dossier reste consultable par eux, retirée et détachée de votre compte, car ils l’ont acquise',
+        'Preuves des engagements de confidentialité : tant que les comptes concernés existent, puis jusqu’à 10 ans après l’acceptation, pour permettre aux parties de faire valoir leurs droits',
+        'Paiements et factures : 10 ans, durée imposée par le Code de commerce',
+        'Empreintes servant à n’accorder l’essai gratuit qu’une fois : 3 ans',
+        'Messages envoyés par le formulaire de contact : 3 ans à compter de leur réception',
+        'E-mails envoyés par le service : effacés de notre file d’envoi 90 jours après leur envoi',
+        'Journaux techniques : selon les durées de nos hébergeurs, en général quelques semaines',
       ],
       'Ces durées sont appliquées automatiquement chaque nuit.',
     ],
@@ -108,20 +108,20 @@ const SECTIONS: readonly LegalSection[] = [
   {
     title: '8. Cookies et stockage dans le navigateur',
     blocks: [
-      'GoFounders n’utilise ni cookie publicitaire ni outil de mesure d’audience. Le site enregistre seulement dans votre navigateur ce qui est nécessaire à son fonctionnement : votre session de connexion et quelques préférences d’affichage (par exemple les étapes que vous avez choisi de ne plus voir sur votre tableau de bord). Ces éléments ne nécessitent pas votre consentement ; vous pouvez les effacer depuis les réglages de votre navigateur, ce qui vous déconnecte.',
+      'GoFounders n’utilise ni cookie publicitaire ni outil de mesure d’audience. Le site enregistre seulement dans votre navigateur ce qui est nécessaire à son fonctionnement : votre session de connexion et quelques préférences d’affichage (par exemple les étapes que vous avez choisi de ne plus voir sur votre tableau de bord). Ces éléments ne nécessitent pas votre consentement ; vous pouvez les effacer depuis les réglages de votre navigateur, ce qui vous déconnecte.',
     ],
   },
   {
     title: '9. Sécurité',
     blocks: [
-      'Les échanges avec le site sont chiffrés. L’accès aux données est limité par des règles appliquées directement dans la base de données : par exemple, la partie confidentielle d’une annonce ou d’un projet ne peut être lue que par les personnes autorisées. Les accès de l’équipe GoFounders sont réservés aux personnes qui en ont besoin.',
+      'Les échanges avec le site sont chiffrés. L’accès aux données est limité par des règles appliquées directement dans la base de données : par exemple, la partie confidentielle d’une annonce ou d’un projet ne peut être lue que par les personnes autorisées. Les accès de l’équipe GoFounders sont réservés aux personnes qui en ont besoin.',
     ],
   },
   {
     title: '10. Vos droits',
     blocks: [
       'Vous disposez d’un droit d’accès, de rectification, d’effacement, d’opposition, de limitation et de portabilité de vos données, ainsi que du droit de définir des directives sur leur sort après votre décès. Vous pouvez à tout moment retirer un consentement donné, sans effet sur ce qui a été fait auparavant.',
-      'Vous pouvez modifier vos informations depuis votre profil, régler votre visibilité et vos notifications, et supprimer votre compte depuis les paramètres. Pour tout autre demande, écrivez-nous : nous répondons dans un délai d’un mois. Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (cnil.fr).',
+      'Vous pouvez modifier vos informations depuis votre profil, régler votre visibilité et vos notifications, et supprimer votre compte depuis les paramètres. Pour tout autre demande, écrivez-nous : nous répondons dans un délai d’un mois. Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (cnil.fr).',
     ],
   },
   {

@@ -22,14 +22,14 @@ const CGU: readonly LegalSection[] = [
   {
     title: '1. Objet et acceptation',
     blocks: [
-      'Les présentes conditions générales encadrent l’utilisation du site GoFounders, édité par Oasis Web Agency (voir les mentions légales), ainsi que les achats qui y sont réalisés. La première partie (conditions d’utilisation) s’applique à toute personne qui utilise le site ; la seconde (conditions de vente) s’applique en plus à tout achat.',
-      'La création d’un compte vaut acceptation des présentes conditions. Elles peuvent évoluer : les membres sont informés de toute modification importante avant son entrée en vigueur. Un achat reste régi par la version acceptée au moment de la commande.',
+      'Les présentes conditions générales encadrent l’utilisation du site GoFounders, édité par Oasis Web Agency (voir les mentions légales), ainsi que les achats qui y sont réalisés. La première partie (conditions d’utilisation) s’applique à toute personne qui utilise le site ; la seconde (conditions de vente) s’applique en plus à tout achat.',
+      'La création d’un compte vaut acceptation des présentes conditions. Elles peuvent évoluer : les membres sont informés de toute modification importante avant son entrée en vigueur. Un achat reste régi par la version acceptée au moment de la commande.',
     ],
   },
   {
     title: '2. Le service',
     blocks: [
-      'GoFounders est une plateforme en ligne qui permet notamment :',
+      'GoFounders est une plateforme en ligne qui permet notamment :',
       [
         'aux cédants de publier une annonce anonymisée de cession de leur entreprise',
         'aux repreneurs de consulter ces annonces et, contre paiement, d’accéder au dossier complet d’une entreprise et d’échanger avec son cédant',
@@ -43,7 +43,7 @@ const CGU: readonly LegalSection[] = [
   {
     title: '3. Compte',
     blocks: [
-      'GoFounders s’adresse aux professionnels : le compte est réservé aux personnes majeures et capables qui agissent dans le cadre d’une activité professionnelle ou en vue d’en exercer une (reprise ou création d’entreprise, recherche d’associés, accompagnement d’entreprises), pour elles-mêmes ou pour une personne morale qu’elles sont habilitées à représenter. Le service ne s’adresse pas aux consommateurs. Chaque personne ne détient qu’un compte.',
+      'GoFounders s’adresse aux professionnels : le compte est réservé aux personnes majeures et capables qui agissent dans le cadre d’une activité professionnelle ou en vue d’en exercer une (reprise ou création d’entreprise, recherche d’associés, accompagnement d’entreprises), pour elles-mêmes ou pour une personne morale qu’elles sont habilitées à représenter. Le service ne s’adresse pas aux consommateurs. Chaque personne ne détient qu’un compte.',
       'Le membre fournit des informations exactes et les tient à jour. Il garde ses identifiants confidentiels et répond des actions faites depuis son compte. En cas d’utilisation non autorisée, il prévient GoFounders sans délai.',
     ],
   },
@@ -51,27 +51,27 @@ const CGU: readonly LegalSection[] = [
     title: '4. Annonces de cession',
     blocks: [
       'Le cédant déclare être habilité à céder l’entreprise présentée ou à agir pour le compte de son propriétaire. Il garantit que les informations et chiffres publiés sont sincères et exacts, et en assume seul la responsabilité.',
-      'La partie publique de l’annonce ne doit permettre d’identifier ni l’entreprise ni son dirigeant. Chaque annonce est relue avant publication : GoFounders peut demander des corrections, refuser ou retirer une annonce contraire aux présentes conditions, avec indication du motif. Le cédant peut retirer son annonce à tout moment et s’engage à la retirer ou à la déclarer vendue lorsque l’entreprise n’est plus à céder.',
+      'La partie publique de l’annonce ne doit permettre d’identifier ni l’entreprise ni son dirigeant. Chaque annonce est relue avant publication : GoFounders peut demander des corrections, refuser ou retirer une annonce contraire aux présentes conditions, avec indication du motif. Le cédant peut retirer son annonce à tout moment et s’engage à la retirer ou à la déclarer vendue lorsque l’entreprise n’est plus à céder.',
       'Le badge « Dossier vérifié » indique seulement que les chiffres annoncés ont été rapprochés des justificatifs fournis par le cédant. Il ne constitue ni un audit, ni une certification, ni une garantie de la situation de l’entreprise.',
     ],
   },
   {
     title: '5. Profils et projets',
     blocks: [
-      'Les profils et projets doivent être exacts et loyaux. Le membre choisit leur visibilité depuis son espace : un profil masqué n’apparaît pas dans la recherche. L’affichage anonyme sur la page publique « Trouver un associé » n’a lieu qu’avec son accord.',
+      'Les profils et projets doivent être exacts et loyaux. Le membre choisit leur visibilité depuis son espace : un profil masqué n’apparaît pas dans la recherche. L’affichage anonyme sur la page publique « Trouver un associé » n’a lieu qu’avec son accord.',
     ],
   },
   {
     title: '6. Confidentialité entre membres',
     blocks: [
-      'L’accès au dossier complet d’une entreprise, ou à la partie confidentielle d’un projet lorsque son porteur l’exige, suppose d’accepter au préalable un engagement de confidentialité. Cet engagement est conclu directement entre les membres concernés : GoFounders n’y est pas partie. GoFounders conserve la preuve de son acceptation (version du texte, date, noms des parties).',
-      'Le membre qui divulgue ou utilise des informations confidentielles en violation de cet engagement en répond seul ; son compte peut en outre être suspendu.',
+      'L’accès au dossier complet d’une entreprise, ou à la partie confidentielle d’un projet lorsque son porteur l’exige, suppose d’accepter au préalable un engagement de confidentialité. Cet engagement est conclu directement entre les membres concernés : GoFounders n’y est pas partie. GoFounders conserve la preuve de son acceptation (version du texte, date, noms des parties).',
+      'Le membre qui divulgue ou utilise des informations confidentielles en violation de cet engagement en répond seul ; son compte peut en outre être suspendu.',
     ],
   },
   {
     title: '7. Règles de conduite',
     blocks: [
-      'Sont notamment interdits :',
+      'Sont notamment interdits :',
       [
         'les contenus illicites, trompeurs, diffamatoires, discriminatoires ou portant atteinte aux droits d’un tiers',
         'les faux profils, l’usurpation d’identité et les annonces fictives',
@@ -84,7 +84,7 @@ const CGU: readonly LegalSection[] = [
   {
     title: '8. Signalement et modération',
     blocks: [
-      'Tout contenu ou comportement contraire aux présentes conditions peut être signalé depuis le site ou par le formulaire de contact. GoFounders examine les signalements et peut retirer un contenu, suspendre ou fermer un compte. Sauf urgence ou manquement grave, le membre est d’abord averti ; la décision lui est toujours motivée et il peut la contester en écrivant à GoFounders.',
+      'Tout contenu ou comportement contraire aux présentes conditions peut être signalé depuis le site ou par le formulaire de contact. GoFounders examine les signalements et peut retirer un contenu, suspendre ou fermer un compte. Sauf urgence ou manquement grave, le membre est d’abord averti ; la décision lui est toujours motivée et il peut la contester en écrivant à GoFounders.',
     ],
   },
   {
@@ -110,23 +110,23 @@ const CGU: readonly LegalSection[] = [
   {
     title: '12. Durée et suppression du compte',
     blocks: [
-      'Le compte est ouvert pour une durée indéterminée. Le membre peut le supprimer à tout moment depuis ses paramètres ; la suppression met fin aux abonnements en cours à l’échéance de la période payée. Certaines données sont conservées après la suppression lorsque la loi l’impose ou pour la preuve des engagements de confidentialité, dans les conditions de la politique de confidentialité.',
+      'Le compte est ouvert pour une durée indéterminée. Le membre peut le supprimer à tout moment depuis ses paramètres ; la suppression met fin aux abonnements en cours à l’échéance de la période payée. Certaines données sont conservées après la suppression lorsque la loi l’impose ou pour la preuve des engagements de confidentialité, dans les conditions de la politique de confidentialité.',
     ],
   },
 ];
 
 function offersList(): string[] {
-  const offers = [`Mise en relation avec le cédant d’une entreprise : ${P.INTRO.label} par entreprise, paiement unique`];
+  const offers = [`Mise en relation avec le cédant d’une entreprise : ${P.INTRO.label} par entreprise, paiement unique`];
   if (FEATURES.associates) {
-    offers.push(`Projet PRO (trouver un associé) : ${P.PRO.label}, abonnement mensuel sans engagement`);
-    offers.push('Accompagnement : sur devis, selon les conditions du devis accepté');
+    offers.push(`Projet PRO (trouver un associé) : ${P.PRO.label}, abonnement mensuel sans engagement`);
+    offers.push('Accompagnement : sur devis, selon les conditions du devis accepté');
   }
   if (FEATURES.sellerPaidOffers) {
-    offers.push(`Mise en avant d’une annonce : ${P.FEATURE_7D.label} ou ${P.FEATURE_30D.label}, paiement unique`);
-    offers.push(`Dossier vérifié : ${P.VERIFICATION.label}`);
+    offers.push(`Mise en avant d’une annonce : ${P.FEATURE_7D.label} ou ${P.FEATURE_30D.label}, paiement unique`);
+    offers.push(`Dossier vérifié : ${P.VERIFICATION.label}`);
   }
   if (FEATURES.pros) {
-    offers.push(`Fiche dans l’annuaire des professionnels : ${P.PRO_DIRECTORY.label}, abonnement mensuel sans engagement, ${PRO_TRIAL_LABEL}`);
+    offers.push(`Fiche dans l’annuaire des professionnels : ${P.PRO_DIRECTORY.label}, abonnement mensuel sans engagement, ${PRO_TRIAL_LABEL}`);
   }
   return offers;
 }
@@ -135,15 +135,15 @@ const CGV: readonly LegalSection[] = [
   {
     title: '13. Champ d’application',
     blocks: [
-      'Les présentes conditions de vente s’appliquent à tout achat réalisé sur GoFounders. Les services payants sont réservés aux professionnels et aux personnes qui agissent en vue de reprendre ou de créer une entreprise ; en passant commande, l’acheteur déclare agir à ce titre. Le vendeur est Oasis Web Agency. La publication d’une annonce de cession, la création d’un compte et l’usage de base du service sont gratuits.',
+      'Les présentes conditions de vente s’appliquent à tout achat réalisé sur GoFounders. Les services payants sont réservés aux professionnels et aux personnes qui agissent en vue de reprendre ou de créer une entreprise ; en passant commande, l’acheteur déclare agir à ce titre. Le vendeur est Oasis Web Agency. La publication d’une annonce de cession, la création d’un compte et l’usage de base du service sont gratuits.',
     ],
   },
   {
     title: '14. Offres et prix',
     blocks: [
-      'Les offres proposées sont :',
+      'Les offres proposées sont :',
       offersList(),
-      'Les prix sont indiqués en euros toutes taxes comprises. Le prix applicable est celui affiché au moment de la commande. Une modification du prix d’un abonnement est annoncée au moins 30 jours avant de s’appliquer ; l’abonné peut résilier avant cette date.',
+      'Les prix sont indiqués en euros toutes taxes comprises. Le prix applicable est celui affiché au moment de la commande. Une modification du prix d’un abonnement est annoncée au moins 30 jours avant de s’appliquer ; l’abonné peut résilier avant cette date.',
     ],
   },
   {
@@ -162,7 +162,7 @@ const CGV: readonly LegalSection[] = [
   {
     title: '17. Abonnements',
     blocks: [
-      'Les abonnements sont mensuels, renouvelés automatiquement chaque mois et sans engagement de durée. L’abonné peut résilier à tout moment depuis l’espace « Offre et facturation » : la résiliation prend effet à la fin de la période déjà payée, sans remboursement de la période en cours.',
+      'Les abonnements sont mensuels, renouvelés automatiquement chaque mois et sans engagement de durée. L’abonné peut résilier à tout moment depuis l’espace « Offre et facturation » : la résiliation prend effet à la fin de la période déjà payée, sans remboursement de la période en cours.',
       'L’essai gratuit des offres professionnelles est accordé une seule fois par professionnel. À la fin de l’essai, l’abonnement devient payant automatiquement, sauf résiliation avant son terme.',
     ],
   },
@@ -170,7 +170,7 @@ const CGV: readonly LegalSection[] = [
     title: '18. Options des cédants',
     blocks: [
       'La mise en avant place l’annonce en tête des résultats pendant la durée achetée, à compter de son activation, tant que l’annonce est en ligne.',
-      'Le dossier vérifié consiste à rapprocher les chiffres annoncés des justificatifs fournis par le cédant. Le badge n’est attribué que si les justificatifs le permettent. À défaut, le cédant en est informé avec le motif et peut envoyer une fois, gratuitement, une nouvelle demande avec des justificatifs corrigés ou complétés ; si elle n’aboutit pas non plus, une nouvelle demande est de nouveau payante. Le prix payé rémunère l’examen du dossier et n’est pas remboursé en cas de refus.',
+      'Le dossier vérifié consiste à rapprocher les chiffres annoncés des justificatifs fournis par le cédant. Le badge n’est attribué que si les justificatifs le permettent. À défaut, le cédant en est informé avec le motif et peut envoyer une fois, gratuitement, une nouvelle demande avec des justificatifs corrigés ou complétés ; si elle n’aboutit pas non plus, une nouvelle demande est de nouveau payante. Le prix payé rémunère l’examen du dossier et n’est pas remboursé en cas de refus.',
     ],
   },
   {

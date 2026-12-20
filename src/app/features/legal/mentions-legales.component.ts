@@ -27,10 +27,10 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
               <h2 class="mb-3 text-xl font-semibold text-primary">Éditeur du site</h2>
               <ul class="space-y-1 leading-relaxed">
                 <li>Oasis Web Agency, société par actions simplifiée (SAS) au capital de 1 000 €</li>
-                <li>Siège social : 15 rue des Halles, 75001 Paris</li>
+                <li>Siège social&nbsp;: 15 rue des Halles, 75001 Paris</li>
                 <li>Immatriculée au RCS de Paris sous le numéro 912 877 099</li>
-                <li>SIRET du siège : 912 877 099 00016</li>
-                <li>Numéro de TVA intracommunautaire : FR45912877099</li>
+                <li>SIRET du siège&nbsp;: 912 877 099 00016</li>
+                <li>Numéro de TVA intracommunautaire&nbsp;: FR45912877099</li>
                 <li>GoFounders est un nom commercial d'Oasis Web Agency</li>
               </ul>
             </section>
@@ -52,8 +52,8 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
             <section>
               <h2 class="mb-3 text-xl font-semibold text-primary">Hébergement</h2>
               <ul class="space-y-1 leading-relaxed">
-                <li>Site et services applicatifs : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis (vercel.com)</li>
-                <li>Base de données, comptes et fichiers : Supabase Inc. (supabase.com)</li>
+                <li>Site et services applicatifs&nbsp;: Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis (vercel.com)</li>
+                <li>Base de données, comptes et fichiers&nbsp;: Supabase Inc. (supabase.com)</li>
               </ul>
             </section>
 
