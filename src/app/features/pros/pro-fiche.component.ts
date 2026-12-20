@@ -14,7 +14,7 @@ import { StatsService } from '../../core/services/stats.service';
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+    <div class="min-h-screen bg-secondary px-4 pb-28 pt-24 sm:px-6 sm:pt-28 lg:px-8 lg:pb-16">
       <div class="mx-auto max-w-6xl">
         <a routerLink="/pros" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
           <span aria-hidden="true">←</span> Retour à l'annuaire
@@ -172,6 +172,22 @@ import { StatsService } from '../../core/services/stats.service';
               </a>
             }
           </div>
+
+          <!-- Mobile : l'action principale reste à portée de pouce, comme sur la fiche d'une annonce. -->
+          @if (!isOwn()) {
+            <div class="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-border bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+              <div class="min-w-0">
+                <p class="truncate font-semibold text-primary">{{ entry.display_name }}</p>
+                @if (categoryLabel()) {
+                  <p class="truncate text-sm text-muted-foreground">{{ categoryLabel() }}</p>
+                }
+              </div>
+              <button type="button" (click)="contact()" class="flex flex-shrink-0 items-center gap-2 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3]">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Envoyer un message
+              </button>
+            </div>
+          }
         } @else {
           <div class="rounded-[1.125rem] bg-white p-10 text-center ring-1 ring-border" role="alert">
             <h1 class="text-xl font-semibold text-primary">Cette fiche n'est pas accessible</h1>
