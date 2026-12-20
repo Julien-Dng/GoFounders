@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MaListingData } from '../../core/data/mock-platform.data';
-import { OFFER_PRICES } from '../../core/config/offers';
 import { ShowcaseEntry, ShowcaseService } from '../../core/services/showcase.service';
 import { FEATURES } from '../../core/config/features';
 import { MaService } from '../../core/services/ma.service';
@@ -241,14 +240,20 @@ const STAGE_LABELS: Record<string, string> = {
         </div>
       </section>
 
-      <!-- Prix du dossier, en un bandeau. -->
-      <section class="px-4 pb-14 sm:px-6 sm:pb-20 lg:px-8" aria-labelledby="price-title">
-        <div class="mx-auto flex max-w-[78rem] flex-col items-start justify-between gap-6 rounded-[1.125rem] bg-primary px-6 py-8 text-white sm:flex-row sm:items-center sm:px-12 sm:py-10">
-          <div>
-            <h2 id="price-title" class="text-3xl text-white sm:text-4xl">{{ introPrice }} par dossier</h2>
-            <p class="mt-2 text-white/75">Pour les repreneurs, le dossier et le contact du cédant en un seul paiement</p>
+      <!-- Bandeau cédant (V8) : photo assombrie, accroche, estimation et dépôt d'annonce. -->
+      <section class="px-4 pb-14 sm:px-6 sm:pb-20 lg:px-8" aria-labelledby="seller-banner-title">
+        <div class="relative mx-auto flex max-w-[78rem] flex-col items-start justify-between gap-6 overflow-hidden rounded-[1.25rem] bg-primary px-5 py-8 text-white sm:px-10 sm:py-11 lg:flex-row lg:items-center lg:gap-8 lg:px-12">
+          <img src="/assets/images/v3/advice.webp" alt="" width="1400" height="933" loading="lazy" aria-hidden="true"
+               class="absolute inset-0 h-full w-full object-cover object-[50%_57%]">
+          <span class="absolute inset-0 bg-[linear-gradient(100deg,rgba(8,21,39,0.91),rgba(12,27,48,0.81))]" aria-hidden="true"></span>
+          <div class="relative max-w-[37rem]">
+            <h2 id="seller-banner-title" class="text-[length:calc(1.75rem*var(--text-scale,1))] leading-tight text-white sm:text-[length:calc(2.1rem*var(--text-scale,1))]">Vous pensez à passer la main ?</h2>
+            <p class="mt-3 text-lg leading-relaxed text-[#e2e8f4]">Estimez gratuitement la valeur de votre entreprise ou publiez votre annonce sans commission</p>
           </div>
-          <a routerLink="/tarifs" class="flex-shrink-0 rounded-[10px] bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-secondary">Voir les tarifs</a>
+          <div class="relative grid w-full flex-shrink-0 grid-cols-1 gap-3 sm:flex sm:w-auto sm:items-center">
+            <a routerLink="/estimation" class="rounded-[11px] border border-white/45 bg-[#091628]/20 px-5 py-3.5 text-center font-semibold text-white transition-colors hover:border-white hover:bg-white/10">Estimer mon entreprise</a>
+            <a [routerLink]="sellHref()" class="rounded-[11px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ hasListing() ? 'Voir mes annonces' : 'Déposer mon annonce' }}</a>
+          </div>
         </div>
       </section>
 
@@ -265,7 +270,6 @@ export class LandingComponent implements OnInit {
 
   readonly showAssociates = FEATURES.associates;
   readonly showPros = FEATURES.pros;
-  readonly introPrice = OFFER_PRICES.INTRO.label;
   readonly heroText = FEATURES.associates
     ? 'Trouvez une entreprise à reprendre, un associé pour votre projet ou une équipe à rejoindre'
     : 'Trouvez une entreprise à reprendre, ou confiez la vôtre à un repreneur';
