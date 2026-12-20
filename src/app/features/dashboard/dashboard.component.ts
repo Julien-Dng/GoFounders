@@ -45,7 +45,7 @@ interface Tile {
   imports: [RouterLink, AvatarComponent, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-14 pt-20 sm:px-6 sm:pt-24 lg:px-8">
+    <div class="min-h-screen bg-secondary px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
       <div class="mx-auto max-w-6xl space-y-5 sm:space-y-6">
         <div>
           <h1 class="text-3xl text-primary sm:text-4xl">Bonjour {{ firstName() }}</h1>
@@ -151,8 +151,10 @@ interface Tile {
           }
         </div>
 
-        <!-- Compte pro : ni favoris ni suggestions (pages hors de son menu, member-nav.ts). -->
+        <!-- Compte pro : ni favoris ni suggestions (pages hors de son menu, member-nav.ts). Sans favori : la tuile
+             « favoris enregistrés » suffit, pas de bloc vide. -->
         @if (!isPro()) {
+        @if (favoriteCards().length) {
         <section aria-labelledby="favorites-title">
           <div class="flex items-end justify-between gap-4">
             <h2 id="favorites-title" class="text-2xl text-primary">Vos derniers favoris</h2>
@@ -165,7 +167,7 @@ interface Tile {
               @for (card of favoriteCards(); track card.kind + card.id) {
                 <li class="group relative flex flex-col rounded-[1.125rem] bg-white p-4 sm:p-5 ring-1 ring-border transition-colors hover:ring-primary/40">
                   <span class="self-start rounded-full bg-[#EAF0FF] px-2.5 py-0.5 text-xs font-semibold text-accent">{{ kindLabel(card.kind) }}</span>
-                  <h3 class="mt-2 text-base font-bold leading-snug text-primary group-hover:text-accent sm:mt-3 sm:text-lg">
+                  <h3 class="mt-2 text-base font-semibold leading-snug text-primary group-hover:text-accent sm:mt-3 sm:text-lg">
                     <a [routerLink]="card.link" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:underline">{{ card.title }}</a>
                   </h3>
                   <p class="text-sm text-muted-foreground">{{ card.subtitle }}</p>
@@ -178,12 +180,9 @@ interface Tile {
                 </li>
               }
             </ul>
-          } @else {
-            <p class="mt-3 rounded-[1.125rem] border border-dashed border-input p-5 text-sm text-muted-foreground">
-              Touchez le cœur sur une entreprise, un projet ou un associé : vos trois derniers favoris s'afficheront ici
-            </p>
           }
         </section>
+        }
 
         <section aria-labelledby="suggestions-title">
           <div class="flex items-end justify-between gap-4">
