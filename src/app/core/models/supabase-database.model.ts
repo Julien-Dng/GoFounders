@@ -127,6 +127,11 @@ export interface SupabaseMaListingRow {
   // Type d'activité et indicateurs propres (2026-12-15e-indicateurs-secteur.sql).
   activity_kind?: string | null;
   sector_metrics?: Record<string, unknown> | null;
+  // Mode de confidentialité et disponibilité (2026-12-20-dossiers-renforces-delais-credit.sql).
+  confidentiality_mode?: string | null;
+  availability_confirmed_at?: string | null;
+  availability_reminded_at?: string | null;
+  availability_suspended_at?: string | null;
 }
 
 export interface SupabaseMaListingInsert {
@@ -158,6 +163,7 @@ export interface SupabaseMaListingInsert {
   nda_options?: NdaOptionsRow;
   activity_kind?: string | null;
   sector_metrics?: Record<string, unknown>;
+  confidentiality_mode?: 'standard' | 'reinforced';
   created_at?: string;
   updated_at?: string;
 }

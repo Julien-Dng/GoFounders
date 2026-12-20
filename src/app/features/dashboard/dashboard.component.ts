@@ -371,11 +371,13 @@ export class DashboardComponent {
   // Annonces du membre (brouillons compris), chargées même sans l'objectif « Vendre » : un contenu existant suffit.
   private readonly myListings = signal<MaListing[]>([]);
   private readonly unlocksByListing = signal<Map<string, number>>(new Map());
+  // Demandes d'accès en attente (dossiers renforcés) : « Répondre aux demandes » d'abord.
+  private readonly inquiriesByListing = signal<Map<string, number>>(new Map());
   readonly sellerOnly = computed(() => isSellerOnly(this.currentUser(), !!this.ownProject()));
   readonly buyerOnly = computed(() => isBuyerOnly(this.currentUser(), !!this.ownProject()));
   readonly searchProgress = computed(() => repriseSearchProgress(this.currentUser()));
   readonly sellerCard = computed(() => {
-    const best = mostRelevantListing(this.myListings(), id => this.unlocksByListing().get(id) ?? 0);
+    const best = mostRelevantListing(this.myListings(), id => this.unlocksByListing().get(id) ?? 0, id => this.inquiriesByListing().get(id) ?? 0);
     return best ? { ...best, others: this.myListings().length - 1 } : null;
   });
 
@@ -649,7 +651,11 @@ export class DashboardComponent {
     this.listings.set(listings);
     this.profiles.set(profiles);
     this.ownProject.set(project);
-    const [mine, received] = await Promise.all([this.maService.getMyListings(), this.listingAccess.listReceived()]);
+    const [mine, received, inquiries] = await Promise.all([
+      this.maService.getMyListings(),
+      this.listingAccess.listReceived(),
+      this.listingAccess.listReceivedInquiries(),
+    ]);
     this.myListings.set(mine);
     this.myListingsCount.set(mine.filter(listing => listing.status === 'active' && !!listing.reviewedAt).length);
     const counts = new Map<string, number>();
@@ -657,6 +663,11 @@ export class DashboardComponent {
       counts.set(request.listing_id, (counts.get(request.listing_id) ?? 0) + 1);
     }
     this.unlocksByListing.set(counts);
+    const pending = new Map<string, number>();
+    for (const inquiry of inquiries) {
+      pending.set(inquiry.listing_id, (pending.get(inquiry.listing_id) ?? 0) + 1);
+    }
+    this.inquiriesByListing.set(pending);
     this.unlockedCount.set((await this.listingAccess.listMyUnlocked()).length);
   }
 }

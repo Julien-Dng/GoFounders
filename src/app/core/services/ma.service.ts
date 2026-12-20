@@ -4,6 +4,7 @@ import { MA_LISTINGS, MaListingData, findMaListingById } from '../data/mock-plat
 import { NdaOptions, ndaOptionsToRow, parseNdaOptions } from '../legal/nda';
 import { VerifiedCheck, parseVerifiedChecks } from '../ma/listing-options';
 import { ActivityKind, SectorMetrics, guessActivityKind, isActivityKind, parseSectorMetrics } from '../ma/activity-kinds';
+import { isConfidentialityMode } from '../ma/confidentiality';
 import { MaListing } from '../models/ma-listing.model';
 import { SupabaseMaListingInsert, SupabaseMaListingRow } from '../models/supabase-database.model';
 import { ProCategory, canBuyMaDossier } from '../models/user.model';
@@ -20,8 +21,10 @@ const PUBLIC_LISTING_COLUMNS =
 // indicateurs propres (2026-12-15e-indicateurs-secteur.sql).
 const VERIFIED_LISTING_COLUMNS = `${PUBLIC_LISTING_COLUMNS}, verified_at, verified_checks`;
 const SECTOR_LISTING_COLUMNS = `${VERIFIED_LISTING_COLUMNS}, activity_kind, sector_metrics`;
+// Dossier standard ou renforcé (2026-12-20-dossiers-renforces-delais-credit.sql).
+const MODE_LISTING_COLUMNS = `${SECTOR_LISTING_COLUMNS}, confidentiality_mode`;
 // Du plus complet au plus ancien : repli si une migration n'est pas encore passée.
-const LISTING_COLUMN_SETS = [SECTOR_LISTING_COLUMNS, VERIFIED_LISTING_COLUMNS, PUBLIC_LISTING_COLUMNS, BASE_LISTING_COLUMNS];
+const LISTING_COLUMN_SETS = [MODE_LISTING_COLUMNS, SECTOR_LISTING_COLUMNS, VERIFIED_LISTING_COLUMNS, PUBLIC_LISTING_COLUMNS, BASE_LISTING_COLUMNS];
 
 const EARLY_ACCESS_MS = 48 * 3600 * 1000;
 const LOCAL_MY_LISTINGS_KEY = 'gofounders.mock.my-listings';
@@ -365,9 +368,12 @@ export class MaService {
       .eq('id', listingId);
     let { error } = await update(fields);
 
-    // Repli tant que 2026-12-15e-indicateurs-secteur.sql n'est pas passée.
+    // Repli tant que 2026-12-20 (mode de confidentialité) puis 2026-12-15e (indicateurs) ne sont pas passées.
+    if (error && 'confidentiality_mode' in fields) {
+      ({ error } = await update(this.withoutModeField(fields)));
+    }
     if (error && 'activity_kind' in fields) {
-      ({ error } = await update(this.withoutSectorFields(fields)));
+      ({ error } = await update(this.withoutSectorFields(this.withoutModeField(fields))));
     }
 
     return !error;
@@ -391,6 +397,7 @@ export class MaService {
         reviewed_at: null,
         moderation_note: null,
         submitted_at: data.status === 'active' ? now : null,
+        availability_confirmed_at: now,
       });
       this.writeLocalListings(rows);
       return id;
@@ -398,9 +405,12 @@ export class MaService {
 
     let { error } = await this.supabase.client.from('ma_listings').insert(insert);
 
-    // Repli tant que 2026-12-15e-indicateurs-secteur.sql n'est pas passée.
+    // Repli tant que 2026-12-20 (mode de confidentialité) puis 2026-12-15e (indicateurs) ne sont pas passées.
+    if (error && 'confidentiality_mode' in insert) {
+      ({ error } = await this.supabase.client.from('ma_listings').insert(this.withoutModeField(insert)));
+    }
     if (error && 'activity_kind' in insert) {
-      ({ error } = await this.supabase.client.from('ma_listings').insert(this.withoutSectorFields(insert)));
+      ({ error } = await this.supabase.client.from('ma_listings').insert(this.withoutSectorFields(this.withoutModeField(insert))));
     }
 
     return error ? '' : id;
@@ -424,6 +434,10 @@ export class MaService {
       }
       row.status = to;
       row.updated_at = new Date().toISOString();
+      if (to === 'active') {
+        row.availability_confirmed_at = row.updated_at;
+        row.availability_suspended_at = null;
+      }
       this.writeLocalListings(rows);
       return { success: true, message: done };
     }
@@ -437,6 +451,33 @@ export class MaService {
       return { success: false, message: 'Cette annonce ne peut pas changer d’état pour le moment.' };
     }
     return { success: true, message: done };
+  }
+
+  // Disponibilité confirmée (tous les 30 jours) ou annonce réactivée après un retrait automatique.
+  async confirmAvailability(listingId: string): Promise<{ success: boolean; message: string }> {
+    const messages: Record<string, string> = {
+      confirmed: 'Disponibilité confirmée pour 30 jours',
+      reactivated: 'Disponibilité confirmée : votre annonce est de nouveau en ligne',
+      review: 'Disponibilité confirmée : votre annonce modifiée repasse en relecture avant d’être remise en ligne',
+    };
+    if (!this.supabase.isConfigured) {
+      const rows = this.readLocalListings();
+      const row = rows.find(entry => entry.id === listingId && entry.owner_id === this.auth.currentUser()?.uid);
+      if (!row || !(row.status === 'active' || (row.status === 'withdrawn' && row.availability_suspended_at))) {
+        return { success: false, message: 'Cette annonce n’attend pas de confirmation.' };
+      }
+      const outcome = row.status === 'active' ? 'confirmed' : row.reviewed_at ? 'reactivated' : 'review';
+      row.status = 'active';
+      row.availability_confirmed_at = new Date().toISOString();
+      row.availability_reminded_at = null;
+      row.availability_suspended_at = null;
+      this.writeLocalListings(rows);
+      return { success: true, message: messages[outcome] };
+    }
+    const { data, error } = await this.supabase.client.rpc('confirm_listing_availability', { p_listing_id: listingId });
+    return error
+      ? { success: false, message: 'Impossible de confirmer la disponibilité pour le moment.' }
+      : { success: true, message: messages[String(data)] ?? messages['confirmed'] };
   }
 
   // « J'ai vendu » sans témoignage : une annonce en ligne ou retirée passe en « vendue » (règle Supabase :
@@ -481,6 +522,11 @@ export class MaService {
     return { success: true, message: 'Brouillon supprimé' };
   }
 
+  private withoutModeField<T extends { confidentiality_mode?: string | null }>(fields: T): T {
+    const { confidentiality_mode: _mode, ...rest } = fields;
+    return rest as T;
+  }
+
   private withoutSectorFields<T extends { activity_kind?: string | null; sector_metrics?: Record<string, unknown> }>(fields: T): T {
     const { activity_kind: _kind, sector_metrics: _metrics, ...rest } = fields;
     return rest as T;
@@ -514,6 +560,7 @@ export class MaService {
         ? { activity_kind: data.enrichment.activityKind, sector_metrics: data.enrichment.sectorMetrics ?? {} }
         : {}),
       ...(data.ndaOptions ? { nda_options: ndaOptionsToRow(data.ndaOptions) } : {}),
+      ...(data.confidentialityMode ? { confidentiality_mode: data.confidentialityMode } : {}),
     };
   }
 
@@ -569,6 +616,9 @@ export class MaService {
       hasFinancials: (row.revenue ?? 0) > 0 && row.margin !== null && row.margin !== undefined,
       hasDossier: !!row.confidential_description?.trim() && !!row.contact_info?.trim(),
       ndaOptions: parseNdaOptions(row.nda_options),
+      confidentialityMode: isConfidentialityMode(row.confidentiality_mode) ? row.confidentiality_mode : 'standard',
+      availabilityConfirmedAt: row.availability_confirmed_at ?? null,
+      availabilitySuspendedAt: row.availability_suspended_at ?? null,
     };
   }
 
@@ -609,6 +659,7 @@ export class MaService {
       teamSize: row.team_size ?? null,
       ownerHoursPerWeek: row.owner_hours_per_week ?? null,
       ndaOptions: parseNdaOptions(row.nda_options),
+      confidentialityMode: isConfidentialityMode(row.confidentiality_mode) ? row.confidentiality_mode : 'standard',
     };
   }
 

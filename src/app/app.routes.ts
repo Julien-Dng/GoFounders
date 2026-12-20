@@ -182,6 +182,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/ma/ma-vente/ma-vente.component').then(m => m.MaVenteComponent)
       },
       {
+        path: 'admin/credits',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/admin/admin-credits.component').then(m => m.AdminCreditsComponent)
+      },
+      {
         path: 'admin/temoignages',
         canActivate: [authGuard],
         loadComponent: () => import('./features/admin/admin-temoignages.component').then(m => m.AdminTemoignagesComponent)

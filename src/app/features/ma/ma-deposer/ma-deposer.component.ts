@@ -38,6 +38,7 @@ import {
 } from '../../../core/ma/activity-kinds';
 import { DEFAULT_NDA_OPTIONS, NdaOptions, parseNdaOptions } from '../../../core/legal/nda';
 import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-options.component';
+import { CONFIDENTIALITY_MODES, ConfidentialityMode, isConfidentialityMode } from '../../../core/ma/confidentiality';
 
 @Component({
   selector: 'app-ma-deposer',
@@ -416,10 +417,26 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
                     </div>
                     <p class="mt-4 text-base text-muted-foreground">Le nom de l'entreprise n'apparaît nulle part : vous le communiquez vous-même, au repreneur de votre choix</p>
 
+                    <fieldset class="mt-6">
+                      <legend class="font-semibold text-primary">Accès au dossier</legend>
+                      <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                        @for (mode of confidentialityModes; track mode.value) {
+                          <label class="flex cursor-pointer gap-3 rounded-xl border bg-white p-4 transition-colors" [class]="confidentialityMode() === mode.value ? 'border-accent ring-2 ring-accent/20' : 'border-input hover:border-accent/50'">
+                            <input type="radio" name="confidentiality-mode" [value]="mode.value" [checked]="confidentialityMode() === mode.value" (change)="confidentialityMode.set(mode.value)" class="mt-1 h-4 w-4 flex-shrink-0 accent-[#2450E8]">
+                            <span>
+                              <span class="block font-semibold text-primary">{{ mode.label }}@if (mode.value === 'standard') { <span class="font-normal text-muted-foreground"> (par défaut)</span> }</span>
+                              <span class="mt-1 block text-sm text-muted-foreground">{{ mode.description }}</span>
+                            </span>
+                          </label>
+                        }
+                      </div>
+                      <p class="mt-2 text-sm text-muted-foreground">Dans les deux cas, même prix pour le repreneur et même engagement de confidentialité. Vous confirmerez tous les 30 jours que l'entreprise est toujours à vendre</p>
+                    </fieldset>
+
                     <label for="contact-info" class="mt-6 block font-semibold text-primary">Coordonnées transmises aux repreneurs</label>
                     <p class="mt-1 text-sm text-muted-foreground">
                       Visibles uniquement par les repreneurs qui acceptent l'engagement de confidentialité et débloquent votre dossier (50 €).
-                      Vous êtes prévenu à chaque ouverture. Ils peuvent aussi vous écrire dans la messagerie.
+                      Vous êtes prévenu à chaque ouverture. Ils peuvent aussi vous écrire dans la messagerie : répondez-leur sous 7 jours
                     </p>
                     <textarea id="contact-info" rows="3" maxlength="500" [value]="contactInfo()" (input)="contactInfo.set($any($event.target).value)" placeholder="Ex. Jean D., 06 12 34 56 78, jean@exemple.fr, disponible le soir" class="mt-2 w-full resize-y rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"></textarea>
 
@@ -744,6 +761,9 @@ export class MaDeposerComponent {
   readonly contactInfo = signal('');
   // Options de l'engagement de confidentialité que tout repreneur accepte avant de débloquer le dossier.
   readonly ndaOptions = signal<NdaOptions>(DEFAULT_NDA_OPTIONS);
+  // Dossier standard (paiement direct) ou renforcé (demande gratuite et accord avant le paiement).
+  readonly confidentialityModes = CONFIDENTIALITY_MODES;
+  readonly confidentialityMode = signal<ConfidentialityMode>('standard');
 
   private async loadForEdit(listingId: string): Promise<void> {
     const row = await this.maService.getMyListingRow(listingId);
@@ -757,6 +777,7 @@ export class MaDeposerComponent {
     this.moderationNote.set(row.moderation_note ?? null);
     this.contactInfo.set(row.contact_info ?? '');
     this.ndaOptions.set(parseNdaOptions(row.nda_options));
+    this.confidentialityMode.set(isConfidentialityMode(row.confidentiality_mode) ? row.confidentiality_mode : 'standard');
     this.sector.set(row.sector);
     this.region.set(row.region);
     this.listingType.set(row.type);
@@ -799,7 +820,7 @@ export class MaDeposerComponent {
     { step: 2, label: 'Chiffres', value: this.revenue() ? `CA ${this.revenue()}${this.margin() ? ' · marge ' + this.margin() : ''}` : 'À compléter' },
     { step: 3, label: 'Ce qui est vendu', value: this.includedAssets().length ? this.includedLabels() : 'À préciser' },
     { step: 4, label: 'Prix', value: this.priceMin() || this.priceMax() ? `${this.priceMin() || '…'} à ${this.priceMax() || '…'}` : 'À compléter' },
-    { step: 5, label: 'Confidentialité', value: 'Dossier réservé aux repreneurs qui le débloquent' },
+    { step: 5, label: 'Confidentialité', value: this.confidentialityMode() === 'reinforced' ? 'Dossier renforcé : votre accord avant chaque paiement' : 'Dossier standard : ouvert après engagement et paiement' },
   ]);
 
   goToStep(step: number): void {
@@ -873,6 +894,7 @@ export class MaDeposerComponent {
         publicTitle: this.listingTitle().trim() || undefined,
         contactInfo: this.contactInfo().trim() || user.email,
         ndaOptions: this.ndaOptions(),
+        confidentialityMode: this.confidentialityMode(),
         enrichment: {
           revenueYear: this.revenue().trim() ? this.revenueYear() : null,
           revenueHistory: this.historyPoints(),
@@ -937,6 +959,7 @@ export class MaDeposerComponent {
         publicTitle: this.listingTitle().trim() || undefined,
         contactInfo: this.contactInfo().trim(),
         ndaOptions: this.ndaOptions(),
+        confidentialityMode: this.confidentialityMode(),
         enrichment: {
           revenueYear: this.revenue().trim() ? this.revenueYear() : null,
           revenueHistory: this.historyPoints(),

@@ -111,6 +111,8 @@ export interface MaListingData {
   isPublished?: boolean;
   // Options du NDA choisies par le cédant.
   ndaOptions?: NdaOptions;
+  // Dossier renforcé : demande gratuite et accord du cédant avant le paiement.
+  confidentialityMode?: 'standard' | 'reinforced';
 }
 
 // Logos de démonstration (SVG simples) : le logo d'un projet est facultatif, les autres projets gardent le pictogramme du secteur.
@@ -612,6 +614,8 @@ export const MA_LISTINGS: MaListingData[] = [
     description:
       "L'entreprise commercialise un produit B2B SaaS sur abonnement avec une base clients récurrente, un churn contenu et une équipe compacte. Le repreneur bénéficie d'un produit mûr, de revenus récurrents et de leviers de croissance déjà identifiés.",
     highlights: ['120 clients récurrents', 'Produit mûr', 'Croissance stable'],
+    // Démo : dossier renforcé (demande gratuite avant le paiement).
+    confidentialityMode: 'reinforced' as const,
     revenueYear: 2025,
     revenueHistory: [{ year: 2022, revenue: 210000 }, { year: 2023, revenue: 290000 }, { year: 2024, revenue: 370000 }],
     includedAssets: ['site', 'domaine', 'marque', 'code', 'clients', 'contrats'],

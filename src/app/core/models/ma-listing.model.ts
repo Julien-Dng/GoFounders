@@ -1,4 +1,5 @@
 import { NdaOptions } from '../legal/nda';
+import { ConfidentialityMode } from '../ma/confidentiality';
 
 export type MaListingType = 'cession' | 'fonds_commerce' | 'parts_sociales';
 // Cycle de vie (2026-12-05-annonces-brouillons-corrections.sql) : brouillon privé, envoyée (en relecture puis
@@ -32,4 +33,8 @@ export interface MaListing {
   hasDossier?: boolean;
   // Options du NDA (2026-12-09b-options-nda.sql).
   ndaOptions?: NdaOptions;
+  // Dossier standard ou renforcé, disponibilité confirmée tous les 30 jours (2026-12-20-dossiers-renforces-delais-credit.sql).
+  confidentialityMode?: ConfidentialityMode;
+  availabilityConfirmedAt?: string | null;
+  availabilitySuspendedAt?: string | null;
 }

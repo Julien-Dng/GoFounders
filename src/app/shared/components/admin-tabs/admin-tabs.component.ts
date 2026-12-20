@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-// Pages d'administration : une seule entrée dans le menu (« Administration »), les cinq pages en onglets.
+// Pages d'administration : une seule entrée dans le menu (« Administration »), les pages en onglets.
 @Component({
   selector: 'app-admin-tabs',
   standalone: true,
@@ -24,6 +24,7 @@ export class AdminTabsComponent {
     { path: '/admin/annonces', label: 'Annonces' },
     { path: '/admin/profils', label: 'Profils' },
     { path: '/admin/verifications', label: 'Dossiers vérifiés' },
+    { path: '/admin/credits', label: 'Crédits' },
     { path: '/admin/temoignages', label: 'Ventes' },
     { path: '/admin/messages', label: 'Messages' },
   ];

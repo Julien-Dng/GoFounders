@@ -39,6 +39,57 @@ export interface AccessResult {
   status?: AccessRequestStatus;
 }
 
+// Demande préalable des dossiers renforcés (2026-12-20-dossiers-renforces-delais-credit.sql).
+export type InquiryStatus = 'pending' | 'approved' | 'refused' | 'expired' | 'obsolete' | 'paid';
+
+export interface MyInquiry {
+  id: string;
+  status: InquiryStatus;
+  created_at: string;
+  deadline_at: string;
+  decided_at: string | null;
+}
+
+export interface ReceivedInquiry {
+  id: string;
+  listing_id: string;
+  listing_label: string;
+  buyer_name: string;
+  buyer_location: string | null;
+  buyer_bio: string | null;
+  budget: string;
+  project: string;
+  created_at: string;
+  deadline_at: string;
+  reminded_at: string | null;
+}
+
+// Réponse du cédant et crédit, pour un dossier débloqué.
+export interface DossierCredit {
+  listing_id: string;
+  credit_eligible: boolean;
+  paid_with_credit: boolean;
+  first_message_at: string | null;
+  reply_due_at: string | null;
+  answered: boolean;
+  credit_status: 'review' | 'granted' | 'denied' | null;
+  credit_reason: string | null;
+  credit_redeemed: boolean;
+}
+
+export interface CreditReview {
+  id: string;
+  listing_id: string | null;
+  listing_label: string;
+  buyer_name: string;
+  owner_name: string;
+  unlocked_at: string;
+  first_message_at: string;
+  reply_due_at: string;
+  late_reply_at: string | null;
+  flagged_at: string;
+}
+
 export interface UnlockedListing {
   listing_id: string;
   title: string;
@@ -55,6 +106,21 @@ export class ListingAccessService {
   // ensuite par un paiement simulé, pour parcourir tout le parcours.
   static readonly DEMO_KEY = 'gofounders.demo.access';
   static readonly DEMO_UNLOCK_KEY = 'gofounders.demo.unlocked';
+  static readonly DEMO_INQUIRY_KEY = 'gofounders.demo.inquiries';
+
+  // Mode démo : le cédant des annonces d'exemple n'existe pas ; la demande préalable est acceptée aussitôt.
+  private static readInquiries(): Record<string, MyInquiry> {
+    try {
+      return JSON.parse(localStorage.getItem(ListingAccessService.DEMO_INQUIRY_KEY) ?? '{}') as Record<string, MyInquiry>;
+    } catch {
+      return {};
+    }
+  }
+
+  private static demoReinforcedWithoutApproval(listingId: string): boolean {
+    return findMaListingById(listingId)?.confidentialityMode === 'reinforced'
+      && ListingAccessService.readInquiries()[listingId]?.status !== 'approved';
+  }
 
   private static readIds(key: string): string[] {
     try {
@@ -81,7 +147,7 @@ export class ListingAccessService {
   }
 
   static demoUnlock(listingId: string): boolean {
-    if (!ListingAccessService.demoApproved(listingId)) {
+    if (!ListingAccessService.demoApproved(listingId) || ListingAccessService.demoReinforcedWithoutApproval(listingId)) {
       return false;
     }
     ListingAccessService.addId(ListingAccessService.DEMO_UNLOCK_KEY, listingId);
@@ -94,6 +160,9 @@ export class ListingAccessService {
 
   async requestAccess(listingId: string, message: string): Promise<AccessResult> {
     if (!this.supabase.isConfigured) {
+      if (ListingAccessService.demoReinforcedWithoutApproval(listingId)) {
+        return { success: false, message: this.readableError('ACCORD_PREALABLE_REQUIS') };
+      }
       this.demoApprove(listingId);
       return { success: true, status: 'approved', message: 'Mode démo : demande acceptée automatiquement.' };
     }
@@ -164,6 +233,105 @@ export class ListingAccessService {
       : { success: true, message: approve ? 'Demande acceptée : le repreneur est invité à débloquer la mise en relation pour lire votre dossier et vous écrire.' : 'Demande refusée. Le repreneur en est informé.' };
   }
 
+  // --- Dossiers renforcés : demande gratuite avant le paiement -----------------------------------------------------
+
+  async requestInquiry(listingId: string, budget: string, project: string): Promise<AccessResult> {
+    if (!this.supabase.isConfigured) {
+      const now = new Date();
+      const inquiries = ListingAccessService.readInquiries();
+      inquiries[listingId] = {
+        id: crypto.randomUUID(), status: 'approved', created_at: now.toISOString(),
+        deadline_at: new Date(now.getTime() + 72 * 3_600_000).toISOString(), decided_at: now.toISOString(),
+      };
+      try {
+        localStorage.setItem(ListingAccessService.DEMO_INQUIRY_KEY, JSON.stringify(inquiries));
+      } catch {
+        // Stockage indisponible : la démo reste sans demande.
+      }
+      return { success: true, message: 'Mode démo : demande acceptée aussitôt par le cédant fictif. Vous pouvez débloquer le dossier' };
+    }
+
+    const { error } = await this.supabase.client.rpc('request_listing_inquiry', {
+      p_listing_id: listingId, p_budget: budget, p_project: project, p_consent: true,
+    });
+    return error
+      ? { success: false, message: this.readableError(error.message) }
+      : { success: true, message: 'Demande envoyée. Le cédant a 72 heures pour répondre ; vous serez prévenu. Aucun montant n’est débité' };
+  }
+
+  async getMyInquiry(listingId: string): Promise<MyInquiry | null> {
+    if (!this.supabase.isConfigured) {
+      return ListingAccessService.readInquiries()[listingId] ?? null;
+    }
+    const { data, error } = await this.supabase.client.rpc('get_my_listing_inquiry', { p_listing_id: listingId });
+    const rows = (data ?? []) as MyInquiry[];
+    return error || rows.length === 0 ? null : rows[0];
+  }
+
+  async listReceivedInquiries(): Promise<ReceivedInquiry[]> {
+    if (!this.supabase.isConfigured) {
+      return [];
+    }
+    const { data, error } = await this.supabase.client.rpc('list_received_inquiries');
+    return error ? [] : ((data ?? []) as ReceivedInquiry[]);
+  }
+
+  async decideInquiry(inquiryId: string, approve: boolean): Promise<AccessResult> {
+    const { error } = await this.supabase.client.rpc('decide_listing_inquiry', { p_inquiry_id: inquiryId, p_approve: approve });
+    if (error) {
+      return { success: false, message: this.readableError(error.message) };
+    }
+    return {
+      success: true,
+      message: approve
+        ? 'Demande acceptée : le repreneur peut maintenant débloquer votre dossier s’il le souhaite. Vous serez prévenu'
+        : 'Demande refusée. Le repreneur en est informé, sans débit',
+    };
+  }
+
+  // --- Crédit après 7 jours sans réponse du cédant ------------------------------------------------------------------
+
+  async getCreditBalance(): Promise<number> {
+    if (!this.supabase.isConfigured) {
+      return 0;
+    }
+    const { data, error } = await this.supabase.client.rpc('get_my_credit_balance');
+    return error ? 0 : Number(data ?? 0);
+  }
+
+  async listDossierCredits(): Promise<DossierCredit[]> {
+    if (!this.supabase.isConfigured) {
+      return [];
+    }
+    const { data, error } = await this.supabase.client.rpc('list_my_dossier_credits');
+    return error ? [] : ((data ?? []) as DossierCredit[]);
+  }
+
+  // Engagement de confidentialité accepté juste avant : le crédit remplace le paiement.
+  async unlockWithCredit(listingId: string): Promise<AccessResult> {
+    const { error } = await this.supabase.client.rpc('unlock_listing_with_credit', { p_listing_id: listingId });
+    return error
+      ? { success: false, message: this.readableError(error.message) }
+      : { success: true, message: 'Dossier débloqué avec votre crédit : aucun paiement' };
+  }
+
+  async listCreditReviews(): Promise<CreditReview[]> {
+    if (!this.supabase.isConfigured) {
+      return [];
+    }
+    const { data, error } = await this.supabase.client.rpc('admin_list_credit_reviews');
+    return error ? [] : ((data ?? []) as CreditReview[]);
+  }
+
+  async decideCreditReview(requestId: string, grant: boolean, reason: string): Promise<AccessResult> {
+    const { error } = await this.supabase.client.rpc('decide_credit_review', {
+      p_request_id: requestId, p_grant: grant, p_reason: reason.trim() || null,
+    });
+    return error
+      ? { success: false, message: this.readableError(error.message) }
+      : { success: true, message: grant ? 'Crédit de 50 € accordé : le repreneur est prévenu' : 'Crédit refusé : le repreneur reçoit le motif' };
+  }
+
   private readableError(message: string): string {
     const known: Record<string, string> = {
       ACCES_REPRENEUR_REQUIS: 'Les comptes professionnels ne peuvent pas débloquer de dossier.',
@@ -173,6 +341,18 @@ export class ListingAccessService {
       DEMANDE_REFUSEE: 'Le cédant n’a pas donné suite à votre demande.',
       DEMANDE_INTROUVABLE: 'Demande introuvable.',
       DEMANDE_DEJA_TRAITEE: 'Cette demande a déjà été traitée.',
+      ACCORD_PREALABLE_REQUIS: 'Ce dossier est renforcé : attendez l’accord du cédant avant de le débloquer.',
+      ACCORD_PARTAGE_REQUIS: 'Acceptez de partager votre présentation avec le cédant.',
+      BUDGET_REQUIS: 'Choisissez votre budget dans la liste.',
+      PROJET_REQUIS: 'Présentez votre projet de reprise (20 à 1 200 caractères).',
+      DEMANDE_EXISTANTE: 'Une demande est déjà en cours pour cette annonce.',
+      DOSSIER_DEJA_OUVERT: 'Vous avez déjà ouvert ce dossier.',
+      TROP_DE_DEMANDES: 'Vous avez envoyé beaucoup de demandes aujourd’hui : réessayez demain.',
+      DEMANDE_INDISPONIBLE: 'Cette demande a déjà été traitée, a expiré ou n’est plus valable.',
+      CREDIT_INDISPONIBLE: 'Ce crédit n’est plus disponible. Aucun paiement effectué.',
+      DEBLOCAGE_INDISPONIBLE: 'Ce dossier ne peut pas être débloqué pour le moment.',
+      VERIFICATION_INDISPONIBLE: 'Cette vérification a déjà été traitée.',
+      MOTIF_REQUIS: 'Indiquez un motif de refus (au moins 5 caractères).',
     };
     const code = Object.keys(known).find(key => message.includes(key));
     return code ? known[code] : 'L’opération a échoué. Réessayez dans quelques instants.';

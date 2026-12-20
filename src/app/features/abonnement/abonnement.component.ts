@@ -5,6 +5,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { Plan, hasUsage, isActiveUntil, usesTeamMarketplace } from '../../core/models/user.model';
 import { PaymentService } from '../../core/services/payment.service';
 import { AccountProduct, FREE_CONTACTS_PER_MONTH, OFFER_PRICES, PRO_TRIAL_LABEL } from '../../core/config/offers';
+import { ListingAccessService } from '../../core/services/listing-access.service';
 import { SupabaseService } from '../../core/services/supabase.service';
 
 interface PaymentRow {
@@ -173,6 +174,14 @@ interface PaymentRow {
           </section>
           }
 
+          @if (creditBalance() > 0) {
+            <section aria-labelledby="abo-credits" class="rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:p-6">
+              <h2 id="abo-credits" class="text-xl text-primary">{{ creditBalance() > 1 ? creditBalance() + ' crédits de 50 € disponibles' : 'Un crédit de 50 € disponible' }}</h2>
+              <p class="mt-2 text-base text-muted-foreground">Accordé parce qu'un cédant n'a pas répondu sous 7 jours. Il remplace le paiement du dossier d'une autre entreprise : cochez « Utiliser mon crédit » au moment de débloquer. Aucun remboursement bancaire</p>
+              <a routerLink="/ma" class="mt-3 inline-block font-semibold text-accent underline-offset-4 hover:underline">Explorer les entreprises</a>
+            </section>
+          }
+
           <section aria-labelledby="abo-paiements">
             <h2 id="abo-paiements" class="text-xl text-primary">Factures et reçus</h2>
             <div class="mt-3 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:p-6">
@@ -236,6 +245,7 @@ export class AbonnementComponent {
   private readonly auth = inject(AuthService);
   private readonly payment = inject(PaymentService);
   private readonly supabase = inject(SupabaseService);
+  private readonly access = inject(ListingAccessService);
 
   constructor() {
     void this.loadPayments();
@@ -244,10 +254,14 @@ export class AbonnementComponent {
   // Historique de ses paiements (list_my_payments, 2026-11-17-visibilite-contact.sql) ; vide en mode démo.
   readonly payments = signal<PaymentRow[]>([]);
 
+  // Crédits de 50 € accordés après 7 jours sans réponse d'un cédant (2026-12-20-dossiers-renforces-delais-credit.sql).
+  readonly creditBalance = signal(0);
+
   private async loadPayments(): Promise<void> {
     if (!this.supabase.isConfigured) {
       return;
     }
+    void this.access.getCreditBalance().then(balance => this.creditBalance.set(balance));
     const { data, error } = await this.supabase.client.rpc('list_my_payments');
     this.payments.set(error ? [] : ((data ?? []) as PaymentRow[]));
   }
@@ -265,7 +279,7 @@ export class AbonnementComponent {
       PRO_DIRECTORY: 'Fiche annuaire des pros',
       PRO_ACCOUNT: 'Compte professionnel',
     };
-    const label = labels[item.product] ?? item.product;
+    const label = item.product === 'INTRO' && item.amount_cents === 0 ? 'Dossier et contact du cédant, avec un crédit' : labels[item.product] ?? item.product;
     return item.listing_title ? `${label} · ${item.listing_title}` : label;
   }
 

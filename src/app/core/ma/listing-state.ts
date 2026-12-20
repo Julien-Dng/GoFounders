@@ -1,4 +1,5 @@
 import { MaListing } from '../models/ma-listing.model';
+import { availabilityReminderDue } from './confidentiality';
 
 // Statut d'une annonce vu par son auteur, avec une explication et la prochaine étape (« Mes annonces », tableau de
 // bord, dépôt). Cycle de vie : supabase/2026-12-05-annonces-brouillons-corrections.sql.
@@ -28,7 +29,15 @@ const edit = (listing: MaListing, label: string, step?: number): SellerAction =>
   queryParams: { modifier: listing.id, ...(step ? { etape: String(step) } : {}) },
 });
 
-export function sellerListingState(listing: MaListing, unlockCount = 0): SellerListingState {
+export function sellerListingState(listing: MaListing, unlockCount = 0, pendingInquiries = 0): SellerListingState {
+  const manage: SellerAction = { label: '', link: '/ma/mes-annonces', fragment: `annonce-${listing.id}` };
+  if (listing.status === 'withdrawn' && listing.availabilitySuspendedAt) {
+    return {
+      key: 'withdrawn', label: 'Suspendue', css: 'bg-amber-50 text-amber-800',
+      explanation: 'Sans confirmation de disponibilité depuis 30 jours, l’annonce est retirée des résultats. Confirmez que l’entreprise est toujours à vendre pour la remettre en ligne. Les repreneurs qui ont débloqué le dossier le gardent',
+      note: null, action: { ...manage, label: 'Confirmer et réactiver' },
+    };
+  }
   switch (listing.status) {
     case 'draft':
       return {
@@ -72,6 +81,22 @@ export function sellerListingState(listing: MaListing, unlockCount = 0): SellerL
   }
 
   const published = { key: 'published' as const, label: 'En ligne', css: 'bg-emerald-50 text-emerald-800', note: null };
+  if (pendingInquiries > 0) {
+    return {
+      ...published,
+      explanation: pendingInquiries > 1
+        ? `${pendingInquiries} repreneurs demandent l’accès à votre dossier : répondez sous 72 heures`
+        : 'Un repreneur demande l’accès à votre dossier : répondez sous 72 heures',
+      action: { ...manage, label: 'Répondre aux demandes' },
+    };
+  }
+  if (availabilityReminderDue(listing.availabilityConfirmedAt)) {
+    return {
+      ...published,
+      explanation: 'Votre entreprise est-elle toujours à vendre ? Confirmez-le, sinon l’annonce sera retirée des résultats au bout de 30 jours',
+      action: { ...manage, label: 'Confirmer la disponibilité' },
+    };
+  }
   if (unlockCount > 0) {
     return {
       ...published,
@@ -103,9 +128,12 @@ export function sellerListingState(listing: MaListing, unlockCount = 0): SellerL
 // Annonce à mettre en avant sur le tableau de bord : ce qui demande une action d'abord.
 const PRIORITY: Record<SellerStateKey, number> = { changes_requested: 0, draft: 1, published: 2, review: 3, refused: 4, withdrawn: 5, sold: 6 };
 
-export function mostRelevantListing(listings: MaListing[], unlocks: (listingId: string) => number): { listing: MaListing; state: SellerListingState } | null {
+// Annonce suspendue faute de confirmation : à traiter en premier, comme une annonce à corriger.
+const rank = (state: SellerListingState): number => (state.key === 'withdrawn' && state.action ? 0 : PRIORITY[state.key]);
+
+export function mostRelevantListing(listings: MaListing[], unlocks: (listingId: string) => number, inquiries: (listingId: string) => number = () => 0): { listing: MaListing; state: SellerListingState } | null {
   const ranked = listings
-    .map(listing => ({ listing, state: sellerListingState(listing, unlocks(listing.id)) }))
-    .sort((a, b) => PRIORITY[a.state.key] - PRIORITY[b.state.key]);
+    .map(listing => ({ listing, state: sellerListingState(listing, unlocks(listing.id), inquiries(listing.id)) }))
+    .sort((a, b) => rank(a.state) - rank(b.state));
   return ranked[0] ?? null;
 }

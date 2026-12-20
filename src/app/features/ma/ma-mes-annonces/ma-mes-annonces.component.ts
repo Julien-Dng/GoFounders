@@ -7,7 +7,8 @@ import { canPublishMa, isActiveUntil } from '../../../core/models/user.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { MaService, VerificationRequest } from '../../../core/services/ma.service';
 import { PaymentService } from '../../../core/services/payment.service';
-import { ListingAccessService, ReceivedAccessRequest } from '../../../core/services/listing-access.service';
+import { ListingAccessService, ReceivedAccessRequest, ReceivedInquiry } from '../../../core/services/listing-access.service';
+import { availabilityDueAt, remainingLabel } from '../../../core/ma/confidentiality';
 import { SellerListingState, sellerListingState } from '../../../core/ma/listing-state';
 import { FEATURES } from '../../../core/config/features';
 import { MesEntreprisesTabsComponent } from '../../../shared/components/mes-entreprises-tabs/mes-entreprises-tabs.component';
@@ -65,6 +66,9 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                       @if (listing.verified) {
                         <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-sm font-semibold text-sky-700"><app-verified-badge [size]="16" />Dossier vérifié</span>
                       }
+                      @if (listing.confidentialityMode === 'reinforced') {
+                        <span class="rounded-full bg-[#EAF0FF] px-2.5 py-0.5 text-sm font-semibold text-accent">Dossier renforcé</span>
+                      }
                     </div>
                     @if (state(listing).note) {
                       <p class="mt-2 rounded-lg px-3 py-2 text-sm" [class]="state(listing).key === 'refused' ? 'bg-red-50 text-red-800' : 'bg-amber-50 text-amber-900'">Motif : {{ state(listing).note }}</p>
@@ -72,7 +76,19 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                     <!-- Prochaine étape selon le statut (core/ma/listing-state.ts). -->
                     <p class="mt-2 text-sm text-muted-foreground">{{ state(listing).explanation }}</p>
                     @if (state(listing).action; as action) {
-                      <a [routerLink]="action.link" [queryParams]="action.queryParams" [fragment]="action.fragment" class="mt-3 inline-block rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ action.label }}</a>
+                      @if (action.label === 'Confirmer et réactiver' || action.label === 'Confirmer la disponibilité') {
+                        <button type="button" (click)="confirmAvailability(listing)" [disabled]="busy()" class="mt-3 inline-block rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-60">{{ action.label }}</button>
+                      } @else if (action.fragment !== 'annonce-' + listing.id) {
+                        <a [routerLink]="action.link" [queryParams]="action.queryParams" [fragment]="action.fragment" class="mt-3 inline-block rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ action.label }}</a>
+                      }
+                    }
+                    @if (state(listing).key === 'published' && listing.availabilityConfirmedAt) {
+                      <p class="mt-2 text-sm text-muted-foreground">
+                        Disponibilité confirmée le {{ formatDate(listing.availabilityConfirmedAt) }}, à reconfirmer avant le {{ formatDate(availabilityDue(listing)) }}
+                        @if (state(listing).action?.label !== 'Confirmer la disponibilité') {
+                          · <button type="button" (click)="confirmAvailability(listing)" [disabled]="busy()" class="font-semibold text-accent hover:underline">Confirmer maintenant</button>
+                        }
+                      </p>
                     }
                   </div>
                   </div>
@@ -89,7 +105,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                     @if (listing.status === 'active') {
                       <button type="button" (click)="withdraw(listing)" [disabled]="busy()" class="text-sm font-semibold text-muted-foreground hover:text-destructive">Retirer l'annonce</button>
                     }
-                    @if (listing.status === 'withdrawn') {
+                    @if (listing.status === 'withdrawn' && !listing.availabilitySuspendedAt) {
                       <button type="button" (click)="republish(listing)" [disabled]="busy()" class="text-sm font-semibold text-accent hover:underline">Remettre en ligne</button>
                     }
                     @if (listing.status === 'draft') {
@@ -97,6 +113,40 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                     }
                   </div>
                 </div>
+
+                @if (inquiriesFor(listing.id).length > 0) {
+                  <section class="mt-5 border-t border-border pt-5" [attr.aria-label]="'Demandes d’accès à examiner pour ' + listing.title">
+                    <h3 class="font-semibold text-primary">Demandes d'accès à examiner
+                      <span class="ml-1 rounded-full bg-amber-50 px-2 py-0.5 text-sm font-semibold text-amber-800">{{ inquiriesFor(listing.id).length }}</span>
+                    </h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Dossier renforcé : le repreneur ne peut payer qu'après votre accord. Accepter ne lui donne ni vos coordonnées ni le dossier tant qu'il n'a pas payé</p>
+                    <ul class="mt-3 space-y-3">
+                      @for (inquiry of inquiriesFor(listing.id); track inquiry.id) {
+                        <li class="rounded-[14px] border border-border p-4">
+                          <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                            <div class="min-w-0">
+                              <p class="font-semibold text-primary">{{ inquiry.buyer_name }}</p>
+                              <p class="text-sm text-muted-foreground">{{ inquiryDetails(inquiry) }}</p>
+                            </div>
+                            <p class="flex-shrink-0 text-sm font-semibold" [class]="inquiry.reminded_at ? 'text-amber-800' : 'text-muted-foreground'">
+                              {{ inquiry.reminded_at ? 'Relance · ' : '' }}Répondre sous {{ remaining(inquiry.deadline_at) }}
+                            </p>
+                          </div>
+                          <p class="mt-3 text-sm font-semibold text-primary">Son projet</p>
+                          <p class="mt-1 whitespace-pre-line text-sm text-foreground/85">{{ inquiry.project }}</p>
+                          @if (inquiry.buyer_bio) {
+                            <p class="mt-3 text-sm font-semibold text-primary">Sa présentation</p>
+                            <p class="mt-1 whitespace-pre-line text-sm text-foreground/85">{{ inquiry.buyer_bio }}</p>
+                          }
+                          <div class="mt-4 flex flex-wrap gap-2">
+                            <button type="button" (click)="decideInquiry(inquiry.id, true)" [disabled]="busy()" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-60">Accepter</button>
+                            <button type="button" (click)="decideInquiry(inquiry.id, false)" [disabled]="busy()" class="rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-60">Refuser</button>
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                  </section>
+                }
 
                 <!-- Repreneurs : seulement pour une annonce déjà publiée (ou débloquée), jamais pour un brouillon, une relecture ou un refus. -->
                 @if (requestsFor(listing.id).length > 0 || state(listing).key === 'published' || state(listing).key === 'withdrawn' || state(listing).key === 'sold') {
@@ -107,7 +157,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                     }
                   </h3>
                   @if (requestsFor(listing.id).length === 0) {
-                    <p class="mt-1 text-sm text-muted-foreground">Personne pour le moment. Vous êtes prévenu à chaque ouverture, après l'engagement de confidentialité du repreneur</p>
+                    <p class="mt-1 text-sm text-muted-foreground">Personne pour le moment. Vous êtes prévenu à chaque ouverture, après l'engagement de confidentialité du repreneur. Répondez à son premier message sous 7 jours</p>
                   } @else {
                     <ul class="mt-3 space-y-3">
                       @for (request of requestsFor(listing.id); track request.id) {
@@ -191,6 +241,7 @@ export class MaMesAnnoncesComponent implements OnInit {
   readonly prices = OFFER_PRICES;
   readonly features = FEATURES;
   readonly accessRequests = signal<ReceivedAccessRequest[]>([]);
+  readonly inquiries = signal<ReceivedInquiry[]>([]);
   readonly listings = signal<MaListing[]>([]);
   readonly requests = signal<VerificationRequest[]>([]);
   readonly evidence = signal<Record<string, string | undefined>>({});
@@ -206,7 +257,34 @@ export class MaMesAnnoncesComponent implements OnInit {
 
   // Statut, explication et prochaine étape (brouillon, à corriger, en relecture, en ligne, refusée, retirée, vendue).
   state(listing: MaListing): SellerListingState {
-    return sellerListingState(listing, this.requestsFor(listing.id).length);
+    return sellerListingState(listing, this.requestsFor(listing.id).length, this.inquiriesFor(listing.id).length);
+  }
+
+  inquiriesFor(listingId: string): ReceivedInquiry[] {
+    return this.inquiries().filter(inquiry => inquiry.listing_id === listingId);
+  }
+
+  inquiryDetails(inquiry: ReceivedInquiry): string {
+    return [inquiry.buyer_location, `Budget ${inquiry.budget}`].filter(Boolean).join(' · ');
+  }
+
+  remaining(deadline: string): string {
+    return remainingLabel(deadline);
+  }
+
+  availabilityDue(listing: MaListing): string {
+    return availabilityDueAt(listing.availabilityConfirmedAt)?.toISOString() ?? '';
+  }
+
+  async confirmAvailability(listing: MaListing): Promise<void> {
+    await this.run(() => this.maService.confirmAvailability(listing.id));
+  }
+
+  async decideInquiry(inquiryId: string, approve: boolean): Promise<void> {
+    if (!approve && !confirm('Refuser cette demande ? Le repreneur en est informé et ne pourra pas renouveler sa demande pour cette version de l’annonce.')) {
+      return;
+    }
+    await this.run(() => this.access.decideInquiry(inquiryId, approve));
   }
 
   async withdraw(listing: MaListing): Promise<void> {
@@ -305,14 +383,16 @@ export class MaMesAnnoncesComponent implements OnInit {
   }
 
   private async load(): Promise<void> {
-    const [listings, requests, accessRequests] = await Promise.all([
+    const [listings, requests, accessRequests, inquiries] = await Promise.all([
       this.maService.getMyListings(),
       FEATURES.sellerPaidOffers ? this.maService.getMyVerificationRequests() : Promise.resolve([]),
       this.access.listReceived(),
+      this.access.listReceivedInquiries(),
     ]);
     this.listings.set(listings);
     this.requests.set(requests);
     this.accessRequests.set(accessRequests);
+    this.inquiries.set(inquiries);
     this.isLoading.set(false);
   }
 }

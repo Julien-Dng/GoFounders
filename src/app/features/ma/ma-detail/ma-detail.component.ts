@@ -11,7 +11,9 @@ import { PaymentService } from '../../../core/services/payment.service';
 import { StatsService } from '../../../core/services/stats.service';
 import { OFFER_PRICES } from '../../../core/config/offers';
 import { MA_NDA_VERSION, maNdaArticles } from '../../../core/legal/nda';
-import { ListingAccessService, MyAccessRequest } from '../../../core/services/listing-access.service';
+import { DossierCredit, ListingAccessService, MyAccessRequest, MyInquiry } from '../../../core/services/listing-access.service';
+import { BUDGET_RANGES } from '../../../core/config/sectors';
+import { CREDIT_REPLY_DAYS } from '../../../core/ma/confidentiality';
 import { FEATURES } from '../../../core/config/features';
 import { formatEuros, formatMultiple, listingMetrics, publishedLabel } from '../../../core/ma/listing-metrics';
 import { ACTIVITY_KINDS, guessActivityKind, metricFacts } from '../../../core/ma/activity-kinds';
@@ -50,13 +52,16 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
               <p class="eyebrow">{{ item.sector }}</p>
               <h1 class="mt-1.5 text-[length:calc(1.9rem*var(--text-scale,1))] leading-tight text-primary sm:text-[length:calc(2.6rem*var(--text-scale,1))]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="28" class="ml-2" label="Justificatifs contrôlés par GoFounders" /> }</h1>
               <p class="mt-2 text-base text-muted-foreground">{{ headerLine() }}</p>
-              @if (item.verified || item.featured) {
+              @if (item.verified || item.featured || item.confidentialityMode === 'reinforced') {
                 <div class="mt-3 flex flex-wrap items-center gap-2">
                   @if (item.verified) {
                     <a href="#justificatifs" class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-sm font-semibold text-sky-700 hover:underline"><app-verified-badge [size]="16" label="Justificatifs contrôlés par GoFounders" />Justificatifs contrôlés</a>
                   }
                   @if (item.featured) {
                     <span class="rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white">En vedette</span>
+                  }
+                  @if (item.confidentialityMode === 'reinforced') {
+                    <span class="rounded-md bg-[#EAF0FF] px-2 py-0.5 text-xs font-semibold text-accent" title="Le cédant accepte chaque demande avant le paiement">Dossier renforcé</span>
                   }
                 </div>
               }
@@ -244,7 +249,11 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                         }
                       </ul>
                       @if (canRequest()) {
-                        @if (needsCommitment()) {
+                        @if (needsInquiry()) {
+                          <button type="button" (click)="scrollToInquiry()" class="mt-5 block w-full rounded-[10px] border border-input bg-white px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-secondary">Demander l'accès</button>
+                        } @else if (inquiryWaiting() || inquiryRefused()) {
+                          <p class="mt-4 text-base text-muted-foreground">{{ requestStatusText() }}</p>
+                        } @else if (needsCommitment()) {
                           <button type="button" (click)="scrollToRequest()" class="mt-5 block w-full rounded-[10px] border border-input bg-white px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-secondary">Débloquer le dossier</button>
                         } @else if (needsUnlock()) {
                           <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : unlockLabel }}</button>
@@ -271,9 +280,12 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                 @if (needsCommitment()) {
                   <section id="demande-acces" class="scroll-mt-24 rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="request-title">
                     <h2 id="request-title" class="text-2xl text-primary">Débloquer le dossier et le contact</h2>
+                    @if (isReinforced()) {
+                      <p class="mt-3 rounded-lg bg-emerald-50 px-4 py-3 text-base font-medium text-emerald-800" role="status">Le cédant a accepté votre demande. Vous êtes libre de débloquer le dossier ou non</p>
+                    }
                     <p class="mt-2 text-base text-muted-foreground">
                       Acceptez l'engagement de confidentialité envers le cédant, puis payez {{ introPrice }} : le dossier complet,
-                      ses coordonnées et la messagerie avec lui s'ouvrent aussitôt, sans attendre son accord
+                      ses coordonnées et la messagerie avec lui s'ouvrent aussitôt{{ isReinforced() ? '' : ', sans attendre son accord' }}
                     </p>
                     <label for="request-message" class="mb-1.5 mt-5 block font-semibold text-primary">Un mot pour le cédant <span class="font-normal text-muted-foreground">(facultatif)</span></label>
                     <textarea id="request-message" rows="5" maxlength="1500" [value]="requestMessage()" (input)="requestMessage.set($any($event.target).value)" class="w-full resize-y rounded-lg border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" placeholder="Parcours, budget et financement envisagés, pourquoi cette entreprise vous intéresse, délai souhaité."></textarea>
@@ -298,12 +310,71 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                       <span class="text-base text-foreground/85">J'ai lu et j'accepte l'engagement de confidentialité envers le cédant de cette entreprise</span>
                     </label>
 
+                    @if (creditBalance() > 0) {
+                      <label class="mt-3 flex cursor-pointer items-start gap-3">
+                        <input type="checkbox" [checked]="useCredit()" (change)="useCredit.set($any($event.target).checked)" class="mt-1 h-5 w-5 flex-shrink-0 accent-[#2450E8]">
+                        <span class="text-base text-foreground/85">Utiliser mon crédit de 50 € : aucun paiement</span>
+                      </label>
+                    }
+
                     @if (requestError()) {
                       <p class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-base text-red-800" role="alert">{{ requestError() }}</p>
                     }
                     <button type="button" (click)="sendRequest()" [disabled]="requestBusy() || buying() || !ndaAccepted()" class="mt-5 rounded-lg bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
-                      {{ requestBusy() || buying() ? 'Ouverture du paiement…' : unlockLabel }}
+                      {{ requestBusy() || buying() ? (useCredit() ? 'Ouverture du dossier…' : 'Ouverture du paiement…') : unlockLabel }}
                     </button>
+                  </section>
+                }
+
+                @if (needsInquiry() || inquiryWaiting() || inquiryRefused()) {
+                  <section id="demande-prealable" class="scroll-mt-24 rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="inquiry-title">
+                    <h2 id="inquiry-title" class="text-2xl text-primary">Demander l'accès au dossier</h2>
+                    @if (inquiryNotice()) {
+                      <p class="mt-3 rounded-lg bg-accent/10 px-4 py-3 text-base font-medium text-primary" role="status">{{ inquiryNotice() }}</p>
+                    }
+                    @if (inquiryWaiting()) {
+                      <p class="mt-3 text-base text-foreground/85">{{ requestStatusText() }}</p>
+                      <p class="mt-2 text-sm text-muted-foreground">Sans réponse, le cédant est relancé après 24 heures. Après 72 heures, la demande expire sans aucun débit et vous pouvez la renouveler</p>
+                    } @else if (inquiryRefused()) {
+                      <p class="mt-3 text-base text-foreground/85">{{ requestStatusText() }}</p>
+                      <a routerLink="/ma" class="mt-4 inline-block font-medium text-accent underline-offset-4 hover:underline">Voir les autres entreprises</a>
+                    } @else {
+                      <p class="mt-2 text-base text-muted-foreground">
+                        Ce cédant examine chaque demande avant d'ouvrir son dossier. Votre demande est gratuite : s'il l'accepte,
+                        vous choisissez ensuite de débloquer le dossier ({{ introPrice }}) ou non. Il répond sous 72 heures
+                      </p>
+                      @if (myInquiry()?.status === 'expired') {
+                        <p class="mt-3 rounded-lg bg-amber-50 px-4 py-3 text-base text-amber-900">Votre précédente demande a expiré sans réponse, sans aucun débit. Vous pouvez la renouveler</p>
+                      } @else if (myInquiry()?.status === 'obsolete') {
+                        <p class="mt-3 rounded-lg bg-amber-50 px-4 py-3 text-base text-amber-900">L'annonce a changé depuis votre précédente demande : envoyez une nouvelle demande</p>
+                      }
+                      <div class="mt-5 rounded-xl bg-secondary p-4">
+                        <p class="text-sm font-semibold text-primary">Transmis au cédant avec votre demande</p>
+                        <p class="mt-1 text-base text-foreground/85">{{ shareSummary() }}</p>
+                        <a routerLink="/profil/modifier" class="mt-1 inline-block text-sm font-medium text-accent underline-offset-4 hover:underline">Compléter mon profil</a>
+                      </div>
+                      <label for="inquiry-budget" class="mb-1.5 mt-5 block font-semibold text-primary">Votre budget <span class="text-destructive" aria-hidden="true">*</span></label>
+                      <select id="inquiry-budget" [value]="inquiryBudget()" (change)="inquiryBudget.set($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" aria-required="true">
+                        <option value="">Choisir une tranche</option>
+                        @for (range of budgetRanges; track range) {
+                          <option [value]="range">{{ range }}</option>
+                        }
+                      </select>
+                      <label for="inquiry-project" class="mb-1.5 mt-4 block font-semibold text-primary">Votre projet de reprise <span class="text-destructive" aria-hidden="true">*</span></label>
+                      <textarea id="inquiry-project" rows="5" maxlength="1200" [value]="inquiryProject()" (input)="inquiryProject.set($any($event.target).value)" aria-required="true" aria-describedby="inquiry-project-help" class="w-full resize-y rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" placeholder="Votre parcours, ce qui vous attire dans cette entreprise, le financement envisagé, votre calendrier"></textarea>
+                      <p id="inquiry-project-help" class="mt-1 text-sm text-muted-foreground">20 caractères au moins ({{ inquiryProject().trim().length }}/1 200)</p>
+                      <label class="mt-4 flex cursor-pointer items-start gap-3">
+                        <input type="checkbox" [checked]="inquiryConsent()" (change)="inquiryConsent.set($any($event.target).checked)" class="mt-1 h-5 w-5 flex-shrink-0 accent-[#2450E8]">
+                        <span class="text-base text-foreground/85">J'accepte de partager mon nom, ma ville, ma présentation, mon budget et mon projet avec le cédant de cette entreprise</span>
+                      </label>
+                      @if (inquiryError()) {
+                        <p class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-base text-red-800" role="alert">{{ inquiryError() }}</p>
+                      }
+                      <button type="button" (click)="sendInquiry()" [disabled]="inquiryBusy() || !inquiryReady()" class="mt-5 rounded-lg bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
+                        {{ inquiryBusy() ? 'Envoi…' : 'Envoyer ma demande gratuite' }}
+                      </button>
+                      <p class="mt-2 text-sm text-muted-foreground">Aucun montant n'est débité sans l'accord du cédant</p>
+                    }
                   </section>
                 }
               }
@@ -312,7 +383,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
               <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="next-title">
                 <h2 id="next-title" class="text-2xl text-primary">Les prochaines étapes</h2>
                 <ol class="mt-5 space-y-5">
-                  @for (step of steps; track step.title; let index = $index) {
+                  @for (step of steps(); track step.title; let index = $index) {
                     <li class="flex gap-4">
                       @if (index === 0 && unlockedForMe()) {
                         <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
@@ -420,6 +491,9 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                   <a routerLink="/ma/mes-annonces" class="mt-3 block text-center font-medium text-accent underline-offset-4 hover:underline">Gérer mes annonces</a>
                 } @else if (canContact()) {
                   <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="mt-5 block rounded-[10px] bg-accent px-5 py-3.5 font-semibold text-center font-medium text-white transition-colors hover:bg-[#173bc3]">Contacter le cédant</a>
+                  @if (creditNote(); as note) {
+                    <p class="mt-3 text-sm" [class]="note.css" role="status">{{ note.text }}</p>
+                  }
                   @if (item.contactInfo) {
                     <div class="mt-5 border-t border-border pt-5">
                       <p class="text-sm text-muted-foreground">Coordonnées transmises par le cédant</p>
@@ -437,7 +511,10 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                 } @else if (canRequest()) {
                   <div class="mt-5 border-t border-border pt-5">
                     <p class="text-base font-semibold" [class]="requestStatusCss()">{{ requestStatusText() }}</p>
-                    @if (needsCommitment()) {
+                    @if (needsInquiry()) {
+                      <button type="button" (click)="scrollToInquiry()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Demander l'accès</button>
+                      <p class="mt-3 text-sm text-muted-foreground">Demande gratuite. {{ pricingNote }}</p>
+                    } @else if (needsCommitment()) {
                       <button type="button" (click)="scrollToRequest()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Débloquer le dossier</button>
                     } @else if (needsUnlock()) {
                       <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : unlockLabel }}</button>
@@ -472,7 +549,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                 @if (!isOwner()) {
                 <dl class="mt-6 divide-y divide-border border-t border-border text-sm">
                   <div class="flex items-center justify-between gap-4 py-3.5"><dt class="text-muted-foreground">Commission sur la vente</dt><dd class="font-medium text-primary">Aucune</dd></div>
-                  <div class="flex items-center justify-between gap-4 py-3.5"><dt class="text-muted-foreground">Confidentialité</dt><dd class="font-medium text-primary">Engagement préalable</dd></div>
+                  <div class="flex items-center justify-between gap-4 py-3.5"><dt class="text-muted-foreground">Confidentialité</dt><dd class="font-medium text-primary">{{ isReinforced() ? 'Accord préalable du cédant' : 'Engagement préalable' }}</dd></div>
                   <div class="flex items-center justify-between gap-4 pt-3.5"><dt class="text-muted-foreground">Échanges</dt><dd class="font-medium text-primary">Messagerie confidentielle</dd></div>
                 </dl>
                 }
@@ -480,7 +557,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
             </aside>
           </div>
 
-          @if (canContact() || cta() || needsCommitment() || needsUnlock()) {
+          @if (canContact() || cta() || needsInquiry() || needsCommitment() || needsUnlock()) {
             <div class="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-border bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
               <div class="min-w-0">
                 <p class="text-sm text-muted-foreground">Prix demandé</p>
@@ -488,6 +565,8 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
               </div>
               @if (canContact()) {
                 <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3]">Contacter</a>
+              } @else if (needsInquiry()) {
+                <button type="button" (click)="scrollToInquiry()" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3]">Demander l'accès</button>
               } @else if (needsCommitment()) {
                 <button type="button" (click)="scrollToRequest()" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3]">Débloquer le dossier</button>
               } @else if (needsUnlock()) {
@@ -689,11 +768,13 @@ export class MaDetailComponent implements OnInit {
     return null;
   });
   readonly unlockedForMe = computed(() => !this.isOwner() && this.hasDossier());
-  readonly steps = [
-    { title: 'Débloquez le dossier', text: "Acceptez l'engagement de confidentialité et payez 50 € : le dossier complet, les coordonnées du cédant et la messagerie s'ouvrent aussitôt, sans attendre son accord" },
+  readonly steps = computed(() => [
+    this.isReinforced()
+      ? { title: 'Demandez l’accès, puis débloquez', text: "Demande gratuite d'abord : le cédant répond sous 72 heures. S'il accepte, acceptez l'engagement de confidentialité et payez 50 € : le dossier complet, ses coordonnées et la messagerie s'ouvrent aussitôt" }
+      : { title: 'Débloquez le dossier', text: "Acceptez l'engagement de confidentialité et payez 50 € : le dossier complet, les coordonnées du cédant et la messagerie s'ouvrent aussitôt, sans attendre son accord" },
     { title: 'Demandez les justificatifs', text: "Bilans des trois derniers exercices, relevés de chiffre d'affaires, accès en lecture aux outils (analytics, paiements, comptabilité)" },
     { title: 'Faites-vous accompagner', text: "Un expert-comptable et un avocat vérifient le dossier avant toute lettre d'intention. GoFounders n'intervient pas dans la négociation" },
-  ];
+  ]);
 
   // Tout membre (hors compte pro) peut débloquer un dossier : un cédant ou un porteur de projet paie aussi les 50 €.
   readonly isBuyer = computed(() => canBuyMaDossier(this.auth.currentUser()));
@@ -710,7 +791,9 @@ export class MaDetailComponent implements OnInit {
     this.buying.set(true);
 
     try {
-      const result = await this.payment.purchaseForListing('INTRO', listing.id);
+      const result = this.useCredit() && this.creditBalance() > 0
+        ? await this.access.unlockWithCredit(listing.id)
+        : await this.payment.purchaseForListing('INTRO', listing.id);
 
       if (!result.success) {
         this.buyError.set(result.message);
@@ -736,9 +819,82 @@ export class MaDetailComponent implements OnInit {
   readonly canRequest = computed(() => this.isBuyer() && !this.hasDossier() && !this.isOwner() && !!this.listing());
   // Le cédant a accepté : reste à payer la mise en relation pour ouvrir le dossier et le contact.
   // Engagement de confidentialité déjà accepté : il ne reste qu'à payer pour ouvrir le dossier (pas d'accord du cédant).
-  readonly needsUnlock = computed(() => this.canRequest() && !!this.myRequest() && this.myRequest()?.status !== 'refused' && !this.myRequest()?.unlocked);
+  readonly needsUnlock = computed(() => this.canRequest() && this.approvalGranted() && !!this.myRequest() && this.myRequest()?.status !== 'refused' && !this.myRequest()?.unlocked);
   // Pas encore d'engagement accepté (ou ancienne demande refusée) : formulaire engagement + paiement.
-  readonly needsCommitment = computed(() => this.canRequest() && (!this.myRequest() || this.myRequest()?.status === 'refused'));
+  readonly needsCommitment = computed(() => this.canRequest() && this.approvalGranted() && (!this.myRequest() || this.myRequest()?.status === 'refused'));
+
+  // Dossier renforcé : demande gratuite, puis accord du cédant avant l'engagement et le paiement.
+  readonly isReinforced = computed(() => this.listing()?.confidentialityMode === 'reinforced');
+  readonly myInquiry = signal<MyInquiry | null>(null);
+  readonly approvalGranted = computed(() => !this.isReinforced() || this.myInquiry()?.status === 'approved');
+  readonly inquiryWaiting = computed(() => this.canRequest() && this.isReinforced() && this.myInquiry()?.status === 'pending');
+  readonly inquiryRefused = computed(() => this.canRequest() && this.isReinforced() && this.myInquiry()?.status === 'refused');
+  // Pas de demande, ou demande expirée ou devenue caduque : formulaire de demande.
+  readonly needsInquiry = computed(() => this.canRequest() && this.isReinforced() && !this.approvalGranted() && !this.inquiryWaiting() && !this.inquiryRefused());
+  readonly budgetRanges = BUDGET_RANGES;
+  readonly inquiryBudget = signal('');
+  readonly inquiryProject = signal('');
+  readonly inquiryConsent = signal(false);
+  readonly inquiryBusy = signal(false);
+  readonly inquiryError = signal('');
+  readonly inquiryNotice = signal('');
+  readonly inquiryReady = computed(() => !!this.inquiryBudget() && this.inquiryProject().trim().length >= 20 && this.inquiryConsent());
+  readonly shareSummary = computed(() => {
+    const user = this.auth.currentUser();
+    const bio = (user?.bio ?? '').trim();
+    return [user?.displayName || 'Votre nom', user?.location || 'ville non renseignée', bio ? (bio.length > 140 ? bio.slice(0, 140) + '…' : bio) : 'présentation non renseignée'].join(' · ');
+  });
+  scrollToInquiry(): void {
+    document.getElementById('demande-prealable')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  async sendInquiry(): Promise<void> {
+    const listing = this.listing();
+    if (!listing || this.inquiryBusy() || !this.inquiryReady()) {
+      return;
+    }
+    this.inquiryBusy.set(true);
+    this.inquiryError.set('');
+    try {
+      const result = await this.access.requestInquiry(listing.id, this.inquiryBudget(), this.inquiryProject().trim());
+      if (!result.success) {
+        this.inquiryError.set(result.message);
+        return;
+      }
+      this.inquiryNotice.set(result.message);
+      this.myInquiry.set(await this.access.getMyInquiry(listing.id));
+    } finally {
+      this.inquiryBusy.set(false);
+    }
+  }
+
+  // Crédit de 50 € (cédant sans réponse 7 jours, après vérification) : remplace le paiement d'un autre dossier.
+  readonly creditBalance = signal(0);
+  readonly useCredit = signal(false);
+  readonly dossierCredit = signal<DossierCredit | null>(null);
+  readonly creditNote = computed<{ text: string; css: string } | null>(() => {
+    const credit = this.dossierCredit();
+    if (!credit || !credit.credit_eligible) {
+      return null;
+    }
+    switch (credit.credit_status) {
+      case 'review':
+        return { text: 'Le cédant n’a pas répondu sous 7 jours : notre équipe vérifie votre dossier pour un crédit de 50 €', css: 'text-amber-800' };
+      case 'granted':
+        return { text: credit.credit_redeemed ? 'Crédit de 50 € accordé et utilisé' : 'Crédit de 50 € accordé : utilisez-le pour le dossier d’une autre entreprise', css: 'text-emerald-700' };
+      case 'denied':
+        return { text: `Crédit non accordé${credit.credit_reason ? ' : ' + credit.credit_reason : ''}`, css: 'text-muted-foreground' };
+      default:
+        break;
+    }
+    if (credit.answered) {
+      return null;
+    }
+    if (credit.reply_due_at) {
+      const due = new Date(credit.reply_due_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+      return { text: `Sans réponse du cédant à votre premier message d’ici le ${due}, un crédit de 50 € pourra vous être accordé après vérification`, css: 'text-muted-foreground' };
+    }
+    return { text: `Écrivez au cédant dans la messagerie : sans réponse sous ${CREDIT_REPLY_DAYS} jours, un crédit de 50 € pourra vous être accordé après vérification`, css: 'text-muted-foreground' };
+  });
   readonly ndaArticles = computed(() => {
     const listing = this.listing();
     return maNdaArticles({
@@ -747,11 +903,20 @@ export class MaDetailComponent implements OnInit {
     }, listing?.ndaOptions);
   });
   readonly requestStatusText = computed(() =>
-    this.needsUnlock()
+    this.needsInquiry()
+      ? 'Dossier renforcé : envoyez d’abord une demande gratuite au cédant. Vous ne payez qu’après son accord.'
+      : this.inquiryWaiting()
+      ? `Demande envoyée. Le cédant répond d’ici le ${this.formatDeadline(this.myInquiry()?.deadline_at)}. Aucun montant n’a été débité.`
+      : this.inquiryRefused()
+      ? 'Le cédant n’a pas donné suite à votre demande. Aucun montant n’a été débité.'
+      : this.needsUnlock()
       ? `Engagement de confidentialité accepté. Débloquez le dossier complet et le contact du cédant pour ${this.introPrice}.`
       : `Acceptez l’engagement de confidentialité, puis débloquez le dossier complet et le contact du cédant pour ${this.introPrice}.`
   );
   readonly requestStatusCss = computed(() => (this.needsUnlock() ? 'text-accent' : 'text-foreground/85'));
+  private formatDeadline(value: string | undefined): string {
+    return value ? new Date(value).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(':', ' h ') : '';
+  }
 
   scrollToRequest(): void {
     document.getElementById('demande-acces')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -864,7 +1029,18 @@ export class MaDetailComponent implements OnInit {
     this.loaded.set(true);
 
     if (listing && !dossier && this.isBuyer()) {
-      this.myRequest.set(await this.access.getMyRequest(id));
+      const [request, inquiry, credits] = await Promise.all([
+        this.access.getMyRequest(id),
+        listing.confidentialityMode === 'reinforced' ? this.access.getMyInquiry(id) : Promise.resolve(null),
+        this.access.getCreditBalance(),
+      ]);
+      this.myRequest.set(request);
+      this.myInquiry.set(inquiry);
+      this.creditBalance.set(credits);
+    }
+    if (dossier && listing && dossier.ownerId !== this.auth.currentUser()?.uid) {
+      const credits = await this.access.listDossierCredits();
+      this.dossierCredit.set(credits.find(credit => credit.listing_id === id) ?? null);
     }
 
     // Vue de la page pour tous ; consultation du dossier seulement quand il a réellement été ouvert.
