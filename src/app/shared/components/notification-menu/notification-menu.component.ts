@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, Input, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NotificationService } from '../../../core/services/notification.service';
 
@@ -13,13 +13,15 @@ import { NotificationService } from '../../../core/services/notification.service
       <button
         type="button"
         (click)="toggleMenu($event)"
-        class="group relative rounded-[10px] p-2 transition-colors hover:bg-secondary"
+        class="group relative rounded-[10px] p-2 transition-colors"
+        [class]="onDark ? 'hover:bg-white/10' : 'hover:bg-secondary'"
         aria-haspopup="menu"
         [attr.aria-expanded]="isMenuOpen()"
         aria-label="Ouvrir les notifications"
       >
         <svg
-          class="text-muted-foreground transition-colors group-hover:text-accent"
+          class="transition-colors"
+          [ngClass]="onDark ? 'text-white/75 group-hover:text-white' : 'text-muted-foreground group-hover:text-accent'"
           [class.bell-ring]="unreadCount() > 0"
           width="20"
           height="20"
@@ -128,6 +130,8 @@ import { NotificationService } from '../../../core/services/notification.service
   `
 })
 export class NotificationMenuComponent {
+  // Barre du haut sombre (accueil) : cloche claire.
+  @Input() onDark = false;
   private readonly notificationService = inject(NotificationService);
 
   readonly isMenuOpen = signal(false);

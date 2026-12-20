@@ -72,14 +72,14 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
           <div class="ml-auto hidden items-center gap-3 px-2 md:flex lg:ml-0 lg:pl-8 lg:pr-0">
             @if (auth.isAuthenticated()) {
 
-              <a routerLink="/dashboard" class="px-4 py-2 text-base font-semibold transition-colors" [class]="onDark() ? 'text-white/80 hover:text-white' : 'text-foreground/80 hover:text-primary'">
+              <a routerLink="/dashboard" class="whitespace-nowrap px-3 py-2 text-sm font-semibold transition-colors" [class]="onDark() ? 'text-white/75 hover:text-white' : 'text-primary hover:text-accent'">
                 Tableau de bord
               </a>
               <a
                 routerLink="/messages"
                 routerLinkActive="!text-accent"
-                class="hidden items-center gap-2 rounded-lg px-3 py-2 transition-colors lg:inline-flex"
-                [class]="onDark() ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-foreground hover:bg-secondary hover:text-accent'"
+                class="hidden items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors lg:inline-flex"
+                [class]="onDark() ? 'text-white/75 hover:bg-white/10 hover:text-white' : 'text-primary hover:bg-secondary hover:text-accent'"
                 aria-label="Ouvrir les messages"
               >
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -87,8 +87,8 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
                 </svg>
                 <span class="hidden xl:inline">Messages</span>
               </a>
-              <app-notification-menu />
-              <app-user-menu avatarClass="h-11 w-11" />
+              <app-notification-menu [onDark]="onDark()" />
+              <app-user-menu [avatarClass]="onDark() ? 'h-11 w-11 ring-1 ring-white/30' : 'h-11 w-11'" />
 
             } @else {
               <a routerLink="/connexion" class="px-4 py-2 text-sm font-semibold transition-colors" [class]="onDark() ? 'text-white/85 hover:text-white' : 'text-primary hover:text-accent'">
@@ -409,7 +409,8 @@ export class NavbarComponent {
   // V3 : barre du haut toujours blanche, même au-dessus des en-têtes foncés.
   // Accueil visiteur (maquette V3) : barre bleu nuit, dans la continuité du haut de page. Partout ailleurs, et pour un
   // membre connecté (cloche et menu du compte prévus sur fond clair), barre blanche.
-  readonly onDark = computed(() => !this.auth.isAuthenticated() && (this.currentUrl() ?? '').split(/[?#]/)[0] === '/');
+  // Accueil : barre sombre dans le prolongement du bandeau, pour les visiteurs comme pour les membres.
+  readonly onDark = computed(() => (this.currentUrl() ?? '').split(/[?#]/)[0] === '/');
 
   readonly isHidden = computed(() => {
     const url = this.currentUrl() ?? '';
