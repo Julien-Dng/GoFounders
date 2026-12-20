@@ -196,7 +196,7 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Sur `/associes` (visiteurs compris), mêmes cartes de projet que `/recherche` : logo ou pictogramme, nom, « secteur · stade »,
   accroche, en pied le premier rôle recherché « +n » ; « À la une » pour les projets en vedette (carrousel, `featured` de
   `list_public_marketplace`), puis « Les autres projets » ; ni compatibilité ni favori
-- `/associes` (vitrine) : « Rencontrez votre prochain associé », onglets Associés / Projets, barre de recherche et
+- `/associes` (vitrine) : titre de l'onglet « Associés disponibles » ou « Projets qui recrutent » (comme `/recherche`), onglets Associés / Projets, barre de recherche et
   filtres en pastilles (compétence, disponibilité ; secteur, stade, compétence recherchée, « Ouvert au capital ») ;
   cartes d'associés (`ShowcaseTalentComponent`) : photo carrée ou pictogramme, intitulé, « Prénom N. », 2 compétences, disponibilité,
   favori et flèche

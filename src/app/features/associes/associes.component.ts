@@ -59,7 +59,7 @@ const STAGE_LABELS: Record<string, string> = {
 
       <section class="px-4 py-14 sm:px-6 lg:px-8 lg:py-16" aria-labelledby="showcase-title">
         <div class="mx-auto max-w-[78rem]">
-          <h2 id="showcase-title" class="text-3xl text-primary sm:text-4xl">{{ tab() === 'talent' ? 'Rencontrez votre prochain associé' : 'Projets qui recrutent' }}</h2>
+          <h2 id="showcase-title" class="text-3xl text-primary sm:text-4xl">{{ tab() === 'talent' ? 'Associés disponibles' : 'Projets qui recrutent' }}</h2>
 
           <div class="mt-5 flex gap-6 border-b border-border" role="tablist" aria-label="Type de profil">
             @for (option of tabs; track option.value) {
@@ -293,7 +293,7 @@ export class AssociesComponent implements OnInit {
 
   readonly resultCountLabel = computed(() => {
     const count = this.results().length;
-    return `${count} ${this.tab() === 'talent' ? 'profil' : 'projet'}${count > 1 ? 's' : ''}`;
+    return `${count} ${this.tab() === 'talent' ? 'associé' : 'projet'}${count > 1 ? 's' : ''}`;
   });
 
   readonly results = computed(() => {
