@@ -222,7 +222,7 @@ interface PaymentRow {
         }
 
         <div class="mt-6">
-          <a routerLink="/tarifs" class="font-semibold text-accent hover:underline">Retour aux tarifs</a>
+          <a routerLink="/tarifs" class="font-semibold text-accent hover:underline">Voir tous les tarifs <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </div>
