@@ -260,7 +260,7 @@ interface PricingFeature {
               }
             </div>
 
-            <h3 class="mt-14 text-center text-2xl text-primary">Le détail des formules</h3>
+            <h3 class="mt-14 text-center text-2xl font-semibold text-primary">Le détail des formules</h3>
 
             <!-- Téléphones : on choisit une formule, et on voit tout ce qu'elle comprend (une seule colonne). -->
             <div class="mt-6 sm:hidden">
@@ -356,16 +356,16 @@ interface PricingFeature {
             </p>
             <ul class="mt-4 space-y-1.5 text-base text-foreground/85">
               <li>Premier échange gratuit, devis sous 48 h ouvrées</li>
-              <li>Un interlocuteur dédié jusqu'à la signature</li>
+              <li>{{ tab() === 'associes' ? 'Un interlocuteur dédié tout au long de la recherche' : "Un interlocuteur dédié jusqu'à la signature" }}</li>
             </ul>
             <p class="mt-4 text-sm leading-relaxed text-muted-foreground">GoFounders n'assure pas de conseil juridique : les actes sont réalisés par nos experts partenaires</p>
             <img src="/assets/images/tarifs/accompagnement.webp" alt="Une conseillère présente des graphiques à un dirigeant, à une table de travail" width="1200" height="800" loading="lazy" class="mt-6 hidden aspect-[3/2] w-full rounded-2xl object-cover lg:block">
           </div>
-          <div class="rounded-2xl bg-secondary p-6 lg:col-span-8">
+          <div class="flex flex-col rounded-2xl bg-secondary p-6 lg:col-span-8">
             <div class="grid gap-4 sm:grid-cols-2">
               <div>
                 <label for="premium-topic" class="mb-1.5 block text-sm font-medium text-foreground/85">Votre besoin</label>
-                <select id="premium-topic" [value]="premiumTopic()" (change)="premiumTopic.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
+                <select id="premium-topic" [value]="premiumTopic()" (change)="premiumTopic.set($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-accent">
                   <option value="cession">Céder mon entreprise</option>
                   <option value="reprise">Reprendre une entreprise</option>
                   @if (features.associates) {
@@ -376,14 +376,14 @@ interface PricingFeature {
               </div>
               <div>
                 <label for="premium-phone" class="mb-1.5 block text-sm font-medium text-foreground/85">Téléphone (facultatif)</label>
-                <input id="premium-phone" type="tel" maxlength="30" [value]="premiumPhone()" (input)="premiumPhone.set($any($event.target).value)" class="w-full rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary">
+                <input id="premium-phone" type="tel" maxlength="30" [value]="premiumPhone()" (input)="premiumPhone.set($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-accent">
               </div>
             </div>
             <label for="premium-message" class="mb-1.5 mt-4 block text-sm font-medium text-foreground/85">Votre situation en quelques phrases</label>
-            <textarea id="premium-message" rows="4" maxlength="3000" [value]="premiumMessage()" (input)="premiumMessage.set($any($event.target).value)" class="w-full resize-y rounded border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-primary" placeholder="Activité, taille, calendrier souhaité"></textarea>
+            <textarea id="premium-message" rows="4" maxlength="3000" [value]="premiumMessage()" (input)="premiumMessage.set($any($event.target).value)" class="min-h-[7.5rem] w-full flex-1 resize-y rounded-[10px] border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-accent" [placeholder]="tab() === 'associes' ? 'Votre projet, les compétences recherchées, votre calendrier' : 'Activité, taille, calendrier souhaité'"></textarea>
             <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p class="text-sm text-muted-foreground">20 caractères minimum</p>
-              <button type="button" (click)="sendPremium()" [disabled]="premiumSending() || premiumMessage().trim().length < 20" class="rounded-lg bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="button" (click)="sendPremium()" [disabled]="premiumSending() || premiumMessage().trim().length < 20" class="rounded-[10px] bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
                 {{ premiumSending() ? 'Envoi…' : 'Demander un devis' }}
               </button>
             </div>
