@@ -61,17 +61,31 @@ const STAGE_LABELS: Record<string, string> = {
             </div>
 
             <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-white/85">
-              <a [routerLink]="sellHref()" class="inline-flex items-center gap-2 transition-colors hover:text-white">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 5 4h14l2 5.5"/><path d="M4 9.5V20h16V9.5"/><path d="M3 9.5h18"/><path d="M10 20v-5h4v5"/></svg>
-                {{ hasListing() ? 'Mes annonces' : 'Vendre mon entreprise' }}
-              </a>
-              @if (showAssociates) {
-                <a [routerLink]="projectHref()" [queryParams]="projectParams()" class="inline-flex items-center gap-2 transition-colors hover:text-white">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                  {{ hasProject() ? 'Mon projet' : 'Présenter mon projet' }}
+              <!-- Compte pro : sa fiche et l'annuaire, plutôt que vendre ou présenter un projet. -->
+              @if (isPro()) {
+                <a routerLink="/profil/modifier" class="inline-flex items-center gap-2 transition-colors hover:text-white">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+                  Ma fiche
                 </a>
+                @if (showPros) {
+                <a routerLink="/pros" class="inline-flex items-center gap-2 transition-colors hover:text-white">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  L’annuaire des pros
+                </a>
+                }
               } @else {
-                <a routerLink="/estimation" class="inline-flex items-center gap-2 transition-colors hover:text-white">Estimer sa valeur</a>
+                <a [routerLink]="sellHref()" class="inline-flex items-center gap-2 transition-colors hover:text-white">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 5 4h14l2 5.5"/><path d="M4 9.5V20h16V9.5"/><path d="M3 9.5h18"/><path d="M10 20v-5h4v5"/></svg>
+                  {{ hasListing() ? 'Mes annonces' : 'Vendre mon entreprise' }}
+                </a>
+                @if (showAssociates) {
+                  <a [routerLink]="projectHref()" [queryParams]="projectParams()" class="inline-flex items-center gap-2 transition-colors hover:text-white">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    {{ hasProject() ? 'Mon projet' : 'Présenter mon projet' }}
+                  </a>
+                } @else {
+                  <a routerLink="/estimation" class="inline-flex items-center gap-2 transition-colors hover:text-white">Estimer sa valeur</a>
+                }
               }
             </div>
           </div>
@@ -250,6 +264,7 @@ export class LandingComponent implements OnInit {
   private readonly router = inject(Router);
 
   readonly showAssociates = FEATURES.associates;
+  readonly showPros = FEATURES.pros;
   readonly introPrice = OFFER_PRICES.INTRO.label;
   readonly heroText = FEATURES.associates
     ? 'Trouvez une entreprise à reprendre, un associé pour votre projet ou une équipe à rejoindre'
@@ -288,6 +303,7 @@ export class LandingComponent implements OnInit {
   // Membre qui a déjà une annonce ou un projet : on le ramène à ce qu'il a commencé.
   readonly hasListing = computed(() => this.auth.isAuthenticated() && this.navState.flags().listing);
   readonly hasProject = computed(() => this.auth.isAuthenticated() && this.navState.flags().project);
+  readonly isPro = computed(() => this.auth.currentUser()?.profileType === 'pro');
   readonly sellHref = computed(() => (this.hasListing() ? '/ma/mes-annonces' : '/ma/deposer'));
   readonly projectHref = computed(() => (this.auth.isAuthenticated() ? '/mon-projet' : '/inscription'));
   readonly projectParams = computed(() => (this.auth.isAuthenticated() ? null : { profil: 'entrepreneur' }));
