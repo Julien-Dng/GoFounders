@@ -25,7 +25,7 @@ export interface FavoriteCard {
   logo: string | null;
   photo: string | null;
   link: string[];
-  figures: Array<{ label: string; value: string }>;
+  figures: Array<{ label: string; value: string; accent?: boolean }>;
 }
 
 export const KIND_LABELS: Record<FavoriteKind, string> = { listing: 'Entreprise', project: 'Projet', associate: 'Associé' };
@@ -54,7 +54,7 @@ export function buildFavoriteCards(
           logo: null,
           photo: null,
           link: ['/ma/annonce', listing.id],
-          figures: [{ label: 'CA', value: listing.revenue }, { label: 'Prix', value: `${listing.priceMin} à ${listing.priceMax}` }],
+          figures: [{ label: 'CA', value: listing.revenue }, { label: 'Prix demandé', value: `${listing.priceMin} à ${listing.priceMax}`, accent: true }],
         });
       }
       continue;
@@ -95,11 +95,12 @@ export function buildFavoriteCards(
         <h1 class="text-2xl font-semibold text-primary sm:text-4xl">Mes favoris</h1>
         <p class="mt-2 text-muted-foreground">Entreprises, projets et associés : retrouvez tout ce que vous avez enregistré</p>
 
-        <!-- Téléphones : les quatre filtres en deux lignes égales. -->
-        <div class="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:flex sm:flex-wrap" role="tablist" aria-label="Type de favori">
+        <!-- Filtres, recherche et tri seulement quand il y a des favoris. Téléphones : pastilles sur une ligne qui défile. -->
+        @if (allCards().length > 0) {
+        <div class="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:mt-6 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Type de favori">
           @for (option of filters; track option.value) {
             <button type="button" role="tab" [attr.aria-selected]="filter() === option.value" (click)="filter.set(option.value)"
-                    class="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
+                    class="inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
                     [class]="filter() === option.value ? 'bg-white text-primary ring-2 ring-primary' : 'bg-white text-primary ring-1 ring-border hover:ring-primary/40'">
               {{ option.label }}
               <span class="rounded-full bg-secondary px-1.5 text-xs">{{ countOf(option.value) }}</span>
@@ -122,6 +123,7 @@ export function buildFavoriteCards(
             </select>
           </div>
         </div>
+        }
 
         @if (!loaded()) {
           <p class="py-16 text-center text-muted-foreground" role="status">Chargement…</p>
@@ -163,7 +165,7 @@ export function buildFavoriteCards(
                 @if (card.figures.length) {
                   <dl class="tabular mt-4 flex gap-6">
                     @for (figure of card.figures; track figure.label) {
-                      <div><dt class="text-xs text-muted-foreground">{{ figure.label }}</dt><dd class="font-semibold text-primary">{{ figure.value }}</dd></div>
+                      <div><dt class="text-xs text-muted-foreground">{{ figure.label }}</dt><dd class="font-semibold" [class]="figure.accent ? 'text-accent' : 'text-primary'">{{ figure.value }}</dd></div>
                     }
                   </dl>
                 }
@@ -180,7 +182,9 @@ export function buildFavoriteCards(
           </ul>
         }
 
-        <p class="mt-8 text-sm text-muted-foreground">Retirer un favori ne supprime ni vos échanges ni vos dossiers achetés</p>
+        @if (allCards().length > 0) {
+          <p class="mt-8 text-sm text-muted-foreground">Retirer un favori ne supprime ni vos échanges ni vos dossiers achetés</p>
+        }
       </div>
     </div>
   `,
