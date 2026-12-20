@@ -133,10 +133,10 @@ import { MessagingService } from '../../core/services/messaging.service';
                   @if (project.featured || project.ndaRequired) {
                     <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Particularités du projet">
                       @if (project.featured) {
-                        <li class="rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white">En vedette</li>
+                        <li class="inline-flex items-center rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white">En vedette</li>
                       }
                       @if (project.ndaRequired) {
-                        <li class="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-0.5 text-sm font-semibold text-foreground/85"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>NDA</li>
+                        <li class="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-xs font-semibold text-foreground/85"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>NDA</li>
                       }
                     </ul>
                   }
@@ -238,7 +238,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                       <rect x="3" y="11" width="18" height="11" rx="2"/>
                       <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                     </svg>
-                    <h2 id="project-confidential" class="text-lg font-bold text-primary">Pour aller plus loin</h2>
+                    <h2 id="project-confidential" class="text-xl font-bold text-primary sm:text-2xl">Pour aller plus loin</h2>
                     @if (publicProfile()?.ndaRequired) {
                       <span class="rounded-full bg-primary px-2.5 py-0.5 text-sm font-semibold text-white">NDA requis</span>
                     }

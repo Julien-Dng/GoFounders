@@ -301,5 +301,5 @@ export function projectProgressItems(details: ProjectDetails): string[] {
     details.alreadyBuilt,
     traction.length ? `Premiers résultats : ${traction.join(', ')}` : '',
     details.toBuild ? `Prochaine étape : ${details.toBuild.charAt(0).toLowerCase()}${details.toBuild.slice(1)}` : '',
-  ].filter(Boolean);
+  ].map(item => item.trim().replace(/(?<!\.)\.$/, '')).filter(Boolean);
 }
