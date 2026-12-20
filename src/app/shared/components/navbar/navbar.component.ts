@@ -41,7 +41,7 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
             </svg>
           </button>
 
-        <div class="mx-auto flex h-14 max-w-[78rem] sm:h-16 items-center overflow-visible pl-12 pr-4 sm:pl-16 md:pr-6 xl:px-0">
+        <div class="mx-auto flex h-14 max-w-[78rem] sm:h-16 items-center overflow-visible pl-12 pr-4 sm:pl-16 md:pr-6" [class]="auth.isAuthenticated() ? 'xl:pr-0 min-[1400px]:pl-0' : 'xl:px-0'">
 
           <!-- Logo -->
           <a [routerLink]="logoLink()" class="group flex flex-shrink-0 items-center gap-2.5 px-2 sm:px-4 xl:px-0">
