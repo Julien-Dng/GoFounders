@@ -572,8 +572,8 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 <div [formGroup]="projectForm">
                   <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                      <div class="text-sm font-semibold text-accent">{{ isProjectPublished() ? 'Publié : visible de tous' : 'Brouillon : non publié' }}</div>
-                      <h2 class="mt-1 text-xl font-semibold text-primary">Présentation du projet</h2>
+                      <!-- État (Brouillon / Publié) : pastille à droite du titre, pas de libellé en double. -->
+                      <h2 class="text-xl font-semibold text-primary">Présentation du projet</h2>
                       <p class="mt-1 hidden max-w-2xl text-sm leading-relaxed text-muted-foreground sm:block">
                         Un titre, une présentation d'au moins 50 caractères et un rôle avec une compétence suffisent pour écrire aux associés,
                         même en brouillon. Publié, votre projet apparaît dans la recherche, les recommandations et sur la page publique Trouver un associé
@@ -605,7 +605,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                         <h3 class="text-base font-semibold text-primary">Le projet en quelques mots</h3>
                       </div>
                       <div>
-                        <label for="project-name" class="mb-2 block text-sm font-semibold">Nom du projet<span class="text-destructive" aria-hidden="true"> *</span> <span class="font-normal text-muted-foreground">(un nom provisoire suffit)</span></label>
+                        <label for="project-name" class="mb-2 block text-sm font-semibold">Nom du projet<span class="text-destructive" aria-hidden="true"> *</span>&nbsp;<span class="font-normal text-muted-foreground">(un nom provisoire suffit)</span></label>
                         <input id="project-name" aria-required="true" type="text" formControlName="name" maxlength="120"
                                class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                                placeholder="Nom de votre projet">
@@ -648,8 +648,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
                       <div class="md:col-span-2">
                         <label for="project-description" class="mb-2 block text-sm font-semibold">
-                          Présentation du projet<span class="text-destructive" aria-hidden="true"> *</span>
-                          <span class="font-normal text-muted-foreground">(au moins 50 caractères pour publier ou écrire à un associé)</span>
+                          Présentation du projet<span class="text-destructive" aria-hidden="true"> *</span>&nbsp;<span class="font-normal text-muted-foreground">(au moins 50 caractères pour publier ou écrire à un associé)</span>
                         </label>
                         <textarea id="project-description" formControlName="description" rows="5" maxlength="900"
                                   class="w-full resize-none rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
@@ -735,8 +734,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                               </div>
                               <div>
                                 <label [for]="'role-skills-' + i" class="mb-2 block text-sm font-semibold">
-                                  Compétences<span class="text-destructive" aria-hidden="true"> *</span>
-                                  <span class="font-normal text-muted-foreground">({{ roleSkillsMax }} au plus)</span>
+                                  Compétences<span class="text-destructive" aria-hidden="true"> *</span>&nbsp;<span class="font-normal text-muted-foreground">({{ roleSkillsMax }} au plus)</span>
                                 </label>
                                 <app-tag-input [inputId]="'role-skills-' + i" formControlName="skills" [max]="roleSkillsMax" placeholder="React, vente B2B…" />
                               </div>
@@ -1017,7 +1015,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 </div>
               }
 
-              <!-- Téléphones : les deux boutons d'enregistrement côte à côte. -->
+              <!-- Téléphones : boutons l'un sous l'autre, « Publier » d'abord (projet) ; enregistrer puis voir le profil (profils). -->
               <div class="grid grid-cols-2 gap-3 border-t border-border pt-6 sm:flex sm:items-center sm:justify-between">
                 <a
                   [routerLink]="profileLink()"
@@ -1030,11 +1028,11 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 @if (mode === 'projet') {
                   <div class="contents sm:flex sm:flex-row sm:gap-3">
                     <button type="button" (click)="saveProjectAs(false)" [disabled]="isSaving()"
-                            class="inline-flex items-center justify-center rounded-[10px] border border-input bg-white px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-60">
+                            class="max-sm:order-2 max-sm:col-span-2 inline-flex items-center justify-center rounded-[10px] border border-input bg-white px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-60">
                       {{ isProjectPublished() ? 'Repasser en brouillon' : 'Enregistrer le brouillon' }}
                     </button>
                     <button type="button" (click)="saveProjectAs(true)" [disabled]="isSaving()"
-                            class="inline-flex items-center justify-center rounded-[10px] bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-60">
+                            class="max-sm:order-1 max-sm:col-span-2 inline-flex items-center justify-center rounded-[10px] bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-60">
                       {{ isSaving() ? 'Enregistrement...' : isProjectPublished() ? 'Enregistrer et garder publié' : 'Publier mon projet' }}
                     </button>
                   </div>
