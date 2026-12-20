@@ -51,7 +51,7 @@ import { MessagingService } from '../../core/services/messaging.service';
       </div>
     } @else {
       <div class="min-h-screen bg-secondary pt-20 sm:pt-24">
-        <div class="relative z-10 mx-auto max-w-[78rem] px-4 pb-12 sm:px-6 lg:px-8">
+        <div class="relative z-10 mx-auto max-w-[78rem] px-4 sm:px-6 lg:px-8" [ngClass]="contactBar() ? 'pb-28 lg:pb-12' : 'pb-12'">
           @if (memberProfile()) {
             <div class="mx-auto max-w-3xl">
               <a routerLink="/messages" [queryParams]="{ conversation: memberProfile()!.id }" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
@@ -803,6 +803,21 @@ import { MessagingService } from '../../core/services/messaging.service';
         </div>
       }
     </dialog>
+    <!-- Mobile : l'action principale reste à portée de pouce, comme sur les fiches d'annonce et de pro. -->
+    @if (contactBar(); as bar) {
+      <div class="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-border bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+        <div class="min-w-0">
+          <p class="truncate font-semibold text-primary">{{ bar.name }}</p>
+          @if (bar.detail) {
+            <p class="truncate text-sm text-muted-foreground">{{ bar.detail }}</p>
+          }
+        </div>
+        <button type="button" (click)="openConversation()" class="flex flex-shrink-0 items-center gap-2 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3]">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          {{ bar.label }}
+        </button>
+      </div>
+    }
     @if (quotaModalOpen()) {
       <app-quota-limit-modal (closed)="quotaModalOpen.set(false)" />
     }
@@ -1173,6 +1188,23 @@ export class ProfilComponent implements OnInit {
     return (project?.skills ?? []).filter(skill => !wanted.has(skill.toLowerCase()));
   });
   readonly isProjectProfile = computed(() => !this.isOwnProfile() && this.publicProfile()?.profileType === 'entrepreneur');
+  // Barre de contact fixée en bas sur mobile : fiche d'un associé ou d'un projet d'un autre membre.
+  readonly contactBar = computed<{ name: string; detail: string; label: string } | null>(() => {
+    if (this.isUnavailable()) {
+      return null;
+    }
+    const associate = this.publicAssociate();
+    if (associate) {
+      return { name: associate.displayName, detail: this.associateSubtitle(), label: 'Envoyer un message' };
+    }
+    const project = this.isProjectProfile() ? this.publicProfile() : null;
+    if (!project) {
+      return null;
+    }
+    const roles = this.projectRolesView();
+    const detail = roles.length > 1 ? `${roles.length} rôles ouverts` : (roles[0]?.role ? `Recherche : ${roles[0].role}` : '');
+    return { name: project.displayName, detail, label: 'Échanger sur le projet' };
+  });
   // Cédant, repreneur ou pro hors annuaire (ni associé, ni projet) : fiche simple, pour ses interlocuteurs.
   readonly memberProfile = computed(() => {
     const profile = this.isOwnProfile() ? null : this.publicProfile();
