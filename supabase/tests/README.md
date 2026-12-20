@@ -19,6 +19,7 @@ bash supabase/tests/compte-multi-usages.sh   # chaque ligne doit commencer par �
 bash supabase/tests/annonces-cycle-de-vie.sh # brouillons, corrections, refus, acheteurs, recherche / cession
 bash supabase/tests/photo-vitrine-associes.sh # photo des associés sur la vitrine, avec leur accord
 bash supabase/tests/verification-nouvel-essai.sh # dossier vérifié : nouvel essai gratuit après un refus
+bash supabase/tests/dossiers-renforces.sh   # dossiers standards et renforcés, délais 24 h / 72 h, disponibilité, crédit
 ```
 
 `socle-local.sql` ajoute aussi les droits par défaut que Supabase accorde et qui ne figurent pas dans les migrations

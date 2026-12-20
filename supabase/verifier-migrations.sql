@@ -51,6 +51,7 @@ from (values
   (41, '2026-12-16d-vitrine-prenom-associes.sql',     exists (select 1 from pg_proc where proname = 'short_display_name')),
   (42, '2026-12-16e-vitrine-projets.sql',              exists (select 1 from pg_proc where proname = 'list_public_marketplace' and prosrc like '%tagline%')),
   (43, '2026-12-17-menu-membre.sql',                   exists (select 1 from pg_proc where proname = 'get_my_nav_flags')),
-  (44, '2026-12-17b-listes-fermees.sql',               exists (select 1 from pg_proc where proname = 'gf_sectors'))
+  (44, '2026-12-17b-listes-fermees.sql',               exists (select 1 from pg_proc where proname = 'gf_sectors')),
+  (45, '2026-12-20-dossiers-renforces-delais-credit.sql', exists (select 1 from pg_proc where proname = 'process_ma_deadlines'))
 ) as check_list(ordre, migration, passee)
 order by ordre;
