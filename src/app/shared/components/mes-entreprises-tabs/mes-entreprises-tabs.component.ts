@@ -22,7 +22,10 @@ import { NavStateService } from '../../../core/services/nav-state.service';
         }
       </div>
       <div class="flex items-center gap-4">
-        @if (showAnnonces()) {
+        <!-- Action principale selon l'onglet ouvert : chercher une entreprise (dossiers) ou en déposer une (annonces). -->
+        @if (current() === 'dossiers') {
+          <a routerLink="/ma" class="rounded-[10px] bg-accent px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">Explorer les entreprises</a>
+        } @else {
           <a routerLink="/ma/deposer" class="rounded-[10px] bg-accent px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">Déposer une annonce</a>
           @if (showDossiers()) {
             <a routerLink="/ma" class="text-sm font-semibold text-accent hover:underline sm:hidden">Explorer les entreprises&nbsp;<span aria-hidden="true">→</span></a>
