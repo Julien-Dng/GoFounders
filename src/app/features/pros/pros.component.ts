@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PRO_CATEGORY_LABELS, ProCategory } from '../../core/models/user.model';
+import { PRO_CATEGORY_LABELS, ProCategory, isActiveUntil } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MaService, ProDirectoryEntry } from '../../core/services/ma.service';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
@@ -70,10 +70,13 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
           </div>
         }
 
-        <div class="mt-12 rounded-[1.125rem] bg-white ring-1 ring-border p-6 text-center">
-          <p class="font-semibold">Vous êtes un professionnel de la transmission ?</p>
-          <a routerLink="/tarifs" fragment="pros" class="mt-2 inline-block text-sm font-semibold text-accent hover:underline">Apparaître dans l'annuaire</a>
-        </div>
+        <!-- Compte pro : invitation seulement tant que sa fiche n'est pas activée. -->
+        @if (!ownListed()) {
+          <div class="mt-12 rounded-[1.125rem] bg-white ring-1 ring-border p-6 text-center">
+            <p class="font-semibold">{{ isPro() ? 'Votre fiche n’apparaît pas encore dans l’annuaire' : 'Vous êtes un professionnel de la transmission ?' }}</p>
+            <a routerLink="/tarifs" fragment="pros" class="mt-2 inline-block text-sm font-semibold text-accent hover:underline">{{ isPro() ? 'Activer ma fiche' : 'Apparaître dans l’annuaire' }}</a>
+          </div>
+        }
 
         <p class="mt-6 text-center text-sm text-muted-foreground">
           GoFounders met en relation avec ces professionnels mais n'assure pas de conseil juridique ou comptable
@@ -88,6 +91,8 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
 export class ProsComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly maService = inject(MaService);
+  readonly isPro = computed(() => this.auth.currentUser()?.profileType === 'pro');
+  readonly ownListed = computed(() => this.isPro() && isActiveUntil(this.auth.currentUser()?.proDirectoryUntil));
 
   readonly categories = (Object.keys(PRO_CATEGORY_LABELS) as ProCategory[]).map(value => ({ value, label: PRO_CATEGORY_LABELS[value] }));
   readonly category = signal<ProCategory | null>(null);
