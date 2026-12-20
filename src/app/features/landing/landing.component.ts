@@ -42,11 +42,11 @@ const STAGE_LABELS: Record<string, string> = {
             <div class="mt-7 flex w-full max-w-[34rem] items-center gap-1 rounded-xl bg-white p-1.5 text-primary shadow-lg" role="search">
               @if (showAssociates) {
                 <label for="hero-kind" class="sr-only">Que cherchez-vous ?</label>
-                <select id="hero-kind" [value]="heroKind()" (change)="heroKind.set($any($event.target).value)"
-                        class="w-[10rem] flex-shrink-0 cursor-pointer rounded-lg border-0 border-r border-border bg-transparent py-2.5 pl-3 text-sm font-semibold text-primary outline-none">
-                  <option value="entreprises">Entreprises</option>
-                  <option value="associes">Associés</option>
-                  <option value="projets">Projets</option>
+                <select id="hero-kind" (change)="heroKind.set($any($event.target).value)"
+                        class="w-[9.75rem] flex-shrink-0 sm:w-[10rem] cursor-pointer rounded-lg border-0 border-r border-border bg-transparent py-2.5 pl-3 text-sm font-semibold text-primary outline-none">
+                  <option value="entreprises" [selected]="heroKind() === 'entreprises'">Entreprises</option>
+                  <option value="associes" [selected]="heroKind() === 'associes'">Associés</option>
+                  <option value="projets" [selected]="heroKind() === 'projets'">Projets</option>
                 </select>
               }
               <label for="hero-query" class="sr-only">Mots-clés</label>
@@ -154,6 +154,9 @@ const STAGE_LABELS: Record<string, string> = {
                           <p class="mt-1 text-sm text-muted-foreground">{{ projectMeta(entry) }}</p>
                         </div>
                       </div>
+                      @if (entry.featured) {
+                        <span class="mb-2 self-start rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white">En vedette</span>
+                      }
                       @if (entry.tagline) {
                         <p class="mb-4 line-clamp-2 text-foreground/80">{{ entry.tagline }}</p>
                       }
@@ -286,8 +289,8 @@ export class LandingComponent implements OnInit {
   readonly heroPlaceholder = computed(() => {
     switch (this.heroKind()) {
       case 'associes': return 'Compétence, métier…';
-      case 'projets': return 'Secteur, rôle recherché…';
-      default: return 'Activité, secteur, région…';
+      case 'projets': return 'Secteur, rôle…';
+      default: return 'Activité, région…';
     }
   });
 
