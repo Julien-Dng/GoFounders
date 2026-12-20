@@ -1,3 +1,4 @@
+import { AdminTabsComponent } from '../../shared/components/admin-tabs/admin-tabs.component';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { AuthService } from '../../core/services/auth.service';
 import { CONTACT_TOPICS, ContactService, InboxItem, InboxStatus } from '../../core/services/contact.service';
@@ -8,10 +9,12 @@ type InboxFilter = 'open' | 'all' | 'contact' | 'premium';
 @Component({
   selector: 'app-admin-messages',
   standalone: true,
+  imports: [AdminTabsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-4xl">
+    <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+      <div class="mx-auto max-w-5xl">
+        <app-admin-tabs />
         <p class="eyebrow">Administration</p>
         <h1 class="mt-3 text-3xl font-semibold text-primary">Messages reçus</h1>
 
@@ -29,7 +32,7 @@ type InboxFilter = 'open' | 'all' | 'contact' | 'premium';
           </div>
 
           @if (visible().length === 0) {
-            <div class="mt-6 rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Aucun message.</div>
+            <div class="mt-6 rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Aucun message</div>
           } @else {
             <ul class="mt-6 space-y-4">
               @for (item of visible(); track item.kind + item.id) {

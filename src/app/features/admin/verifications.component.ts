@@ -1,3 +1,4 @@
+import { AdminTabsComponent } from '../../shared/components/admin-tabs/admin-tabs.component';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MaListingData } from '../../core/data/mock-platform.data';
@@ -10,11 +11,12 @@ import { MaService, VerificationRequest } from '../../core/services/ma.service';
 @Component({
   selector: 'app-admin-verifications',
   standalone: true,
-  imports: [RouterLink],
+  imports: [AdminTabsComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-4xl">
+    <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+      <div class="mx-auto max-w-5xl">
+        <app-admin-tabs />
         <p class="eyebrow">Administration</p>
         <h1 class="mt-3 text-3xl font-semibold text-primary">Dossiers à vérifier</h1>
 
@@ -26,7 +28,7 @@ import { MaService, VerificationRequest } from '../../core/services/ma.service';
           </p>
 
           @if (requests().length === 0) {
-            <div class="mt-6 rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Aucune demande en attente.</div>
+            <div class="mt-6 rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Aucune demande en attente</div>
           } @else {
             <ul class="mt-6 space-y-6">
               @for (request of requests(); track request.id) {

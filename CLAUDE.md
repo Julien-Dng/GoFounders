@@ -132,7 +132,7 @@ Membres (authGuard)
 /paiement/merci            Retour de Stripe Checkout (attend la confirmation du webhook)
 
 Admins (authGuard ; droits vérifiés par Supabase, is_admin)
-/admin/annonces  /admin/profils  /admin/verifications  /admin/temoignages  /admin/messages
+/admin/annonces  /admin/profils  /admin/verifications  /admin/temoignages  /admin/messages   (onglets communs : admin-tabs)
 ```
 
 **Guards** (`core/guards/`) : `authGuard` (redirige vers `/connexion`), `planGuard` (`data.requiredPlan`),

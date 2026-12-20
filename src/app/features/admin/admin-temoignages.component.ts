@@ -1,3 +1,4 @@
+import { AdminTabsComponent } from '../../shared/components/admin-tabs/admin-tabs.component';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -7,11 +8,12 @@ import { PendingSuccessStory, PriceDisplay, SuccessStoriesService } from '../../
 @Component({
   selector: 'app-admin-temoignages',
   standalone: true,
-  imports: [RouterLink],
+  imports: [AdminTabsComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-4xl">
+    <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+      <div class="mx-auto max-w-5xl">
+        <app-admin-tabs />
         <p class="eyebrow">Administration</p>
         <h1 class="mt-3 text-3xl font-semibold text-primary">Ventes à valider</h1>
 
@@ -28,7 +30,7 @@ import { PendingSuccessStory, PriceDisplay, SuccessStoriesService } from '../../
           }
 
           @if (stories().length === 0) {
-            <div class="mt-6 rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Aucune vente en attente.</div>
+            <div class="mt-6 rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Aucune vente en attente</div>
           } @else {
             <ul class="mt-6 space-y-6">
               @for (story of stories(); track story.id) {
