@@ -298,7 +298,7 @@ interface Tile {
               <div class="h-full rounded-full bg-accent" [style.width.%]="profileComplete()"></div>
             </div>
             <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
-              {{ profileComplete() >= 100 ? 'Votre profil est complet' : isPro() ? 'Ajoutez une présentation, une photo et vos domaines d’intervention pour être davantage visible' : teamProfile() ? 'Ajoutez quelques informations (parcours, compétences, présentation) pour être davantage visible' : 'Ajoutez une photo et une courte présentation pour inspirer confiance' }}
+              {{ profileComplete() >= 100 ? 'Votre profil est complet' : isPro() ? proProfileHint() : teamProfile() ? 'Ajoutez quelques informations (parcours, compétences, présentation) pour être davantage visible' : 'Ajoutez une photo et une courte présentation pour inspirer confiance' }}
             </p>
             <a routerLink="/profil/modifier" class="mt-3 inline-block text-sm font-semibold text-accent hover:underline">Compléter mon profil <span aria-hidden="true">→</span></a>
           </section>
@@ -340,6 +340,23 @@ export class DashboardComponent {
   readonly shortName = shortDisplayName;
   readonly firstName = computed(() => (this.currentUser()?.displayName ?? '').split(' ')[0] || 'et bienvenue');
   readonly profileComplete = computed(() => this.currentUser()?.profileComplete ?? 0);
+  // Compte pro : seulement ce qui manque encore à la fiche d'annuaire (mêmes blocs que la carte « prochaine étape »).
+  readonly proProfileHint = computed(() => {
+    const user = this.currentUser();
+    const details = user?.proDetails;
+    const missing = [
+      (user?.bio?.trim().length ?? 0) < 50 ? 'une présentation' : '',
+      user?.photoURL ? '' : 'une photo',
+      (details?.services.length ?? 0) > 0 ? '' : 'vos domaines d’intervention',
+      details?.tagline.trim() ? '' : 'une accroche',
+      (details?.clientTypes.length ?? 0) > 0 ? '' : 'les projets que vous accompagnez',
+    ].filter(Boolean);
+    if (missing.length === 0) {
+      return 'Complétez votre profil pour être davantage visible';
+    }
+    const list = missing.length > 1 ? `${missing.slice(0, -1).join(', ')} et ${missing[missing.length - 1]}` : missing[0];
+    return `Ajoutez ${list} pour être davantage visible`;
+  });
   readonly activities = computed(() => this.notifications.notifications().slice(0, 3));
   private readonly usesTeam = computed(() => FEATURES.associates && usesTeamMarketplace(this.currentUser()));
   // Seuls les porteurs de projet ont une limite de contacts en FREE ; un associé écrit sans limite.
