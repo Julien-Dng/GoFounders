@@ -290,7 +290,8 @@ interface ProfileOption {
           }
 
           @if (currentStep() === 3) {
-            <div [formGroup]="detailsForm">
+            <!-- Champ obligatoire manquant après l'envoi : bordure rouge (classes posées par Angular), message sous le champ. -->
+            <div [formGroup]="detailsForm" class="[&_input.ng-invalid.ng-touched]:border-destructive [&_select.ng-invalid.ng-touched]:border-destructive [&_.ng-invalid.ng-touched_select]:border-destructive">
               <div class="mb-8 sm:mb-10">
                 <h2 class="mb-3 text-3xl font-semibold text-primary sm:text-4xl">Derniers détails</h2>
                 <p class="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{{ detailStepPrompt() }}</p>
@@ -311,11 +312,17 @@ interface ProfileOption {
                       class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                       placeholder="Nom du projet"
                     >
+                    @if (fieldError('projectName')) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Indiquez le nom du projet, même provisoire</p>
+                    }
                   </div>
 
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="project-sector">Secteur<span class="text-destructive" aria-hidden="true"> *</span></label>
                     <app-closed-select inputId="project-sector" kind="sector" formControlName="projectSector" />
+                    @if (fieldError('projectSector')) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Choisissez un secteur</p>
+                    }
                   </div>
 
                   <div class="md:col-span-2">
@@ -347,6 +354,9 @@ interface ProfileOption {
                       class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                       placeholder="Développeur full-stack, sales, product..."
                     >
+                    @if (fieldError('talentHeadline')) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Indiquez votre métier</p>
+                    }
                   </div>
 
                   <div>
@@ -358,6 +368,9 @@ interface ProfileOption {
                       class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                       placeholder="Angular, closing, growth..."
                     >
+                    @if (fieldError('talentSkill')) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Indiquez au moins une compétence</p>
+                    }
                   </div>
 
                   <label class="flex items-center justify-between gap-4 rounded-[10px] border border-input bg-white px-4 py-4 md:col-span-2">
@@ -377,6 +390,9 @@ interface ProfileOption {
                         <option [value]="role.value">{{ role.label }}</option>
                       }
                     </select>
+                    @if (fieldError('talentRole')) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Choisissez le rôle souhaité</p>
+                    }
                   </div>
 
                   <div>
@@ -387,6 +403,9 @@ interface ProfileOption {
                         <option [value]="mobility.value">{{ mobility.label }}</option>
                       }
                     </select>
+                    @if (fieldError('talentMobility')) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Choisissez votre mobilité</p>
+                    }
                   </div>
                 </div>
               }
@@ -399,11 +418,17 @@ interface ProfileOption {
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="buyer-sector">Type d'entreprise recherchée@if (repriseFieldsRequired()) {<span class="text-destructive" aria-hidden="true"> *</span>}</label>
                     <app-closed-select inputId="buyer-sector" kind="sector" formControlName="maSector" />
+                    @if (fieldError('maSector')) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Choisissez un type d’entreprise</p>
+                    }
                   </div>
 
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="buyer-budget">Budget indicatif@if (repriseFieldsRequired()) {<span class="text-destructive" aria-hidden="true"> *</span>}</label>
                     <app-closed-select inputId="buyer-budget" kind="budget" formControlName="maBudget" />
+                    @if (fieldError('maBudget')) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Choisissez un budget</p>
+                    }
                   </div>
 
                   <div class="md:col-span-2">
@@ -513,13 +538,19 @@ interface ProfileOption {
               @if (isSelected('seller') && !isSelected('buyer')) {
                 <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
                   <div>
-                    <label class="mb-2 block text-sm font-semibold" for="seller-sector">Secteur de l'entreprise</label>
+                    <label class="mb-2 block text-sm font-semibold" for="seller-sector">Secteur de l'entreprise@if (repriseFieldsRequired()) {<span class="text-destructive" aria-hidden="true"> *</span>}</label>
                     <app-closed-select inputId="seller-sector" kind="sector" formControlName="maSector" />
+                    @if (fieldError('maSector')) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Choisissez le secteur</p>
+                    }
                   </div>
 
                   <div>
-                    <label class="mb-2 block text-sm font-semibold" for="seller-range">Chiffre d'affaires annuel</label>
+                    <label class="mb-2 block text-sm font-semibold" for="seller-range">Chiffre d'affaires annuel@if (repriseFieldsRequired()) {<span class="text-destructive" aria-hidden="true"> *</span>}</label>
                     <app-closed-select inputId="seller-range" kind="budget" formControlName="maBudget" />
+                    @if (fieldError('maBudget')) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Choisissez une tranche de chiffre d’affaires</p>
+                    }
                   </div>
 
                   <div class="md:col-span-2">
@@ -657,6 +688,11 @@ export class InscriptionComponent {
   readonly proServices = signal<ProService[]>([]);
   readonly proServicesTouched = signal(false);
   readonly detailsSubmitted = signal(false);
+
+  fieldError(name: keyof typeof this.detailsForm.controls): boolean {
+    const control = this.detailsForm.controls[name];
+    return control.invalid && (control.touched || this.detailsSubmitted());
+  }
   readonly proServicesMissing = computed(() => this.proServicesTouched() && this.isSelected('pro') && this.proServices().length === 0);
   readonly proOnSite = signal(false);
   readonly proRemote = signal(false);
