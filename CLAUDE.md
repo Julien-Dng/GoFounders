@@ -258,7 +258,8 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 Référence complète : **`docs/DESIGN.md`** (couleurs, typographie, rayons, règles). En résumé :
 - Maquette V3 (décembre 2026, branche `astra-design`, détail dans `docs/DESIGN.md`) : police **Inter**, titres serrés,
   italique vert d'eau `.title-accent` ; couleurs en variables CSS reprises par Tailwind (`primary`, `accent`…) : bleu nuit
-  `#0D1B2D`, bleu `#2450E8` (boutons, liens et prix), fond `#F3F5FC` ; photos d'ambiance `src/assets/images/v3/` ; entreprises
+  `#0D1B2D`, bleu `#2450E8` (boutons, liens et prix), fond `#F3F5FC` ; photos d'ambiance `src/assets/images/v3/` (dont `secteurs/`, photos d'illustration générées par IA de la V8, seulement sur
+  « Parcourir par secteur » de l'accueil, vers `/ma?secteur=…`, avec la mention « Photos d’illustration ») ; entreprises
   avec le pictogramme du secteur, associés avec leur photo, projets avec leur logo
 - Sections alternées blanc / bleu très pâle, cartes blanches arrondies avec ombre douce et filet
 - Espace membre : bandeau bleu à gauche (`MemberShellComponent`, entrées dans `core/config/member-nav.ts`)

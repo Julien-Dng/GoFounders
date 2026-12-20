@@ -17,6 +17,7 @@ import { FavoriteButtonComponent } from '../../../shared/components/favorite-but
 import { VerifiedBadgeComponent } from '../../../shared/components/verified-badge/verified-badge.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { MetricFact, guessActivityKind, metricFacts } from '../../../core/ma/activity-kinds';
+import { SECTORS } from '../../../core/config/sectors';
 import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
 import { ListingCardComponent } from '../../../shared/components/listing-card/listing-card.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
@@ -352,7 +353,8 @@ export class MaHomeComponent implements OnInit {
   ];
   readonly euros = formatEuros;
   readonly multiple = formatMultiple;
-  readonly sectors = computed(() => [...new Set(this.listings().map(listing => listing.sector))].sort((a, b) => a.localeCompare(b, 'fr')));
+  // Secteurs des annonces, plus celui choisi depuis l'accueil (?secteur=) même sans annonce, pour qu'il reste visible.
+  readonly sectors = computed(() => [...new Set([...this.listings().map(listing => listing.sector), this.selectedSector()].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr')));
   readonly types = computed(() => [...new Set(this.listings().map(listing => listing.type))].sort((a, b) => a.localeCompare(b, 'fr')));
   readonly activeFilterCount = computed(() =>
     [this.selectedSector(), this.selectedType(), this.selectedRevenue(), this.selectedPrice(), this.minMargin(), this.verifiedOnly(), this.region().trim(), this.query().trim()].filter(Boolean).length
@@ -487,6 +489,7 @@ export class MaHomeComponent implements OnInit {
   ngOnInit(): void {
     const params = this.route.snapshot.queryParamMap;
     this.query.set(params.get('q') ?? '');
+    this.selectedSector.set(SECTORS.includes(params.get('secteur') ?? '') ? params.get('secteur') ?? '' : '');
     this.selectedRevenue.set(this.revenueRanges.some(range => range.value === params.get('ca')) ? params.get('ca') ?? '' : '');
 
     void this.loadListings();
