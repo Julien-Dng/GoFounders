@@ -375,6 +375,13 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                   </p>
                 </section>
               }
+
+              @if (!isOwner()) {
+                <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="flex w-fit items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-destructive">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>
+                  Signaler cette annonce
+                </a>
+              }
             </div>
 
             <aside class="lg:order-none" aria-label="Contacter le cédant">

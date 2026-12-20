@@ -6,6 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FEATURES } from '../../core/config/features';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MaService } from '../../core/services/ma.service';
+import { NavStateService } from '../../core/services/nav-state.service';
 import { ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, AssociateDetails, EMPTY_ASSOCIATE_DETAILS } from '../../core/config/associate-details';
 import { EMPTY_PRO_DETAILS, PRO_SERVICES, ProDetails, ProService } from '../../core/config/pro-details';
 import { AuthService } from '../../core/services/auth.service';
@@ -563,6 +564,7 @@ export class InscriptionComponent {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly ma = inject(MaService);
+  private readonly navState = inject(NavStateService);
   private readonly route = inject(ActivatedRoute);
 
   readonly totalSteps = 3;
@@ -882,11 +884,15 @@ export class InscriptionComponent {
       // route_signup_ma_fields ; ici, le mode démo).
       const uid = this.auth.currentUser()?.uid;
       if (result.success && uid && usages.includes('cession') && !usages.includes('reprise')) {
-        this.ma.createLocalSignupDraft(uid, this.detailsForm.controls.maSector.getRawValue(), this.detailsForm.controls.maRegion.getRawValue(), this.detailsForm.controls.maBudget.getRawValue());
+        if (await this.ma.createLocalSignupDraft(uid, this.detailsForm.controls.maSector.getRawValue(), this.detailsForm.controls.maRegion.getRawValue(), this.detailsForm.controls.maBudget.getRawValue())) {
+          this.navState.markListing();
+        }
       }
       if (result.success && uid && usages.includes('cession') && usages.includes('reprise')) {
         const { cessionSector, cessionRegion, cessionBudget } = this.detailsForm.controls;
-        this.ma.createLocalSignupDraft(uid, cessionSector.getRawValue(), cessionRegion.getRawValue(), cessionBudget.getRawValue());
+        if (await this.ma.createLocalSignupDraft(uid, cessionSector.getRawValue(), cessionRegion.getRawValue(), cessionBudget.getRawValue())) {
+          this.navState.markListing();
+        }
       }
     } finally {
       this.isSubmitting.set(false);

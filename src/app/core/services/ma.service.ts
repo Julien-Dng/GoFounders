@@ -527,15 +527,17 @@ export class MaService {
   }
 
   // Mode démo : brouillon créé à l'inscription d'un cédant (en base, route_signup_ma_fields s'en charge).
-  createLocalSignupDraft(ownerId: string, sector: string, region: string, budget: string): void {
+  // Renvoie true si un brouillon a été créé (le menu ajoute alors « Mes entreprises »).
+  async createLocalSignupDraft(ownerId: string, sector: string, region: string, budget: string): Promise<boolean> {
     if (this.supabase.isConfigured || !(sector.trim() || region.trim() || budget.trim())) {
-      return;
+      return false;
     }
-    void this.createListing({
+    await this.createListing({
       ownerId, status: 'draft', sector: sector.trim(), region: region.trim(), type: 'cession',
       revenue: 0, margin: 0, age: 0, priceMin: 0, priceMax: 0, saleReason: '', publicSummary: '',
       description: budget.trim() ? `Ordre de grandeur indiqué à l'inscription : ${budget.trim()}` : '', contactInfo: '',
     });
+    return true;
   }
 
   private mapRowToListing(row: PublicListingRow & Partial<SupabaseMaListingRow>): MaListing {

@@ -1665,7 +1665,7 @@ export class ModifierComponent implements OnInit {
         const user = this.currentUser();
         if (confirmed.success && user && !confirmed.draftId) {
           // Mode démo : le brouillon est créé ici (en base, confirm_ma_fields_purpose s'en charge).
-          this.maService.createLocalSignupDraft(user.uid, user.maSector ?? '', user.maRegion ?? '', user.maBudget ?? '');
+          void this.maService.createLocalSignupDraft(user.uid, user.maSector ?? '', user.maRegion ?? '', user.maBudget ?? '');
         }
         if (confirmed.success) {
           this.maForm.reset({ sector: '', budget: '', region: '' });

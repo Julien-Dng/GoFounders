@@ -7,6 +7,7 @@ import { INTRO_SUMMARY, OFFER_PRICES } from '../../../core/config/offers';
 import { canPublishMa, hasBuyerPlus } from '../../../core/models/user.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { MaService } from '../../../core/services/ma.service';
+import { NavStateService } from '../../../core/services/nav-state.service';
 import { FEATURES } from '../../../core/config/features';
 import { formatEuros, formatMultiple, listingMetrics, publishedLabel } from '../../../core/ma/listing-metrics';
 import { lastGrowth, revenueSeries } from '../../../core/ma/listing-options';
@@ -30,14 +31,16 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
     <div class="min-h-screen bg-secondary">
       @if (isMember()) {
         <!-- Membre connecté : même cadre que l'espace membre, titre compact puis directement la recherche. -->
-        <div class="px-4 pt-24 sm:px-6 lg:px-8">
+        <div class="px-4 pt-24 sm:px-6 sm:pt-28 lg:px-8">
           <div class="mx-auto flex max-w-[78rem] flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h1 class="text-3xl font-semibold text-primary sm:text-4xl">Entreprises à reprendre</h1>
               <p class="mt-2 text-muted-foreground">Des entreprises de tous secteurs, partout en France. Dossier et contact du cédant : 50 € par entreprise</p>
             </div>
-            @if (canDepositListing()) {
-              <a routerLink="/ma/deposer" class="flex-shrink-0 rounded-lg border border-border bg-white px-5 py-3 text-center text-sm font-semibold text-primary transition-colors hover:border-primary">Déposer une annonce</a>
+            @if (hasListing()) {
+              <a routerLink="/ma/mes-annonces" class="hidden flex-shrink-0 rounded-[10px] border border-input bg-white px-5 py-3 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:inline-block">Mes annonces</a>
+            } @else if (canDepositListing()) {
+              <a routerLink="/ma/deposer" class="hidden flex-shrink-0 rounded-[10px] border border-input bg-white px-5 py-3 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:inline-block">Déposer une annonce</a>
             }
           </div>
         </div>
@@ -236,7 +239,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
               <section class="mt-10" aria-labelledby="ma-others-title">
                 <div class="flex items-end justify-between gap-4">
                   <h2 id="ma-others-title" class="text-2xl text-primary sm:text-3xl">{{ featured().length > 0 ? 'Les autres entreprises' : 'Les entreprises' }}</h2>
-                  <p class="tabular text-muted-foreground" aria-live="polite">{{ filteredListings().length }} annonce{{ filteredListings().length > 1 ? 's' : '' }}</p>
+                  <p class="tabular text-muted-foreground" aria-live="polite">{{ others().length }} annonce{{ others().length > 1 ? 's' : '' }}</p>
                 </div>
                 <ul class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   @for (item of others(); track item.listing.id; let i = $index) {
@@ -256,6 +259,19 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
         <img src="/assets/images/provisoire/statistiques-ecran.jpg" alt="" aria-hidden="true" width="1400" height="933" loading="lazy" class="absolute inset-0 h-full w-full object-cover">
         <div class="absolute inset-0" style="background: rgba(13, 27, 45, 0.86)" aria-hidden="true"></div>
         <div class="relative mx-auto flex max-w-[78rem] flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          @if (hasListing()) {
+            <!-- Membre qui a déjà une annonce (brouillon compris) : la suivre plutôt qu'en déposer une autre. -->
+            <div>
+              <h2 id="ma-sell-title" class="text-3xl sm:text-4xl">Suivez votre annonce</h2>
+              <p class="mt-3 max-w-[60ch] text-base leading-relaxed text-primary-foreground/75">
+                Son état, les dossiers ouverts par les repreneurs et vos statistiques sont dans Mes annonces
+              </p>
+            </div>
+            <div class="flex flex-shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
+              <a routerLink="/ma/statistiques" class="px-2 py-3 text-center font-medium text-white underline decoration-white/40 decoration-2 underline-offset-4 hover:decoration-white">Voir mes statistiques</a>
+              <a routerLink="/ma/mes-annonces" class="rounded-[10px] bg-white px-6 py-3.5 text-center font-semibold text-primary transition-colors hover:bg-white/90">Voir mes annonces</a>
+            </div>
+          } @else {
           <div>
             <h2 id="ma-sell-title" class="text-3xl sm:text-4xl">Vous souhaitez vendre votre entreprise ?</h2>
             <p class="mt-3 max-w-[60ch] text-base leading-relaxed text-primary-foreground/75">
@@ -265,10 +281,11 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
           @if (canDepositListing()) {
             <div class="flex flex-shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
               <a routerLink="/estimation" class="px-2 py-3 text-center font-medium text-white underline decoration-white/40 decoration-2 underline-offset-4 hover:decoration-white">Estimer sa valeur d'abord</a>
-              <a routerLink="/ma/deposer" class="rounded bg-white px-6 py-3.5 text-center font-medium text-primary transition-colors hover:bg-white/90">Déposer mon annonce</a>
+              <a routerLink="/ma/deposer" class="rounded-[10px] bg-white px-6 py-3.5 text-center font-semibold text-primary transition-colors hover:bg-white/90">Déposer mon annonce</a>
             </div>
           } @else {
             <p class="text-base text-primary-foreground/75">Le dépôt d'annonce est réservé aux comptes vendeur et professionnels</p>
+          }
           }
         </div>
       </section>
@@ -283,6 +300,7 @@ export class MaHomeComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly maService = inject(MaService);
+  private readonly navState = inject(NavStateService);
 
   readonly selectedSector = signal('');
   readonly selectedType = signal('');
@@ -348,6 +366,8 @@ export class MaHomeComponent implements OnInit {
   });
   // Membre connecté : la page s'affiche dans l'espace membre (bandeau), sans le grand en-tête des visiteurs.
   readonly isMember = this.auth.isAuthenticated;
+  // Annonce du membre (brouillon compris) : « Mes annonces » remplace « Déposer une annonce ».
+  readonly hasListing = computed(() => this.isMember() && this.navState.flags().listing);
   readonly canDepositListing = computed(() => !this.auth.isAuthenticated() || canPublishMa(this.auth.currentUser()));
   readonly showAccessCta = computed(() =>
     !this.auth.isAuthenticated()
