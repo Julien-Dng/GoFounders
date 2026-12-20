@@ -124,6 +124,12 @@ export function profileTabsFor(
 // Cédant seul : uniquement l'objectif « Vendre », sans projet, profil d'associé commencé, ni recherche de reprise
 // renseignée (même si l'objectif « Reprendre » a été décoché). Son profil se limite au général : pas de bloc
 // société (l'annonce fait foi), pas de titre ni de pourcentage de complétion.
+// Intitulé créé automatiquement à l'inscription par d'anciennes versions (« Recherche M&A - secteur »,
+// « Cession M&A - secteur ») : il n'a pas été écrit par le membre, on ne l'affiche pas comme son intitulé.
+export function isAutoMaTitle(title: string | null | undefined): boolean {
+  return /^(Recherche|Cession) M&A - /.test(title?.trim() ?? '');
+}
+
 export function isSellerOnly(
   user: Pick<User, 'profileType' | 'usages' | 'associateStartedAt' | 'associateOfferedAt' | 'investmentReadiness' | 'maFieldsPurpose' | 'maSector' | 'maBudget' | 'maRegion'> | null | undefined,
   ownsProject: boolean,

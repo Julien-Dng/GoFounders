@@ -20,7 +20,7 @@ import {
 } from '../../core/config/project-details';
 import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
 import { PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, proModesLabel } from '../../core/config/pro-details';
-import { isActiveUntil, INVESTMENT_OPTIONS, PROFILE_TYPE_LABELS, USAGE_SHORT_LABELS, isBuyerOnly, isSellerOnly, usagesOf, shortDisplayName, canSeeMatchReasons, hasUsage, hasRepriseSearch, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
+import { isActiveUntil, INVESTMENT_OPTIONS, PROFILE_TYPE_LABELS, USAGE_SHORT_LABELS, isBuyerOnly, isAutoMaTitle, isSellerOnly, usagesOf, shortDisplayName, canSeeMatchReasons, hasUsage, hasRepriseSearch, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MatchingService } from '../../core/services/matching.service';
 import { StatsService } from '../../core/services/stats.service';
@@ -50,7 +50,7 @@ import { MessagingService } from '../../core/services/messaging.service';
         </div>
       </div>
     } @else {
-      <div class="min-h-screen bg-secondary pt-20 sm:pt-24">
+      <div class="min-h-screen bg-secondary pt-24 sm:pt-28">
         <div class="relative z-10 mx-auto max-w-[78rem] px-4 sm:px-6 lg:px-8" [ngClass]="contactBar() ? 'pb-28 lg:pb-12' : 'pb-12'">
           @if (memberProfile()) {
             <div class="mx-auto max-w-3xl">
@@ -560,7 +560,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                     }
                   </div>
                   @if (rows.length > 0) {
-                    <dl class="mt-3 divide-y divide-border border-b border-border">
+                    <dl class="mt-3 divide-y divide-border">
                       @for (row of rows; track row.label) {
                         <div class="grid grid-cols-[9rem_1fr] gap-3 py-3 sm:grid-cols-[11rem_1fr]">
                           <dt class="text-muted-foreground">{{ row.label }}</dt>
@@ -568,7 +568,6 @@ import { MessagingService } from '../../core/services/messaging.service';
                         </div>
                       }
                     </dl>
-                    <a routerLink="/profil/modifier" class="mt-4 inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">Modifier ma recherche <span aria-hidden="true">→</span></a>
                   } @else {
                     <p class="mt-3 text-muted-foreground">Précisez le secteur, le budget et la zone recherchés</p>
                     <a routerLink="/profil/modifier" class="mt-4 inline-flex self-start rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Définir ma recherche</a>
@@ -578,14 +577,14 @@ import { MessagingService } from '../../core/services/messaging.service';
 
               @if (ownSeller()) {
                 <section class="flex flex-col rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7" aria-labelledby="own-cession">
-                  <h2 id="own-cession" class="text-xl font-bold text-primary">Ma cession</h2>
+                  <h2 id="own-cession" class="text-xl font-semibold text-primary">Ma cession</h2>
                   @if (ownListings().length > 0) {
                     <ul class="mt-3 divide-y divide-border border-b border-border">
                       @for (item of ownListings(); track item.listing.id) {
                         <li class="flex flex-wrap items-center justify-between gap-3 py-3">
                           <div class="min-w-0">
                             <p class="font-semibold text-foreground">{{ item.listing.title || item.listing.sector }}</p>
-                            @if (item.listing.title && item.listing.title !== item.listing.sector + ', ' + item.listing.region) {
+                            @if (item.listing.title && item.listing.title !== item.listing.sector && item.listing.title !== item.listing.sector + ', ' + item.listing.region) {
                               <p class="text-sm text-muted-foreground">{{ item.listing.sector }}@if (item.listing.region) {<span aria-hidden="true"> · </span>{{ item.listing.region }}}</p>
                             }
                           </div>
@@ -1139,7 +1138,8 @@ export class ProfilComponent implements OnInit {
   // Repreneur ou cédant seul : pas d'intitulé (celui créé à l'inscription, « Recherche M&A - … », n'apporte rien).
   readonly ownTitle = computed(() => {
     const user = this.currentUser();
-    return isBuyerOnly(user, this.ownProject() !== null) || isSellerOnly(user, this.ownProject() !== null) ? '' : (user?.profileTitle?.trim() ?? '');
+    const title = user?.profileTitle?.trim() ?? '';
+    return isBuyerOnly(user, this.ownProject() !== null) || isSellerOnly(user, this.ownProject() !== null) || isAutoMaTitle(title) ? '' : title;
   });
   readonly publicAssociate = computed(() => this.isOwnProfile() ? null : this.associateView());
   private readonly associateDetailsOf = computed(() => this.associateView()?.associateDetails ?? null);
@@ -1219,7 +1219,7 @@ export class ProfilComponent implements OnInit {
   // Intitulé renseigné seulement (le site met sinon le type de compte, qui n'apprend rien).
   readonly memberTitle = computed(() => {
     const title = this.memberProfile()?.title?.trim() ?? '';
-    return Object.values(PROFILE_TYPE_LABELS).includes(title) ? '' : title;
+    return Object.values(PROFILE_TYPE_LABELS).includes(title) || isAutoMaTitle(title) ? '' : title;
   });
   readonly accessState = computed(() => this.myRequest()?.status ?? 'none');
   private readonly ndaParties = computed(() => ({

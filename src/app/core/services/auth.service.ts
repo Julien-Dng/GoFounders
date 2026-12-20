@@ -1170,14 +1170,8 @@ export class AuthService {
       return this.cleanOptionalText(payload.projectName);
     }
 
-    if (this.cleanOptionalText(payload.maSector)) {
-      if (this.has(payload, 'reprise')) {
-        return `Recherche M&A - ${payload.maSector?.trim()}`;
-      }
-
-      // Cédant : pas de titre automatique (les informations de la société vivent dans l'annonce).
-    }
-
+    // Reprise ou cession : pas d'intitulé automatique, le membre l'écrit s'il le souhaite (la recherche de reprise
+    // et l'annonce portent déjà le secteur).
     return undefined;
   }
 
