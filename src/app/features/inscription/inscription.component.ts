@@ -440,13 +440,18 @@ interface ProfileOption {
                     <select
                       id="pro-category"
                       formControlName="proCategory"
-                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                      [class]="proServicesTouched() && !detailsForm.controls.proCategory.value ? 'border-destructive' : 'border-input'"
+                      [attr.aria-invalid]="proServicesTouched() && !detailsForm.controls.proCategory.value"
                     >
                       <option value="">Choisir…</option>
                       @for (category of proCategories; track category.value) {
                         <option [value]="category.value">{{ category.label }}</option>
                       }
                     </select>
+                    @if (proServicesTouched() && !detailsForm.controls.proCategory.value) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Choisissez votre métier</p>
+                    }
                   </div>
 
                   <div>
@@ -455,9 +460,14 @@ interface ProfileOption {
                       id="pro-company"
                       type="text"
                       formControlName="proCompany"
-                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                      class="w-full rounded-[10px] border bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                      [class]="proServicesTouched() && !detailsForm.controls.proCompany.value.trim() ? 'border-destructive' : 'border-input'"
+                      [attr.aria-invalid]="proServicesTouched() && !detailsForm.controls.proCompany.value.trim()"
                       placeholder="Cabinet Martin & Associés"
                     >
+                    @if (proServicesTouched() && !detailsForm.controls.proCompany.value.trim()) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Indiquez votre cabinet ou votre société</p>
+                    }
                   </div>
 
                   <!-- Choix rapides obligatoires : ils remplissent la fiche de l'annuaire (2026-12-10d-inscription-fiches.sql). -->
@@ -479,7 +489,7 @@ interface ProfileOption {
 
                   <fieldset class="md:col-span-2">
                     <legend class="mb-2 text-sm font-semibold">Comment intervenez-vous ?<span class="text-destructive" aria-hidden="true"> *</span>&nbsp;<span class="font-normal text-muted-foreground">(l'un, l'autre ou les deux)</span></legend>
-                    <div class="grid gap-2 sm:grid-cols-2">
+                    <div class="grid grid-cols-2 gap-2">
                       <label class="flex cursor-pointer items-center gap-3 rounded-[10px] border bg-white px-4 py-3 text-sm" [class]="proOnSite() ? 'border-accent text-primary' : 'border-input'">
                         <input type="checkbox" class="h-4 w-4 accent-accent" [checked]="proOnSite()" (change)="proOnSite.set(!proOnSite())">
                         Sur place
@@ -954,7 +964,7 @@ export class InscriptionComponent {
 
     if (types.includes('pro')) {
       proCategory.setValidators([Validators.required]);
-      proCompany.setValidators([Validators.required]);
+      proCompany.setValidators([Validators.required, Validators.pattern(/\S/)]);
       // Fiche de l'annuaire : mode d'intervention demandé dès l'inscription (domaines vérifiés à l'envoi).
     }
 
