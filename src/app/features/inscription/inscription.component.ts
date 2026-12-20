@@ -141,11 +141,12 @@ interface ProfileOption {
                 <p class="text-sm text-muted-foreground sm:text-base">
                   Quelques informations pour ouvrir votre compte {{ selectedTypeLabel() }}
                 </p>
+                <p class="mt-2 text-sm text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Champ obligatoire</p>
               </div>
 
               <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
                 <div>
-                  <label class="mb-2 block text-sm font-semibold" for="signup-name">Nom complet</label>
+                  <label class="mb-2 block text-sm font-semibold" for="signup-name">Nom complet<span class="text-destructive" aria-hidden="true"> *</span></label>
                   <input
                     id="signup-name"
                     type="text"
@@ -156,12 +157,12 @@ interface ProfileOption {
                 </div>
 
                 <div>
-                  <label class="mb-2 block text-sm font-semibold" for="signup-location">Département</label>
+                  <label class="mb-2 block text-sm font-semibold" for="signup-location">Département<span class="text-destructive" aria-hidden="true"> *</span></label>
                   <app-closed-select inputId="signup-location" kind="location" formControlName="location" />
                 </div>
 
                 <div class="md:col-span-2">
-                  <label class="mb-2 block text-sm font-semibold" for="signup-email">Email</label>
+                  <label class="mb-2 block text-sm font-semibold" for="signup-email">Email<span class="text-destructive" aria-hidden="true"> *</span></label>
                   <input
                     id="signup-email"
                     type="email"
@@ -175,7 +176,7 @@ interface ProfileOption {
                 </div>
 
                 <div>
-                  <label class="mb-2 block text-sm font-semibold" for="signup-password">Mot de passe</label>
+                  <label class="mb-2 block text-sm font-semibold" for="signup-password">Mot de passe<span class="text-destructive" aria-hidden="true"> *</span></label>
                   <div class="relative">
                     <input
                       id="signup-password"
@@ -216,7 +217,7 @@ interface ProfileOption {
                 </div>
 
                 <div>
-                  <label class="mb-2 block text-sm font-semibold" for="signup-password-confirm">Confirmer le mot de passe</label>
+                  <label class="mb-2 block text-sm font-semibold" for="signup-password-confirm">Confirmer le mot de passe<span class="text-destructive" aria-hidden="true"> *</span></label>
                   <div class="relative">
                     <input
                       id="signup-password-confirm"
@@ -291,7 +292,10 @@ interface ProfileOption {
               </div>
 
               @if (isSelected('entrepreneur')) {
-                <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
+                @if (selectedTypes().length > 1) {
+                  <h3 class="mb-4 mt-8 text-lg font-semibold text-primary">Votre projet</h3>
+                }
+                <div class="mt-8 grid grid-cols-1 [h3+&]:mt-0 gap-5 md:grid-cols-2 md:gap-6">
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="project-name">Nom du projet<span class="text-destructive" aria-hidden="true"> *</span></label>
                     <input
@@ -324,7 +328,10 @@ interface ProfileOption {
               }
 
               @if (isSelected('talent')) {
-                <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
+                @if (selectedTypes().length > 1) {
+                  <h3 class="mb-4 mt-8 text-lg font-semibold text-primary">Votre profil d'associé</h3>
+                }
+                <div class="mt-8 grid grid-cols-1 [h3+&]:mt-0 gap-5 md:grid-cols-2 md:gap-6">
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="talent-headline">Votre métier<span class="text-destructive" aria-hidden="true"> *</span></label>
                     <input
@@ -686,29 +693,29 @@ export class InscriptionComponent {
 
   readonly detailStepDescription = computed(() => {
     return this.isSelected('entrepreneur')
-      ? 'Présentez rapidement votre projet pour que les futurs associés sachent ce que vous construisez.'
-      : 'Présentez votre expertise pour que les entrepreneurs trouvent le bon profil plus vite.';
+      ? 'Présentez rapidement votre projet pour que les futurs associés sachent ce que vous construisez'
+      : 'Présentez votre expertise pour que les entrepreneurs trouvent le bon profil plus vite';
   });
 
   readonly detailStepPrompt = computed(() => {
     const types = this.selectedTypes();
     if (types.length > 1) {
-      return 'Complétez les informations utiles à chacun de vos choix.';
+      return 'Complétez les informations utiles à chacun de vos choix';
     }
 
     switch (types[0]) {
       case 'entrepreneur':
-        return 'Présentez rapidement votre projet pour que les futurs associés sachent ce que vous construisez.';
+        return 'Présentez rapidement votre projet pour que les futurs associés sachent ce que vous construisez';
       case 'talent':
-        return 'Présentez votre expertise pour que les entrepreneurs trouvent le bon profil plus vite.';
+        return 'Présentez votre expertise pour que les entrepreneurs trouvent le bon profil plus vite';
       case 'buyer':
-        return 'Indiquez ce que vous souhaitez reprendre pour recevoir des opportunités M&A cohérentes.';
+        return 'Indiquez ce que vous souhaitez reprendre pour repérer les entreprises qui vous correspondent';
       case 'seller':
-        return 'Cadrez votre projet de cession pour préparer une annonce claire et confidentielle.';
+        return 'Cadrez votre projet de cession pour préparer une annonce claire et confidentielle';
       case 'pro':
-        return 'Présentez votre activité pour apparaître auprès des cédants et des repreneurs.';
+        return 'Présentez votre activité pour apparaître auprès des cédants et des repreneurs';
       default:
-        return 'Complétez les informations utiles pour personnaliser votre parcours.';
+        return 'Complétez les informations utiles pour personnaliser votre parcours';
     }
   });
 
