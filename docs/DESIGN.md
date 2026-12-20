@@ -17,7 +17,7 @@ Le site doit ressembler à un **dossier de cession bien tenu**, pas à une appli
 - Couleurs : bleu nuit `#0D1B2D` (titres, en-têtes, bandeau de l'espace membre), bleu `#2450E8` (boutons, liens, **prix**),
   fond pâle `#F3F5FC`, filet `#E1E6F0`, texte secondaire `#667184`. Plus d'ocre pour les prix ; badge « En vedette » bleu nuit.
 - Barre du haut blanche partout, sauf sur l'accueil pour un visiteur où elle est bleu nuit comme le haut de page (`onDark`,
-  `navbar.component.ts`) (Entreprises, Vendre, Associés & projets, Annuaire des pros, Tarifs ; « S'inscrire » bleu),
+  `navbar.component.ts`) (Reprendre ou céder, S’associer, Accompagnement si le module pros est actif, Tarifs, comme la V8 ; « Déposer une annonce » mis en avant sur /ma ; « S'inscrire » bleu),
   pied de page clair en trois rubriques (Explorer, Entreprendre, À votre écoute).
 - Photos d'ambiance de la V3 (`src/assets/images/v3/`), coins arrondis avec un grand coin (`rounded-br-[5rem]`) : accueil,
   `/associes`, volet gauche de la connexion et de l'inscription (`AuthAsideComponent`).

@@ -55,7 +55,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
             </p>
           </div>
           @if (canDepositListing()) {
-            <a routerLink="/ma/deposer" class="hidden flex-shrink-0 rounded-[10px] bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3] sm:inline-block">
+            <a routerLink="/ma/deposer" class="inline-block flex-shrink-0 self-start rounded-[10px] bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3] lg:self-auto">
               Déposer une annonce gratuitement
             </a>
           }

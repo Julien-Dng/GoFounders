@@ -64,7 +64,7 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
                 #rla="routerLinkActive"
                 class="whitespace-nowrap py-2 text-sm font-semibold transition-colors"
                 [class]="onDark() ? (rla.isActive ? 'text-white' : 'text-white/75 hover:text-white') : (rla.isActive ? 'text-accent' : 'text-primary hover:text-accent')"
-              >@if (link.href === '/pros') {<span class="xl:hidden">Annuaire</span><span class="hidden xl:inline">{{ link.label }}</span>} @else {{{ link.label }}}</a>
+              >{{ link.label }}</a>
             }
           </div>
 
@@ -318,16 +318,13 @@ export class NavbarComponent {
   // « Trouver un associé » reste visible pour tous les rôles dès que le module est actif.
   private readonly hidesRecherche = computed(() => !FEATURES.associates);
 
-  // Compte multi-usages : tout membre peut publier une annonce. Pros : « Vendre » seulement quand le compte pro
-  // (publication pour leurs clients) est proposé. L'assistant IA sort de la navigation (route conservée).
-  private readonly hidesVendre = computed(() => this.auth.currentUser()?.profileType === 'pro' && !FEATURES.proAccount);
 
 
+  // V8 : les deux verticales, l'accompagnement et les tarifs. « Déposer une annonce » est mis en avant sur /ma.
   private readonly allNavLinks = [
-    { href: '/ma', label: 'Entreprises' },
-    { href: '/ma/deposer', label: 'Vendre' },
-    { href: '/recherche', label: 'Associés & projets' },
-    { href: '/pros', label: 'Annuaire des pros' },
+    { href: '/ma', label: 'Reprendre ou céder' },
+    { href: '/recherche', label: 'S’associer' },
+    { href: '/pros', label: 'Accompagnement' },
     { href: '/tarifs', label: 'Tarifs' },
   ];
 
@@ -336,26 +333,22 @@ export class NavbarComponent {
 
   readonly navLinks = computed(() =>
     this.allNavLinks
-      .filter(link => !(link.href === '/recherche' && this.hidesRecherche()) && !(link.href === '/ma/deposer' && this.hidesVendre()) && !(link.href === '/pros' && !FEATURES.pros))
-      .map(link => (link.href === '/recherche'
-        ? { ...link, href: this.associateHref(), label: this.auth.isAuthenticated() ? 'Associés & projets' : link.label }
-        : link))
+      .filter(link => !(link.href === '/recherche' && this.hidesRecherche()) && !(link.href === '/pros' && !FEATURES.pros))
+      .map(link => (link.href === '/recherche' ? { ...link, href: this.associateHref() } : link))
   );
 
   // Visiteurs : mêmes liens que le menu ordinateur.
   private readonly allNavItems: Array<{ id: string; label: string; icon: DrawerIcon; path: string; badge: number | null; exact: boolean }> = [
     { id: 'accueil',    label: 'Accueil',      icon: 'home', path: '/',            badge: null, exact: true  },
-    { id: 'ma',         label: 'Entreprises',  icon: 'search', path: '/ma',          badge: null, exact: true  },
-    { id: 'vendre',     label: 'Vendre',       icon: 'chart', path: '/ma/deposer',  badge: null, exact: true  },
-    { id: 'recherche',  label: 'Associés & projets', icon: 'users', path: '/associes', badge: null, exact: true  },
-    { id: 'annuaire',   label: 'Annuaire des pros', icon: 'users', path: '/pros',      badge: null, exact: true  },
+    { id: 'ma',         label: 'Reprendre ou céder', icon: 'search', path: '/ma', badge: null, exact: false },
+    { id: 'recherche',  label: 'S’associer',   icon: 'users', path: '/associes',    badge: null, exact: true  },
+    { id: 'annuaire',   label: 'Accompagnement', icon: 'users', path: '/pros',      badge: null, exact: false },
     { id: 'tarifs',     label: 'Tarifs',       icon: 'credit-card', path: '/tarifs',  badge: null, exact: true  },
   ];
 
   readonly navItems = computed(() =>
     this.allNavItems.filter(item =>
       !(item.id === 'recherche' && this.hidesRecherche())
-      && !(item.id === 'vendre' && this.hidesVendre())
       && !(item.id === 'annuaire' && !FEATURES.pros)
     )
   );
