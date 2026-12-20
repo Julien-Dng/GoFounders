@@ -36,7 +36,13 @@ interface ProfileOption {
       <app-auth-aside />
     <div class="px-4 py-8 sm:px-8 lg:px-12 lg:py-12">
       <div class="mx-auto w-full max-w-3xl">
-        <a routerLink="/" class="text-sm font-medium text-accent hover:underline">Retour au site</a>
+        <div class="flex items-center justify-between gap-4 lg:block">
+          <a routerLink="/" class="flex items-center gap-2 lg:hidden" aria-label="GoFounders, accueil">
+            <img src="/assets/images/gofounders-logo-256.png" alt="" class="h-7 w-7 object-contain">
+            <span class="text-lg font-bold text-primary">GoFounders</span>
+          </a>
+          <a routerLink="/" class="text-sm font-medium text-accent hover:underline">Retour au site</a>
+        </div>
         <div class="mb-8 mt-6 animate-fade-in-up sm:mb-10">
           <div class="mb-3 flex items-center justify-between gap-4">
             <span class="text-sm font-semibold text-muted-foreground">Étape {{ currentStep() }} sur {{ totalSteps }}</span>

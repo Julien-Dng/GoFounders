@@ -531,7 +531,7 @@ export class AuthService {
     if (error || !data.user) {
       return {
         success: false,
-        message: error?.message ?? 'Email ou mot de passe incorrect.',
+        message: error?.message ?? 'Email ou mot de passe incorrect',
       };
     }
 
@@ -933,7 +933,7 @@ export class AuthService {
     if (userIndex < 0) {
       return Promise.resolve({
         success: false,
-        message: 'Email ou mot de passe incorrect.',
+        message: 'Email ou mot de passe incorrect',
       });
     }
 

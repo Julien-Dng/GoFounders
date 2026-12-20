@@ -28,15 +28,15 @@ module.exports = {
           foreground: 'var(--accent-foreground)',
         },
         destructive: {
-          DEFAULT: 'var(--destructive)',
+          DEFAULT: 'color-mix(in srgb, var(--destructive) calc(<alpha-value> * 100%), transparent)',
           foreground: 'var(--destructive-foreground)',
         },
         ma: {
           DEFAULT: 'var(--ma)',
           foreground: 'var(--ma-foreground)',
         },
-        success: 'var(--success)',
-        warning: 'var(--warning)',
+        success: 'color-mix(in srgb, var(--success) calc(<alpha-value> * 100%), transparent)',
+        warning: 'color-mix(in srgb, var(--warning) calc(<alpha-value> * 100%), transparent)',
         border: 'var(--border)',
         input: 'var(--input)',
         ring: 'var(--ring)',

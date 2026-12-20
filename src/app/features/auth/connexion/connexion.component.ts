@@ -14,7 +14,13 @@ import { AuthAsideComponent } from '../../../shared/components/auth-aside/auth-a
       <app-auth-aside />
       <div class="flex justify-center px-5 py-10 sm:px-10 lg:items-center lg:px-16">
       <div class="w-full max-w-[36rem]">
-        <a routerLink="/" class="text-sm font-medium text-accent hover:underline">Retour au site</a>
+        <div class="flex items-center justify-between gap-4 lg:block">
+          <a routerLink="/" class="flex items-center gap-2 lg:hidden" aria-label="GoFounders, accueil">
+            <img src="/assets/images/gofounders-logo-256.png" alt="" class="h-7 w-7 object-contain">
+            <span class="text-lg font-bold text-primary">GoFounders</span>
+          </a>
+          <a routerLink="/" class="text-sm font-medium text-accent hover:underline">Retour au site</a>
+        </div>
 
         <div class="mb-8 mt-6">
           <h1 class="text-[length:calc(2.4rem*var(--text-scale,1))] text-primary sm:text-[length:calc(2.8rem*var(--text-scale,1))]">Heureux de vous retrouver</h1>
@@ -171,6 +177,7 @@ export class ConnexionComponent {
 
   toggleResetForm(): void {
     this.isResetFormOpen.update(isOpen => !isOpen);
+    this.errorMessage.set('');
     this.resetMessage.set('');
   }
 
@@ -198,7 +205,7 @@ export class ConnexionComponent {
     this.errorMessage.set('');
 
     if (!this.email().trim() || !this.password().trim()) {
-      this.errorMessage.set('Renseignez votre email et votre mot de passe.');
+      this.errorMessage.set('Renseignez votre email et votre mot de passe');
       return;
     }
 
@@ -214,7 +221,7 @@ export class ConnexionComponent {
       );
 
       if (!result.success) {
-        this.errorMessage.set(result.message ?? 'Connexion impossible.');
+        this.errorMessage.set(result.message ?? 'Connexion impossible');
       }
     } finally {
       this.isSubmitting.set(false);
