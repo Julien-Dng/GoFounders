@@ -4,6 +4,7 @@ import { NgClass } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FEATURES } from '../../core/config/features';
+import { PROJECT_STAGES } from '../../core/config/project-details';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MaService } from '../../core/services/ma.service';
 import { NavStateService } from '../../core/services/nav-state.service';
@@ -326,16 +327,20 @@ interface ProfileOption {
                   </div>
 
                   <div class="md:col-span-2">
-                    <label class="mb-2 block text-sm font-semibold" for="project-stage">Stade du projet</label>
+                    <label class="mb-2 block text-sm font-semibold" for="project-stage">Stade du projet<span class="text-destructive" aria-hidden="true"> *</span></label>
                     <select
                       id="project-stage"
                       formControlName="projectStage"
                       class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
                     >
+                      <option value="">Choisir le stade</option>
                       @for (stage of projectStages; track stage.value) {
                         <option [value]="stage.value">{{ stage.label }}</option>
                       }
                     </select>
+                    @if (fieldError('projectStage')) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Choisissez le stade du projet</p>
+                    }
                   </div>
                 </div>
               }
@@ -666,7 +671,7 @@ export class InscriptionComponent {
   readonly detailsForm = this.fb.nonNullable.group({
     projectName: [''],
     projectSector: [''],
-    projectStage: ['mvp'],
+    projectStage: [''],
     talentHeadline: [''],
     talentSkill: [''],
     talentAvailability: [true],
@@ -810,12 +815,7 @@ export class InscriptionComponent {
     ];
   }
 
-  readonly projectStages = [
-    { value: 'idea', label: 'Idée' },
-    { value: 'mvp', label: 'Prototype' },
-    { value: 'growth', label: 'Produit lancé' },
-    { value: 'established', label: 'Activité en croissance' },
-  ];
+  readonly projectStages = PROJECT_STAGES;
 
   emailErrorMessage(): string {
     const emailControl = this.basicsForm.controls.email;
@@ -962,6 +962,7 @@ export class InscriptionComponent {
     const {
       projectName,
       projectSector,
+      projectStage,
       talentHeadline,
       talentSkill,
       maSector,
@@ -974,6 +975,7 @@ export class InscriptionComponent {
 
     projectName.clearValidators();
     projectSector.clearValidators();
+    projectStage.clearValidators();
     talentHeadline.clearValidators();
     talentSkill.clearValidators();
     maSector.clearValidators();
@@ -988,6 +990,7 @@ export class InscriptionComponent {
     if (types.includes('entrepreneur')) {
       projectName.setValidators([Validators.required]);
       projectSector.setValidators([Validators.required]);
+      projectStage.setValidators([Validators.required]);
     }
 
     if (types.includes('talent')) {
@@ -1011,6 +1014,7 @@ export class InscriptionComponent {
 
     projectName.updateValueAndValidity({ emitEvent: false });
     projectSector.updateValueAndValidity({ emitEvent: false });
+    projectStage.updateValueAndValidity({ emitEvent: false });
     talentHeadline.updateValueAndValidity({ emitEvent: false });
     talentSkill.updateValueAndValidity({ emitEvent: false });
     maSector.updateValueAndValidity({ emitEvent: false });
