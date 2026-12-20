@@ -77,7 +77,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                 </div>
               </div>
 
-              <div class="grid gap-4 sm:grid-cols-2 sm:gap-6" [ngClass]="refineOpen() ? '' : 'max-sm:hidden'">
+              <div class="grid gap-4 sm:gap-6" [ngClass]="refineOpen() ? '' : 'max-sm:hidden'">
                 <div>
                   <label for="est-recurring" class="mb-1.5 block font-medium text-primary">Revenus récurrents</label>
                   <select id="est-recurring" [value]="recurring()" (change)="recurring.set($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent">
