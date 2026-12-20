@@ -216,7 +216,18 @@ class SupabaseClient:
 
     async def can_unlock_listing(self, user_id: str, listing_id: str) -> bool:
         """Annonce publiée, engagement de confidentialité accepté et dossier pas encore débloqué (avant de faire payer
-        la mise en relation). Brouillon, annonce à corriger, refusée, retirée ou vendue : aucun nouveau paiement."""
+        la mise en relation). Brouillon, annonce à corriger, refusée, retirée ou vendue : aucun nouveau paiement.
+        Dossier renforcé : accord du cédant exigé, vérifié par la fonction SQL can_unlock_listing
+        (2026-12-20-dossiers-renforces-delais-credit.sql) ; sans elle (migration pas encore passée), règle d'avant."""
+        response = await self._http.post(
+            f"{self._url}/rest/v1/rpc/can_unlock_listing",
+            json={"p_user": user_id, "p_listing": listing_id},
+            headers=self._service_headers(),
+        )
+        if response.status_code == 200:
+            return response.json() is True
+        if response.status_code != 404:
+            raise SupabaseError(f"can_unlock_listing impossible ({response.status_code}) : {response.text[:300]}")
         published = await self._select(
             "ma_listings",
             {"id": f"eq.{listing_id}", "status": "eq.active", "reviewed_at": "not.is.null", "select": "id"},

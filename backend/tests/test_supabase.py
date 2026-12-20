@@ -1,3 +1,4 @@
+import json
 import httpx
 import pytest
 
@@ -84,3 +85,21 @@ async def test_can_unlock_listing_requires_a_published_listing():
         client = SupabaseClient("https://test.supabase.co/", "service-key", http)
         assert await client.can_unlock_listing(USER, "L-pub") is True
         assert await client.can_unlock_listing(USER, "L-refusee") is False
+
+
+@pytest.mark.anyio
+async def test_can_unlock_listing_uses_sql_rule_for_reinforced_dossiers():
+    """Fonction SQL présente : elle décide seule (accord du cédant exigé pour un dossier renforcé)."""
+    allowed = {"L-standard"}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/rest/v1/rpc/can_unlock_listing":
+            body = json.loads(request.content)
+            assert body["p_user"] == USER
+            return httpx.Response(200, json=body["p_listing"] in allowed)
+        return httpx.Response(500, json={})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        client = SupabaseClient("https://test.supabase.co/", "service-key", http)
+        assert await client.can_unlock_listing(USER, "L-standard") is True
+        assert await client.can_unlock_listing(USER, "L-renforce-sans-accord") is False
