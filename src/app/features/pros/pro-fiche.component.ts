@@ -147,7 +147,7 @@ import { StatsService } from '../../core/services/stats.service';
                   @if (entry.location) {
                     <li class="flex items-center gap-3">
                       <svg class="flex-shrink-0 text-foreground/70" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                      Basé à {{ entry.location }}
+                      Implantation&nbsp;: {{ entry.location }}
                     </li>
                   }
                   @if (coverageLabel()) {
