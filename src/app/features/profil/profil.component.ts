@@ -415,7 +415,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                   @if (member.photoURL) {
                     <img [src]="member.photoURL" [alt]="'Photo de ' + member.displayName" class="h-full w-full rounded-2xl object-cover object-[50%_25%]">
                   } @else {
-                    <span class="flex h-full w-full items-center justify-center rounded-2xl bg-primary text-3xl font-semibold text-white" aria-hidden="true">{{ member.initials }}</span>
+                    <span class="flex h-full w-full items-center justify-center rounded-2xl bg-[#EAF0FF] text-3xl font-semibold text-accent" aria-hidden="true">{{ member.initials }}</span>
                   }
                   @if (isVerified()) {
                     <span class="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary" title="Profil vérifié par GoFounders">
@@ -424,7 +424,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                   }
                 </div>
                 <div class="min-w-0 flex-1">
-                  <h1 class="text-2xl font-bold text-primary sm:text-3xl">{{ member.displayName }}</h1>
+                  <h1 class="text-2xl font-semibold tracking-tight text-primary sm:text-3xl">{{ member.displayName }}</h1>
                   @if (memberTitle()) {
                     <p class="mt-1 text-lg text-foreground/85">{{ memberTitle() }}</p>
                   }
@@ -439,11 +439,17 @@ import { MessagingService } from '../../core/services/messaging.service';
               </div>
               @if (member.bio) {
                 <div class="mt-6 border-t border-border pt-5">
-                  <h2 class="text-lg font-bold text-primary">Présentation</h2>
+                  <h2 class="text-lg font-semibold text-primary">Présentation</h2>
                   <p class="mt-2 whitespace-pre-line text-base leading-relaxed text-foreground/85">{{ member.bio }}</p>
                 </div>
               }
             </header>
+            <div class="mx-auto mt-4 max-w-3xl text-right">
+              <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="inline-flex items-center gap-2 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                Signaler ce profil
+              </a>
+            </div>
             }
           } @else if (isOwnProfile()) {
             <!-- Mon profil : en-tête compact, puis une carte par rubrique (présentation, recherche de reprise, cession),
