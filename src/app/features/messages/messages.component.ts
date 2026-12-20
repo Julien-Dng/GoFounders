@@ -1,6 +1,6 @@
 import { FEATURES } from '../../core/config/features';
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, HostListener, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs/operators';
@@ -118,6 +118,18 @@ interface ConversationPreview {
         <!-- Messages -->
         @if (selectedConv()) {
           <div class="flex-1 overflow-y-auto bg-white p-4 sm:p-6 space-y-3">
+            @if (activeMessages().length === 0) {
+              <!-- Conversation encore vide (brouillon) : elle n'est créée qu'à l'envoi du premier message. -->
+              <div class="flex h-full flex-col items-center justify-center px-4 text-center">
+                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#EAF0FF] text-accent" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </span>
+                <p class="mt-3 font-semibold text-primary">Écrivez votre premier message à {{ selectedConv()!.name }}</p>
+                <p class="mt-1 max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
+                  {{ selectedConv()!.topic?.link?.startsWith('/ma/annonce') ? 'Présentez-vous en quelques lignes : votre parcours, votre projet de reprise et vos premières questions sur l’entreprise' : 'Présentez-vous en quelques lignes et dites ce qui vous intéresse dans son profil ou son projet' }}
+                </p>
+              </div>
+            }
             @for (msg of activeMessages(); track msg.id) {
               <div class="flex" [class.justify-end]="msg.senderId === 'me'">
                 <div
@@ -434,6 +446,12 @@ export class MessagesComponent implements OnInit {
   );
 
   readonly selectedConversationId = signal<string | null>(null);
+  // Lien « Messages » (menu, barre du haut) depuis une conversation ouverte : retour à la liste, comme « ← Messages ».
+  private readonly clearOnParamRemoval = effect(() => {
+    if (this.requestedConversationId() === null) {
+      untracked(() => this.selectedConversationId.set(null));
+    }
+  }, { allowSignalWrites: true });
   readonly selectedConv = computed(() => {
     const activeId = this.requestedConversationId() ?? this.selectedConversationId();
     return activeId ? this.conversations().find(conv => conv.id === activeId) ?? null : null;
@@ -565,6 +583,9 @@ export class MessagesComponent implements OnInit {
         const local = await this.messagingService.sendThreadMessage(activeId, user.uid, content);
         if (local) {
           this.localMessages.update(messagesByConversation => ({ ...messagesByConversation, [activeId]: [...(messagesByConversation[activeId] ?? []), local] }));
+          this.conversations.update(conversations => conversations.map(conversation =>
+            conversation.id === activeId ? { ...conversation, lastMessage: local.content, time: local.time } : conversation
+          ));
           this.newMessage.set('');
         }
         return;
