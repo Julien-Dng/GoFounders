@@ -27,7 +27,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
     <div class="min-h-screen bg-secondary px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
       <div class="mx-auto max-w-3xl">
         <div class="mb-6 animate-fade-in-up">
-          <h1 class="mb-2 text-3xl font-semibold text-primary sm:text-4xl">Paramètres</h1>
+          <h1 class="mb-2 text-2xl font-semibold text-primary sm:text-4xl">Paramètres</h1>
           <p class="text-muted-foreground">Gérez votre compte, vos notifications et vos objectifs</p>
         </div>
 

@@ -22,7 +22,7 @@ const RANGES: Array<[number, string]> = [
   imports: [RouterLink, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
       <div class="mx-auto max-w-3xl">
         <a routerLink="/ma/mes-annonces" class="text-sm font-semibold text-accent hover:underline"><span aria-hidden="true">←</span> Mes annonces</a>
         <h1 class="mt-3 text-3xl font-semibold text-primary sm:text-4xl">J'ai vendu mon entreprise</h1>

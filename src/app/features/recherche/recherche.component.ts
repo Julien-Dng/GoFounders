@@ -37,7 +37,7 @@ type SearchProfileType = ProfileType;
       <!-- En-tête : titre de l'onglet, onglets et filtres principaux (appliqués aussitôt) ; les autres sous « Plus de filtres ». -->
       <div class="bg-secondary px-4 pb-1 pt-6 sm:px-6 sm:pt-8 lg:px-8">
         <div class="mx-auto max-w-[78rem]">
-          <h1 class="text-3xl font-bold text-primary sm:text-4xl">{{ visibleProfileType() === 'talent' ? 'Associés disponibles' : 'Projets qui recrutent' }}</h1>
+          <h1 class="text-2xl font-semibold text-primary sm:text-4xl">{{ visibleProfileType() === 'talent' ? 'Associés disponibles' : 'Projets qui recrutent' }}</h1>
           <p class="mt-2 text-muted-foreground sm:text-lg">{{ visibleProfileType() === 'talent' ? 'Des profils complémentaires pour lancer votre projet' : 'Un projet à rejoindre, une équipe à construire' }}</p>
 
           <div class="mt-5 flex gap-6 border-b border-border" role="tablist" aria-label="Que cherchez-vous ?">

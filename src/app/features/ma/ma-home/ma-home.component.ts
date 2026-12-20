@@ -34,7 +34,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
         <div class="px-4 pt-24 sm:px-6 sm:pt-28 lg:px-8">
           <div class="mx-auto flex max-w-[78rem] flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 class="text-3xl font-semibold text-primary sm:text-4xl">Entreprises à reprendre</h1>
+              <h1 class="text-2xl font-semibold text-primary sm:text-4xl">Entreprises à reprendre</h1>
               <p class="mt-2 text-muted-foreground">Des entreprises de tous secteurs, partout en France. Dossier et contact du cédant : 50 € par entreprise</p>
             </div>
             @if (hasListing()) {

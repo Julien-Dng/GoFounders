@@ -46,7 +46,7 @@ interface ConversationPreview {
       <!-- Avant le premier échange : une seule invitation claire plutôt que trois panneaux vides. -->
       <div class="min-h-screen bg-secondary px-4 pb-14 pt-24 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-4xl">
-          <h1 class="text-3xl font-semibold text-primary sm:text-4xl">Messages</h1>
+          <h1 class="text-2xl font-semibold text-primary sm:text-4xl">Messages</h1>
           <div class="mt-6 rounded-[1.125rem] bg-white px-6 py-14 text-center  border border-dashed border-input">
             <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent/10 text-accent" aria-hidden="true">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>

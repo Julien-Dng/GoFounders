@@ -38,7 +38,7 @@ const ACTION_LINKS: Record<AiAction, ChatAction> = {
         <div class="mx-auto max-w-[1600px] px-4 py-8 sm:px-6 lg:px-8">
           <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
-              <h1 class="mb-2 flex items-center gap-3 text-3xl font-semibold sm:text-4xl">
+              <h1 class="mb-2 flex items-center gap-3 text-2xl font-semibold sm:text-4xl">
                 <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3z"/>
                 </svg>

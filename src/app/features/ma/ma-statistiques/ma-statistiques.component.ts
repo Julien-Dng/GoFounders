@@ -13,11 +13,11 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
   imports: [RouterLink, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
       <div class="mx-auto max-w-6xl">
         <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 class="text-3xl font-semibold text-primary sm:text-4xl">Mes statistiques</h1>
+            <h1 class="text-2xl font-semibold text-primary sm:text-4xl">Mes statistiques</h1>
             <p class="mt-2 text-muted-foreground">L'intérêt suscité par vos annonces auprès des repreneurs</p>
           </div>
           <div class="flex gap-2" role="group" aria-label="Période">

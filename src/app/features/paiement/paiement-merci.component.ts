@@ -27,7 +27,7 @@ interface ThanksContent {
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
       <div class="mx-auto max-w-[40rem] rounded-[1.125rem] bg-white p-6 text-center ring-1 ring-border sm:p-10">
         @if (checking()) {
           <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EAF0FF]" aria-hidden="true">

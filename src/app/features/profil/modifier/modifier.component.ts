@@ -156,7 +156,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
           </div>
         }
 
-        <div class="grid gap-6" [class]="mode === 'profil' ? 'xl:grid-cols-[340px_minmax(0,1fr)]' : 'mx-auto max-w-3xl'">
+        <div class="grid grid-cols-[minmax(0,1fr)] gap-6" [class]="mode === 'profil' ? 'xl:grid-cols-[340px_minmax(0,1fr)]' : 'mx-auto max-w-3xl'">
           @if (mode === 'profil') {
           <aside class="self-start rounded-[1.125rem] bg-white ring-1 ring-border p-6">
             <div class="text-center">
@@ -236,7 +236,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 <h2 class="text-xl font-semibold text-primary">{{ mode === 'associe' ? 'Ce que vous proposez' : 'Informations principales' }}</h2>
                 <p class="mt-1 text-sm text-muted-foreground">{{ mode === 'associe' ? 'Ce que les porteurs de projet voient en premier' : 'Ce sont les premières informations vues sur votre profil' }}</p>
 
-                <div class="mt-5 grid gap-5 md:grid-cols-2">
+                <div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
                   @if (mode === 'profil') {
                   <div>
                     <label for="profile-name" class="mb-2 block text-sm font-semibold">Nom complet<span class="text-destructive" aria-hidden="true"> *</span></label>
@@ -303,7 +303,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               <!-- Compétences et recherche : pour les associés et les porteurs de projet. Un repreneur ou un cédant seul ne les
                    voit pas sur son profil général (les valeurs déjà enregistrées sont conservées). -->
               @if (showTeamFields()) {
-              <div class="grid gap-5 md:grid-cols-2">
+              <div class="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
                 <div>
                   <label for="profile-skills" class="mb-2 block text-sm font-semibold">Compétences@if (mode === 'associe') {&nbsp;<span class="font-normal text-muted-foreground">(obligatoire pour apparaître dans la recherche)</span>}</label>
                   <app-tag-input inputId="profile-skills" formControlName="skills" placeholder="Angular, vente B2B, finance…" />
@@ -541,7 +541,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   }
 
                   @if (!maToConfirm() || maChoice() === 'reprise') {
-                  <div class="mt-6 grid gap-5 md:grid-cols-2">
+                  <div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
                     <div>
                       <label for="ma-sector" class="mb-2 block text-sm font-semibold">Type d'entreprise recherchée</label>
                       <app-closed-select inputId="ma-sector" kind="sector" formControlName="sector" selectClass="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent" />
@@ -600,7 +600,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       Chargement de votre annonce...
                     </div>
                   } @else {
-                    <div class="mt-6 grid gap-5 md:grid-cols-2">
+                    <div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
                       <div class="md:col-span-2">
                         <h3 class="text-base font-semibold text-primary">Le projet en quelques mots</h3>
                       </div>
@@ -721,7 +721,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                                         [attr.aria-label]="'Retirer le rôle ' + (i + 1)">Retirer</button>
                               }
                             </div>
-                            <div class="mt-3 grid gap-4 md:grid-cols-2">
+                            <div class="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
                               <div>
                                 <label [for]="'role-' + i" class="mb-2 block text-sm font-semibold">Rôle<span class="text-destructive" aria-hidden="true"> *</span></label>
                                 <select [id]="'role-' + i" formControlName="role" aria-required="true"
@@ -974,7 +974,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 <h2 class="text-xl font-semibold text-primary">Liens professionnels</h2>
                 <p class="mt-1 text-sm text-muted-foreground">Facultatifs : seulement ceux qui inspirent confiance</p>
 
-                <div class="mt-5 grid gap-5 md:grid-cols-2">
+                <div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
                                     <div>
                     <label for="profile-linkedin" class="mb-2 block text-sm font-semibold">LinkedIn</label>
                     <input
