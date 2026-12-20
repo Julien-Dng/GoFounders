@@ -37,14 +37,14 @@ import { ProfileVerificationRequest, VerificationService } from '../../../core/s
               maxlength="3000"
               [value]="evidence()"
               (input)="evidence.set($any($event.target).value)"
-              class="mt-3 w-full resize-y rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-accent"
+              class="mt-3 w-full resize-y rounded-[10px] border border-input bg-white px-3 py-2 text-sm outline-none focus:border-accent"
               placeholder="Ex. https://www.linkedin.com/in/votre-profil, site de votre entreprise, SIREN"
             ></textarea>
             <button
               type="button"
               (click)="submit()"
               [disabled]="busy() || evidence().trim().length < 20"
-              class="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              class="mt-2 rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50"
             >Demander la vérification</button>
           }
 

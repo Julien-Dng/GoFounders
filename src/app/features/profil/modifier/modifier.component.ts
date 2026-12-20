@@ -60,7 +60,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
     }
   `],
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-14 pt-20 sm:px-6 sm:pt-24 lg:px-8">
+    <div class="min-h-screen bg-secondary px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
       <div class="mx-auto w-full max-w-6xl">
         <div class="mb-5 sm:mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between" [ngClass]="mode === 'profil' ? '' : 'mx-auto max-w-3xl'">
           <div>
@@ -107,26 +107,32 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
           <!-- Cédant seul : aucun pourcentage (rien d'obligatoire dans son profil). Repreneur seul : progression de sa
                recherche (ce qui sert au cédant). Les autres : complétion du profil. -->
-          @if (mode === 'profil' && !sellerOnly()) {
+          @if (mode === 'profil' && buyerOnly()) {
           <div class="rounded-[1.125rem] bg-white px-5 py-4 ring-1 ring-border">
-            @if (buyerOnly()) {
-              <div class="text-sm font-semibold text-muted-foreground">Ma recherche de reprise</div>
-              <div class="mt-1 text-2xl font-semibold text-accent">{{ searchProgress().done }}/{{ searchProgress().total }}</div>
-            } @else {
-              <div class="text-sm font-semibold text-muted-foreground">Complétion actuelle</div>
-              <div class="mt-1 text-2xl font-semibold text-accent">{{ currentUser()?.profileComplete ?? 0 }}%</div>
-            }
+            <div class="text-sm font-semibold text-muted-foreground">Ma recherche de reprise</div>
+            <div class="mt-1 text-2xl font-semibold text-accent">{{ searchProgress().done }}/{{ searchProgress().total }}</div>
           </div>
           }
         </div>
 
         @if (mode === 'profil' && !sellerOnly() && !buyerOnly()) {
 
-        <div class="mb-6 rounded-lg bg-white ring-1 ring-border p-5 sm:p-6">
-          <h2 class="text-2xl text-primary">Un profil complet inspire plus vite confiance</h2>
-          <p class="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            Ajoutez une photo nette, une bio concrète et quelques liens utiles. L'objectif n'est pas de faire long, mais de donner assez de signaux pour déclencher une conversation qualifiée
-          </p>
+        <!-- Complétion du profil et conseil, dans une seule carte. -->
+        <div class="mb-6 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:p-6">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+            <div>
+              <h2 class="text-xl font-semibold text-primary sm:text-2xl">Un profil complet inspire plus vite confiance</h2>
+              <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Une photo nette, une présentation concrète et quelques liens utiles suffisent pour donner envie d'échanger
+              </p>
+            </div>
+            <div class="sm:w-56 sm:flex-shrink-0">
+              <p class="text-sm font-semibold text-muted-foreground">Profil complété à <span class="text-accent">{{ currentUser()?.profileComplete ?? 0 }} %</span></p>
+              <div class="mt-2 h-2 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label="Complétion du profil" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="currentUser()?.profileComplete ?? 0">
+                <div class="h-full rounded-full bg-accent" [style.width.%]="currentUser()?.profileComplete ?? 0"></div>
+              </div>
+            </div>
+          </div>
         </div>
         }
 
@@ -279,7 +285,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               </div>
 
               <div>
-                <label for="profile-bio" class="mb-2 block text-sm font-semibold">{{ mode === 'associe' ? 'Présentation' : 'Bio' }}@if (mode === 'associe') {&nbsp;<span class="font-normal text-muted-foreground">(obligatoire pour apparaître dans la recherche)</span>}</label>
+                <label for="profile-bio" class="mb-2 block text-sm font-semibold">Présentation@if (mode === 'associe') {&nbsp;<span class="font-normal text-muted-foreground">(obligatoire pour apparaître dans la recherche)</span>}</label>
                 <textarea
                   id="profile-bio"
                   formControlName="bio"
@@ -1172,11 +1178,11 @@ export class ModifierComponent implements OnInit {
         return { title: "Mon profil d'associé", subtitle: 'Présentez ce que vous pouvez apporter à un projet, puis choisissez si votre profil apparaît dans la recherche', save: 'Enregistrer' };
       default:
         return {
-          title: 'Mon profil',
+          title: 'Modifier mon profil',
           // Cédant seul : rien n'est réclamé, son annonce compte d'abord.
           subtitle: this.sellerOnly()
             ? 'Votre nom suffit : photo, présentation et liens sont facultatifs. Les informations sur votre entreprise sont dans votre annonce'
-            : 'Ajoutez une bio, une photo et vos liens professionnels pour rendre votre profil plus crédible',
+            : 'Ajoutez une présentation, une photo et vos liens professionnels pour rendre votre profil plus crédible',
           save: 'Enregistrer les modifications',
         };
     }
@@ -1888,7 +1894,7 @@ export class ModifierComponent implements OnInit {
       location: 'Localisation',
       profileTitle: 'Titre du profil (90 caractères max.)',
       availabilityLabel: 'Disponibilité (90 caractères max.)',
-      bio: 'Bio (700 caractères max.)',
+      bio: 'Présentation (700 caractères max.)',
       skills: 'Compétences (240 caractères max.)',
       lookingFor: 'Ce que vous recherchez (240 caractères max.)',
       githubUrl: 'GitHub',
