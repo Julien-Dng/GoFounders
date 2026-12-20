@@ -23,8 +23,10 @@ const VERIFIED_LISTING_COLUMNS = `${PUBLIC_LISTING_COLUMNS}, verified_at, verifi
 const SECTOR_LISTING_COLUMNS = `${VERIFIED_LISTING_COLUMNS}, activity_kind, sector_metrics`;
 // Dossier standard ou renforcé (2026-12-20-dossiers-renforces-delais-credit.sql).
 const MODE_LISTING_COLUMNS = `${SECTOR_LISTING_COLUMNS}, confidentiality_mode`;
+// Photo publique de l'annonce (2026-12-20b-photo-annonce.sql).
+const COVER_LISTING_COLUMNS = `${MODE_LISTING_COLUMNS}, cover_photo_url`;
 // Du plus complet au plus ancien : repli si une migration n'est pas encore passée.
-const LISTING_COLUMN_SETS = [MODE_LISTING_COLUMNS, SECTOR_LISTING_COLUMNS, VERIFIED_LISTING_COLUMNS, PUBLIC_LISTING_COLUMNS, BASE_LISTING_COLUMNS];
+const LISTING_COLUMN_SETS = [COVER_LISTING_COLUMNS, MODE_LISTING_COLUMNS, SECTOR_LISTING_COLUMNS, VERIFIED_LISTING_COLUMNS, PUBLIC_LISTING_COLUMNS, BASE_LISTING_COLUMNS];
 
 const EARLY_ACCESS_MS = 48 * 3600 * 1000;
 const LOCAL_MY_LISTINGS_KEY = 'gofounders.mock.my-listings';
@@ -368,12 +370,12 @@ export class MaService {
       .eq('id', listingId);
     let { error } = await update(fields);
 
-    // Repli tant que 2026-12-20 (mode de confidentialité) puis 2026-12-15e (indicateurs) ne sont pas passées.
-    if (error && 'confidentiality_mode' in fields) {
-      ({ error } = await update(this.withoutModeField(fields)));
-    }
-    if (error && 'activity_kind' in fields) {
-      ({ error } = await update(this.withoutSectorFields(this.withoutModeField(fields))));
+    // Repli tant que 2026-12-20b (photo), 2026-12-20 (mode de confidentialité) puis 2026-12-15e (indicateurs) ne sont pas passées.
+    for (const fallback of this.fieldFallbacks(fields)) {
+      if (!error) {
+        break;
+      }
+      ({ error } = await update(fallback));
     }
 
     return !error;
@@ -405,15 +407,61 @@ export class MaService {
 
     let { error } = await this.supabase.client.from('ma_listings').insert(insert);
 
-    // Repli tant que 2026-12-20 (mode de confidentialité) puis 2026-12-15e (indicateurs) ne sont pas passées.
-    if (error && 'confidentiality_mode' in insert) {
-      ({ error } = await this.supabase.client.from('ma_listings').insert(this.withoutModeField(insert)));
-    }
-    if (error && 'activity_kind' in insert) {
-      ({ error } = await this.supabase.client.from('ma_listings').insert(this.withoutSectorFields(this.withoutModeField(insert))));
+    // Repli tant que 2026-12-20b (photo), 2026-12-20 (mode de confidentialité) puis 2026-12-15e (indicateurs) ne sont pas passées.
+    for (const fallback of this.fieldFallbacks(insert)) {
+      if (!error) {
+        break;
+      }
+      ({ error } = await this.supabase.client.from('ma_listings').insert(fallback));
     }
 
     return error ? '' : id;
+  }
+
+  /**
+   * Envoie la photo de l'annonce (bucket public listing-covers, dossier <id du cédant>/, 2026-12-20b-photo-annonce.sql).
+   * La photo arrive déjà réencodée (sans les métadonnées du fichier d'origine). En démo, elle reste en data URL.
+   * Renvoie null en cas d'échec.
+   */
+  async uploadCover(ownerId: string, dataUrl: string): Promise<string | null> {
+    if (!this.supabase.isConfigured) {
+      return dataUrl;
+    }
+    try {
+      const blob = await (await fetch(dataUrl)).blob();
+      const filePath = `${ownerId}/photo-${Date.now()}.jpg`;
+      const bucket = this.supabase.client.storage.from('listing-covers');
+      const { error } = await bucket.upload(filePath, blob, { contentType: 'image/jpeg', upsert: false });
+      return error ? null : bucket.getPublicUrl(filePath).data.publicUrl;
+    } catch {
+      return null;
+    }
+  }
+
+  // Efface les photos du cédant qu'aucune de ses annonces n'utilise plus (un échec n'empêche rien).
+  async removeUnusedCovers(ownerId: string): Promise<void> {
+    if (!this.supabase.isConfigured) {
+      return;
+    }
+    try {
+      const bucket = this.supabase.client.storage.from('listing-covers');
+      const [{ data: files }, { data: rows, error }] = await Promise.all([
+        bucket.list(ownerId, { limit: 100 }),
+        this.supabase.client.rpc('get_my_ma_listings'),
+      ]);
+      if (error || !files?.length) {
+        return;
+      }
+      const used = new Set(((rows ?? []) as SupabaseMaListingRow[]).map(row => row.cover_photo_url ?? '').filter(Boolean));
+      const unused = files
+        .map(file => `${ownerId}/${file.name}`)
+        .filter(path => ![...used].some(url => url.endsWith(`/listing-covers/${path}`)));
+      if (unused.length > 0) {
+        await bucket.remove(unused);
+      }
+    } catch {
+      // Nettoyage seulement : rien à signaler.
+    }
   }
 
   // Brouillon supprimé par son auteur ; une annonce déjà débloquée par un repreneur se retire, elle ne se supprime pas.
@@ -522,6 +570,18 @@ export class MaService {
     return { success: true, message: 'Brouillon supprimé' };
   }
 
+  // Versions de plus en plus anciennes des champs envoyés, sans ceux des migrations récentes.
+  private fieldFallbacks<T extends { cover_photo_url?: string | null; confidentiality_mode?: string | null; activity_kind?: string | null; sector_metrics?: Record<string, unknown> }>(fields: T): T[] {
+    const withoutCover = this.withoutCoverField(fields);
+    const withoutMode = this.withoutModeField(withoutCover);
+    return [withoutCover, withoutMode, this.withoutSectorFields(withoutMode)];
+  }
+
+  private withoutCoverField<T extends { cover_photo_url?: string | null }>(fields: T): T {
+    const { cover_photo_url: _cover, ...rest } = fields;
+    return rest as T;
+  }
+
   private withoutModeField<T extends { confidentiality_mode?: string | null }>(fields: T): T {
     const { confidentiality_mode: _mode, ...rest } = fields;
     return rest as T;
@@ -561,6 +621,8 @@ export class MaService {
         : {}),
       ...(data.ndaOptions ? { nda_options: ndaOptionsToRow(data.ndaOptions) } : {}),
       ...(data.confidentialityMode ? { confidentiality_mode: data.confidentialityMode } : {}),
+      // Envoyée seulement si elle a été touchée (undefined = inchangée ; null = retirée).
+      ...(data.coverPhotoUrl !== undefined ? { cover_photo_url: data.coverPhotoUrl } : {}),
     };
   }
 
@@ -617,6 +679,7 @@ export class MaService {
       hasDossier: !!row.confidential_description?.trim() && !!row.contact_info?.trim(),
       ndaOptions: parseNdaOptions(row.nda_options),
       confidentialityMode: isConfidentialityMode(row.confidentiality_mode) ? row.confidentiality_mode : 'standard',
+      coverPhotoUrl: row.cover_photo_url ?? null,
       availabilityConfirmedAt: row.availability_confirmed_at ?? null,
       availabilitySuspendedAt: row.availability_suspended_at ?? null,
     };
@@ -660,6 +723,7 @@ export class MaService {
       ownerHoursPerWeek: row.owner_hours_per_week ?? null,
       ndaOptions: parseNdaOptions(row.nda_options),
       confidentialityMode: isConfidentialityMode(row.confidentiality_mode) ? row.confidentiality_mode : 'standard',
+      coverPhotoUrl: row.cover_photo_url ?? null,
     };
   }
 

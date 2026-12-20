@@ -193,30 +193,6 @@ const STAGE_LABELS: Record<string, string> = {
         </div>
       </section>
 
-      <!-- Parcourir par secteur : photos d'ambiance (V8), jamais sur les cartes ni les fiches d'annonce. -->
-      <section class="px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8" aria-labelledby="sectors-title">
-        <div class="mx-auto max-w-[78rem]">
-          <div class="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="sectors-title" class="text-2xl text-primary sm:text-3xl">Parcourir par secteur</h2>
-            <a routerLink="/ma" class="text-sm font-semibold text-accent hover:underline">Tous les secteurs</a>
-          </div>
-          <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6" aria-label="Secteurs">
-            @for (tile of sectorTiles; track tile.sector) {
-              <li>
-                <a routerLink="/ma" [queryParams]="{ secteur: tile.sector }"
-                   class="group relative block aspect-[4/3] overflow-hidden rounded-[1.125rem] bg-primary outline-none ring-accent focus-visible:ring-2">
-                  <img [src]="tile.image" alt="" width="1000" height="500" loading="lazy"
-                       class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
-                  <span class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/25 to-transparent" aria-hidden="true"></span>
-                  <span class="absolute inset-x-3 bottom-3 text-sm font-semibold leading-snug text-white sm:text-base">{{ tile.label }}</span>
-                </a>
-              </li>
-            }
-          </ul>
-          <p class="mt-3 text-xs text-muted-foreground">Photos d’illustration</p>
-        </div>
-      </section>
-
       @if (showAssociates) {
         <!-- Associés : photo d'équipe à gauche, accroche à droite. -->
         <section class="bg-secondary px-4 py-12 sm:px-6 sm:py-16 lg:px-8" aria-labelledby="team-title">
@@ -288,15 +264,6 @@ export class LandingComponent implements OnInit {
   private readonly router = inject(Router);
 
   readonly showAssociates = FEATURES.associates;
-  // Photos d'ambiance par famille de secteurs : elles mènent aux annonces filtrées, elles n'illustrent aucune entreprise.
-  readonly sectorTiles = [
-    { sector: 'Commerce et distribution', label: 'Commerce', image: '/assets/images/v3/secteurs/commerce.webp' },
-    { sector: 'Restauration et hôtellerie', label: 'Restauration', image: '/assets/images/v3/secteurs/restauration.webp' },
-    { sector: 'Industrie', label: 'Industrie', image: '/assets/images/v3/secteurs/industrie.webp' },
-    { sector: 'Services aux entreprises', label: 'Services', image: '/assets/images/v3/secteurs/services.webp' },
-    { sector: 'E-commerce', label: 'E-commerce', image: '/assets/images/v3/secteurs/e-commerce.webp' },
-    { sector: 'SaaS et logiciel', label: 'SaaS et logiciel', image: '/assets/images/v3/secteurs/saas.webp' },
-  ];
   readonly showPros = FEATURES.pros;
   readonly introPrice = OFFER_PRICES.INTRO.label;
   readonly heroText = FEATURES.associates

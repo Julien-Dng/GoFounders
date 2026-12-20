@@ -35,6 +35,7 @@ export interface MaListing {
   ndaOptions?: NdaOptions;
   // Dossier standard ou renforcé, disponibilité confirmée tous les 30 jours (2026-12-20-dossiers-renforces-delais-credit.sql).
   confidentialityMode?: ConfidentialityMode;
+  coverPhotoUrl?: string | null;
   availabilityConfirmedAt?: string | null;
   availabilitySuspendedAt?: string | null;
 }

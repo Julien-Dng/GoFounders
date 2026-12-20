@@ -39,11 +39,13 @@ import {
 import { DEFAULT_NDA_OPTIONS, NdaOptions, parseNdaOptions } from '../../../core/legal/nda';
 import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-options.component';
 import { CONFIDENTIALITY_MODES, ConfidentialityMode, isConfidentialityMode } from '../../../core/ma/confidentiality';
+import { PHOTO_ACCEPT, blobToDataUrl, compressImage } from '../../../core/media/compress-image';
+import { ListingCoverComponent } from '../../../shared/components/listing-cover/listing-cover.component';
 
 @Component({
   selector: 'app-ma-deposer',
   standalone: true,
-  imports: [RouterLink, NdaOptionsComponent],
+  imports: [RouterLink, NdaOptionsComponent, ListingCoverComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-14 pt-20 sm:px-6 sm:pt-24 lg:px-8">
@@ -249,6 +251,32 @@ import { CONFIDENTIALITY_MODES, ConfidentialityMode, isConfidentialityMode } fro
                         <span class="font-semibold">Raison de la cession <span class="font-normal text-muted-foreground">(réservée aux repreneurs avec un accès)</span></span>
                         <input type="text" maxlength="400" [value]="saleReason()" (input)="saleReason.set($any($event.target).value)" placeholder="Nouveau projet, départ à la retraite…" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
                       </label>
+                      <!-- Photo publique facultative : sans elle, une photo d'illustration du secteur (« Photo illustrative »). -->
+                      <div class="sm:col-span-2" role="group" aria-labelledby="cover-label">
+                        <p id="cover-label" class="font-semibold">Photo de l'annonce <span class="font-normal text-muted-foreground">(facultative, visible par tous)</span></p>
+                        <div class="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start">
+                          <app-listing-cover class="aspect-[2/1] w-full flex-shrink-0 rounded-xl ring-1 ring-border sm:w-64" [listingId]="editingId() ?? 'apercu'" [sector]="sector()" [photoUrl]="coverPhoto()" [eager]="true" />
+                          <div class="min-w-0 flex-1">
+                            <p class="text-sm leading-relaxed text-muted-foreground">
+                              Sans photo, nous affichons une photo d'illustration de votre secteur. La vôtre ne doit pas permettre de reconnaître
+                              l'entreprise : évitez la façade, l'enseigne, les logos, les visages et les photos déjà publiées ailleurs
+                            </p>
+                            <div class="mt-3 flex flex-wrap items-center gap-3">
+                              <label class="cursor-pointer rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-secondary focus-within:ring-2 focus-within:ring-accent/30">
+                                {{ coverPhoto() ? 'Changer la photo' : 'Ajouter une photo' }}
+                                <input type="file" class="sr-only" [accept]="photoAccept" (change)="chooseCoverPhoto($event)" aria-describedby="cover-help">
+                              </label>
+                              @if (coverPhoto()) {
+                                <button type="button" (click)="removeCoverPhoto()" class="text-sm font-semibold text-destructive hover:underline">Retirer la photo</button>
+                              }
+                            </div>
+                            <p id="cover-help" class="mt-2 text-xs text-muted-foreground">JPEG, PNG ou WebP. La photo est réduite et ses données cachées (lieu, appareil) sont retirées avant l'envoi</p>
+                            @if (coverMessage()) {
+                              <p class="mt-2 text-sm text-destructive" role="alert">{{ coverMessage() }}</p>
+                            }
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 }
@@ -450,6 +478,7 @@ import { CONFIDENTIALITY_MODES, ConfidentialityMode, isConfidentialityMode } fro
                     <h2 class="mb-2 text-xl sm:text-2xl">6. Aperçu et publication</h2>
                     <p class="mb-5 text-muted-foreground sm:mb-6">Relisez votre annonce avant de la publier</p>
                     <div class="rounded-2xl bg-secondary p-4 sm:p-6">
+                      <app-listing-cover class="mb-4 aspect-[5/2] w-full rounded-xl" [listingId]="editingId() ?? 'apercu'" [sector]="sector()" [photoUrl]="coverPhoto()" />
                       <div class="mb-3 flex items-center justify-between gap-3">
                         <span class="rounded-md bg-accent/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-accent">Aperçu anonyme</span>
                         <button type="button" (click)="goToStep(1)" class="text-sm font-semibold text-accent hover:underline">Modifier</button>
@@ -764,6 +793,60 @@ export class MaDeposerComponent {
   // Dossier standard (paiement direct) ou renforcé (demande gratuite et accord avant le paiement).
   readonly confidentialityModes = CONFIDENTIALITY_MODES;
   readonly confidentialityMode = signal<ConfidentialityMode>('standard');
+  // Photo de l'annonce : adresse enregistrée, ou image choisie pas encore envoyée (data URL) ; null = pas de photo.
+  readonly photoAccept = PHOTO_ACCEPT;
+  readonly coverPhoto = signal<string | null>(null);
+  readonly coverMessage = signal('');
+  private savedCoverPhoto: string | null = null;
+
+  async chooseCoverPhoto(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+    this.coverMessage.set('');
+    try {
+      this.coverPhoto.set(await blobToDataUrl(await compressImage(file, 1600, 0.82)));
+    } catch (error) {
+      this.coverMessage.set(error instanceof Error && error.message === 'TAILLE'
+        ? 'Cette photo est trop lourde (15 Mo au plus)'
+        : 'Ce fichier n’est pas une photo JPEG, PNG ou WebP lisible');
+    }
+  }
+
+  removeCoverPhoto(): void {
+    this.coverPhoto.set(null);
+    this.coverMessage.set('');
+  }
+
+  // Valeur à enregistrer : undefined si la photo n'a pas changé, null si elle est retirée, sinon l'adresse envoyée.
+  private async coverPhotoField(ownerId: string): Promise<string | null | undefined> {
+    const photo = this.coverPhoto();
+    if (photo === this.savedCoverPhoto) {
+      return undefined;
+    }
+    if (!photo?.startsWith('data:')) {
+      return photo;
+    }
+    const url = await this.maService.uploadCover(ownerId, photo);
+    if (!url) {
+      this.coverMessage.set('La photo n’a pas pu être envoyée : l’annonce est enregistrée sans elle. Réessayez plus tard');
+      return undefined;
+    }
+    this.coverPhoto.set(url);
+    return url;
+  }
+
+  // Après un enregistrement réussi : la photo enregistrée devient la référence, les anciennes sont effacées.
+  private async afterCoverSaved(ownerId: string, field: string | null | undefined): Promise<void> {
+    if (field === undefined) {
+      return;
+    }
+    this.savedCoverPhoto = field;
+    await this.maService.removeUnusedCovers(ownerId);
+  }
 
   private async loadForEdit(listingId: string): Promise<void> {
     const row = await this.maService.getMyListingRow(listingId);
@@ -778,6 +861,8 @@ export class MaDeposerComponent {
     this.contactInfo.set(row.contact_info ?? '');
     this.ndaOptions.set(parseNdaOptions(row.nda_options));
     this.confidentialityMode.set(isConfidentialityMode(row.confidentiality_mode) ? row.confidentiality_mode : 'standard');
+    this.savedCoverPhoto = row.cover_photo_url ?? null;
+    this.coverPhoto.set(this.savedCoverPhoto);
     this.sector.set(row.sector);
     this.region.set(row.region);
     this.listingType.set(row.type);
@@ -879,6 +964,7 @@ export class MaDeposerComponent {
       const editing = this.editingId();
       const status = this.listingStatus();
       this.submittedFrom.set(status);
+      const coverField = await this.coverPhotoField(user.uid);
       const payload = {
         sector: this.sector().trim(),
         region: this.region().trim() || FRANCE_ENTIERE,
@@ -895,6 +981,7 @@ export class MaDeposerComponent {
         contactInfo: this.contactInfo().trim() || user.email,
         ndaOptions: this.ndaOptions(),
         confidentialityMode: this.confidentialityMode(),
+        coverPhotoUrl: coverField,
         enrichment: {
           revenueYear: this.revenue().trim() ? this.revenueYear() : null,
           revenueHistory: this.historyPoints(),
@@ -914,6 +1001,7 @@ export class MaDeposerComponent {
         const submit = status === 'draft' || status === 'changes_requested';
         if (await this.maService.updateListing(editing, payload, submit ? 'active' : undefined)) {
           this.createdListingId.set(editing);
+          await this.afterCoverSaved(user.uid, coverField);
           if (status === 'draft') {
             await this.auth.noteActionUsage('cession');
           }
@@ -923,6 +1011,7 @@ export class MaDeposerComponent {
 
         if (listingId) {
           this.createdListingId.set(listingId);
+          await this.afterCoverSaved(user.uid, coverField);
           this.navState.markListing();
           await this.auth.noteActionUsage('cession');
         }
@@ -944,6 +1033,7 @@ export class MaDeposerComponent {
     this.isSubmitting.set(true);
     this.draftMessage.set('');
     try {
+      const coverField = await this.coverPhotoField(user.uid);
       const payload = {
         sector: this.sector().trim(),
         region: this.region().trim(),
@@ -960,6 +1050,7 @@ export class MaDeposerComponent {
         contactInfo: this.contactInfo().trim(),
         ndaOptions: this.ndaOptions(),
         confidentialityMode: this.confidentialityMode(),
+        coverPhotoUrl: coverField,
         enrichment: {
           revenueYear: this.revenue().trim() ? this.revenueYear() : null,
           revenueHistory: this.historyPoints(),
@@ -976,6 +1067,7 @@ export class MaDeposerComponent {
       const editing = this.editingId();
       if (editing) {
         if (await this.maService.updateListing(editing, payload)) {
+          await this.afterCoverSaved(user.uid, coverField);
           this.draftMessage.set(this.listingStatus() === 'changes_requested' ? 'Modifications enregistrées. Renvoyez l’annonce en relecture quand elle est prête' : 'Brouillon enregistré. Retrouvez-le dans « Mes annonces »');
         } else {
           this.draftMessage.set('Impossible d’enregistrer pour le moment. Vérifiez votre connexion puis réessayez');
@@ -989,6 +1081,7 @@ export class MaDeposerComponent {
       }
       this.editingId.set(id);
       this.listingStatus.set('draft');
+      await this.afterCoverSaved(user.uid, coverField);
       // Brouillon créé : « Mes entreprises » apparaît aussitôt dans le menu.
       this.navState.markListing();
       // Adresse mise à jour sans recharger la page (le brouillon reste ouvert à la même étape).

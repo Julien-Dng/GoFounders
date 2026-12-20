@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
+import { ListingCoverComponent } from '../../../shared/components/listing-cover/listing-cover.component';
 import { RouterLink } from '@angular/router';
 import { ListingProduct, OFFER_PRICES } from '../../../core/config/offers';
 import { MaListing } from '../../../core/models/ma-listing.model';
@@ -19,7 +19,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
 @Component({
   selector: 'app-ma-mes-annonces',
   standalone: true,
-  imports: [RouterLink, VerifiedBadgeComponent, MesEntreprisesTabsComponent, SectorIconComponent],
+  imports: [RouterLink, VerifiedBadgeComponent, MesEntreprisesTabsComponent, ListingCoverComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
@@ -55,7 +55,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
               <li [id]="'annonce-' + listing.id" class="scroll-mt-24 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:p-6">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div class="flex min-w-0 gap-4">
-                  <app-sector-icon class="!hidden !h-12 !w-12 !rounded-xl sm:!flex" [sector]="listing.sector" />
+                  <app-listing-cover [compact]="true" class="!hidden aspect-[4/3] w-24 flex-shrink-0 rounded-xl sm:!block" [listingId]="listing.id" [sector]="listing.sector" [photoUrl]="listing.coverPhotoUrl" />
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                       <h2 class="text-lg font-semibold text-primary">{{ listing.title }}</h2>

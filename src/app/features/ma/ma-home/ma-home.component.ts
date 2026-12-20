@@ -18,7 +18,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { MetricFact, guessActivityKind, metricFacts } from '../../../core/ma/activity-kinds';
 import { SECTORS } from '../../../core/config/sectors';
-import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
+import { ListingCoverComponent } from '../../../shared/components/listing-cover/listing-cover.component';
 import { ListingCardComponent } from '../../../shared/components/listing-card/listing-card.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
@@ -26,7 +26,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 @Component({
   selector: 'app-ma-home',
   standalone: true,
-  imports: [FooterComponent, NgClass, RouterLink, StickyBarDirective, VerifiedBadgeComponent, RevealDirective, FavoriteButtonComponent, SectorIconComponent, ListingCardComponent],
+  imports: [FooterComponent, NgClass, RouterLink, StickyBarDirective, VerifiedBadgeComponent, RevealDirective, FavoriteButtonComponent, ListingCoverComponent, ListingCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary">
@@ -202,9 +202,10 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                 <ul class="mt-4 grid gap-5 lg:grid-cols-2" aria-live="polite">
                   @for (item of featuredVisible(); track item.listing.id) {
                     <li>
-                      <article class="group relative flex h-full flex-col rounded-2xl bg-white p-5 shadow-lg ring-1 ring-border transition-shadow hover:shadow-xl" [attr.aria-labelledby]="'featured-' + item.listing.id">
+                      <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-border transition-shadow hover:shadow-xl" [attr.aria-labelledby]="'featured-' + item.listing.id">
+                        <app-listing-cover class="aspect-[5/2] w-full" [listingId]="item.listing.id" [sector]="item.listing.sector" [photoUrl]="item.listing.coverPhotoUrl" />
+                        <div class="flex flex-1 flex-col p-5">
                         <div class="mb-4 flex items-start gap-4 pr-10">
-                          <app-sector-icon [sector]="item.listing.sector" />
                           <div class="min-w-0">
                             <span class="inline-block rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white">En vedette</span>
                             <h3 [id]="'featured-' + item.listing.id" class="mt-2 text-lg font-bold leading-snug text-primary group-hover:text-accent sm:text-xl">
@@ -229,6 +230,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                         @if (sectorFact(item.listing); as fact) {
                           <p class="tabular mt-2 text-sm text-muted-foreground">{{ fact.shortLabel }} : <span class="font-semibold text-primary">{{ fact.value }}</span></p>
                         }
+                        </div>
                       </article>
                     </li>
                   }

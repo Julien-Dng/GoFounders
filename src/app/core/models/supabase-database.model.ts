@@ -129,6 +129,8 @@ export interface SupabaseMaListingRow {
   sector_metrics?: Record<string, unknown> | null;
   // Mode de confidentialité et disponibilité (2026-12-20-dossiers-renforces-delais-credit.sql).
   confidentiality_mode?: string | null;
+  // Photo publique de l'annonce (2026-12-20b-photo-annonce.sql).
+  cover_photo_url?: string | null;
   availability_confirmed_at?: string | null;
   availability_reminded_at?: string | null;
   availability_suspended_at?: string | null;
@@ -164,6 +166,7 @@ export interface SupabaseMaListingInsert {
   activity_kind?: string | null;
   sector_metrics?: Record<string, unknown>;
   confidentiality_mode?: 'standard' | 'reinforced';
+  cover_photo_url?: string | null;
   created_at?: string;
   updated_at?: string;
 }

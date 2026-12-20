@@ -4,22 +4,22 @@ import { MaListingData } from '../../../core/data/mock-platform.data';
 import { formatEuros, listingMetrics } from '../../../core/ma/listing-metrics';
 import { MetricFact, guessActivityKind, metricFacts } from '../../../core/ma/activity-kinds';
 import { FavoriteButtonComponent } from '../favorite-button/favorite-button.component';
-import { SectorIconComponent } from '../sector-icon/sector-icon.component';
+import { ListingCoverComponent } from '../listing-cover/listing-cover.component';
 import { VerifiedBadgeComponent } from '../verified-badge/verified-badge.component';
 
-// Carte d'une entreprise à vendre, identique partout (/ma, accueil), connecté ou non : bandeau avec le pictogramme du secteur,
+// Carte d'une entreprise à vendre, identique partout (/ma, accueil), connecté ou non : photo du cédant ou photo d'illustration du secteur,
 // région, titre, secteur, chiffre d'affaires, prix demandé et indicateur du type d'activité ; toute la carte mène à l'annonce.
 @Component({
   selector: 'app-listing-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FavoriteButtonComponent, SectorIconComponent, VerifiedBadgeComponent],
+  imports: [RouterLink, FavoriteButtonComponent, ListingCoverComponent, VerifiedBadgeComponent],
   host: { class: 'block h-full' },
   template: `
-    <!-- V3 : bandeau du secteur en tête (pictogramme, jamais de photo), puis région, titre et chiffres en deux colonnes. -->
+    <!-- V8 : photo en tête (celle du cédant, sinon « Photo illustrative » du secteur), puis région, titre et chiffres. -->
     <article class="group relative flex h-full flex-col overflow-hidden rounded-[1.125rem] bg-white ring-1 ring-border transition-shadow hover:shadow-lg" [attr.aria-labelledby]="'listing-' + listing().id">
-      <div class="relative flex h-28 items-center justify-center bg-secondary">
-        <app-sector-icon class="!h-14 !w-14 !rounded-2xl !bg-white shadow-sm" [sector]="listing().sector" />
+      <div class="relative">
+        <app-listing-cover class="aspect-[2/1] w-full" [listingId]="listing().id" [sector]="listing().sector" [photoUrl]="listing().coverPhotoUrl" />
         @if (listing().featured && showFeatured()) {
           <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 text-xs font-semibold text-white">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>

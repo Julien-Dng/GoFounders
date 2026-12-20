@@ -113,6 +113,8 @@ export interface MaListingData {
   ndaOptions?: NdaOptions;
   // Dossier renforcé : demande gratuite et accord du cédant avant le paiement.
   confidentialityMode?: 'standard' | 'reinforced';
+  // Photo publique du cédant (2026-12-20b-photo-annonce.sql) ; sans elle, photo d'illustration du secteur.
+  coverPhotoUrl?: string | null;
 }
 
 // Logos de démonstration (SVG simples) : le logo d'un projet est facultatif, les autres projets gardent le pictogramme du secteur.

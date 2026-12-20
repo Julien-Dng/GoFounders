@@ -18,6 +18,7 @@ import { EditableProject, ProjectService } from '../../core/services/project.ser
 import { KIND_LABELS, buildFavoriteCards } from '../favoris/favoris.component';
 import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
 import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
+import { ListingCoverComponent } from '../../shared/components/listing-cover/listing-cover.component';
 
 interface NextStep {
   id: 'projet' | 'associe' | 'cession' | 'pro-annuaire' | 'pro-fiche' | 'associe-fiche';
@@ -43,7 +44,7 @@ interface Tile {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [NgClass, RouterLink, AvatarComponent, SectorIconComponent],
+  imports: [NgClass, RouterLink, AvatarComponent, SectorIconComponent, ListingCoverComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
@@ -238,7 +239,7 @@ interface Tile {
             <ul class="mt-4 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
               @for (listing of suggestedListings(); track listing.id) {
                 <li class="group relative flex min-w-0 items-start gap-3.5 rounded-[1.125rem] bg-white p-4 ring-1 ring-border transition-shadow hover:shadow-lg sm:p-5">
-                  <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="listing.sector" />
+                  <app-listing-cover [compact]="true" class="aspect-[4/3] w-16 flex-shrink-0 rounded-xl" [listingId]="listing.id" [sector]="listing.sector" [photoUrl]="listing.coverPhotoUrl" />
                   <div class="min-w-0 flex-1">
                     <h3 class="font-bold leading-snug text-primary group-hover:text-accent">
                       <a [routerLink]="['/ma/annonce', listing.id]" class="after:absolute after:inset-0 after:rounded-[1.125rem] focus:outline-none">{{ listing.title || listing.sector }}</a>

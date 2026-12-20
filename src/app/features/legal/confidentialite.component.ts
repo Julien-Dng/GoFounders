@@ -31,7 +31,7 @@ const SECTIONS: readonly LegalSection[] = [
         'Compte : nom, adresse e-mail, mot de passe (enregistré sous forme chiffrée, nous ne le connaissons pas), localisation, objectifs choisis sur GoFounders',
         'Profil : photo, présentation, intitulé, compétences, disponibilité, disposition à investir (sans montant), liens LinkedIn, site et GitHub, recherche de reprise (type d’entreprise, budget, région), selon ce que vous renseignez. La photo est obligatoire pour apparaître comme associé dans la recherche ; sur les cartes de résultats, seuls le prénom et l’initiale du nom sont affichés',
         'Projet : description, secteur, stade, profils recherchés, partie confidentielle éventuelle',
-        'Annonce de cession : informations et chiffres de l’entreprise, prix, partie confidentielle du dossier, coordonnées que vous choisissez de communiquer aux repreneurs, justificatifs indiqués pour le dossier vérifié',
+        'Annonce de cession : informations et chiffres de l’entreprise, prix, photo publique facultative (réencodée avant l’envoi, sans le lieu ni l’appareil enregistrés dans le fichier d’origine), partie confidentielle du dossier, coordonnées que vous choisissez de communiquer aux repreneurs, justificatifs indiqués pour le dossier vérifié',
         'Échanges : messages envoyés par la messagerie, favoris, notifications',
         'Demandes d’accès à un dossier renforcé : votre nom, votre ville et votre présentation au moment de la demande, le budget et le projet de reprise que vous indiquez, la date de votre accord pour les partager avec le cédant et la réponse de celui-ci',
         'Délais de réponse : date du premier message envoyé au cédant après l’ouverture d’un dossier et, le cas échéant, examen du crédit (décision et motif)',
@@ -64,7 +64,7 @@ const SECTIONS: readonly LegalSection[] = [
     title: '4. Qui peut voir vos données',
     blocks: [
       [
-        'Les annonces de cession sont publiques sous une forme anonymisée : ni le nom de l’entreprise ni celui du cédant n’y figurent',
+        'Les annonces de cession sont publiques sous une forme anonymisée : ni le nom de l’entreprise ni celui du cédant n’y figurent ; la photo que le cédant choisit d’ajouter est publique comme l’annonce',
         'Le dossier complet d’une annonce et les coordonnées choisies par le cédant ne sont accessibles qu’aux repreneurs qui ont accepté l’engagement de confidentialité et payé la mise en relation',
         'Les profils et projets sont visibles par les membres connectés selon vos réglages de visibilité ; un profil masqué n’apparaît pas dans la recherche. La partie confidentielle d’un projet n’est ouverte qu’aux personnes que son porteur autorise',
         'Une demande d’accès à un dossier renforcé (nom, ville, présentation, budget et projet) n’est transmise qu’au cédant de l’annonce, avec votre accord',
@@ -84,7 +84,7 @@ const SECTIONS: readonly LegalSection[] = [
     title: '6. Prestataires et transferts hors de l’Union européenne',
     blocks: [
       [
-        'Supabase : base de données, comptes et stockage des photos et des logos de projet',
+        'Supabase : base de données, comptes et stockage des photos, des logos de projet et des photos d’annonces',
         'Vercel : hébergement du site et des services applicatifs',
         'Stripe : paiements (Stripe traite également certaines données pour son propre compte, notamment pour lutter contre la fraude)',
         'Resend : envoi des e-mails',

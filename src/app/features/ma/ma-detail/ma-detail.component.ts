@@ -20,14 +20,14 @@ import { ACTIVITY_KINDS, guessActivityKind, metricFacts } from '../../../core/ma
 import { ACQUISITION_CHANNELS, AcquisitionChannel, INCLUDED_ASSETS, IncludedAsset, labelOf, lastGrowth, revenueSeries, VERIFIED_CHECKS } from '../../../core/ma/listing-options';
 import { FavoriteButtonComponent } from '../../../shared/components/favorite-button/favorite-button.component';
 import { VerifiedBadgeComponent } from '../../../shared/components/verified-badge/verified-badge.component';
-import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
+import { ListingCoverComponent } from '../../../shared/components/listing-cover/listing-cover.component';
 import { canBuyMaDossier } from '../../../core/models/user.model';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 @Component({
   selector: 'app-ma-detail',
   standalone: true,
-  imports: [FooterComponent, RouterLink, VerifiedBadgeComponent, FavoriteButtonComponent, SectorIconComponent],
+  imports: [FooterComponent, RouterLink, VerifiedBadgeComponent, FavoriteButtonComponent, ListingCoverComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary pb-28 pt-20 lg:pb-16">
@@ -45,9 +45,11 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
               }
             </p>
           }
-          <!-- En-tête (V3) : pictogramme du secteur, secteur en surtitre, titre, région et ancienneté ; « Enregistrer » à droite. -->
-          <header class="mt-6 flex flex-col gap-5 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:flex-row sm:items-center sm:p-8">
-            <app-sector-icon class="!h-20 !w-20 !rounded-2xl sm:!h-24 sm:!w-24" [sector]="item.sector" />
+          <!-- En-tête (V8) : photo du cédant ou « Photo illustrative » du secteur, puis secteur en surtitre, titre, région
+               et ancienneté ; « Enregistrer » à droite. -->
+          <header class="mt-6 overflow-hidden rounded-[1.125rem] bg-white ring-1 ring-border">
+            <app-listing-cover class="aspect-[2/1] w-full sm:aspect-[3/1] lg:aspect-[4/1]" [listingId]="item.id" [sector]="item.sector" [photoUrl]="item.coverPhotoUrl" [eager]="true" />
+            <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-8">
             <div class="min-w-0 flex-1">
               <p class="eyebrow">{{ item.sector }}</p>
               <h1 class="mt-1.5 text-[length:calc(1.9rem*var(--text-scale,1))] leading-tight text-primary sm:text-[length:calc(2.6rem*var(--text-scale,1))]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="28" class="ml-2" label="Justificatifs contrôlés par GoFounders" /> }</h1>
@@ -69,6 +71,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
             @if (!isOwner()) {
             <app-favorite-button class="self-start sm:self-center" [listingId]="item.id" [label]="item.title || item.sector" [withText]="true" />
             }
+            </div>
           </header>
 
           <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr),24rem]">

@@ -500,6 +500,7 @@ export class AuthService {
       // Avant la suppression du compte : ensuite, la session ne permet plus d'accéder au stockage.
       await this.removeAvatarFiles(userId);
       await this.removeProjectLogoFiles(userId);
+      await this.removeListingCoverFiles(userId);
     }
 
     const { error } = await this.supabase.client.rpc('delete_my_account');
@@ -879,6 +880,20 @@ export class AuthService {
       if (removeError) {
         console.warn('Photos de profil non supprimées :', removeError.message);
       }
+    }
+  }
+
+  // Photos d'annonces (bucket listing-covers, 2026-12-20b-photo-annonce.sql), effacées avec le compte. Une annonce gardée
+  // pour les repreneurs ayant payé affiche alors la photo d'illustration du secteur.
+  private async removeListingCoverFiles(userId: string): Promise<void> {
+    const bucket = this.supabase.client.storage.from('listing-covers');
+    const { data, error } = await bucket.list(userId, { limit: 100 });
+    if (error || !data || data.length === 0) {
+      return;
+    }
+    const { error: removeError } = await bucket.remove(data.map(file => `${userId}/${file.name}`));
+    if (removeError) {
+      console.warn('Photos d’annonces non supprimées :', removeError.message);
     }
   }
 

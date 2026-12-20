@@ -21,7 +21,7 @@ Le site doit ressembler à un **dossier de cession bien tenu**, pas à une appli
   pied de page clair en trois rubriques (Explorer, Entreprendre, À votre écoute).
 - Photos d'ambiance de la V3 (`src/assets/images/v3/`), coins arrondis avec un grand coin (`rounded-br-[5rem]`) : accueil,
   `/associes`, volet gauche de la connexion et de l'inscription (`AuthAsideComponent`).
-- Cartes : rayon 18 px, filet, ombre au survol. Entreprises : bandeau pâle avec le pictogramme du secteur (jamais de photo),
+- Cartes : rayon 18 px, filet, ombre au survol. Entreprises : photo en tête (celle du cédant, sinon photo d'illustration du secteur marquée « Photo illustrative »),
   région, titre, secteur, CA et prix en deux colonnes, indicateur du type d'activité. Associés : photo. Projets : logo ou pictogramme.
 - Boutons : rayon 10 px, bleu `#2450E8` (survol `#173BC3`) ; surtitres en capitales espacées (`.eyebrow`).
 - Mon projet, Mon profil d'associé : une seule carte plate, titre aligné sur elle, plus de blocs teintés imbriqués ;
@@ -44,7 +44,7 @@ Le site doit ressembler à un **dossier de cession bien tenu**, pas à une appli
   regroupées dans une carte (lignes séparées par un filet).
 - Dépôt d'annonce : surtitre « Transmission d'entreprise », lien « Mes annonces », frise en barres (une par étape,
   cliquable une fois vue), formulaire dans une seule carte plate, boutons Retour et brouillon blancs à filet.
-- Fiche entreprise : en-tête en carte (pictogramme, secteur en surtitre, région · ancienneté · type · date), cartes séparées
+- Fiche entreprise : en-tête en carte (photo en bandeau, secteur en surtitre, région · ancienneté · type · date), cartes séparées
   (« L'activité », « Les chiffres essentiels » avec le prix demandé…), encadré « Découvrez le dossier complet » avec le prix du dossier.
 - Espace membre, /recherche, /associes et fiches de membres : cartes plates (fond blanc, filet, pas d'ombre, rayon 18 px), états vides en pointillés, onglets soulignés en
   bleu (texte bleu pour l'onglet ouvert), champs blancs à filet `#D6DCE7` et rayon 10 px, bouton principal bleu, bouton

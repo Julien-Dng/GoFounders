@@ -3,6 +3,7 @@ import { Usage } from '../models/user.model';
 
 // Navigation personnelle d'un membre connecté : une seule liste pour le bandeau de l'espace membre
 // (MemberShellComponent) et le menu burger du site public (NavbarComponent), mêmes intitulés, icônes et liens.
+// Intitulés alignés sur les onglets du header (Reprendre ou céder, S’associer, Accompagnement).
 export type MemberNavIcon = 'project' | 'home' | 'heart' | 'users' | 'search' | 'briefcase' | 'building' | 'messages' | 'user' | 'card' | 'settings' | 'shield';
 
 export interface MemberNavItem {
@@ -48,9 +49,9 @@ export function buildMemberNav({ profilePath, isAdmin, unread, isPro = false, us
   const dashboard: MemberNavItem = { id: 'dashboard', label: 'Tableau de bord', icon: 'home', path: '/dashboard', match: ['/dashboard'] };
   const favorites: MemberNavItem = { id: 'favoris', label: 'Mes favoris', icon: 'heart', path: '/favoris', match: ['/favoris', '/ma/favoris'] };
   const project: MemberNavItem = { id: 'projet', label: 'Mon projet', icon: 'project', path: '/mon-projet', match: ['/mon-projet'] };
-  const associates: MemberNavItem = { id: 'associes', label: 'Associés & projets', icon: 'users', path: '/recherche', match: ['/recherche'] };
-  const explore: MemberNavItem = { id: 'reprendre', label: 'Explorer les entreprises', icon: 'search', path: '/ma', match: ['/ma/annonce'] };
-  const directory: MemberNavItem = { id: 'annuaire', label: 'Annuaire des pros', icon: 'briefcase', path: '/pros', match: ['/pros'] };
+  const associates: MemberNavItem = { id: 'associes', label: 'S’associer', icon: 'users', path: '/recherche', match: ['/recherche'] };
+  const explore: MemberNavItem = { id: 'reprendre', label: 'Reprendre ou céder', icon: 'search', path: '/ma', match: ['/ma/annonce'] };
+  const directory: MemberNavItem = { id: 'annuaire', label: 'Accompagnement', icon: 'briefcase', path: '/pros', match: ['/pros'] };
   const companies: MemberNavItem = { id: 'entreprises', label: 'Mes entreprises', icon: 'building', path: '/mes-entreprises', match: ['/mes-entreprises', '/ma/dossiers', '/ma/mes-annonces', '/ma/statistiques', '/ma/deposer', '/ma/vendue'] };
   const messages: MemberNavItem = { id: 'messages', label: 'Messages', icon: 'messages', path: '/messages', match: ['/messages'], badge: unread || undefined };
   const profile: MemberNavItem = { id: 'profil', label: 'Mon profil', icon: 'user', path: profilePath, match: [profilePath, '/profil/modifier', '/profil/associe'] };
@@ -99,7 +100,7 @@ export function memberDiscoverActions(): MemberDiscoverAction[] {
       { id: 'projet', label: 'Présenter un projet', description: 'Trouver des associés', path: '/mon-projet' },
       { id: 'associe', label: 'Proposer mes compétences', description: 'Rejoindre un projet', path: '/profil/associe' },
     ] : []),
-    ...(FEATURES.pros ? [{ id: 'pros', label: 'Annuaire des pros', description: 'Experts de la reprise et de la création', path: '/pros' }] : []),
+    ...(FEATURES.pros ? [{ id: 'pros', label: 'Accompagnement', description: 'Experts de la reprise et de la création', path: '/pros' }] : []),
   ];
 }
 
@@ -108,7 +109,7 @@ export function isMemberNavActive(item: MemberNavItem, url: string, profilePath:
   if (item.id === 'reprendre' && path === '/ma') {
     return true;
   }
-  // Fiche d'un autre membre : rattachée à « Associés & projets ».
+  // Fiche d'un autre membre : rattachée à « S’associer ».
   if (item.id === 'associes' && path.startsWith('/profil/') && !['/profil/modifier', '/profil/associe', profilePath].includes(path)) {
     return true;
   }
