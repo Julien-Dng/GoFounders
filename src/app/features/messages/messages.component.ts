@@ -44,21 +44,30 @@ interface ConversationPreview {
   template: `
     @if (conversationsLoaded() && conversations().length === 0) {
       <!-- Avant le premier échange : une seule invitation claire plutôt que trois panneaux vides. -->
-      <div class="min-h-screen bg-secondary px-4 pb-14 pt-24 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-4xl">
+      <div class="min-h-screen bg-secondary px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+        <div class="mx-auto max-w-6xl">
           <h1 class="text-2xl font-semibold text-primary sm:text-4xl">Messages</h1>
-          <div class="mt-6 rounded-[1.125rem] bg-white px-6 py-14 text-center  border border-dashed border-input">
+          <div class="mt-6 max-w-4xl rounded-[1.125rem] bg-white px-6 py-14 text-center  border border-dashed border-input">
             <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent/10 text-accent" aria-hidden="true">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             </span>
             <h2 class="mt-5 text-2xl text-primary">Vos échanges commencent ici</h2>
-            <p class="mx-auto mt-2 max-w-[48ch] text-base text-muted-foreground">Découvrez un projet, un associé ou une entreprise pour démarrer une conversation</p>
-            <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              @if (associatesEnabled) {
-                <a routerLink="/recherche" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Explorer les profils et projets</a>
-              }
-              <a routerLink="/ma" class="rounded-[10px] border border-input bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-secondary">Voir les entreprises</a>
-            </div>
+            @if (isPro()) {
+              <!-- Compte pro : ce sont les cédants et les repreneurs qui écrivent depuis la fiche de l'annuaire. -->
+              <p class="mx-auto mt-2 max-w-[48ch] text-base text-muted-foreground">Les cédants et les repreneurs vous écrivent depuis votre fiche dans l’annuaire des pros</p>
+              <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                <a routerLink="/profil/modifier" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Compléter ma fiche</a>
+                <a routerLink="/pros" class="rounded-[10px] border border-input bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-secondary">Voir l’annuaire</a>
+              </div>
+            } @else {
+              <p class="mx-auto mt-2 max-w-[48ch] text-base text-muted-foreground">Découvrez un projet, un associé ou une entreprise pour démarrer une conversation</p>
+              <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                @if (associatesEnabled) {
+                  <a routerLink="/recherche" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Explorer les profils et projets</a>
+                }
+                <a routerLink="/ma" class="rounded-[10px] border border-input bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-secondary">Voir les entreprises</a>
+              </div>
+            }
           </div>
         </div>
       </div>
@@ -439,6 +448,7 @@ export class MessagesComponent implements OnInit {
   readonly conversations = signal<ConversationPreview[]>([]);
   readonly conversationsLoaded = signal(false);
   readonly associatesEnabled = FEATURES.associates;
+  readonly isPro = computed(() => this.auth.currentUser()?.profileType === 'pro');
 
   private readonly requestedConversationId = toSignal(
     this.route.queryParamMap.pipe(map(params => params.get('conversation'))),
