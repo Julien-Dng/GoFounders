@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MaListingData, MarketplaceProfile } from '../../core/data/mock-platform.data';
@@ -42,7 +43,7 @@ interface Tile {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, AvatarComponent, SectorIconComponent],
+  imports: [NgClass, RouterLink, AvatarComponent, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
@@ -128,7 +129,7 @@ interface Tile {
           </section>
         }
 
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 max-sm:[&>*:nth-child(3)]:hidden">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4" [ngClass]="isPro() ? 'max-sm:[&>*:nth-child(3)]:col-span-2' : 'max-sm:[&>*:nth-child(3)]:hidden'">
           @for (tile of tiles(); track tile.label) {
             <a [routerLink]="tile.path" [fragment]="tile.fragment" class="flex items-start gap-3 rounded-[1.125rem] bg-white p-4  sm:items-center sm:gap-4 sm:p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
               <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent sm:h-11 sm:w-11" aria-hidden="true">
