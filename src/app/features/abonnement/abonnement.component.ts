@@ -23,7 +23,7 @@ interface PaymentRow {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
-      <div class="mx-auto max-w-4xl">
+      <div class="mx-auto max-w-6xl">
         <div class="mb-6 sm:mb-8">
           <h1 class="mb-2 text-2xl font-semibold text-primary sm:text-4xl">Offre et facturation</h1>
           <p class="text-muted-foreground">Choisissez l’offre adaptée à vos besoins et gérez vos achats et factures</p>
@@ -222,7 +222,7 @@ interface PaymentRow {
         }
 
         <div class="mt-6">
-          <a routerLink="/tarifs" class="font-semibold text-accent hover:underline">Voir tous les tarifs <span aria-hidden="true">→</span></a>
+          <a routerLink="/tarifs" [fragment]="isPro() ? 'pros' : undefined" class="font-semibold text-accent hover:underline">Voir tous les tarifs <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </div>
