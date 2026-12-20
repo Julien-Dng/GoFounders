@@ -68,10 +68,12 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 
           <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr),24rem]">
             <div class="min-w-0 space-y-6">
-              <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="summary-title">
-                <h2 id="summary-title" class="text-2xl text-primary">L'activité</h2>
-                <p class="mt-3 text-lg leading-relaxed text-foreground/80">{{ item.summary }}</p>
-              </section>
+              @if (item.summary?.trim()) {
+                <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="summary-title">
+                  <h2 id="summary-title" class="text-2xl text-primary">L'activité</h2>
+                  <p class="mt-3 text-lg leading-relaxed text-foreground/80">{{ item.summary }}</p>
+                </section>
+              }
 
               <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="figures-title">
                 <h2 id="figures-title" class="text-2xl text-primary">Les chiffres essentiels</h2>
@@ -185,10 +187,12 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                   Dossier complet : visible seulement des repreneurs qui l'ont débloqué
                 </p>
               }
-              <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="presentation-title">
-                <h2 id="presentation-title" class="text-2xl text-primary">Présentation de l'activité</h2>
-                <p class="mt-3 whitespace-pre-line text-lg leading-relaxed text-foreground/85">{{ item.description }}</p>
-              </section>
+              @if (item.description?.trim()) {
+                <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="presentation-title">
+                  <h2 id="presentation-title" class="text-2xl text-primary">Présentation de l'activité</h2>
+                  <p class="mt-3 whitespace-pre-line text-lg leading-relaxed text-foreground/85">{{ item.description }}</p>
+                </section>
+              }
 
               @if (item.highlights.length > 0) {
                 <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="highlights-title">
@@ -204,10 +208,12 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                 </section>
               }
 
-              <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="reason-title">
-                <h2 id="reason-title" class="text-2xl text-primary">Pourquoi c'est à vendre</h2>
-                <p class="mt-3 whitespace-pre-line text-lg leading-relaxed text-foreground/85">{{ item.reason }}</p>
-              </section>
+              @if (item.reason?.trim()) {
+                <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="reason-title">
+                  <h2 id="reason-title" class="text-2xl text-primary">Pourquoi c'est à vendre</h2>
+                  <p class="mt-3 whitespace-pre-line text-lg leading-relaxed text-foreground/85">{{ item.reason }}</p>
+                </section>
+              }
 
               @if (item.growthNotes) {
                 <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="growth-title">

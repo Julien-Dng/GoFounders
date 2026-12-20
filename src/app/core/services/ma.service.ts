@@ -263,7 +263,12 @@ export class MaService {
     if (!this.supabase.isConfigured) {
       // Mode démo : même règle que Supabase (membre dont le dossier est débloqué, propriétaire ou admin).
       // Propriétaire compris, comme get_ma_listing_detail.
-      const isOwner = !!this.auth.currentUser() && findMaListingById(listingId)?.ownerId === this.auth.currentUser()?.uid;
+      const uid = this.auth.currentUser()?.uid;
+      const own = uid ? this.readLocalListings().find(row => row.id === listingId && row.owner_id === uid) : undefined;
+      if (own) {
+        return this.mapDetailRow(own);
+      }
+      const isOwner = !!uid && findMaListingById(listingId)?.ownerId === uid;
       const allowed = (canBuyMaDossier(this.auth.currentUser()) && ListingAccessService.demoUnlocked(listingId)) || this.auth.isAdmin() || isOwner;
       return allowed ? findMaListingById(listingId) : undefined;
     }
