@@ -21,22 +21,22 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
   imports: [RouterLink, VerifiedBadgeComponent, MesEntreprisesTabsComponent, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
       <div class="mx-auto max-w-6xl">
         <app-mes-entreprises-tabs current="annonces" />
         <div class="mb-8 mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p class="text-muted-foreground">Suivez la relecture de vos annonces et les repreneurs qui ont ouvert votre dossier</p>
           <div class="flex flex-wrap gap-2">
-            <a routerLink="/ma/statistiques" class="rounded-lg border border-border bg-white px-5 py-3 text-center text-sm font-semibold transition-colors hover:border-primary">Mes statistiques</a>
+            <a routerLink="/ma/statistiques" class="rounded-[10px] border border-input bg-white px-5 py-3 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary">Mes statistiques</a>
           </div>
         </div>
 
         @if (message()) {
-          <div class="mb-6 rounded-xl border px-5 py-4 text-sm" [class]="messageIsError() ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'" role="status">{{ message() }}</div>
+          <div class="mb-6 rounded-[14px] border px-5 py-4 text-sm" [class]="messageIsError() ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'" role="status">{{ message() }}</div>
         }
 
         @if (!canPublish()) {
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-950">
+          <div class="rounded-[1.125rem] border border-amber-200 bg-amber-50 p-6 text-amber-950">
             <h2 class="mb-1 text-lg font-semibold">{{ proAccountOffered ? 'Compte pro requis' : 'Bientôt pour les cabinets' }}</h2>
             <p class="text-sm">{{ proAccountOffered ? 'Pour publier des annonces pour vos clients, activez un compte pro.' : 'La publication d’annonces pour le compte de vos clients sera bientôt proposée aux cabinets.' }}</p>
             <a [routerLink]="proAccountOffered ? '/tarifs' : '/contact'" [fragment]="proAccountOffered ? 'pros' : undefined" class="mt-3 inline-block text-sm font-semibold text-amber-700 hover:underline">{{ proAccountOffered ? 'Voir les offres professionnelles' : 'Nous contacter' }}</a>
@@ -44,7 +44,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
         } @else if (isLoading()) {
           <p class="text-muted-foreground">Chargement…</p>
         } @else if (listings().length === 0) {
-          <div class="rounded-[1.125rem] bg-white  border border-dashed border-input p-10 text-center">
+          <div class="rounded-[1.125rem] bg-white border border-dashed border-input p-10 text-center">
             <p class="text-muted-foreground">Vous n'avez pas encore d'annonce</p>
             <a routerLink="/ma/deposer" class="mt-4 inline-block rounded-[10px] bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-[#173bc3]">Déposer une annonce</a>
           </div>
@@ -57,7 +57,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                   <app-sector-icon class="!hidden !h-12 !w-12 !rounded-xl sm:!flex" [sector]="listing.sector" />
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                      <h2 class="text-lg font-bold text-primary">{{ listing.title }}</h2>
+                      <h2 class="text-lg font-semibold text-primary">{{ listing.title }}</h2>
                       <span class="rounded-full px-2.5 py-0.5 text-sm font-semibold" [class]="state(listing).css">{{ state(listing).label }}</span>
                       @if (features.sellerPaidOffers && isFeatured(listing)) {
                         <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-sm font-semibold text-amber-800">En vedette jusqu'au {{ formatDate(listing.featuredUntil!) }}</span>
@@ -101,9 +101,9 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                 <!-- Repreneurs : seulement pour une annonce déjà publiée (ou débloquée), jamais pour un brouillon, une relecture ou un refus. -->
                 @if (requestsFor(listing.id).length > 0 || state(listing).key === 'published' || state(listing).key === 'withdrawn' || state(listing).key === 'sold') {
                 <section class="mt-5 border-t border-border pt-5" [attr.aria-label]="'Repreneurs qui ont débloqué le dossier ' + listing.title">
-                  <h3 class="font-bold text-primary">Repreneurs qui ont débloqué le dossier
+                  <h3 class="font-semibold text-primary">Repreneurs qui ont débloqué le dossier
                     @if (requestsFor(listing.id).length > 0) {
-                      <span class="ml-1 rounded-full bg-accent px-2 py-0.5 text-sm font-semibold text-white">{{ requestsFor(listing.id).length }}</span>
+                      <span class="ml-1 rounded-full bg-[#EAF0FF] px-2 py-0.5 text-sm font-semibold text-accent">{{ requestsFor(listing.id).length }}</span>
                     }
                   </h3>
                   @if (requestsFor(listing.id).length === 0) {
@@ -138,9 +138,9 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                 }
 
                 @if (features.sellerPaidOffers && state(listing).key === 'published') {
-                <div class="mt-5 grid gap-4 border-t border-border pt-5 md:grid-cols-2">
+                <div class="mt-5 grid gap-4 border-t border-border pt-5 md:grid-cols-2 md:items-start">
                   <div class="rounded-[14px] border border-border p-4 sm:p-5">
-                    <h3 class="font-semibold">Mise en avant</h3>
+                    <h3 class="font-semibold text-primary">Mise en avant</h3>
                     <p class="mt-1 text-sm text-muted-foreground">Votre annonce en tête de liste avec le badge « En vedette »</p>
                     <div class="mt-3 flex flex-wrap gap-2">
                       <button type="button" (click)="buy('FEATURE_7D', listing)" [disabled]="busy()" class="rounded-[10px] border border-input bg-white px-3.5 py-2 text-sm font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-50">7 jours · {{ prices.FEATURE_7D.amount }} €</button>
@@ -149,7 +149,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                   </div>
 
                   <div class="rounded-[14px] border border-border p-4 sm:p-5">
-                    <h3 class="font-semibold">Vérifier le dossier</h3>
+                    <h3 class="font-semibold text-primary">Vérifier le dossier</h3>
                     @if (listing.verified) {
                       <p class="mt-1 text-sm text-emerald-700">Votre annonce affiche le badge « Dossier vérifié »</p>
                     } @else if (pendingRequest(listing.id)) {

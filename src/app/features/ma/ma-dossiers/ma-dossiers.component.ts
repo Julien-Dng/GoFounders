@@ -12,7 +12,7 @@ import { MesEntreprisesTabsComponent } from '../../../shared/components/mes-entr
   imports: [RouterLink, MesEntreprisesTabsComponent, SectorIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-16 pt-28 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
       <div class="mx-auto max-w-6xl">
         <app-mes-entreprises-tabs current="dossiers" />
         <p class="mt-5 text-muted-foreground">
