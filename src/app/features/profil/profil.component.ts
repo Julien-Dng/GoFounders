@@ -650,7 +650,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                       <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ associate.associateDetails?.wantedProject }}</p>
                     }
                     @if (wantedRows().length > 0) {
-                      <dl class="mt-5 divide-y divide-border border-t border-border">
+                      <dl class="divide-y divide-border" [ngClass]="associate.associateDetails?.wantedProject ? 'mt-5 border-t border-border' : 'mt-2'">
                         @for (row of wantedRows(); track row.label) {
                           <div class="grid grid-cols-[1.75rem_1fr] items-start gap-x-3 gap-y-1 py-4 sm:grid-cols-[1.75rem_11rem_1fr]">
                             <span class="mt-0.5 text-foreground/70" aria-hidden="true">
