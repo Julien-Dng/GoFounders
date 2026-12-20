@@ -14,7 +14,7 @@ interface LegalSection {
 // Politique de confidentialité. PROJET à faire valider par un avocat avant la mise en ligne. Elle doit décrire ce que
 // le site fait réellement : toute nouvelle donnée collectée, tout nouveau prestataire ou toute nouvelle durée de
 // conservation = mise à jour de cette page et nouvelle PRIVACY_VERSION.
-const PRIVACY_VERSION = '16 décembre 2026';
+const PRIVACY_VERSION = '20 décembre 2026';
 
 const SECTIONS: readonly LegalSection[] = [
   {
@@ -33,6 +33,8 @@ const SECTIONS: readonly LegalSection[] = [
         'Projet : description, secteur, stade, profils recherchés, partie confidentielle éventuelle',
         'Annonce de cession : informations et chiffres de l’entreprise, prix, partie confidentielle du dossier, coordonnées que vous choisissez de communiquer aux repreneurs, justificatifs indiqués pour le dossier vérifié',
         'Échanges : messages envoyés par la messagerie, favoris, notifications',
+        'Demandes d’accès à un dossier renforcé : votre nom, votre ville et votre présentation au moment de la demande, le budget et le projet de reprise que vous indiquez, la date de votre accord pour les partager avec le cédant et la réponse de celui-ci',
+        'Délais de réponse : date du premier message envoyé au cédant après l’ouverture d’un dossier et, le cas échéant, examen du crédit (décision et motif)',
         'Engagements de confidentialité : version du texte accepté, date et heure, adresse IP, navigateur et noms des parties au moment de l’acceptation',
         'Paiements : produit acheté, montant, date, identifiant client chez Stripe ; nous n’avons jamais accès au numéro de carte',
         'Essai gratuit des offres professionnelles : une empreinte chiffrée de l’adresse e-mail et l’empreinte de la carte fournie par Stripe, pour n’accorder l’essai qu’une fois',
@@ -65,6 +67,7 @@ const SECTIONS: readonly LegalSection[] = [
         'Les annonces de cession sont publiques sous une forme anonymisée : ni le nom de l’entreprise ni celui du cédant n’y figurent',
         'Le dossier complet d’une annonce et les coordonnées choisies par le cédant ne sont accessibles qu’aux repreneurs qui ont accepté l’engagement de confidentialité et payé la mise en relation',
         'Les profils et projets sont visibles par les membres connectés selon vos réglages de visibilité ; un profil masqué n’apparaît pas dans la recherche. La partie confidentielle d’un projet n’est ouverte qu’aux personnes que son porteur autorise',
+        'Une demande d’accès à un dossier renforcé (nom, ville, présentation, budget et projet) n’est transmise qu’au cédant de l’annonce, avec votre accord',
         'Votre adresse e-mail n’est jamais affichée aux autres membres',
         'L’équipe GoFounders accède aux données nécessaires à la relecture des annonces, au traitement des signalements et à l’assistance',
         'Nos prestataires techniques, uniquement pour ce qui est nécessaire à leur mission (article 6)',
@@ -96,6 +99,7 @@ const SECTIONS: readonly LegalSection[] = [
       [
         'Compte, profil, projets, annonces, messages et favoris : tant que votre compte existe. Lorsque vous supprimez votre compte, ces données sont effacées immédiatement, y compris vos conversations, pour vous comme pour vos interlocuteurs, ainsi que vos photos et logos de projet. Seule exception : une annonce dont des repreneurs ont déjà payé le dossier reste consultable par eux, retirée et détachée de votre compte, car ils l’ont acquise',
         'Preuves des engagements de confidentialité : tant que les comptes concernés existent, puis jusqu’à 10 ans après l’acceptation, pour permettre aux parties de faire valoir leurs droits',
+        'Demandes d’accès à un dossier renforcé : 12 mois après la demande, ou jusqu’à la suppression du compte du repreneur ou du cédant',
         'Paiements et factures : 10 ans, durée imposée par le Code de commerce',
         'Empreintes servant à n’accorder l’essai gratuit qu’une fois : 3 ans',
         'Messages envoyés par le formulaire de contact : 3 ans à compter de leur réception',

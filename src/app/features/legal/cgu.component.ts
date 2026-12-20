@@ -15,7 +15,7 @@ interface LegalSection {
 // Conditions générales d'utilisation et de vente. PROJET à faire valider par un avocat avant la mise en ligne
 // (avec le NDA de core/legal/nda.ts). Les prix viennent de OFFER_PRICES : ne jamais écrire un montant en dur ici.
 // Toute modification de fond = nouvelle LEGAL_VERSION et information des membres.
-const LEGAL_VERSION = '15 décembre 2026';
+const LEGAL_VERSION = '20 décembre 2026';
 const P = OFFER_PRICES;
 
 const CGU: readonly LegalSection[] = [
@@ -155,7 +155,9 @@ const CGV: readonly LegalSection[] = [
   {
     title: '16. Mise en relation avec un cédant',
     blocks: [
-      'Après acceptation de l’engagement de confidentialité et paiement, le repreneur accède aussitôt, sans attendre l’accord du cédant, au dossier complet de l’entreprise choisie, aux coordonnées que le cédant a choisi de communiquer et à la messagerie avec lui. Le cédant est informé de cette ouverture. L’accès reste disponible si l’annonce est ensuite retirée ou déclarée vendue. Si le cédant supprime son compte, le dossier reste consultable mais la messagerie avec lui est fermée.',
+      'Le cédant choisit pour chaque annonce un dossier standard ou un dossier renforcé. Pour un dossier renforcé, le repreneur envoie d’abord gratuitement une demande d’accès (nom, ville, présentation, budget et projet de reprise, partagés avec le cédant avec son accord). Le cédant l’accepte ou la refuse ; il reçoit une relance après 24 heures et la demande expire sans réponse après 72 heures. Un accord n’est plus valable si l’annonce est modifiée et relue de nouveau.',
+      'Après acceptation de l’engagement de confidentialité et paiement (et, pour un dossier renforcé, après l’accord du cédant), le repreneur accède aussitôt au dossier complet de l’entreprise choisie, aux coordonnées que le cédant a choisi de communiquer et à la messagerie avec lui. Le cédant est informé de cette ouverture. L’accès reste disponible si l’annonce est ensuite retirée ou déclarée vendue. Si le cédant supprime son compte, le dossier reste consultable mais la messagerie avec lui est fermée.',
+      'Le cédant s’engage à répondre au premier message d’un repreneur ayant payé dans un délai de 7 jours et à confirmer la disponibilité de son entreprise tous les 30 jours ; sans confirmation, l’annonce est suspendue jusqu’à ce qu’il la confirme. Si le cédant ne répond pas au premier message dans les 7 jours, le repreneur peut recevoir, après vérification par GoFounders, un crédit du montant payé, utilisable pour ouvrir le dossier d’une autre entreprise. Ce crédit n’est ni remboursable ni convertible en argent et n’est pas accordé lorsque les échanges se sont poursuivis hors de la plateforme.',
       'Le contenu du dossier relève des déclarations du cédant. GoFounders ne garantit ni la réponse du cédant, ni la disponibilité de l’entreprise, ni la conclusion d’une vente. Si l’annonce se révèle frauduleuse et est retirée par GoFounders, le repreneur peut en demander le remboursement.',
     ],
   },

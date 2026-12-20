@@ -81,7 +81,7 @@ PREMIUM = accompagnement humain. Les associés n'ont pas besoin de payer.
 
 ### Reprise et cession (indépendant de l'abonnement, ouvert à tout membre)
 - **Cédant** : publication **gratuite** de son annonce anonymisée (offre de lancement). Offres payantes facultatives (`sellerPaidOffers`) : mise en avant 14 € / 7 jours ou 49 € / 30 jours, dossier vérifié 79 € (demandé depuis Mes annonces avec un lien vers les justificatifs ; après un refus, une nouvelle demande gratuite par paiement, pas de remboursement : `2026-12-15c-verification-nouvel-essai.sql`, CGU et FAQ)
-- **Repreneur** : **50 € par entreprise** (produit `INTRO`, `2026-11-05b-mise-en-relation.sql` puis `2026-11-05e-mise-en-relation-directe.sql`) : engagement de confidentialité accepté (preuve conservée, message facultatif) → paiement → dossier complet, coordonnées choisies par le cédant et messagerie ouverts aussitôt (`contact_unlocked_at`), **sans accord du cédant** ; le cédant est prévenu à chaque ouverture et voit la liste dans « Mes annonces ». L'ancien accès 149 €/12 mois (`ma_access_expires_at`) n'est plus vendu ; un accès encore en cours débloque les demandes acceptées jusqu'à son échéance. Accès Plus masqué
+- **Repreneur** : **50 € par entreprise** (produit `INTRO`, `2026-11-05b-mise-en-relation.sql` puis `2026-11-05e-mise-en-relation-directe.sql`) : engagement de confidentialité accepté (preuve conservée, message facultatif) → paiement → dossier complet, coordonnées choisies par le cédant et messagerie ouverts aussitôt (`contact_unlocked_at`), **sans accord du cédant pour un dossier standard** ; le cédant est prévenu à chaque ouverture et voit la liste dans « Mes annonces ». **Dossier renforcé** (choisi par le cédant à l'étape « Confidentialité », `ma_listings.confidentiality_mode` `standard` / `reinforced`) : demande d'accès gratuite avant le paiement (`ma_listing_inquiries`, `request_listing_inquiry` / `decide_listing_inquiry` : nom, ville, présentation, budget, projet, accord de partage), relance du cédant à 24 h, expiration à 72 h, accord caduc si l'annonce est relue de nouveau. **Disponibilité** : le cédant confirme tous les 30 jours (`confirm_listing_availability`, rappel à 27 jours), sinon annonce suspendue (retirée, `availability_suspended_at`) jusqu'à confirmation. **Crédit de 50 €** : cédant sans réponse au premier message sous 7 jours → vérification par un admin (`/admin/credits`, `decide_credit_review`) → crédit utilisable sur une autre entreprise (`unlock_listing_with_credit`), ni remboursable ni accordé si les échanges se sont poursuivis ailleurs. Délais traités par `process_ma_deadlines()` (pg_cron `gofounders-delais`, toutes les 15 min) ; migration `2026-12-20-dossiers-renforces-delais-credit.sql`, constantes `core/ma/confidentiality.ts`, tests `supabase/tests/dossiers-renforces.sh`. L'ancien accès 149 €/12 mois (`ma_access_expires_at`) n'est plus vendu ; un accès encore en cours débloque les demandes acceptées jusqu'à son échéance. Accès Plus masqué
 - Sans paiement : annonces **anonymisées** uniquement, pour tout le monde (visiteurs compris)
 - Prix : `OFFER_PRICES` dans `core/config/offers.ts`, source unique des montants affichés ; texte de la mise en relation : `INTRO_SUMMARY`
 - Helpers : `canPublishMa()`, `canBuyMaDossier()`, `canAccessMaDetails()` dans `user.model.ts` ; accès valide = `has_active_ma_access()` côté Supabase
@@ -132,7 +132,7 @@ Membres (authGuard)
 /paiement/merci            Retour de Stripe Checkout (attend la confirmation du webhook)
 
 Admins (authGuard ; droits vérifiés par Supabase, is_admin)
-/admin/annonces  /admin/profils  /admin/verifications  /admin/temoignages  /admin/messages   (onglets communs : admin-tabs)
+/admin/annonces  /admin/profils  /admin/verifications  /admin/credits  /admin/temoignages  /admin/messages   (onglets communs : admin-tabs)
 ```
 
 **Guards** (`core/guards/`) : `authGuard` (redirige vers `/connexion`), `planGuard` (`data.requiredPlan`),
@@ -414,7 +414,9 @@ Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 �
   (`moderate_ma_listing` : approve / reject / withdraw / restore, demande de corrections avec motif). Une modification
   du propriétaire remet `reviewed_at` à null. Cycle de vie complet : « Compte multi-usages » et `core/ma/listing-state.ts`
 - **Mise en relation** (`2026-11-05e-mise-en-relation-directe.sql`) : engagement de confidentialité accepté (preuve
-  conservée) → paiement de 50 € → dossier et contact ouverts sans accord du cédant, qui est prévenu. Jamais
+  conservée) → paiement de 50 € → dossier et contact ouverts sans accord du cédant (dossier standard), qui est prévenu ;
+  dossier renforcé : accord préalable du cédant exigé avant l'engagement et le paiement (`can_unlock_listing`, vérifié
+  aussi par le back Python avant Stripe ; `2026-12-20-dossiers-renforces-delais-credit.sql`). Jamais
   d'information confidentielle dans un e-mail (`email_outbox`, `enqueue_email`)
 - **Contact** (`2026-10-25-contact.sql`) : `send_contact_message` (visiteurs compris, 3 messages par email et par heure,
   300 par jour au total), lecture par les admins. Adresse affichée : `SUPPORT_EMAIL` dans `offers.ts`

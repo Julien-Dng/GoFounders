@@ -516,7 +516,9 @@ export class TarifsComponent {
           features: [
             'Compte repreneur gratuit, annonces anonymisées visibles par tous',
             'Engagement de confidentialité accepté en ligne, une fois par dossier',
-            `${OFFER_PRICES.INTRO.label} : dossier complet, coordonnées du cédant et messagerie, ouverts aussitôt, sans attendre son accord`,
+            `${OFFER_PRICES.INTRO.label} : dossier complet, coordonnées du cédant et messagerie, ouverts aussitôt`,
+            'Dossier renforcé : demande d’accès gratuite, le cédant répond sous 72 h',
+            'Crédit de 50 € si le cédant ne répond pas sous 7 jours, après vérification',
             `Analyse du dossier par l'IA (jusqu'à ${FREE_AI_ANALYSES_PER_MONTH} par mois)`,
             'Sans abonnement ni commission sur la vente',
           ],
