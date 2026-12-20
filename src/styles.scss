@@ -705,17 +705,19 @@ html.dark .bubble-me {
   padding-block: 0.75rem;
 }
 
+/* Fond pleine largeur par une ombre (sans élargir la page, contrairement à un bloc débordant) */
 .sticky-bar::before {
   content: '';
   position: absolute;
-  inset: 0 -100vmax;
+  inset: 0;
   z-index: -1;
   background: var(--sticky-bar-bg, var(--secondary));
-  border-bottom: 1px solid transparent;
+  box-shadow: 0 0 0 100vmax var(--sticky-bar-bg, var(--secondary));
+  clip-path: inset(0 -100vmax -1px);
 }
 
 .sticky-bar.is-stuck::before {
-  border-bottom-color: var(--border);
+  box-shadow: 0 0 0 100vmax var(--sticky-bar-bg, var(--secondary)), 0 1px 0 100vmax var(--border);
 }
 
 /* Liste ouverte des menus déroulants sur ordinateur (core/ui/dropdown-enhancer.ts) ; mobile : sélecteur natif */
