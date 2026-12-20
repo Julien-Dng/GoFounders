@@ -6,6 +6,7 @@ import { ShowcaseEntry, ShowcaseService } from '../../core/services/showcase.ser
 import { FEATURES } from '../../core/config/features';
 import { MaService } from '../../core/services/ma.service';
 import { AuthService } from '../../core/services/auth.service';
+import { NavStateService } from '../../core/services/nav-state.service';
 import { usesTeamMarketplace } from '../../core/models/user.model';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 import { ListingCardComponent } from '../../shared/components/listing-card/listing-card.component';
@@ -60,14 +61,14 @@ const STAGE_LABELS: Record<string, string> = {
             </div>
 
             <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-white/85">
-              <a routerLink="/ma/deposer" class="inline-flex items-center gap-2 transition-colors hover:text-white">
+              <a [routerLink]="sellHref()" class="inline-flex items-center gap-2 transition-colors hover:text-white">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 5 4h14l2 5.5"/><path d="M4 9.5V20h16V9.5"/><path d="M3 9.5h18"/><path d="M10 20v-5h4v5"/></svg>
-                Vendre mon entreprise
+                {{ hasListing() ? 'Mes annonces' : 'Vendre mon entreprise' }}
               </a>
               @if (showAssociates) {
                 <a [routerLink]="projectHref()" [queryParams]="projectParams()" class="inline-flex items-center gap-2 transition-colors hover:text-white">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                  Présenter mon projet
+                  {{ hasProject() ? 'Mon projet' : 'Présenter mon projet' }}
                 </a>
               } @else {
                 <a routerLink="/estimation" class="inline-flex items-center gap-2 transition-colors hover:text-white">Estimer sa valeur</a>
@@ -217,7 +218,7 @@ const STAGE_LABELS: Record<string, string> = {
               }
             </ul>
             <div class="mt-8 flex flex-col items-stretch gap-3 text-center sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:text-left">
-              <a routerLink="/ma/deposer" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Déposer mon annonce</a>
+              <a [routerLink]="sellHref()" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ hasListing() ? 'Voir mes annonces' : 'Déposer mon annonce' }}</a>
               <a routerLink="/estimation" class="font-semibold text-accent hover:underline">Estimer sa valeur</a>
             </div>
           </div>
@@ -244,6 +245,7 @@ const STAGE_LABELS: Record<string, string> = {
 export class LandingComponent implements OnInit {
   private readonly maService = inject(MaService);
   private readonly auth = inject(AuthService);
+  private readonly navState = inject(NavStateService);
   private readonly showcaseService = inject(ShowcaseService);
   private readonly router = inject(Router);
 
@@ -283,6 +285,10 @@ export class LandingComponent implements OnInit {
 
   // Porteurs de projet et associés connectés : recherche complète ; les autres : vitrine publique.
   readonly associatesHref = computed(() => (usesTeamMarketplace(this.auth.currentUser()) ? '/recherche' : '/associes'));
+  // Membre qui a déjà une annonce ou un projet : on le ramène à ce qu'il a commencé.
+  readonly hasListing = computed(() => this.auth.isAuthenticated() && this.navState.flags().listing);
+  readonly hasProject = computed(() => this.auth.isAuthenticated() && this.navState.flags().project);
+  readonly sellHref = computed(() => (this.hasListing() ? '/ma/mes-annonces' : '/ma/deposer'));
   readonly projectHref = computed(() => (this.auth.isAuthenticated() ? '/mon-projet' : '/inscription'));
   readonly projectParams = computed(() => (this.auth.isAuthenticated() ? null : { profil: 'entrepreneur' }));
 
