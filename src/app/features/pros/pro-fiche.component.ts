@@ -14,7 +14,7 @@ import { StatsService } from '../../core/services/stats.service';
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
       <div class="mx-auto max-w-6xl">
         <a routerLink="/pros" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
           <span aria-hidden="true">←</span> Retour à l'annuaire
@@ -30,10 +30,10 @@ import { StatsService } from '../../core/services/stats.service';
               @if (entry.photo_url) {
                 <img [src]="entry.photo_url" [alt]="'Photo de ' + entry.display_name" class="h-24 w-24 flex-shrink-0 rounded-2xl object-cover sm:h-28 sm:w-28">
               } @else {
-                <span class="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-3xl font-bold text-accent sm:h-28 sm:w-28" aria-hidden="true">{{ initials() }}</span>
+                <span class="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-2xl bg-[#EAF0FF] text-3xl font-semibold text-accent sm:h-28 sm:w-28" aria-hidden="true">{{ initials() }}</span>
               }
               <div class="min-w-0 flex-1 sm:border-l sm:border-border sm:pl-7">
-                <h1 class="text-2xl font-bold text-primary sm:text-4xl">{{ entry.display_name }}</h1>
+                <h1 class="text-2xl font-semibold tracking-tight text-primary sm:text-4xl">{{ entry.display_name }}</h1>
                 @if (entry.title) {
                   <p class="mt-1 text-lg text-foreground/85 sm:text-xl">{{ entry.title }}</p>
                 }
@@ -42,7 +42,7 @@ import { StatsService } from '../../core/services/stats.service';
                 }
                 <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-foreground/80">
                   @if (categoryLabel()) {
-                    <span class="rounded-full bg-accent/10 px-3.5 py-1 text-sm font-semibold text-accent">{{ categoryLabel() }}</span>
+                    <span class="rounded-full bg-[#EAF0FF] px-3 py-1 text-sm font-semibold text-accent">{{ categoryLabel() }}</span>
                   }
                   @if (entry.location) {
                     <span class="inline-flex items-center gap-1.5">
@@ -67,13 +67,13 @@ import { StatsService } from '../../core/services/stats.service';
           <div class="mt-6 grid gap-6 lg:grid-cols-3">
             <div class="space-y-6 lg:col-span-2">
               <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7" aria-labelledby="pro-presentation">
-                <h2 id="pro-presentation" class="text-xl font-bold text-primary">Présentation</h2>
+                <h2 id="pro-presentation" class="text-xl font-semibold text-primary">Présentation</h2>
                 <p class="mt-2 whitespace-pre-line leading-relaxed text-foreground/85">{{ entry.bio || 'Ce professionnel n’a pas encore rédigé sa présentation' }}</p>
               </section>
 
               @if (services().length > 0) {
                 <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7" aria-labelledby="pro-domaines">
-                  <h2 id="pro-domaines" class="text-xl font-bold text-primary">Domaines d'intervention</h2>
+                  <h2 id="pro-domaines" class="text-xl font-semibold text-primary">Domaines d'intervention</h2>
                   <ul class="mt-4 grid gap-3 sm:grid-cols-2">
                     @for (service of services(); track service.value) {
                       <li class="flex items-center gap-3 rounded-[14px] border border-border px-4 py-3.5 font-semibold text-foreground">
@@ -98,10 +98,10 @@ import { StatsService } from '../../core/services/stats.service';
 
               @if (clientTypes().length > 0) {
                 <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7" aria-labelledby="pro-projets">
-                  <h2 id="pro-projets" class="text-xl font-bold text-primary">Pour quels projets ?</h2>
+                  <h2 id="pro-projets" class="text-xl font-semibold text-primary">Pour quels projets ?</h2>
                   <ul class="mt-3 flex flex-wrap gap-2">
                     @for (client of clientTypes(); track client) {
-                      <li class="rounded-full bg-secondary px-4 py-1.5 text-base font-medium text-foreground">{{ client }}</li>
+                      <li class="rounded-full bg-secondary px-3.5 py-1.5 text-sm font-medium text-primary">{{ client }}</li>
                     }
                   </ul>
                 </section>
@@ -110,7 +110,7 @@ import { StatsService } from '../../core/services/stats.service';
 
             <!-- Contact et repères pratiques. -->
             <aside class="h-fit rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-7 lg:sticky lg:top-24" aria-labelledby="pro-contact">
-              <h2 id="pro-contact" class="text-xl font-bold text-primary">Parlons de votre projet</h2>
+              <h2 id="pro-contact" class="text-xl font-semibold text-primary">Parlons de votre projet</h2>
               <p class="mt-1 text-muted-foreground">Présentez votre besoin à {{ firstName() }}</p>
               @if (!isOwn()) {
                 <button type="button" (click)="contact()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">
@@ -118,7 +118,7 @@ import { StatsService } from '../../core/services/stats.service';
                   Envoyer un message
                 </button>
               } @else {
-                <a routerLink="/profil/modifier" class="mt-5 flex w-full items-center justify-center rounded-lg border border-border px-5 py-3 font-semibold text-foreground transition-colors hover:border-accent">Modifier ma fiche</a>
+                <a routerLink="/profil/modifier" class="mt-5 flex w-full items-center justify-center rounded-[10px] border border-input bg-white px-5 py-3 font-semibold text-primary transition-colors hover:bg-secondary">Modifier ma fiche</a>
               }
 
               @if (entry.website_url || entry.linkedin_url) {
@@ -161,14 +161,22 @@ import { StatsService } from '../../core/services/stats.service';
             </aside>
           </div>
 
-          <p class="mt-6 text-sm italic text-muted-foreground">
-            GoFounders facilite la mise en relation. Les prestations sont convenues directement avec le professionnel, et GoFounders n'assure pas de conseil juridique
-          </p>
+          <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <p class="text-sm text-muted-foreground">
+              GoFounders facilite la mise en relation. Les prestations sont convenues directement avec le professionnel, et GoFounders n'assure pas de conseil juridique
+            </p>
+            @if (!isOwn()) {
+              <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="inline-flex flex-shrink-0 items-center gap-2 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                Signaler ce professionnel
+              </a>
+            }
+          </div>
         } @else {
           <div class="rounded-[1.125rem] bg-white p-10 text-center ring-1 ring-border" role="alert">
             <h1 class="text-xl font-semibold text-primary">Cette fiche n'est pas accessible</h1>
             <p class="mt-2 text-muted-foreground">Ce professionnel n'apparaît plus dans l'annuaire</p>
-            <a routerLink="/pros" class="mt-5 inline-block rounded-lg bg-primary px-6 py-3 font-semibold text-white hover:bg-primary/90">Voir l'annuaire</a>
+            <a routerLink="/pros" class="mt-5 inline-block rounded-[10px] bg-accent px-6 py-3 font-semibold text-white hover:bg-[#173bc3]">Voir l'annuaire</a>
           </div>
         }
         }
