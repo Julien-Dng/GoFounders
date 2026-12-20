@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -20,7 +21,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
 @Component({
   selector: 'app-parametres',
   standalone: true,
-  imports: [ReactiveFormsModule, PasswordCriteriaComponent, RouterLink],
+  imports: [ReactiveFormsModule, PasswordCriteriaComponent, RouterLink, NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
@@ -100,7 +101,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
           <details class="group rounded-[1.125rem] bg-white ring-1 ring-border">
             <summary class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-semibold text-primary [&::-webkit-details-marker]:hidden">
               <svg class="flex-shrink-0 text-primary" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-              <span class="min-w-0 flex-1"><span class="block">Notifications</span><span class="block text-sm font-normal text-muted-foreground">E-mails et visibilité</span></span>
+              <span class="min-w-0 flex-1"><span class="block">Notifications</span><span class="block text-sm font-normal text-muted-foreground">{{ isPro() || hasVisibilitySettings() ? 'E-mails et visibilité' : 'E-mails' }}</span></span>
               <svg class="text-muted-foreground transition-transform group-open:rotate-180" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
           <section class="border-t border-border px-5 py-4" aria-label="Notifications et visibilité">
@@ -134,10 +135,10 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
               <p class="mt-3 text-sm" [class.text-success]="feedback.ok" [class.text-destructive]="!feedback.ok" role="status">{{ feedback.text }}</p>
             }
 
-            } @else {
+            } @else if (hasVisibilitySettings()) {
               <p class="text-sm text-muted-foreground">
                 <!-- Seulement les rubriques qui concernent le membre (mêmes règles que les onglets de « Mon profil »). -->
-                @if (associatesEnabled && (tabFlags().associe || tabFlags().projet)) {
+                @if (hasVisibilitySettings()) {
                   Votre visibilité se règle là où elle s'applique :
                   @if (tabFlags().associe) {
                     <a routerLink="/profil/associe" class="font-semibold text-accent hover:underline">Mon profil d'associé</a> (visible de tous sur la page publique et dans la recherche){{ tabFlags().projet ? ' et' : '.' }}
@@ -150,7 +151,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
               </p>
             }
 
-            <div class="mt-5 flex items-start justify-between gap-4 border-t border-border pt-5">
+            <div class="flex items-start justify-between gap-4" [ngClass]="isPro() || hasVisibilitySettings() ? 'mt-5 border-t border-border pt-5' : ''">
               <div>
                 <div class="text-sm font-semibold text-primary" id="emails-label">E-mail à chaque nouveau message</div>
                 <p class="mt-1 text-sm text-muted-foreground">
@@ -291,6 +292,8 @@ export class ParametresComponent implements OnInit {
   private readonly projects = inject(ProjectService);
   private readonly ownsProject = signal(false);
   readonly tabFlags = computed(() => profileTabsFor(this.auth.currentUser(), this.ownsProject()));
+  // Visibilité réglable ailleurs (profil d'associé, projet) : sinon le volet ne parle que des e-mails.
+  readonly hasVisibilitySettings = computed(() => this.associatesEnabled && (this.tabFlags().associe || this.tabFlags().projet));
   readonly usages = signal<Usage[]>(usagesOf(this.auth.currentUser()));
   readonly usagesChanged = computed(() => {
     const saved = usagesOf(this.auth.currentUser());
