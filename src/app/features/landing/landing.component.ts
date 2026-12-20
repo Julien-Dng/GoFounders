@@ -115,9 +115,9 @@ const STAGE_LABELS: Record<string, string> = {
           @switch (tab()) {
             @case ('entreprises') {
               @if (latestListings().length > 0) {
-                <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <ul class="scrollbar-none -mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3" aria-label="À la une">
                   @for (listing of latestListings(); track listing.id) {
-                    <li class="flex"><app-listing-card class="w-full" [listing]="listing" [showFeatured]="true" /></li>
+                    <li class="w-[85%] flex-shrink-0 snap-start sm:w-auto flex"><app-listing-card class="w-full" [listing]="listing" [showFeatured]="true" /></li>
                   }
                 </ul>
               } @else {
@@ -126,9 +126,9 @@ const STAGE_LABELS: Record<string, string> = {
             }
             @case ('associes') {
               @if (talents().length > 0) {
-                <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <ul class="scrollbar-none -mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3" aria-label="À la une">
                   @for (entry of talents(); track entry.profile_id) {
-                    <li class="group relative rounded-[1.125rem] bg-white p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
+                    <li class="w-[85%] flex-shrink-0 snap-start sm:w-auto group relative rounded-[1.125rem] bg-white p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
                       <app-showcase-talent [title]="entry.title" [name]="entry.short_name" [availability]="entry.availability" [skills]="entry.skills" [photo]="entry.photo_url">
                         <a [routerLink]="entryLink(entry).path" [queryParams]="entryLink(entry).params" [attr.aria-label]="'Voir le profil' + (entry.title ? ' : ' + entry.title : '')"
                            class="flex-shrink-0 text-accent outline-none transition-transform after:absolute after:inset-0 after:rounded-[1.125rem] after:content-[''] group-hover:translate-x-1">
@@ -144,9 +144,9 @@ const STAGE_LABELS: Record<string, string> = {
             }
             @case ('projets') {
               @if (projects().length > 0) {
-                <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <ul class="scrollbar-none -mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3" aria-label="À la une">
                   @for (entry of projects(); track entry.profile_id) {
-                    <li class="group relative flex flex-col rounded-[1.125rem] bg-white p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
+                    <li class="w-[85%] flex-shrink-0 snap-start sm:w-auto group relative flex flex-col rounded-[1.125rem] bg-white p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
                       <div class="mb-3 flex items-start gap-3">
                         <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="entry.sector ?? ''" [logo]="entry.photo_url" />
                         <div class="min-w-0">
