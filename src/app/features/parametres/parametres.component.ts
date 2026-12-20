@@ -4,7 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { FEATURES } from '../../core/config/features';
 import { AuthService } from '../../core/services/auth.service';
-import { USAGE_OPTIONS, Usage, profileTabsFor, usagesOf } from '../../core/models/user.model';
+import { USAGE_OPTIONS, Usage, isActiveUntil, profileTabsFor, usagesOf } from '../../core/models/user.model';
 import { ProjectService } from '../../core/services/project.service';
 import { passwordPolicyValidator } from '../../core/validators/password-policy.validator';
 import { PasswordCriteriaComponent } from '../../shared/components/password-criteria/password-criteria.component';
@@ -28,7 +28,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
       <div class="mx-auto max-w-6xl">
         <div class="mb-6 animate-fade-in-up">
           <h1 class="mb-2 text-2xl font-semibold text-primary sm:text-4xl">Paramètres</h1>
-          <p class="text-muted-foreground">Gérez votre compte, vos notifications et vos objectifs</p>
+          <p class="text-muted-foreground">{{ isPro() ? 'Gérez votre compte et vos notifications' : 'Gérez votre compte, vos notifications et vos objectifs' }}</p>
         </div>
 
         <div class="max-w-3xl space-y-4 animate-fade-in-up delay-100">
@@ -108,12 +108,14 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
             @if (isPro()) {
             <div class="flex items-start justify-between gap-4">
               <div>
-                <div class="text-sm font-semibold text-primary" id="visibilite-label">Fiche visible dans l'annuaire des pros</div>
+                <div class="text-sm font-semibold text-primary" id="visibilite-label">{{ proListed() ? 'Fiche visible dans l’annuaire des pros' : 'Fiche dans l’annuaire des pros' }}</div>
                 <p class="mt-1 text-sm text-muted-foreground">
-                  Masquée, votre fiche n'apparaît plus dans l'annuaire. Vos conversations en cours continuent normalement
+                  {{ proListed() ? 'Masquée, votre fiche n’apparaît plus dans l’annuaire. Vos conversations en cours continuent normalement' : 'Votre fiche n’est pas encore activée : elle n’apparaît pas dans l’annuaire' }}
                 </p>
               </div>
-              @if (isVisible() !== null) {
+              @if (!proListed()) {
+                <a routerLink="/tarifs" fragment="pros" class="flex-shrink-0 text-sm font-semibold text-accent hover:underline">Activer ma fiche</a>
+              } @else if (isVisible() !== null) {
                 <button
                   type="button"
                   role="switch"
@@ -155,7 +157,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
               <div>
                 <div class="text-sm font-semibold text-primary" id="emails-label">E-mail à chaque nouveau message</div>
                 <p class="mt-1 text-sm text-muted-foreground">
-                  Au plus un e-mail par conversation toutes les 3 heures, sans le contenu du message. Les e-mails sur vos annonces et vos demandes d'accès restent envoyés
+                  Au plus un e-mail par conversation toutes les 3 heures, sans le contenu du message{{ isPro() ? '' : '. Les e-mails sur vos annonces et vos demandes d’accès restent envoyés' }}
                 </p>
               </div>
               @if (emailNotifications() !== null) {
@@ -285,6 +287,8 @@ export class ParametresComponent implements OnInit {
   readonly visibilityFeedback = signal<Feedback | null>(null);
 
   readonly isPro = computed(() => this.auth.currentUser()?.profileType === 'pro');
+  // Fiche d'annuaire activée (abonnement en cours) : sans elle, rien à masquer.
+  readonly proListed = computed(() => isActiveUntil(this.auth.currentUser()?.proDirectoryUntil));
   readonly associatesEnabled = FEATURES.associates;
   // Mes objectifs : cochés à l'inscription, ajoutés par les actions, modifiables ici. Aucun droit n'en dépend.
   readonly usageOptions = USAGE_OPTIONS;
