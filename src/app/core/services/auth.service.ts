@@ -250,7 +250,7 @@ export class AuthService {
   // Réponse identique que le compte existe ou non, pour ne pas révéler les emails inscrits.
   async requestPasswordReset(email: string): Promise<AuthResult> {
     if (!this.supabase.isConfigured) {
-      return { success: false, message: 'La réinitialisation nécessite Supabase (indisponible en mode local).' };
+      return { success: true, message: 'Mode démonstration : aucun e-mail n’est envoyé. Sur le site, vous recevrez un lien pour choisir un nouveau mot de passe' };
     }
 
     const { error } = await this.supabase.client.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
@@ -258,12 +258,12 @@ export class AuthService {
     });
 
     if (error?.status === 429) {
-      return { success: false, message: 'Trop de demandes. Réessayez dans quelques minutes.' };
+      return { success: false, message: 'Trop de demandes. Réessayez dans quelques minutes' };
     }
 
     return {
       success: true,
-      message: 'Si un compte existe avec cet email, vous allez recevoir un lien pour choisir un nouveau mot de passe.',
+      message: 'Si un compte existe avec cet email, vous allez recevoir un lien pour choisir un nouveau mot de passe',
     };
   }
 
@@ -280,7 +280,7 @@ export class AuthService {
   // context : 'reset' depuis le lien « mot de passe oublié », 'settings' depuis /parametres.
   async updatePassword(password: string, context: 'reset' | 'settings' = 'reset'): Promise<AuthResult> {
     if (!this.supabase.isConfigured) {
-      return { success: false, message: 'Le changement de mot de passe nécessite Supabase (indisponible en mode local).' };
+      return { success: false, message: 'Mode démonstration : le mot de passe ne peut pas être modifié' };
     }
 
     // Même nettoyage qu'à la connexion (signIn), pour que le nouveau mot de passe fonctionne ensuite.
@@ -308,7 +308,7 @@ export class AuthService {
   // « Secure email change » est activé) ; l'email ne change qu'après confirmation.
   async updateEmail(email: string): Promise<AuthResult> {
     if (!this.supabase.isConfigured) {
-      return { success: false, message: "Le changement d'email nécessite Supabase (indisponible en mode local)." };
+      return { success: false, message: 'Mode démonstration : l’adresse e-mail ne peut pas être modifiée' };
     }
 
     const policy = validateRegistrationEmail(email);
@@ -327,7 +327,7 @@ export class AuthService {
         message: error.code === 'email_exists'
           ? 'Cette adresse est déjà utilisée par un autre compte.'
           : error.status === 429
-            ? 'Trop de demandes. Réessayez dans quelques minutes.'
+            ? 'Trop de demandes. Réessayez dans quelques minutes'
             : "Impossible de modifier l'email pour le moment.",
       };
     }
@@ -352,7 +352,7 @@ export class AuthService {
   async setProfileVisibility(isVisible: boolean): Promise<AuthResult> {
     const user = this._currentUser();
     if (!user || !this.supabase.isConfigured) {
-      return { success: false, message: 'La visibilité nécessite Supabase (indisponible en mode local).' };
+      return { success: false, message: 'Mode démonstration : la visibilité ne peut pas être modifiée' };
     }
 
     const { error } = await this.supabase.client.from('profiles').update({ is_visible: isVisible }).eq('id', user.uid);

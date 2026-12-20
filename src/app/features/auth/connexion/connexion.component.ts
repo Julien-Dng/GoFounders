@@ -186,7 +186,7 @@ export class ConnexionComponent {
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       this.resetSucceeded.set(false);
-      this.resetMessage.set('Saisissez d\'abord une adresse email valide dans le champ Email.');
+      this.resetMessage.set('Saisissez d’abord une adresse email valide dans le champ Email');
       return;
     }
 
