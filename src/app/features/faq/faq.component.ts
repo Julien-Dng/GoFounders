@@ -119,9 +119,9 @@ const CATEGORIES: FaqCategory[] = [
               <div class="mt-4 divide-y divide-border rounded-[1.125rem] bg-white px-6 ring-1 ring-border">
                 @for (entry of category.entries; track entry.question) {
                   <details class="group py-5" [open]="!!query().trim()">
-                    <summary class="flex cursor-pointer list-none items-start justify-between gap-6 font-bold text-primary">
+                    <summary class="flex cursor-pointer list-none items-start justify-between gap-6 font-semibold text-primary transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
                       {{ entry.question }}
-                      <span class="mt-0.5 text-xl leading-none text-accent transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                      <svg class="mt-0.5 flex-shrink-0 text-accent transition-transform group-open:rotate-45" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                     </summary>
                     <p class="mt-3 text-base leading-relaxed text-muted-foreground">{{ entry.answer }}</p>
                   </details>
