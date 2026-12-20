@@ -129,7 +129,7 @@ interface Tile {
           </section>
         }
 
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4" [ngClass]="isPro() ? 'max-sm:[&>*:nth-child(3)]:col-span-2' : 'max-sm:[&>*:nth-child(3)]:hidden'">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4" [ngClass]="[tiles().length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2', isPro() ? 'max-sm:[&>*:nth-child(3)]:col-span-2' : 'max-sm:[&>*:nth-child(3)]:hidden']">
           @for (tile of tiles(); track tile.label) {
             <a [routerLink]="tile.path" [fragment]="tile.fragment" class="flex items-start gap-3 rounded-[1.125rem] bg-white p-4  sm:items-center sm:gap-4 sm:p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
               <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent sm:h-11 sm:w-11" aria-hidden="true">

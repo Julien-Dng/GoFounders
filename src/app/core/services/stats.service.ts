@@ -1,3 +1,4 @@
+import { isActiveUntil } from '../models/user.model';
 import { AuthService } from './auth.service';
 import { Injectable, inject } from '@angular/core';
 import { SupabaseService } from './supabase.service';
@@ -76,7 +77,11 @@ export class StatsService {
 
   async getProStats(days = 30): Promise<ProStats> {
     if (!this.supabase.isConfigured) {
-      return { is_listed: true, profile_views_total: 58, profile_views_period: 21, website_clicks_total: 17, website_clicks_period: 6 };
+      // Démo : même état de fiche que « Mon profil » (abonnement annuaire en cours) ; chiffres d'exemple seulement si elle est visible.
+      const listed = isActiveUntil(this.auth.currentUser()?.proDirectoryUntil);
+      return listed
+        ? { is_listed: true, profile_views_total: 58, profile_views_period: 21, website_clicks_total: 17, website_clicks_period: 6 }
+        : { is_listed: false, profile_views_total: 0, profile_views_period: 0, website_clicks_total: 0, website_clicks_period: 0 };
     }
 
     const { data } = await this.supabase.client.rpc('get_my_pro_stats', { p_days: days }).maybeSingle();
