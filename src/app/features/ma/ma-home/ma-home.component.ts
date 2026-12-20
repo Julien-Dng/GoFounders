@@ -79,7 +79,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
             </div>
             <div class="mt-3 scrollbar-none -mx-1 flex flex-nowrap items-center gap-2.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap sm:overflow-visible [&>*]:flex-shrink-0">
               <button type="button" (click)="filtersOpen.set(!filtersOpen())" [attr.aria-expanded]="filtersOpen()" aria-controls="ma-filters"
-                      class="inline-flex items-center gap-2 rounded-full border bg-white py-2.5 pl-4 font-semibold text-primary transition-colors hover:border-primary"
+                      class="inline-flex items-center gap-2 rounded-full border bg-white py-2.5 pl-4 font-semibold max-sm:text-[16px] text-primary transition-colors hover:border-primary"
                       [ngClass]="moreFilterCount() > 0 || filtersOpen() ? 'border-primary pr-2.5' : 'border-input pr-4'">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
                 Filtres
