@@ -321,9 +321,10 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
               @if (mode === 'associe') {
                 <!-- Projet souhaité : affiché sur la fiche d'associé, jamais sur la vitrine (2026-12-10c-fiche-associe.sql). -->
+                <!-- Légende en titre dans le cadre (float), pas à cheval sur la bordure. -->
                 <fieldset class="rounded-[14px] border border-border p-5 sm:p-6">
-                  <legend class="px-1 font-semibold text-primary">Le projet que vous souhaitez rejoindre</legend>
-                  <p class="text-sm text-muted-foreground">Le rôle souhaité et la mobilité sont obligatoires ; le reste apparaît sur votre fiche dès qu'il est renseigné</p>
+                  <legend class="float-left w-full text-lg font-semibold text-primary">Le projet que vous souhaitez rejoindre</legend>
+                  <p class="clear-left pt-1 text-sm text-muted-foreground">Le rôle souhaité et la mobilité sont obligatoires ; le reste apparaît sur votre fiche dès qu'il est renseigné</p>
 
                   <label for="associate-wanted" class="mb-2 mt-4 block text-sm font-semibold">En quelques mots</label>
                   <textarea id="associate-wanted" rows="3" [maxLength]="associateWantedMax" [value]="associateDetails().wantedProject" (input)="setAssociateWanted($any($event.target).value)"
@@ -383,9 +384,10 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 </div>
 
                 <!-- Apport : miroir de « projet ouvert à un apport », sans montant (2026-11-25-apport-associe.sql). -->
+                <!-- Légende en titre dans le cadre (float), pas à cheval sur la bordure. -->
                 <fieldset class="rounded-[14px] border border-border p-5 sm:p-6">
-                  <legend class="px-1 font-semibold text-primary">Êtes-vous prêt à entrer au capital avec un apport ?</legend>
-                  <p class="text-sm text-muted-foreground">Facultatif et sans montant : il se discute avec le porteur. Visible des membres, jamais sur la vitrine publique</p>
+                  <legend class="float-left w-full text-lg font-semibold text-primary">Êtes-vous prêt à entrer au capital avec un apport ?</legend>
+                  <p class="clear-left pt-1 text-sm text-muted-foreground">Facultatif et sans montant : il se discute avec le porteur. Visible des membres, jamais sur la vitrine publique</p>
                   <div class="mt-3 grid gap-2 sm:grid-cols-2">
                     @for (option of investmentOptions; track option.value) {
                       <label class="flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium transition-colors"
