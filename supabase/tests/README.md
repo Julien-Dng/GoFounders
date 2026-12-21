@@ -21,6 +21,7 @@ bash supabase/tests/photo-vitrine-associes.sh # photo des associés sur la vitri
 bash supabase/tests/verification-nouvel-essai.sh # dossier vérifié : nouvel essai gratuit après un refus
 bash supabase/tests/dossiers-renforces.sh   # dossiers standards et renforcés, délais 24 h / 72 h, disponibilité, crédit
 bash supabase/tests/photo-annonce.sh         # photo de l'annonce : relecture, adresse, bucket public
+bash supabase/tests/suivi-prive.sh          # suivi privé du repreneur, date de disponibilité lisible
 ```
 
 `socle-local.sql` ajoute aussi les droits par défaut que Supabase accorde et qui ne figurent pas dans les migrations

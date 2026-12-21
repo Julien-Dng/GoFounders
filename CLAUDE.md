@@ -234,7 +234,7 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   d'illustration du secteur de `src/assets/images/v3/secteurs/`, 6 familles de 3, choix stable par annonce, `core/ma/listing-cover.ts`,
   « Photo illustrative » ; `2026-12-20b-photo-annonce.sql`), titre, secteur · région, « CA <année> », prix et l'indicateur
   du type d'activité le plus parlant (bail, couverts, MRR…)
-- Fiche : chiffres publics et graphiques calculés à partir des chiffres déclarés ; dossier vérifié rendu explicite
+- Fiche : chiffres publics et graphiques calculés à partir des chiffres déclarés ; « Disponibilité confirmée par le cédant le … » (`availability_confirmed_at`, lisible de tous, masquée au-delà de 31 jours) ; « Mon suivi privé » pour une entreprise enregistrée ou débloquée (étape À étudier → Conclu, notes, date de relance ; `listing_notes`, visible de son auteur seulement, `ListingNotesService`, `2026-12-21-suivi-prive-disponibilite.sql`) ; dossier vérifié rendu explicite
   (« Justificatifs contrôlés par GoFounders le <date> » et les points cochés par l'admin, `ma_listings.verified_checks`,
   liste fermée `VERIFIED_CHECKS`, `2026-12-15d-verification-explicite.sql`) ; dossier complet, coordonnées
   choisies par le cédant et messagerie après engagement de confidentialité et paiement de 50 €

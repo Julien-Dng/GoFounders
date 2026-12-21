@@ -23,6 +23,8 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
 import { ListingCoverComponent } from '../../../shared/components/listing-cover/listing-cover.component';
 import { canBuyMaDossier } from '../../../core/models/user.model';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
+import { FavoritesService } from '../../../core/services/favorites.service';
+import { LISTING_NOTE_MAX, LISTING_NOTE_STEPS, ListingNote, ListingNoteStep, ListingNotesService, listingNoteStepLabel } from '../../../core/services/listing-notes.service';
 
 @Component({
   selector: 'app-ma-detail',
@@ -54,6 +56,12 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
               <p class="eyebrow">{{ item.sector }}</p>
               <h1 class="mt-1.5 text-[length:calc(1.9rem*var(--text-scale,1))] leading-tight text-primary sm:text-[length:calc(2.6rem*var(--text-scale,1))]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="28" class="ml-2" label="Justificatifs contrôlés par GoFounders" /> }</h1>
               <p class="mt-2 text-base text-muted-foreground">{{ headerLine() }}</p>
+              @if (availabilityDate()) {
+                <p class="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <svg class="text-emerald-600" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  Disponibilité confirmée par le cédant le {{ availabilityDate() }}
+                </p>
+              }
               @if (item.verified || item.featured || item.confidentialityMode === 'reinforced') {
                 <div class="mt-3 flex flex-wrap items-center gap-2">
                   @if (item.verified) {
@@ -410,6 +418,45 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
               </section>
               }
 
+              @if (showNotes()) {
+                <!-- Mon suivi privé : visible de soi seul, jamais du cédant (2026-12-21-suivi-prive-disponibilite.sql). -->
+                <details class="group rounded-[1.125rem] bg-white ring-1 ring-border" [open]="notesOpen()" (toggle)="onNotesToggle($event)">
+                  <summary class="flex cursor-pointer list-none items-center gap-3 p-6 sm:px-8">
+                    <svg class="text-accent" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+                    <span class="flex-1">
+                      <span class="block text-xl font-semibold text-primary">Mon suivi privé@if (savedNote()) { <span class="font-normal text-muted-foreground"> · {{ stepLabel(savedNote()!.step) }}</span> }</span>
+                      <span class="block text-sm text-muted-foreground">Visible par vous seul, jamais par le cédant</span>
+                    </span>
+                    <svg class="transition-transform group-open:rotate-180" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </summary>
+                  <div class="border-t border-border p-6 sm:px-8">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label for="note-step" class="text-sm font-semibold text-primary">Étape</label>
+                        <select id="note-step" class="mt-1.5 w-full rounded-[10px] border border-input bg-white px-3 py-2 text-sm" [value]="noteStep()" (change)="setNoteStep($event)">
+                          @for (step of noteSteps; track step.value) {
+                            <option [value]="step.value" [selected]="step.value === noteStep()">{{ step.label }}</option>
+                          }
+                        </select>
+                      </div>
+                      <div>
+                        <label for="note-remind" class="text-sm font-semibold text-primary">Date de relance</label>
+                        <input id="note-remind" type="date" class="mt-1.5 w-full rounded-[10px] border border-input bg-white px-3 py-2 text-sm" [value]="noteRemind()" (input)="noteRemind.set(inputValue($event))">
+                      </div>
+                    </div>
+                    <label for="note-text" class="mt-4 block text-sm font-semibold text-primary">Mes notes</label>
+                    <textarea id="note-text" rows="4" [attr.maxlength]="noteMax" class="mt-1.5 w-full rounded-[10px] border border-input bg-white px-3 py-2 text-sm leading-relaxed" placeholder="Questions à poser, points à vérifier, impressions après l'échange…" [value]="noteText()" (input)="noteText.set(inputValue($event))"></textarea>
+                    <div class="mt-3 flex flex-wrap items-center gap-3">
+                      <button type="button" (click)="saveNote()" [disabled]="noteSaving()" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-70">Enregistrer</button>
+                      @if (savedNote()) {
+                        <button type="button" (click)="removeNote()" [disabled]="noteSaving()" class="text-sm font-semibold text-muted-foreground hover:text-destructive">Effacer mon suivi</button>
+                      }
+                      <span class="text-sm text-muted-foreground" role="status">{{ noteMessage() }}</span>
+                    </div>
+                  </div>
+                </details>
+              }
+
               @if (isBuyer() && hasDossier() && !isOwner()) {
                 <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="analyse-title" aria-live="polite">
                   <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -608,6 +655,104 @@ export class MaDetailComponent implements OnInit {
   readonly buyError = signal('');
   private readonly stats = inject(StatsService);
   private readonly access = inject(ListingAccessService);
+  private readonly favorites = inject(FavoritesService);
+  private readonly notes = inject(ListingNotesService);
+
+  // Disponibilité confirmée par le cédant (tous les 30 jours) ; une date plus ancienne n'est pas affichée.
+  readonly availabilityDate = computed(() => {
+    const at = this.listing()?.availabilityConfirmedAt;
+    if (!at || Date.now() - new Date(at).getTime() > 31 * 86400000) {
+      return '';
+    }
+    return new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  });
+
+  // « Mon suivi privé » : entreprise enregistrée, dossier débloqué ou suivi déjà commencé.
+  readonly noteSteps = LISTING_NOTE_STEPS;
+  readonly noteMax = LISTING_NOTE_MAX;
+  readonly savedNote = signal<ListingNote | null>(null);
+  readonly noteStep = signal<ListingNoteStep>('a_etudier');
+  readonly noteText = signal('');
+  readonly noteRemind = signal('');
+  readonly noteSaving = signal(false);
+  readonly noteMessage = signal('');
+  readonly notesOpen = signal(false);
+  readonly showNotes = computed(() => {
+    const listing = this.listing();
+    return !!listing && this.isAuthenticated() && !this.isOwner()
+      && (this.hasDossier() || !!this.savedNote() || this.favorites.isFavorite(listing.id));
+  });
+
+  stepLabel(step: string): string {
+    return listingNoteStepLabel(step);
+  }
+
+  inputValue(event: Event): string {
+    return (event.target as HTMLInputElement | HTMLTextAreaElement).value;
+  }
+
+  setNoteStep(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    const step = LISTING_NOTE_STEPS.find(item => item.value === value)?.value;
+    if (step) {
+      this.noteStep.set(step);
+    }
+  }
+
+  onNotesToggle(event: Event): void {
+    this.notesOpen.set((event.target as HTMLDetailsElement).open);
+  }
+
+  private applyNote(note: ListingNote | null): void {
+    this.savedNote.set(note);
+    this.noteStep.set(note?.step ?? 'a_etudier');
+    this.noteText.set(note?.note ?? '');
+    this.noteRemind.set(note?.remindOn ?? '');
+  }
+
+  private async loadNote(listingId: string): Promise<void> {
+    if (!this.auth.isAuthenticated()) {
+      return;
+    }
+    await this.favorites.ensureLoaded();
+    this.applyNote(await this.notes.get(listingId));
+  }
+
+  async saveNote(): Promise<void> {
+    const listing = this.listing();
+    if (!listing || this.noteSaving()) {
+      return;
+    }
+    this.noteSaving.set(true);
+    this.noteMessage.set('');
+    try {
+      const saved = await this.notes.save(listing.id, { step: this.noteStep(), note: this.noteText(), remindOn: this.noteRemind() || null });
+      if (!saved) {
+        this.noteMessage.set('Le suivi n’a pas pu être enregistré. Réessayez dans un instant');
+        return;
+      }
+      this.applyNote(saved);
+      this.noteMessage.set('Suivi enregistré');
+    } finally {
+      this.noteSaving.set(false);
+    }
+  }
+
+  async removeNote(): Promise<void> {
+    const listing = this.listing();
+    if (!listing || this.noteSaving()) {
+      return;
+    }
+    this.noteSaving.set(true);
+    try {
+      if (await this.notes.remove(listing.id)) {
+        this.applyNote(null);
+        this.noteMessage.set('Suivi effacé');
+      }
+    } finally {
+      this.noteSaving.set(false);
+    }
+  }
   private readonly loadedListing = signal<MaListingData | undefined>(undefined);
 
   private readonly listingId = toSignal(
@@ -1030,6 +1175,9 @@ export class MaDetailComponent implements OnInit {
     this.hasDossier.set(!!dossier);
     this.loadedListing.set(listing);
     this.loaded.set(true);
+    if (listing) {
+      void this.loadNote(listing.id);
+    }
 
     if (listing && !dossier && this.isBuyer()) {
       const [request, inquiry, credits] = await Promise.all([
