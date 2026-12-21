@@ -70,7 +70,7 @@ class SupabaseClient:
         return response.json() is True
 
     async def consume_ai_analysis(self, user_id: str, free_limit: int) -> bool:
-        """Décompte une analyse de dossier : True si elle est permise (Plus illimité, sinon free_limit par mois)."""
+        """Ancien quota mensuel d'analyses (plus utilisé : l'analyse est partagée par annonce, voir get_listing_analysis)."""
         response = await self._http.post(
             f"{self._url}/rest/v1/rpc/consume_ai_analysis",
             json={"target_user": user_id, "free_limit": free_limit},
@@ -81,17 +81,52 @@ class SupabaseClient:
         return response.json() is True
 
     async def load_listing_for_analysis(self, listing_id: str) -> dict[str, Any] | None:
-        """Dossier d'une annonce active, sans owner_id ni contact_info (jamais transmis au modèle)."""
+        """Dossier d'une annonce relue (pas un brouillon), sans owner_id ni contact_info (jamais transmis au modèle).
+        Un repreneur qui a payé garde son dossier quel que soit le statut de l'annonce (retirée, vendue…)."""
         rows = await self._select(
             "ma_listings",
             {
                 "id": f"eq.{listing_id}",
-                "status": "eq.active",
+                "status": "neq.draft",
                 "select": "id,sector,region,type,revenue,margin,age,price_min,price_max,public_summary,sale_reason,confidential_description,"
-                "revenue_year,revenue_history,team_size,owner_hours_per_week,monthly_visitors,acquisition_channels,included_assets,growth_notes",
+                "revenue_year,revenue_history,team_size,owner_hours_per_week,monthly_visitors,acquisition_channels,included_assets,growth_notes,"
+                "activity_kind,sector_metrics",
             },
         )
         return rows[0] if rows else None
+
+    # IA de la reprise (2026-12-22-ia-analyse-partagee.sql) -----------------------------------------------
+    async def get_listing_analysis(self, listing_id: str) -> dict[str, Any] | None:
+        rows = await self._select(
+            "ma_listing_analyses", {"listing_id": f"eq.{listing_id}", "select": "input_hash,analysis,metrics,generated_at"}
+        )
+        return rows[0] if rows else None
+
+    async def save_listing_analysis(self, listing_id: str, input_hash: str, analysis: dict[str, Any], metrics: dict[str, Any], generated_at: str) -> None:
+        response = await self._http.post(
+            f"{self._url}/rest/v1/ma_listing_analyses",
+            params={"on_conflict": "listing_id"},
+            json={"listing_id": listing_id, "input_hash": input_hash, "analysis": analysis, "metrics": metrics, "generated_at": generated_at},
+            headers={**self._service_headers(), "Prefer": "resolution=merge-duplicates,return=minimal"},
+        )
+        if response.status_code not in (200, 201, 204):
+            raise SupabaseError(f"Enregistrement de l'analyse impossible ({response.status_code}) : {response.text[:300]}")
+
+    async def consume_listing_ai_use(self, listing_id: str, user_id: str, limit: int) -> int | None:
+        """Générations utilisées après celle-ci ; -1 si la limite est atteinte ; None si l'annonce n'est pas au membre."""
+        try:
+            used = await self._rpc("consume_listing_ai_use", {"p_listing": listing_id, "p_user": user_id, "p_limit": limit})
+        except SupabaseError as error:
+            if "ANNONCE_INTROUVABLE" in str(error):
+                return None
+            raise
+        return int(used)
+
+    async def refund_listing_ai_use(self, listing_id: str) -> None:
+        await self._rpc("refund_listing_ai_use", {"p_listing": listing_id})
+
+    async def consume_ai_budget(self, kind: str, limit: int) -> bool:
+        return bool(await self._rpc("consume_ai_budget", {"p_kind": kind, "p_limit": limit}))
 
     async def load_user_context(self, user_id: str) -> UserContext | None:
         profiles = await self._select("profiles", {"id": f"eq.{user_id}", "select": "*"})

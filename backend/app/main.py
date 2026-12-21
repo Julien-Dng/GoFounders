@@ -26,7 +26,18 @@ from .config import Settings, get_settings
 from .emails import ResendClient, send_pending
 from .llm_anthropic import AnthropicBackend
 from .llm_openai import OpenAIBackend
-from .ma_ai import DraftRequest, ListingAnalysis, ListingDraft, MaAi, MaAiUnusable
+from .ma_ai import (
+    AnalysisResponse,
+    DraftRequest,
+    DraftResponse,
+    ImproveRequest,
+    ImproveResponse,
+    ListingAnalysis,
+    MaAi,
+    MaAiUnusable,
+    analysis_input_hash,
+    compute_metrics,
+)
 from .models import ChatRequest, ChatResponse, ContextItem, ContextResponse, UserContext
 from .payments import OFFERS, PRO_TRIAL_DAYS, PRO_TRIAL_PRODUCTS, email_fingerprint, StripeClient, StripeError, WebhookSignatureError, checkout_params, verify_webhook
 from .supabase import SupabaseClient, SupabaseError
@@ -217,46 +228,98 @@ async def coaching_message(
 # --- Outils IA de la marketplace M&A (refonte « reprise ») -------------------------------------------
 
 MA_AI_REQUESTS_PER_HOUR = 10
-# Analyses de dossier par mois pour un repreneur (dossiers débloqués uniquement) ; illimitées avec l'ancien accès Plus.
-FREE_ANALYSES_PER_MONTH = 3
+# Générations de l'IA pour le cédant, par annonce (préparation et améliorations comprises).
+LISTING_AI_LIMIT = 5
+DAILY_LIMIT_REACHED = "L'IA a atteint sa limite du jour. Réessayez demain"
 
 
-@app.post("/api/ma/brouillon-annonce", response_model=ListingDraft)
+async def use_listing_generation(supabase: SupabaseClient, settings: Settings, listing_id: str, user_id: str) -> int:
+    """Décompte une génération sur l'annonce du membre ; renvoie le nombre restant après celle-ci."""
+    try:
+        if not await supabase.consume_ai_budget("listing", settings.ai_daily_listing_calls):
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, DAILY_LIMIT_REACHED)
+        used = await supabase.consume_listing_ai_use(listing_id, user_id, LISTING_AI_LIMIT)
+    except SupabaseError as error:
+        logger.error("Décompte IA illisible : %s", error)
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Données de l'annonce indisponibles") from error
+    if used is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Annonce introuvable")
+    if used < 0:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            f"Vous avez utilisé les {LISTING_AI_LIMIT} générations de l'IA prévues pour cette annonce",
+        )
+    return LISTING_AI_LIMIT - used
+
+
+async def give_back_generation(supabase: SupabaseClient, listing_id: str) -> None:
+    try:
+        await supabase.refund_listing_ai_use(listing_id)
+    except SupabaseError as error:
+        logger.warning("Génération non rendue : %s", error)
+
+
+@app.post("/api/ma/annonces/{listing_id}/brouillon", response_model=DraftResponse)
 async def ma_listing_draft(
+    listing_id: UUID,
     payload: DraftRequest,
     request: Request,
     user_id: Annotated[str, Depends(get_user_id)],
     supabase: Annotated[SupabaseClient, Depends(get_supabase)],
     ma_ai: Annotated[MaAi, Depends(get_ma_ai)],
-) -> ListingDraft:
-    """Membre qui prépare une annonce : teaser, description anonymisée, champs du formulaire et détails identifiants."""
-    try:
-        role = await supabase.get_role(user_id)
-    except SupabaseError as error:
-        logger.error("Rôle illisible : %s", error)
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Données du profil indisponibles") from error
-    # Compte multi-usages : tout membre peut publier une annonce ; seul un profil introuvable est refusé.
-    if role is None:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Profil introuvable")
-
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> DraftResponse:
+    """Cédant qui prépare son annonce (brouillon déjà enregistré) à partir d'une description libre."""
     enforce_rate_limit(request, f"ma-draft:{user_id}", MA_AI_REQUESTS_PER_HOUR)
+    uses_left = await use_listing_generation(supabase, settings, str(listing_id), user_id)
     try:
-        return await ma_ai.draft_listing(payload.description)
+        draft = await ma_ai.draft_listing(payload.description)
     except MaAiUnusable as error:
+        await give_back_generation(supabase, str(listing_id))
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Je n'ai pas pu préparer l'annonce. Reformulez votre description.") from error
     except AssistantUnavailable as error:
+        await give_back_generation(supabase, str(listing_id))
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Service IA momentanément indisponible") from error
+    return DraftResponse(**draft.model_dump(), uses_left=uses_left)
 
 
-@app.post("/api/ma/annonces/{listing_id}/analyse", response_model=ListingAnalysis)
+@app.post("/api/ma/annonces/{listing_id}/ameliorer", response_model=ImproveResponse)
+async def ma_listing_improve(
+    listing_id: UUID,
+    payload: ImproveRequest,
+    request: Request,
+    user_id: Annotated[str, Depends(get_user_id)],
+    supabase: Annotated[SupabaseClient, Depends(get_supabase)],
+    ma_ai: Annotated[MaAi, Depends(get_ma_ai)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> ImproveResponse:
+    """Cédant : propositions de titre, d'accroche et de description, points forts, détails identifiants, manques."""
+    if not payload.has_content():
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Rédigez d'abord quelques lignes de votre annonce")
+    enforce_rate_limit(request, f"ma-draft:{user_id}", MA_AI_REQUESTS_PER_HOUR)
+    uses_left = await use_listing_generation(supabase, settings, str(listing_id), user_id)
+    try:
+        improvement = await ma_ai.improve_listing(payload)
+    except MaAiUnusable as error:
+        await give_back_generation(supabase, str(listing_id))
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Je n'ai pas pu améliorer l'annonce. Réessayez plus tard.") from error
+    except AssistantUnavailable as error:
+        await give_back_generation(supabase, str(listing_id))
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Service IA momentanément indisponible") from error
+    return ImproveResponse(**improvement.model_dump(), uses_left=uses_left)
+
+
+@app.post("/api/ma/annonces/{listing_id}/analyse", response_model=AnalysisResponse)
 async def ma_listing_analysis(
     listing_id: UUID,
     request: Request,
     user_id: Annotated[str, Depends(get_user_id)],
     supabase: Annotated[SupabaseClient, Depends(get_supabase)],
     ma_ai: Annotated[MaAi, Depends(get_ma_ai)],
-) -> ListingAnalysis:
-    """Membre qui a débloqué ce dossier (50 €), quel que soit son usage : analyse du dossier."""
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> AnalysisResponse:
+    """Membre qui a débloqué ce dossier (50 €) : analyse commune à tous les repreneurs de l'annonce, enregistrée et
+    refaite seulement quand le dossier change. Incluse dans les 50 €, sans quota par membre."""
     try:
         unlocked = await supabase.has_approved_listing_access(str(listing_id), user_id)
     except SupabaseError as error:
@@ -267,30 +330,47 @@ async def ma_listing_analysis(
 
     try:
         listing = await supabase.load_listing_for_analysis(str(listing_id))
+        saved = await supabase.get_listing_analysis(str(listing_id)) if listing else None
     except SupabaseError as error:
         logger.error("Annonce illisible : %s", error)
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Annonce indisponible") from error
     if listing is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Annonce introuvable")
 
+    metrics = compute_metrics(listing)
+    input_hash = analysis_input_hash(listing, metrics)
+    if saved and saved.get("input_hash") == input_hash:
+        try:
+            return AnalysisResponse(
+                analysis=ListingAnalysis.model_validate(saved.get("analysis") or {}),
+                metrics=metrics,
+                generated_at=str(saved.get("generated_at") or ""),
+            )
+        except ValueError:
+            logger.warning("Analyse enregistrée illisible, nouvelle génération")
+
     enforce_rate_limit(request, f"ma-analysis:{user_id}", MA_AI_REQUESTS_PER_HOUR)
     try:
-        allowed = await supabase.consume_ai_analysis(user_id, FREE_ANALYSES_PER_MONTH)
+        allowed = await supabase.consume_ai_budget("analysis", settings.ai_daily_analyses)
     except SupabaseError as error:
-        logger.error("Quota d'analyses illisible : %s", error)
+        logger.error("Plafond IA illisible : %s", error)
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Données du profil indisponibles") from error
     if not allowed:
-        raise HTTPException(
-            status.HTTP_402_PAYMENT_REQUIRED,
-            f"Vous avez utilisé vos {FREE_ANALYSES_PER_MONTH} analyses du mois. Elles seront de nouveau disponibles le mois prochain.",
-        )
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, DAILY_LIMIT_REACHED)
 
     try:
-        return await ma_ai.analyse_listing(listing)
+        analysis = await ma_ai.analyse_listing(listing, metrics)
     except MaAiUnusable as error:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Je n'ai pas pu analyser ce dossier. Réessayez plus tard.") from error
     except AssistantUnavailable as error:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Service IA momentanément indisponible") from error
+
+    generated_at = datetime.now(UTC).isoformat()
+    try:
+        await supabase.save_listing_analysis(str(listing_id), input_hash, analysis.model_dump(), metrics.model_dump(), generated_at)
+    except SupabaseError as error:
+        logger.error("Analyse non enregistrée : %s", error)
+    return AnalysisResponse(analysis=analysis, metrics=metrics, generated_at=generated_at)
 
 
 # --- Paiements Stripe (refonte « reprise ») ----------------------------------------------------------

@@ -22,6 +22,10 @@ class Settings(BaseSettings):
 
     # Garde-fou de coût par utilisateur (fenêtre glissante d'une heure).
     max_requests_per_hour: int = 30
+    # Plafonds quotidiens d'appels à l'IA pour tout le site (analyses de dossier, aide aux annonces), en plus du
+    # plafond de dépense à fixer chez le fournisseur d'IA.
+    ai_daily_analyses: int = 200
+    ai_daily_listing_calls: int = 300
 
     # Paiements Stripe (facultatif : sans clé, les routes de paiement répondent 503).
     stripe_secret_key: str | None = None

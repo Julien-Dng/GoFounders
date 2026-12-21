@@ -9,7 +9,8 @@ import { AuthService } from '../../../core/services/auth.service';
 import { NavStateService } from '../../../core/services/nav-state.service';
 import { MaService } from '../../../core/services/ma.service';
 import { canPublishMa } from '../../../core/models/user.model';
-import { AiService, MaListingDraft } from '../../../core/services/ai.service';
+import { AiService, MaListingDraft, MaListingImprovement } from '../../../core/services/ai.service';
+import { LISTING_AI_LIMIT } from '../../../core/config/offers';
 import {
   ACQUISITION_CHANNELS,
   INCLUDED_ASSETS,
@@ -131,50 +132,112 @@ import { ListingCoverComponent } from '../../../shared/components/listing-cover/
                     <svg class="text-accent" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="m12 3-1.9 5.1L5 10l5.1 1.9L12 17l1.9-5.1L19 10l-5.1-1.9z"/>
                     </svg>
-                    <h2 class="flex-1 text-base font-semibold text-primary sm:text-lg"><span class="sm:hidden">Gagner du temps avec l'IA <span class="font-normal text-muted-foreground">(optionnel)</span></span><span class="hidden sm:inline">Préparer mon annonce avec l'IA</span></h2>
+                    <h2 class="flex-1 text-base font-semibold text-primary sm:text-lg"><span class="sm:hidden">Gagner du temps avec l'IA <span class="font-normal text-muted-foreground">(optionnel)</span></span><span class="hidden sm:inline">{{ aiMode() === 'improve' ? "Améliorer mon annonce avec l'IA" : "Préparer mon annonce avec l'IA" }}</span></h2>
                     <svg class="flex-shrink-0 transition-transform sm:hidden" [class.rotate-180]="aiOpen()" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                   </button>
-                  <div [class]="aiOpen() || aiApplied() || aiError() ? '' : 'hidden sm:block'">
-                  <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
-                    Décrivez votre entreprise comme à un ami : activité, chiffres, clients, raison de la vente. L'IA rédige une annonce anonymisée,
-                    remplit le formulaire et vous signale ce qui pourrait permettre de vous reconnaître. Vous relisez et modifiez tout avant de publier.
-                  </p>
-                  <label for="ai-description" class="sr-only">Description libre de votre entreprise</label>
-                  <textarea
-                    id="ai-description"
-                    rows="5"
-                    maxlength="6000"
-                    [value]="aiInput()"
-                    (input)="aiInput.set($any($event.target).value)"
-                    class="mt-3 w-full resize-y rounded-[10px] border border-input bg-white px-4 py-3 text-sm outline-none focus:border-accent"
-                    placeholder="Ex. : Boutique Shopify de décoration créée en 2021, 180 k€ de CA l'an dernier, environ 25 % de marge, 3 000 clients dont 40 % reviennent. Je vends pour me consacrer à un nouveau projet, idéalement entre 150 et 220 k€."
-                  ></textarea>
-                  <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <p class="text-sm text-muted-foreground">Votre texte sert uniquement à préparer l'annonce, il n'est pas publié tel quel</p>
-                    <button
-                      type="button"
-                      (click)="prepareWithAi()"
-                      [disabled]="aiLoading() || aiInput().trim().length < 40"
-                      class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {{ aiLoading() ? 'Préparation…' : 'Préparer mon annonce' }}
-                    </button>
-                  </div>
+                  <div [class]="aiOpen() || aiApplied() || aiError() || aiProposal() ? '' : 'hidden sm:block'">
+                  @if (aiMode() === 'improve') {
+                    <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+                      L'IA propose un titre plus attractif, reformule l'accroche et la description, fait ressortir vos points forts, repère ce qui
+                      pourrait permettre de vous reconnaître et liste ce qui manque. Rien n'est remplacé sans votre accord
+                    </p>
+                    <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <p class="text-sm text-muted-foreground">{{ aiUsesLabel() }}</p>
+                      <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" (click)="aiForceDraft.set(true)" class="text-sm font-semibold text-accent hover:underline">Repartir d'une description libre</button>
+                        <button type="button" (click)="improveWithAi()" [disabled]="aiLoading() || aiUsesLeft() === 0" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
+                          {{ aiLoading() ? 'Amélioration…' : 'Améliorer mon annonce' }}
+                        </button>
+                      </div>
+                    </div>
+                  } @else {
+                    <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+                      Décrivez votre entreprise comme à un ami : activité, chiffres, clients, raison de la vente. L'IA rédige une annonce anonymisée,
+                      remplit le formulaire et vous signale ce qui pourrait permettre de vous reconnaître. Vous relisez et modifiez tout avant de publier.
+                    </p>
+                    <label for="ai-description" class="sr-only">Description libre de votre entreprise</label>
+                    <textarea
+                      id="ai-description"
+                      rows="5"
+                      maxlength="6000"
+                      [value]="aiInput()"
+                      (input)="aiInput.set($any($event.target).value)"
+                      class="mt-3 w-full resize-y rounded-[10px] border border-input bg-white px-4 py-3 text-sm outline-none focus:border-accent"
+                      placeholder="Ex. : Boutique Shopify de décoration créée en 2021, 180 k€ de CA l'an dernier, environ 25 % de marge, 3 000 clients dont 40 % reviennent. Je vends pour me consacrer à un nouveau projet, idéalement entre 150 et 220 k€."
+                    ></textarea>
+                    <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <p class="text-sm text-muted-foreground">{{ aiUsesLabel() }}. Votre texte n'est pas publié tel quel</p>
+                      <div class="flex flex-wrap items-center gap-3">
+                        @if (aiForceDraft()) {
+                          <button type="button" (click)="aiForceDraft.set(false)" class="text-sm font-semibold text-accent hover:underline">Améliorer plutôt l'annonce actuelle</button>
+                        }
+                        <button
+                          type="button"
+                          (click)="prepareWithAi()"
+                          [disabled]="aiLoading() || aiInput().trim().length < 40 || aiUsesLeft() === 0"
+                          class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {{ aiLoading() ? 'Préparation…' : 'Préparer mon annonce' }}
+                        </button>
+                      </div>
+                    </div>
+                  }
                   @if (aiError()) {
                     <p class="mt-3 text-sm text-destructive" role="alert">{{ aiError() }}</p>
                   }
                   @if (aiDetails().length > 0) {
                     <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm" role="status">
-                      <div class="mb-2 font-semibold text-amber-900">Attention : ces éléments de votre texte pourraient permettre de vous reconnaître</div>
+                      <div class="mb-2 font-semibold text-amber-900">Attention : ces éléments pourraient permettre de vous reconnaître</div>
                       <ul class="space-y-1 text-amber-900/85">
                         @for (detail of aiDetails(); track detail.excerpt) {
                           <li>« {{ detail.excerpt }} » : {{ detail.reason }}</li>
                         }
                       </ul>
-                      <p class="mt-2 text-sm text-amber-900/70">L'annonce proposée ci-dessous les a retirés. Vérifiez qu'il n'en reste aucun avant de publier</p>
+                      <p class="mt-2 text-sm text-amber-900/70">Les textes proposés les ont retirés. Vérifiez qu'il n'en reste aucun avant de publier, ou gardez-les pour le dossier confidentiel</p>
                     </div>
-                  } @else if (aiApplied()) {
+                  } @else if (aiApplied() && !aiProposal()) {
                     <p class="mt-3 text-sm text-emerald-700" role="status">Annonce préparée : relisez les champs ci-dessous et à chaque étape</p>
+                  }
+                  @if (aiProposal(); as proposal) {
+                    <div class="mt-4 space-y-4" role="status">
+                      @for (field of aiProposalFields(); track field.key) {
+                        @if (field.value) {
+                          <div class="rounded-xl bg-white p-4 ring-1 ring-border">
+                            <div class="flex items-center justify-between gap-3">
+                              <h3 class="text-sm font-semibold text-primary">{{ field.label }} proposé{{ field.key === 'title' ? '' : 'e' }}</h3>
+                              @if (aiUsed().includes(field.key)) {
+                                <span class="text-sm font-semibold text-emerald-700">Utilisé{{ field.key === 'title' ? '' : 'e' }}</span>
+                              } @else {
+                                <button type="button" (click)="useProposal(field.key)" class="rounded-[10px] border border-input bg-white px-3 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary">Utiliser</button>
+                              }
+                            </div>
+                            <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground/85">{{ field.value }}</p>
+                          </div>
+                        }
+                      }
+                      <div class="grid gap-4 sm:grid-cols-2">
+                        @if (proposal.strengths.length > 0) {
+                          <div class="rounded-xl bg-white p-4 ring-1 ring-border">
+                            <h3 class="text-sm font-semibold text-primary">Points forts à mettre en avant</h3>
+                            <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-foreground/85">
+                              @for (point of proposal.strengths; track point) {
+                                <li>{{ point }}</li>
+                              }
+                            </ul>
+                          </div>
+                        }
+                        @if (proposal.missing_info.length > 0) {
+                          <div class="rounded-xl bg-white p-4 ring-1 ring-border">
+                            <h3 class="text-sm font-semibold text-primary">Ce qui manque encore</h3>
+                            <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-foreground/85">
+                              @for (point of proposal.missing_info; track point) {
+                                <li>{{ point }}</li>
+                              }
+                            </ul>
+                          </div>
+                        }
+                      </div>
+                    </div>
                   }
                   </div>
                 </div>
@@ -725,12 +788,36 @@ export class MaDeposerComponent {
     return profit > 0 && price > 0 ? formatMultiple(price / profit) : '';
   });
 
-  // Préparation de l'annonce par l'IA (backend/app/ma_ai.py).
+  // Préparation ou amélioration de l'annonce par l'IA (backend/app/ma_ai.py) : 5 générations par annonce.
   readonly aiInput = signal('');
   readonly aiLoading = signal(false);
   readonly aiError = signal('');
   readonly aiApplied = signal(false);
   readonly aiDetails = signal<MaListingDraft['identifying_details']>([]);
+  readonly aiUsesLeft = signal(LISTING_AI_LIMIT);
+  readonly aiForceDraft = signal(false);
+  readonly aiProposal = signal<MaListingImprovement | null>(null);
+  readonly aiUsed = signal<Array<'title' | 'teaser' | 'description'>>([]);
+  // Annonce déjà rédigée (quelques lignes) : l'IA l'améliore ; sinon elle la prépare à partir d'une description libre.
+  readonly aiMode = computed<'improve' | 'draft'>(() =>
+    !this.aiForceDraft() && (this.listingTitle() + this.teaser() + this.details()).trim().length >= 40 ? 'improve' : 'draft'
+  );
+  readonly aiUsesLabel = computed(() => {
+    const left = this.aiUsesLeft();
+    return left === 0
+      ? `Vous avez utilisé les ${LISTING_AI_LIMIT} générations de l'IA prévues pour cette annonce`
+      : `Gratuit, ${left} génération${left > 1 ? 's' : ''} restante${left > 1 ? 's' : ''} sur ${LISTING_AI_LIMIT} pour cette annonce`;
+  });
+  readonly aiProposalFields = computed(() => {
+    const proposal = this.aiProposal();
+    return proposal
+      ? [
+          { key: 'title' as const, label: 'Titre', value: proposal.title },
+          { key: 'teaser' as const, label: 'Accroche', value: proposal.teaser },
+          { key: 'description' as const, label: 'Description', value: proposal.description },
+        ]
+      : [];
+  });
 
   constructor() {
     // Chiffres venus de l'estimation gratuite (/estimation).
@@ -857,6 +944,7 @@ export class MaDeposerComponent {
     }
 
     this.listingStatus.set(row.status);
+    void this.ai.listingAiUses(listingId).then(used => this.aiUsesLeft.set(Math.max(LISTING_AI_LIMIT - used, 0)));
     this.moderationNote.set(row.moderation_note ?? null);
     this.contactInfo.set(row.contact_info ?? '');
     this.ndaOptions.set(parseNdaOptions(row.nda_options));
@@ -1092,6 +1180,14 @@ export class MaDeposerComponent {
     }
   }
 
+  // Les générations se comptent par annonce : une nouvelle annonce est d'abord enregistrée en brouillon privé.
+  private async ensureListingId(): Promise<string | null> {
+    if (!this.editingId()) {
+      await this.saveDraft();
+    }
+    return this.editingId();
+  }
+
   async prepareWithAi(): Promise<void> {
     if (this.aiLoading()) {
       return;
@@ -1099,11 +1195,23 @@ export class MaDeposerComponent {
 
     this.aiLoading.set(true);
     this.aiError.set('');
+    this.aiProposal.set(null);
 
     try {
-      const draft = await this.ai.draftMaListing(this.aiInput().trim());
-      this.sector.set(draft.sector);
-      this.region.set(draft.region);
+      const listingId = await this.ensureListingId();
+      if (!listingId) {
+        this.aiError.set("Impossible d'enregistrer le brouillon pour le moment. Vérifiez votre connexion puis réessayez");
+        return;
+      }
+      const draft = await this.ai.draftMaListing(listingId, this.aiInput().trim());
+      this.aiUsesLeft.set(draft.uses_left);
+      // Secteur ou région non reconnus par l'IA : le choix du cédant est gardé.
+      if (draft.sector) {
+        this.sector.set(draft.sector);
+      }
+      if (draft.region) {
+        this.region.set(draft.region);
+      }
       this.teaser.set(draft.teaser);
       if (draft.title) {
         this.listingTitle.set(draft.title);
@@ -1138,11 +1246,76 @@ export class MaDeposerComponent {
       }
       this.aiDetails.set(draft.identifying_details);
       this.aiApplied.set(true);
+      this.aiForceDraft.set(false);
+      // Brouillon privé : l'annonce préparée est enregistrée aussitôt (une annonce relue ne repart pas en relecture d'elle-même).
+      if (this.listingStatus() === 'draft') {
+        await this.saveDraft();
+      }
     } catch (error) {
       this.aiError.set(error instanceof Error ? error.message : "L'IA est indisponible pour le moment.");
     } finally {
       this.aiLoading.set(false);
     }
+  }
+
+  async improveWithAi(): Promise<void> {
+    if (this.aiLoading()) {
+      return;
+    }
+
+    this.aiLoading.set(true);
+    this.aiError.set('');
+
+    try {
+      const listingId = await this.ensureListingId();
+      if (!listingId) {
+        this.aiError.set("Impossible d'enregistrer le brouillon pour le moment. Vérifiez votre connexion puis réessayez");
+        return;
+      }
+      const proposal = await this.ai.improveMaListing(listingId, {
+        title: this.listingTitle().trim(),
+        teaser: this.teaser().trim(),
+        description: this.details().trim(),
+        sale_reason: this.saleReason().trim(),
+        sector: this.sector().trim(),
+        region: this.region().trim(),
+        revenue: this.filledNumber(this.revenue()),
+        margin: this.filledNumber(this.margin()),
+        age: this.filledNumber(this.age()),
+        price_min: this.filledNumber(this.priceMin()),
+        price_max: this.filledNumber(this.priceMax()),
+        team_size: this.optionalInteger(this.teamSize(), 10_000),
+        owner_hours_per_week: this.optionalInteger(this.ownerHours(), 100),
+      });
+      this.aiUsesLeft.set(proposal.uses_left);
+      this.aiProposal.set(proposal);
+      this.aiUsed.set([]);
+      this.aiDetails.set(proposal.identifying_details);
+    } catch (error) {
+      this.aiError.set(error instanceof Error ? error.message : "L'IA est indisponible pour le moment.");
+    } finally {
+      this.aiLoading.set(false);
+    }
+  }
+
+  // Champ vide : non renseigné (et pas 0), pour que l'IA ne lise pas un chiffre qui n'a pas été donné.
+  private filledNumber(value: string): number | null {
+    return value.trim() ? this.parseNumber(value) : null;
+  }
+
+  useProposal(key: 'title' | 'teaser' | 'description'): void {
+    const proposal = this.aiProposal();
+    if (!proposal) {
+      return;
+    }
+    if (key === 'title') {
+      this.listingTitle.set(proposal.title.slice(0, 80));
+    } else if (key === 'teaser') {
+      this.teaser.set(proposal.teaser.slice(0, 220));
+    } else {
+      this.details.set(proposal.description.slice(0, 1500));
+    }
+    this.aiUsed.update(used => [...used, key]);
   }
 
   private formatEuros(value: number | null): string {

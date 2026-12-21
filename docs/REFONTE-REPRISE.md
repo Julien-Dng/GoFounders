@@ -79,7 +79,7 @@ Pas de commission sur les ventes (une commission sur une cession de fonds de com
 
 - Nouveau rôle **`pro`** (« Je propose des services d’accompagnement » à l'inscription) : expert-comptable, avocat, notaire, cabinet de cession.
 - Un pro peut écrire à un acheteur seulement avec un compte pro actif ; il n'y a pas de liste des acheteurs (confidentialité).
-- Le quota d'analyses IA est vérifié par le back Python (`consume_ai_analysis`, erreur 402 au-delà de 3 par mois sans Plus).
+- Le quota d'analyses IA est vérifié par le back Python (`consume_ai_analysis`, erreur 402 au-delà de 3 par mois sans Plus). Remplacé en décembre 2026 par l'analyse partagée par annonce (`2026-12-22-ia-analyse-partagee.sql`, voir CLAUDE.md).
 
 ### Estimation gratuite
 

@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { MaListingData } from '../../../core/data/mock-platform.data';
 import { MaService } from '../../../core/services/ma.service';
-import { AiService, MaListingAnalysis } from '../../../core/services/ai.service';
+import { AiService, MaAnalysisResult } from '../../../core/services/ai.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NavStateService } from '../../../core/services/nav-state.service';
 import { PaymentService } from '../../../core/services/payment.service';
@@ -461,14 +461,14 @@ import { LISTING_NOTE_MAX, LISTING_NOTE_STEPS, ListingNote, ListingNoteStep, Lis
                 <section class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-8" aria-labelledby="analyse-title" aria-live="polite">
                   <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                      <h2 id="analyse-title" class="text-2xl text-primary">Analyse du dossier</h2>
+                      <h2 id="analyse-title" class="text-2xl text-primary">Analyse assistée par IA</h2>
                       <p class="mt-2 max-w-[60ch] text-base leading-relaxed text-muted-foreground">
-                        Points forts, points de vigilance et questions à poser au cédant, préparés par l'IA à partir des informations de l'annonce
+                        Synthèse, évolution du chiffre d'affaires, rentabilité, points de vigilance et questions à poser au cédant. Incluse dans votre déblocage
                       </p>
                     </div>
                     @if (!analysis()) {
                       <button type="button" (click)="analyse()" [disabled]="analysing()" class="flex-shrink-0 rounded-[10px] border border-input bg-white px-4 py-2 font-semibold text-primary transition-colors hover:bg-secondary disabled:cursor-wait disabled:opacity-60 text-sm">
-                        {{ analysing() ? 'Analyse en cours…' : 'Analyser ce dossier' }}
+                        {{ analysing() ? 'Analyse en cours…' : 'Voir l’analyse' }}
                       </button>
                     }
                   </div>
@@ -478,8 +478,32 @@ import { LISTING_NOTE_MAX, LISTING_NOTE_STEPS, ListingNote, ListingNoteStep, Lis
                   }
 
                   @if (analysis(); as result) {
-                    <p class="mt-6 text-lg leading-relaxed text-foreground/85">{{ result.summary }}</p>
+                    <p class="mt-6 text-lg leading-relaxed text-foreground/85">{{ result.analysis.summary }}</p>
+
+                    @if (analysisFigures().length > 0) {
+                      <div class="mt-6 rounded-xl bg-secondary/60 p-4 sm:p-5">
+                        <h3 class="font-semibold text-primary">Chiffres calculés par GoFounders</h3>
+                        <dl class="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+                          @for (figure of analysisFigures(); track figure.label) {
+                            <div>
+                              <dt class="text-sm text-muted-foreground">{{ figure.label }}</dt>
+                              <dd class="tabular font-semibold text-primary">{{ figure.value }}</dd>
+                            </div>
+                          }
+                        </dl>
+                        <p class="mt-3 text-sm text-muted-foreground">Calculés à partir des chiffres déclarés par le cédant, puis commentés par l'IA</p>
+                      </div>
+                    }
+
                     <div class="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-2">
+                      @for (block of analysisTexts(); track block.title) {
+                        @if (block.text) {
+                          <div>
+                            <h3 class="font-semibold text-primary">{{ block.title }}</h3>
+                            <p class="mt-2 text-base leading-relaxed text-foreground/85">{{ block.text }}</p>
+                          </div>
+                        }
+                      }
                       @for (block of analysisBlocks(); track block.title) {
                         @if (block.items.length > 0) {
                           <div>
@@ -496,9 +520,9 @@ import { LISTING_NOTE_MAX, LISTING_NOTE_STEPS, ListingNote, ListingNoteStep, Lis
                   }
 
                   <p class="mt-6 text-sm leading-relaxed text-muted-foreground">
-                    Analyse générée automatiquement à partir des seules informations de l'annonce, sans vérification. Elle ne constitue ni une
-                    valorisation, ni un conseil juridique, comptable ou financier : faites vérifier le dossier par un expert-comptable et un avocat
-                    avant toute offre.
+                    Analyse indicative, générée automatiquement à partir des seules informations déclarées dans l'annonce. Elle ne remplace pas
+                    le badge « Dossier vérifié » et ne constitue ni une valorisation, ni un conseil juridique, comptable ou financier : faites
+                    vérifier le dossier par un expert-comptable et un avocat avant toute offre.
                   </p>
                 </section>
               }
@@ -887,7 +911,7 @@ export class MaDetailComponent implements OnInit {
     "La présentation détaillée de l'activité",
     'Le motif de la cession et les pistes de croissance',
     'Les coordonnées du cédant et la messagerie',
-    "L'analyse du dossier (points forts, vigilance, questions)",
+    "L'analyse assistée par IA (rentabilité, points de vigilance, questions)",
   ];
   // Mise en relation à l'unité : engagement de confidentialité puis paiement, sans accord du cédant.
   readonly introPrice = OFFER_PRICES.INTRO.label.replace(/ /g, '\u00a0');
@@ -1095,19 +1119,46 @@ export class MaDetailComponent implements OnInit {
       this.requestBusy.set(false);
     }
   }
-  readonly analysis = signal<MaListingAnalysis | null>(null);
+  readonly analysis = signal<MaAnalysisResult | null>(null);
   readonly analysing = signal(false);
   readonly analysisError = signal('');
+  readonly analysisTexts = computed(() => {
+    const result = this.analysis()?.analysis;
+    return result
+      ? [
+          { title: "Évolution du chiffre d'affaires", text: result.revenue_trend },
+          { title: 'Rentabilité', text: result.profitability },
+          { title: 'Dépendance aux principaux clients', text: result.client_dependency },
+        ]
+      : [];
+  });
   readonly analysisBlocks = computed(() => {
-    const result = this.analysis();
+    const result = this.analysis()?.analysis;
     return result
       ? [
           { title: 'Points forts', items: result.strengths },
           { title: 'Points de vigilance', items: result.risks },
-          { title: 'Questions à poser au vendeur', items: result.questions },
-          { title: 'À vérifier avec un professionnel', items: result.checks },
+          { title: 'Questions à poser au cédant', items: result.questions },
+          { title: 'Informations manquantes', items: result.missing_info },
         ]
       : [];
+  });
+  // Chiffres du programme (backend/app/ma_ai.py, compute_metrics) : seulement ceux qui sont calculables.
+  readonly analysisFigures = computed(() => {
+    const metrics = this.analysis()?.metrics;
+    if (!metrics) {
+      return [];
+    }
+    const percent = (value: number) => `${value > 0 ? '+' : ''}${value.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`;
+    const figures: Array<{ label: string; value: string | null }> = [
+      { label: 'Croissance sur un an', value: metrics.growth_last_pct === null ? null : percent(metrics.growth_last_pct) },
+      { label: 'Croissance annuelle moyenne', value: metrics.growth_yearly_pct === null ? null : percent(metrics.growth_yearly_pct) },
+      { label: 'Bénéfice net estimé', value: metrics.net_profit === null ? null : formatEuros(metrics.net_profit) },
+      { label: 'Prix / bénéfice', value: metrics.profit_multiple === null ? null : formatMultiple(metrics.profit_multiple) },
+      { label: "Prix / chiffre d'affaires", value: metrics.revenue_multiple === null ? null : formatMultiple(metrics.revenue_multiple) },
+      { label: 'Part du 1er client', value: metrics.top_client_pct === null ? null : `${metrics.top_client_pct.toLocaleString('fr-FR')} %` },
+    ];
+    return figures.filter((figure): figure is { label: string; value: string } => figure.value !== null);
   });
 
   async analyse(): Promise<void> {
@@ -1121,7 +1172,7 @@ export class MaDetailComponent implements OnInit {
     this.analysisError.set('');
 
     try {
-      this.analysis.set(await this.ai.analyseMaListing(listing.id));
+      this.analysis.set(await this.ai.analyseMaListing(listing));
     } catch (error) {
       this.analysisError.set(error instanceof Error ? error.message : "L'analyse est indisponible pour le moment.");
     } finally {

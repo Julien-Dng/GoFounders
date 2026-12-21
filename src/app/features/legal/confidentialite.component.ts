@@ -14,7 +14,7 @@ interface LegalSection {
 // Politique de confidentialité. PROJET à faire valider par un avocat avant la mise en ligne. Elle doit décrire ce que
 // le site fait réellement : toute nouvelle donnée collectée, tout nouveau prestataire ou toute nouvelle durée de
 // conservation = mise à jour de cette page et nouvelle PRIVACY_VERSION.
-const PRIVACY_VERSION = '21 décembre 2026';
+const PRIVACY_VERSION = '22 décembre 2026';
 
 const SECTIONS: readonly LegalSection[] = [
   {
@@ -33,6 +33,7 @@ const SECTIONS: readonly LegalSection[] = [
         'Projet : description, secteur, stade, profils recherchés, partie confidentielle éventuelle',
         'Annonce de cession : informations et chiffres de l’entreprise, prix, photo publique facultative (réencodée avant l’envoi, sans le lieu ni l’appareil enregistrés dans le fichier d’origine), partie confidentielle du dossier, coordonnées que vous choisissez de communiquer aux repreneurs, justificatifs indiqués pour le dossier vérifié',
         'Échanges : messages envoyés par la messagerie, favoris, suivi privé des entreprises (étape, notes, date de relance, visibles de vous seul), notifications',
+        'Analyse d’un dossier par l’intelligence artificielle : tant que l’annonce existe, remplacée dès que le dossier change',
         'Demandes d’accès à un dossier renforcé : votre nom, votre ville et votre présentation au moment de la demande, le budget et le projet de reprise que vous indiquez, la date de votre accord pour les partager avec le cédant et la réponse de celui-ci',
         'Délais de réponse : date du premier message envoyé au cédant après l’ouverture d’un dossier et, le cas échéant, examen du crédit (décision et motif)',
         'Engagements de confidentialité : version du texte accepté, date et heure, adresse IP, navigateur et noms des parties au moment de l’acceptation',
@@ -55,7 +56,8 @@ const SECTIONS: readonly LegalSection[] = [
         'Relire les annonces, traiter les signalements, prévenir la fraude et les abus (limites de contacts, essai gratuit unique, limites du formulaire de contact) : intérêt légitime à assurer la sécurité et la qualité du service',
         'Fournir aux cédants les statistiques de leurs annonces : intérêt légitime',
         'Afficher votre profil ou votre projet de façon anonyme sur la page publique « Trouver un associé » : votre consentement, retirable à tout moment',
-        'Rédiger un brouillon d’annonce ou analyser un dossier avec l’intelligence artificielle : exécution du service que vous demandez',
+        'Préparer ou améliorer votre annonce avec l’intelligence artificielle : exécution du service que vous demandez',
+        'Analyser le dossier d’une annonce avec l’intelligence artificielle pour les repreneurs qui l’ont débloqué : intérêt légitime à fournir ce service inclus dans le déblocage. L’analyse est faite une fois par annonce, à partir des informations du dossier, sans l’identité ni les coordonnées du cédant',
       ],
       'Vos données ne sont jamais vendues ni utilisées à des fins publicitaires.',
     ],
@@ -88,7 +90,7 @@ const SECTIONS: readonly LegalSection[] = [
         'Vercel : hébergement du site et des services applicatifs',
         'Stripe : paiements (Stripe traite également certaines données pour son propre compte, notamment pour lutter contre la fraude)',
         'Resend : envoi des e-mails',
-        'OpenAI ou Anthropic : fonctions d’intelligence artificielle, uniquement pour les contenus que vous soumettez à ces fonctions',
+        'OpenAI ou Anthropic : fonctions d’intelligence artificielle, uniquement pour les contenus que vous soumettez à ces fonctions et, lorsqu’un repreneur qui l’a débloqué demande son analyse, pour le dossier d’une annonce (sans l’identité ni les coordonnées du cédant)',
       ],
       'Certains de ces prestataires sont établis aux États-Unis ou y traitent des données. Ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne ou par le cadre de protection des données entre l’Union européenne et les États-Unis.',
     ],
@@ -99,6 +101,7 @@ const SECTIONS: readonly LegalSection[] = [
       [
         'Compte, profil, projets, annonces, messages, favoris et suivi privé : tant que votre compte existe. Lorsque vous supprimez votre compte, ces données sont effacées immédiatement, y compris vos conversations, pour vous comme pour vos interlocuteurs, ainsi que vos photos et logos de projet. Seule exception : une annonce dont des repreneurs ont déjà payé le dossier reste consultable par eux, retirée et détachée de votre compte, car ils l’ont acquise',
         'Preuves des engagements de confidentialité : tant que les comptes concernés existent, puis jusqu’à 10 ans après l’acceptation, pour permettre aux parties de faire valoir leurs droits',
+        'Analyse d’un dossier par l’intelligence artificielle : tant que l’annonce existe, remplacée dès que le dossier change',
         'Demandes d’accès à un dossier renforcé : 12 mois après la demande, ou jusqu’à la suppression du compte du repreneur ou du cédant',
         'Paiements et factures : 10 ans, durée imposée par le Code de commerce',
         'Empreintes servant à n’accorder l’essai gratuit qu’une fois : 3 ans',

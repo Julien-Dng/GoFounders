@@ -26,8 +26,8 @@ export const OFFER_PRICES: Record<AccountProduct | ListingProduct, OfferPrice> =
   PRO_ACCOUNT: { amount: 199, label: '199 € / mois' },
 };
 
-// Analyses de dossier par l'IA incluses chaque mois avec l'accès repreneur 149 € (illimitées avec Plus).
-export const FREE_AI_ANALYSES_PER_MONTH = 3;
+// Générations de l'IA offertes au cédant par annonce (préparation et améliorations), comme LISTING_AI_LIMIT du back Python.
+export const LISTING_AI_LIMIT = 5;
 
 // Explication unique de la mise en relation (accueil, /ma, tarifs, fiche d'annonce, FAQ) : à garder identique partout.
 export const INTRO_SUMMARY =

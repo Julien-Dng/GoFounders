@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AccountProduct, INTRO_SUMMARY, FREE_AI_ANALYSES_PER_MONTH, FREE_CONTACTS_PER_MONTH, OFFER_PRICES, PRO_TRIAL_LABEL } from '../../core/config/offers';
+import { AccountProduct, INTRO_SUMMARY, FREE_CONTACTS_PER_MONTH, LISTING_AI_LIMIT, OFFER_PRICES, PRO_TRIAL_LABEL } from '../../core/config/offers';
 import { FEATURES } from '../../core/config/features';
 import { hasBuyerPlus, isActiveUntil } from '../../core/models/user.model';
 import { PaymentService, PremiumTopic } from '../../core/services/payment.service';
@@ -520,7 +520,7 @@ export class TarifsComponent {
             `${OFFER_PRICES.INTRO.label} : dossier complet, coordonnées du cédant et messagerie, ouverts aussitôt`,
             'Dossier renforcé : demande d’accès gratuite, le cédant répond sous 72 h',
             'Crédit de 50 € si le cédant ne répond pas sous 7 jours, après vérification',
-            `Analyse du dossier par l'IA (jusqu'à ${FREE_AI_ANALYSES_PER_MONTH} par mois)`,
+            'Analyse assistée par IA du dossier : rentabilité, points de vigilance, questions à poser',
             'Sans abonnement ni commission sur la vente',
           ],
           link: { href: '/ma', label: 'Voir les annonces' },
@@ -550,7 +550,7 @@ export class TarifsComponent {
           title: 'Céder mon entreprise',
           price: 'Gratuit',
           description: 'Publication gratuite pendant le lancement, sans commission sur la vente',
-          features: ["Annonce anonymisée, préparée avec l'IA et relue par notre équipe avant publication", 'Vos coordonnées ne sont visibles que des repreneurs qui ont payé l’accès à votre dossier', 'Chaque repreneur accepte un engagement de confidentialité', 'Estimation gratuite de la valeur de votre entreprise'],
+          features: ["Annonce anonymisée, relue par notre équipe avant publication", `Améliorée avec l'IA si vous le souhaitez : titre, description, points forts (${LISTING_AI_LIMIT} générations par annonce)`, 'Vos coordonnées ne sont visibles que des repreneurs qui ont payé l’accès à votre dossier', 'Chaque repreneur accepte un engagement de confidentialité', 'Estimation gratuite de la valeur de votre entreprise'],
           link: { href: '/ma/deposer', label: 'Déposer mon annonce' },
         },
         {

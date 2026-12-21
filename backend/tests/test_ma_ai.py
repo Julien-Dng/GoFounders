@@ -32,20 +32,39 @@ DRAFT = {
 }
 ANALYSIS = {
     "summary": "Boutique en ligne rentable.",
+    "revenue_trend": "Chiffre d'affaires en hausse.",
+    "profitability": "Marge de 25 %.",
     "strengths": ["Marge de 25 %"],
     "risks": ["Dépendance au fondateur à vérifier"],
+    "client_dependency": "Information non fournie, à demander au cédant.",
     "questions": ["Quelle part du CA vient des 10 premiers clients ?"],
-    "checks": ["Faire vérifier les trois derniers bilans par un expert-comptable"],
+    "missing_info": ["Comptes des trois derniers exercices"],
 }
+IMPROVEMENT = {
+    "title": "Boutique en ligne de décoration rentable",
+    "teaser": "Boutique en ligne rentable, clientèle fidèle.",
+    "description": "Boutique en ligne de décoration créée il y a 4 ans.",
+    "strengths": ["Clientèle fidèle"],
+    "identifying_details": [{"excerpt": "DecoNantes", "reason": "Nom de la boutique"}],
+    "missing_info": ["Indiquez le chiffre d'affaires des années précédentes"],
+}
+FORM = {"title": "Boutique DecoNantes", "teaser": "Ma boutique", "description": DESCRIPTION, "revenue": 180000}
+DRAFT_URL = f"/api/ma/annonces/{LISTING_ID}/brouillon"
+IMPROVE_URL = f"/api/ma/annonces/{LISTING_ID}/ameliorer"
 
 
 class FakeSupabase:
-    def __init__(self, role: str | None, has_access: bool = False, listing: dict | None = None, analyses_left: int = 99, approved: bool = True) -> None:
+    def __init__(self, role: str | None, has_access: bool = False, listing: dict | None = None, approved: bool = True,
+                 owner: bool = True, uses: int = 0, budget: int = 99) -> None:
         self.role = role
         self.has_access = has_access
         self.approved = approved
         self.listing = listing
-        self.analyses_left = analyses_left
+        self.owner = owner
+        self.uses = uses
+        self.budget = budget
+        self.saved: dict | None = None
+        self.refunds = 0
 
     async def get_user_id(self, token: str) -> str | None:
         return "user-1" if token == "valid" else None
@@ -62,10 +81,28 @@ class FakeSupabase:
     async def load_listing_for_analysis(self, listing_id: str) -> dict | None:
         return self.listing
 
-    async def consume_ai_analysis(self, user_id: str, free_limit: int) -> bool:
-        if self.analyses_left <= 0:
+    async def get_listing_analysis(self, listing_id: str) -> dict | None:
+        return self.saved
+
+    async def save_listing_analysis(self, listing_id: str, input_hash: str, analysis: dict, metrics: dict, generated_at: str) -> None:
+        self.saved = {"input_hash": input_hash, "analysis": analysis, "metrics": metrics, "generated_at": generated_at}
+
+    async def consume_listing_ai_use(self, listing_id: str, user_id: str, limit: int) -> int | None:
+        if not self.owner:
+            return None
+        if self.uses >= limit:
+            return -1
+        self.uses += 1
+        return self.uses
+
+    async def refund_listing_ai_use(self, listing_id: str) -> None:
+        self.refunds += 1
+        self.uses = max(self.uses - 1, 0)
+
+    async def consume_ai_budget(self, kind: str, limit: int) -> bool:
+        if self.budget <= 0:
             return False
-        self.analyses_left -= 1
+        self.budget -= 1
         return True
 
 
@@ -96,27 +133,28 @@ def client_for():
     app.dependency_overrides.clear()
 
 
-# --- Brouillon d'annonce (vendeur) -------------------------------------------------------------
+# --- Préparation et amélioration de l'annonce (cédant) ------------------------------------------
 
 
 def test_draft_requires_login(client_for):
     client = client_for(FakeSupabase("seller"), FakeJsonBackend(DRAFT))
-    assert client.post("/api/ma/brouillon-annonce", json={"description": DESCRIPTION}).status_code == 401
+    assert client.post(DRAFT_URL, json={"description": DESCRIPTION}).status_code == 401
 
 
-def test_draft_is_open_to_every_member(client_for):
+def test_draft_is_open_to_every_member_on_own_listing(client_for):
     # Compte multi-usages : un membre dont le premier usage est la reprise peut aussi céder une entreprise.
     backend = FakeJsonBackend(DRAFT)
     client = client_for(FakeSupabase("buyer"), backend)
-    response = client.post("/api/ma/brouillon-annonce", json={"description": DESCRIPTION}, headers=AUTH)
+    response = client.post(DRAFT_URL, json={"description": DESCRIPTION}, headers=AUTH)
     assert response.status_code == 200
+    assert response.json()["uses_left"] == 4
     assert len(backend.calls) == 1
 
 
 def test_seller_gets_draft_with_identifying_details(client_for):
     backend = FakeJsonBackend(DRAFT)
     client = client_for(FakeSupabase("seller"), backend)
-    response = client.post("/api/ma/brouillon-annonce", json={"description": DESCRIPTION}, headers=AUTH)
+    response = client.post(DRAFT_URL, json={"description": DESCRIPTION}, headers=AUTH)
     assert response.status_code == 200
     data = response.json()
     assert data["region"] == "Pays de la Loire"
@@ -129,22 +167,78 @@ def test_seller_gets_draft_with_identifying_details(client_for):
 
 def test_draft_rejects_too_short_description(client_for):
     client = client_for(FakeSupabase("seller"), FakeJsonBackend(DRAFT))
-    assert client.post("/api/ma/brouillon-annonce", json={"description": "Trop court"}, headers=AUTH).status_code == 422
+    assert client.post(DRAFT_URL, json={"description": "Trop court"}, headers=AUTH).status_code == 422
 
 
-def test_draft_invalid_model_output_is_422(client_for):
-    client = client_for(FakeSupabase("seller"), FakeJsonBackend("pas du json"))
-    response = client.post("/api/ma/brouillon-annonce", json={"description": DESCRIPTION}, headers=AUTH)
+def test_draft_invalid_model_output_is_422_and_gives_back_the_generation(client_for):
+    supabase = FakeSupabase("seller")
+    client = client_for(supabase, FakeJsonBackend("pas du json"))
+    response = client.post(DRAFT_URL, json={"description": DESCRIPTION}, headers=AUTH)
     assert response.status_code == 422
     assert "Reformulez" in response.json()["detail"]
+    assert supabase.uses == 0 and supabase.refunds == 1
 
 
-def test_draft_rate_limit(client_for):
+def test_listing_of_someone_else_is_404(client_for):
+    backend = FakeJsonBackend(DRAFT)
+    client = client_for(FakeSupabase("seller", owner=False), backend)
+    assert client.post(DRAFT_URL, json={"description": DESCRIPTION}, headers=AUTH).status_code == 404
+    assert client.post(IMPROVE_URL, json=FORM, headers=AUTH).status_code == 404
+    assert backend.calls == []
+
+
+def test_five_generations_per_listing(client_for):
+    # Préparation et améliorations partagent les 5 générations de l'annonce.
+    backend = FakeJsonBackend(IMPROVEMENT)
+    supabase = FakeSupabase("seller", uses=3)
+    client = client_for(supabase, backend)
+    first = client.post(IMPROVE_URL, json=FORM, headers=AUTH)
+    assert first.status_code == 200 and first.json()["uses_left"] == 1
+    assert client.post(IMPROVE_URL, json=FORM, headers=AUTH).json()["uses_left"] == 0
+    refused = client.post(IMPROVE_URL, json=FORM, headers=AUTH)
+    assert refused.status_code == 429
+    assert "5 générations" in refused.json()["detail"]
+    assert len(backend.calls) == 2
+
+
+def test_improvement_returns_proposals(client_for):
+    backend = FakeJsonBackend(IMPROVEMENT)
+    client = client_for(FakeSupabase("seller"), backend)
+    response = client.post(IMPROVE_URL, json=FORM, headers=AUTH)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["title"] == IMPROVEMENT["title"]
+    assert data["missing_info"] == IMPROVEMENT["missing_info"]
+    instructions, content, name = backend.calls[0]
+    assert name == "amelioration_annonce"
+    assert "Boutique DecoNantes" in content
+    assert "Chiffre d'affaires annuel (€) : 180000" in content
+    assert "Marge nette (%) : non renseigné" in content
+
+
+def test_improvement_needs_some_text(client_for):
+    backend = FakeJsonBackend(IMPROVEMENT)
+    supabase = FakeSupabase("seller")
+    client = client_for(supabase, backend)
+    assert client.post(IMPROVE_URL, json={"title": "Court"}, headers=AUTH).status_code == 422
+    assert supabase.uses == 0 and backend.calls == []
+
+
+def test_daily_limit_for_listing_help(client_for):
+    backend = FakeJsonBackend(IMPROVEMENT)
+    client = client_for(FakeSupabase("seller", budget=0), backend)
+    response = client.post(IMPROVE_URL, json=FORM, headers=AUTH)
+    assert response.status_code == 503
+    assert "limite du jour" in response.json()["detail"]
+    assert backend.calls == []
+
+
+def test_draft_rate_limit(client_for, monkeypatch):
+    import app.main
+
+    monkeypatch.setattr(app.main, "LISTING_AI_LIMIT", 100)
     client = client_for(FakeSupabase("seller"), FakeJsonBackend(DRAFT))
-    codes = [
-        client.post("/api/ma/brouillon-annonce", json={"description": DESCRIPTION}, headers=AUTH).status_code
-        for _ in range(11)
-    ]
+    codes = [client.post(DRAFT_URL, json={"description": DESCRIPTION}, headers=AUTH).status_code for _ in range(11)]
     assert codes[:10] == [200] * 10
     assert codes[10] == 429
 
@@ -192,23 +286,72 @@ def test_analysis_rejects_non_uuid(client_for):
     assert client.post("/api/ma/annonces/pas-un-uuid/analyse", headers=AUTH).status_code == 422
 
 
-def test_buyer_gets_analysis(client_for):
+def test_buyer_gets_analysis_with_computed_figures(client_for):
     backend = FakeJsonBackend(ANALYSIS)
     client = client_for(FakeSupabase("buyer", has_access=True, listing=LISTING), backend)
     response = client.post(f"/api/ma/annonces/{LISTING_ID}/analyse", headers=AUTH)
     assert response.status_code == 200
-    assert response.json()["questions"] == ANALYSIS["questions"]
+    data = response.json()
+    assert data["analysis"]["questions"] == ANALYSIS["questions"]
+    assert data["metrics"]["net_profit"] == 45000
+    assert data["metrics"]["profit_multiple"] == 4.1
     _, content, name = backend.calls[0]
     assert name == "analyse_dossier"
     assert "Détail confidentiel" in content
+    assert "Bénéfice net annuel estimé : CA × marge (€) : 45000" in content
 
 
-def test_monthly_analysis_quota_returns_402(client_for):
+def test_analysis_is_generated_once_and_shared(client_for):
+    # Plusieurs repreneurs, plusieurs visites : une seule génération tant que le dossier ne change pas.
     backend = FakeJsonBackend(ANALYSIS)
-    client = client_for(FakeSupabase("buyer", has_access=True, listing=LISTING, analyses_left=1), backend)
-    codes = [client.post(f"/api/ma/annonces/{LISTING_ID}/analyse", headers=AUTH).status_code for _ in range(2)]
-    assert codes == [200, 402]
+    supabase = FakeSupabase("buyer", listing=dict(LISTING))
+    client = client_for(supabase, backend)
+    first = client.post(f"/api/ma/annonces/{LISTING_ID}/analyse", headers=AUTH).json()
+    second = client.post(f"/api/ma/annonces/{LISTING_ID}/analyse", headers=AUTH).json()
     assert len(backend.calls) == 1
+    assert first == second
+    # Le cédant modifie son dossier : l'analyse est refaite une fois.
+    supabase.listing["margin"] = 30
+    client.post(f"/api/ma/annonces/{LISTING_ID}/analyse", headers=AUTH)
+    client.post(f"/api/ma/annonces/{LISTING_ID}/analyse", headers=AUTH)
+    assert len(backend.calls) == 2
+
+
+def test_saved_analysis_needs_unlocked_dossier(client_for):
+    backend = FakeJsonBackend(ANALYSIS)
+    supabase = FakeSupabase("buyer", listing=LISTING)
+    client = client_for(supabase, backend)
+    client.post(f"/api/ma/annonces/{LISTING_ID}/analyse", headers=AUTH)
+    supabase.approved = False
+    assert client.post(f"/api/ma/annonces/{LISTING_ID}/analyse", headers=AUTH).status_code == 403
+
+
+def test_daily_limit_for_analyses(client_for):
+    backend = FakeJsonBackend(ANALYSIS)
+    client = client_for(FakeSupabase("buyer", listing=LISTING, budget=0), backend)
+    response = client.post(f"/api/ma/annonces/{LISTING_ID}/analyse", headers=AUTH)
+    assert response.status_code == 503
+    assert backend.calls == []
+
+
+def test_metrics_follow_the_site_rules():
+    from app.ma_ai import compute_metrics
+
+    metrics = compute_metrics({
+        "revenue": 230000, "revenue_year": 2025, "margin": 20, "price_min": 150000, "price_max": 250000,
+        "revenue_history": [{"year": 2023, "revenue": 180000}, {"year": 2024, "revenue": 200000}],
+        "sector_metrics": {"top_client_pct": 30, "contract_revenue_pct": 60},
+    })
+    assert [point.year for point in metrics.series] == [2023, 2024, 2025]
+    assert metrics.growth_last_pct == 15
+    assert metrics.growth_yearly_pct == 13.0
+    assert metrics.net_profit == 46000
+    assert metrics.price == 200000
+    assert metrics.profit_multiple == 4.3
+    assert metrics.top_client_pct == 30
+    assert metrics.recurring_revenue_pct == 60
+    empty = compute_metrics({})
+    assert empty.net_profit is None and empty.profit_multiple is None and empty.series == []
 
 
 def test_analysis_refusal_is_422(client_for):

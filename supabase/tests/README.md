@@ -22,6 +22,7 @@ bash supabase/tests/verification-nouvel-essai.sh # dossier vérifié : nouvel es
 bash supabase/tests/dossiers-renforces.sh   # dossiers standards et renforcés, délais 24 h / 72 h, disponibilité, crédit
 bash supabase/tests/photo-annonce.sh         # photo de l'annonce : relecture, adresse, bucket public
 bash supabase/tests/suivi-prive.sh          # suivi privé du repreneur, date de disponibilité lisible
+bash supabase/tests/ia-analyse-partagee.sh  # IA : analyse partagée, 5 générations par annonce, plafond quotidien
 ```
 
 `socle-local.sql` ajoute aussi les droits par défaut que Supabase accorde et qui ne figurent pas dans les migrations

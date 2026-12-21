@@ -49,11 +49,15 @@ Les tests n'appellent ni Supabase ni OpenAI / Anthropic (clients simulés).
 | `GET` | `/health` | Vérification que le service tourne |
 | `GET` | `/api/coaching-ia/contexte` | Données affichées dans le panneau « Ce que je sais sur vous » |
 | `POST` | `/api/coaching-ia/messages` | `{ "messages": [{ "role": "user", "content": "..." }] }` → `{ "reply", "actions" }` |
-| `POST` | `/api/ma/brouillon-annonce` | Vendeur : `{ "description": "..." }` → teaser, description anonymisée, champs du formulaire, `identifying_details` |
-| `POST` | `/api/ma/annonces/{id}/analyse` | Acheteur avec accès repreneur en cours : synthèse, points forts, points de vigilance, questions, vérifications. 3 analyses par mois, illimitées avec l'accès Plus (402 au-delà) |
+| `POST` | `/api/ma/annonces/{id}/brouillon` | Cédant, sur son annonce enregistrée : `{ "description": "..." }` → titre, accroche, description anonymisée, champs du formulaire, `identifying_details`, `uses_left` |
+| `POST` | `/api/ma/annonces/{id}/ameliorer` | Cédant : contenu actuel du formulaire → titre, accroche et description proposés, points forts, `identifying_details`, `missing_info`, `uses_left`. 5 générations par annonce avec `/brouillon` (429 au-delà, rendue si l'IA échoue) |
+| `POST` | `/api/ma/annonces/{id}/analyse` | Membre qui a débloqué le dossier (50 €) : `{ analysis, metrics, generated_at }`. Chiffres calculés par le programme (`compute_metrics`), commentés par l'IA. Une analyse par annonce, enregistrée dans `ma_listing_analyses` et montrée à chaque repreneur, refaite seulement si le dossier change |
 | `POST` | `/api/paiements/session` | Membre connecté : `{ "product", "listing_id"?, "evidence"? }` → `{ "url" }` de la page de paiement Stripe Checkout (rôle et propriété de l'annonce vérifiés) |
 | `POST` | `/api/paiements/portail` | Membre connecté ayant déjà payé : `{ "url" }` du portail Stripe (factures, carte, résiliation) |
 | `POST` | `/api/stripe/webhook` | Appelé par Stripe uniquement (signature vérifiée) : accorde, prolonge ou retire les droits |
+
+Plafonds quotidiens pour tout le site : `AI_DAILY_ANALYSES` (200) et `AI_DAILY_LISTING_CALLS` (300), 503 au-delà ;
+fixez aussi un plafond de dépense chez le fournisseur d'IA.
 
 Codes d'erreur : `401` non connecté, `403` plan FREE, `429` plus de `MAX_REQUESTS_PER_HOUR` questions
 par heure, `503` fournisseur d'IA indisponible.

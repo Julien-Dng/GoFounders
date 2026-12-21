@@ -82,6 +82,7 @@ PREMIUM = accompagnement humain. Les associés n'ont pas besoin de payer.
 ### Reprise et cession (indépendant de l'abonnement, ouvert à tout membre)
 - **Cédant** : publication **gratuite** de son annonce anonymisée (offre de lancement). Offres payantes facultatives (`sellerPaidOffers`) : mise en avant 14 € / 7 jours ou 49 € / 30 jours, dossier vérifié 79 € (demandé depuis Mes annonces avec un lien vers les justificatifs ; après un refus, une nouvelle demande gratuite par paiement, pas de remboursement : `2026-12-15c-verification-nouvel-essai.sql`, CGU et FAQ)
 - **Repreneur** : **50 € par entreprise** (produit `INTRO`, `2026-11-05b-mise-en-relation.sql` puis `2026-11-05e-mise-en-relation-directe.sql`) : engagement de confidentialité accepté (preuve conservée, message facultatif) → paiement → dossier complet, coordonnées choisies par le cédant et messagerie ouverts aussitôt (`contact_unlocked_at`), **sans accord du cédant pour un dossier standard** ; le cédant est prévenu à chaque ouverture et voit la liste dans « Mes annonces ». **Dossier renforcé** (choisi par le cédant à l'étape « Confidentialité », `ma_listings.confidentiality_mode` `standard` / `reinforced`) : demande d'accès gratuite avant le paiement (`ma_listing_inquiries`, `request_listing_inquiry` / `decide_listing_inquiry` : nom, ville, présentation, budget, projet, accord de partage), relance du cédant à 24 h, expiration à 72 h, accord caduc si l'annonce est relue de nouveau. **Disponibilité** : le cédant confirme tous les 30 jours (`confirm_listing_availability`, rappel à 27 jours), sinon annonce suspendue (retirée, `availability_suspended_at`) jusqu'à confirmation. **Crédit de 50 €** : cédant sans réponse au premier message sous 7 jours → vérification par un admin (`/admin/credits`, `decide_credit_review`) → crédit utilisable sur une autre entreprise (`unlock_listing_with_credit`), ni remboursable ni accordé si les échanges se sont poursuivis ailleurs. Délais traités par `process_ma_deadlines()` (pg_cron `gofounders-delais`, toutes les 15 min) ; migration `2026-12-20-dossiers-renforces-delais-credit.sql`, constantes `core/ma/confidentiality.ts`, tests `supabase/tests/dossiers-renforces.sh`. L'ancien accès 149 €/12 mois (`ma_access_expires_at`) n'est plus vendu ; un accès encore en cours débloque les demandes acceptées jusqu'à son échéance. Accès Plus masqué
+- **IA de la reprise** (`backend/app/ma_ai.py`, `2026-12-22-ia-analyse-partagee.sql`, tests `supabase/tests/ia-analyse-partagee.sh`) : cédant → « Préparer / Améliorer mon annonce avec l'IA » (gratuit, `LISTING_AI_LIMIT` = 5 générations par annonce, préparation comprise, comptées par Supabase et rendues si l'IA échoue ; nouvelle annonce enregistrée en brouillon au premier clic ; propositions à « Utiliser », rien n'est remplacé d'office). Repreneur → « Analyse assistée par IA », incluse dans les 50 € : chiffres calculés par le programme (`compute_metrics`, mêmes règles que `listing-metrics.ts`), commentés par l'IA ; une seule analyse par annonce (`ma_listing_analyses`, sans accès direct), montrée à chaque repreneur ayant débloqué le dossier, refaite seulement si le dossier change ; indicative, distincte du badge « Dossier vérifié ». Plafonds quotidiens pour tout le site (`consume_ai_budget`, `AI_DAILY_ANALYSES` / `AI_DAILY_LISTING_CALLS`) ; jamais l'identité ni les coordonnées du cédant envoyées au modèle. Mode démo : réponses d'exemple (`ai.service.ts`)
 - Sans paiement : annonces **anonymisées** uniquement, pour tout le monde (visiteurs compris)
 - Prix : `OFFER_PRICES` dans `core/config/offers.ts`, source unique des montants affichés ; texte de la mise en relation : `INTRO_SUMMARY`
 - Helpers : `canPublishMa()`, `canBuyMaDossier()`, `canAccessMaDetails()` dans `user.model.ts` ; accès valide = `has_active_ma_access()` côté Supabase
@@ -238,6 +239,7 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   (« Justificatifs contrôlés par GoFounders le <date> » et les points cochés par l'admin, `ma_listings.verified_checks`,
   liste fermée `VERIFIED_CHECKS`, `2026-12-15d-verification-explicite.sql`) ; dossier complet, coordonnées
   choisies par le cédant et messagerie après engagement de confidentialité et paiement de 50 €
+- « Analyse assistée par IA » après déblocage (synthèse, chiffre d'affaires, rentabilité, vigilance, clients, questions, manques)
 - Appel à déposer une annonce (gratuit)
 
 ### `/ma/deposer` — Déposer une annonce
@@ -250,6 +252,7 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Photo de l'annonce facultative à l'étape 1 (publique, réencodée sans métadonnées, bucket public `listing-covers`, une par
   annonce, anciennes effacées ; ajout, changement ou retrait = nouvelle relecture ; conseils : ni façade, ni enseigne, ni logo,
   ni visage) ; sans photo, photo d'illustration du secteur
+- « Préparer / Améliorer mon annonce avec l'IA » à l'étape 1 (5 générations par annonce)
 - Enregistrée en brouillon, puis envoyée en relecture ; aucune étape de paiement
 
 ### `/coaching-ia` — Assistant IA (PRO, module masqué au lancement)
@@ -367,8 +370,9 @@ exécuté seul avant celui qui utilise les nouvelles valeurs. Tests : `supabase/
 
 Angular (`AiService`) → `POST /api/coaching-ia/messages` avec le jeton Supabase → FastAPI vérifie la session et le
 plan PRO/PREMIUM, charge le contexte (profil, correspondances, statistiques), appelle OpenAI (clé `openAIkey`) ou Claude.
-Prompt : `backend/app/prompt.py`. Outils IA M&A (`backend/app/ma_ai.py`) : brouillon d'annonce
-(`/api/ma/brouillon-annonce`) et analyse de dossier (`/api/ma/annonces/{id}/analyse`). Voir `backend/README.md`.
+Prompt : `backend/app/prompt.py`. Outils IA M&A (`backend/app/ma_ai.py`) : préparation et amélioration d'annonce
+(`/api/ma/annonces/{id}/brouillon`, `/ameliorer`) et analyse de dossier partagée (`/api/ma/annonces/{id}/analyse`). Voir `backend/README.md`.
+Clé d'IA : `openAIkey` (ou `ANTHROPIC_API_KEY`) dans les variables d'environnement du back Python, jamais dans le site.
 
 ### Règles pour l'IA
 - Toujours contextualiser avec les données réelles de l'utilisateur
