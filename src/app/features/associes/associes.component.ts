@@ -43,12 +43,22 @@ const STAGE_LABELS: Record<string, string> = {
           <div>
             <h1 class="max-w-[16ch] text-[length:calc(2.4rem*var(--text-scale,1))] leading-[1.06] text-white sm:text-[length:calc(3.3rem*var(--text-scale,1))]">Trouvez votre prochain associé</h1>
             <p class="mt-5 max-w-[44ch] text-lg leading-relaxed text-white/75">Présentez votre idée et rencontrez les profils qui vous manquent</p>
-            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+            <!-- Liens discrets avec pictogramme, comme sous la recherche de l'accueil. -->
+            <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-white/85">
               @if (canBrowseFull()) {
-                <a routerLink="/recherche" class="rounded-[10px] bg-accent px-6 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Ouvrir la recherche complète</a>
+                <a routerLink="/recherche" class="inline-flex items-center gap-2 transition-colors hover:text-white">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  Ouvrir la recherche complète
+                </a>
               } @else {
-                <a routerLink="/inscription" [queryParams]="{ profil: 'entrepreneur' }" class="rounded-[10px] bg-accent px-6 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Présenter mon projet</a>
-                <a routerLink="/inscription" [queryParams]="{ profil: 'talent' }" class="rounded-[10px] border border-white/30 px-6 py-3.5 text-center font-semibold text-white transition-colors hover:border-white/70">Proposer mes compétences</a>
+                <a routerLink="/inscription" [queryParams]="{ profil: 'entrepreneur' }" class="inline-flex items-center gap-2 transition-colors hover:text-white">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  Présenter mon projet
+                </a>
+                <a routerLink="/inscription" [queryParams]="{ profil: 'talent' }" class="inline-flex items-center gap-2 transition-colors hover:text-white">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                  Proposer mes compétences
+                </a>
               }
             </div>
           </div>
@@ -218,36 +228,6 @@ const STAGE_LABELS: Record<string, string> = {
         </div>
       </section>
 
-      <!-- Comment ça marche, adapté à l'onglet, puis l'appel à s'inscrire. -->
-      <section class="px-4 pb-14 sm:px-6 lg:px-8 lg:pb-16" aria-labelledby="associes-steps-title">
-        <div class="mx-auto max-w-[78rem] space-y-6">
-          <div class="rounded-[1.125rem] bg-white px-6 py-8 ring-1 ring-border sm:px-10">
-            <h2 id="associes-steps-title" class="text-center text-2xl text-primary sm:text-3xl">Un profil. Un projet. Une rencontre</h2>
-            <ol class="mt-8 grid gap-6 md:grid-cols-3 md:gap-0">
-              @for (step of steps(); track step.title; let i = $index) {
-                <li class="flex gap-4 md:px-8 md:first:pl-0 md:last:pr-0 md:[&:not(:first-child)]:border-l md:[&:not(:first-child)]:border-border">
-                  <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-white" aria-hidden="true">{{ i + 1 }}</span>
-                  <div>
-                    <h3 class="text-lg font-bold text-primary">{{ step.title }}</h3>
-                    <p class="mt-1 text-base leading-relaxed text-muted-foreground">{{ step.detail }}</p>
-                  </div>
-                </li>
-              }
-            </ol>
-          </div>
-
-          @if (banner(); as banner) {
-            <div class="rounded-2xl bg-primary px-6 py-10 text-center text-white sm:px-10">
-              <h2 class="text-2xl sm:text-3xl">{{ banner.title }}</h2>
-              @if (banner.text) {
-                <p class="mx-auto mt-3 max-w-[52ch] text-base leading-relaxed text-white/75">{{ banner.text }}</p>
-              }
-              <a [routerLink]="banner.path" [queryParams]="banner.params" class="mt-6 inline-block rounded-[10px] bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ banner.label }}</a>
-            </div>
-          }
-        </div>
-      </section>
-
       <app-footer />
     </div>
   `,
@@ -341,26 +321,7 @@ export class AssociesComponent implements OnInit {
       this.featuredPage.set((Math.min(this.featuredPage(), pages - 1) + step + pages) % pages);
     }
   }
-  readonly steps = computed(() => this.tab() === 'talent'
-    ? [
-        { title: 'Présentez votre projet', detail: 'Décrivez votre idée, votre avancement et les compétences qui vous manquent' },
-        { title: 'Trouvez votre complément', detail: 'Parcourez les associés disponibles et leurs compétences' },
-        { title: 'Échangez directement', detail: 'Prenez contact et avancez ensemble sur votre projet' },
-      ]
-    : [
-        { title: 'Présentez-vous', detail: 'Décrivez votre parcours, vos compétences et ce que vous cherchez' },
-        { title: 'Trouvez votre projet', detail: 'Découvrez les projets qui recrutent et ce qu’ils recherchent' },
-        { title: 'Échangez directement', detail: 'Prenez contact avec le porteur et avancez ensemble' },
-      ]);
   readonly canBrowseFull = computed(() => this.canOpen());
-  // Bannière finale : inscription pour les visiteurs, recherche complète pour les membres.
-  readonly banner = computed<{ title: string; text: string | null; path: string; params: Record<string, string> | null; label: string }>(() => {
-    const talentTab = this.tab() === 'talent';
-    const title = talentTab ? 'Votre prochain associé est peut-être ici' : 'Votre prochain projet est peut-être ici';
-    return this.isAuthenticated()
-      ? { title, text: null, path: '/recherche', params: null, label: talentTab ? 'Voir tous les associés' : 'Voir tous les projets' }
-      : { title, text: null, path: '/inscription', params: { profil: talentTab ? 'entrepreneur' : 'talent' }, label: 'Commencer gratuitement' };
-  });
   readonly isAuthenticated = this.auth.isAuthenticated;
 
 
