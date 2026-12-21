@@ -54,7 +54,7 @@ import { LISTING_NOTE_MAX, LISTING_NOTE_STEPS, ListingNote, ListingNoteStep, Lis
             <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-8">
             <div class="min-w-0 flex-1">
               <p class="eyebrow">{{ item.sector }}</p>
-              <h1 class="mt-1.5 text-[length:calc(1.9rem*var(--text-scale,1))] leading-tight text-primary sm:text-[length:calc(2.6rem*var(--text-scale,1))]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="28" class="ml-2" label="Justificatifs contrôlés par GoFounders" /> }</h1>
+              <h1 class="mt-1.5 text-[length:calc(1.9rem*var(--text-scale,1)*var(--title-scale,1))] leading-tight text-primary sm:text-[length:calc(2.6rem*var(--text-scale,1)*var(--title-scale,1))]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="28" class="ml-2" label="Justificatifs contrôlés par GoFounders" /> }</h1>
               <p class="mt-2 text-base text-muted-foreground">{{ headerLine() }}</p>
               @if (availabilityDate()) {
                 <p class="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -518,13 +518,13 @@ import { LISTING_NOTE_MAX, LISTING_NOTE_STEPS, ListingNote, ListingNoteStep, Lis
                   <p class="eyebrow">Pour aller plus loin</p>
                   <h2 class="mt-2 text-2xl text-primary">Découvrez le dossier complet</h2>
                   <p class="mt-3 text-base leading-relaxed text-muted-foreground">Les informations détaillées et le contact du cédant, après engagement de confidentialité</p>
-                  <p class="tabular mt-6 flex items-baseline gap-2"><span class="text-[length:calc(2.6rem*var(--text-scale,1))] font-extrabold leading-none tracking-[-0.04em] text-primary">{{ introPrice }}</span><span class="text-muted-foreground">paiement unique</span></p>
+                  <p class="tabular mt-6 flex items-baseline gap-2"><span class="text-[length:calc(2.6rem*var(--text-scale,1)*var(--title-scale,1))] font-extrabold leading-none tracking-[-0.04em] text-primary">{{ introPrice }}</span><span class="text-muted-foreground">paiement unique</span></p>
                 } @else {
                   @if (unlockedForMe()) {
                     <p class="mb-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Dossier débloqué</p>
                   }
                   <p class="text-sm text-muted-foreground">Prix demandé</p>
-                  <p class="tabular mt-1 text-[length:calc(1.75rem*var(--text-scale,1))] font-bold leading-tight text-accent"><span class="whitespace-nowrap">{{ item.priceMin }}</span> à <span class="whitespace-nowrap">{{ item.priceMax }}</span></p>
+                  <p class="tabular mt-1 text-[length:calc(1.75rem*var(--text-scale,1)*var(--title-scale,1))] font-bold leading-tight text-accent"><span class="whitespace-nowrap">{{ item.priceMin }}</span> à <span class="whitespace-nowrap">{{ item.priceMax }}</span></p>
                   @if (metrics()?.multiple !== null && metrics()?.multiple !== undefined) {
                     <p class="tabular mt-1 text-base text-muted-foreground">Soit {{ multipleLabel(metrics()!.multiple) }} le bénéfice annuel</p>
                   }

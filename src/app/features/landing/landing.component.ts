@@ -34,7 +34,7 @@ const STAGE_LABELS: Record<string, string> = {
       <section class="bg-primary px-4 pb-12 pt-24 text-white sm:px-6 sm:pb-14 sm:pt-28 lg:px-8 lg:pb-16 lg:pt-32" aria-labelledby="hero-title">
         <div class="mx-auto grid max-w-[78rem] grid-cols-1 items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
           <div class="min-w-0">
-            <h1 id="hero-title" class="text-[length:calc(2.5rem*var(--text-scale,1))] leading-[1.06] text-white sm:text-[length:calc(3.5rem*var(--text-scale,1))] lg:text-[length:calc(4.1rem*var(--text-scale,1))]">
+            <h1 id="hero-title" class="text-[length:calc(2.5rem*var(--text-scale,1)*var(--title-scale,1))] leading-[1.06] text-white sm:text-[length:calc(3.5rem*var(--text-scale,1)*var(--title-scale,1))] lg:text-[length:calc(4.1rem*var(--text-scale,1)*var(--title-scale,1))]">
               Entreprenez avec <span class="title-accent block">les bonnes personnes</span>
             </h1>
             <p class="mt-5 max-w-[34rem] text-lg leading-relaxed text-white/75">{{ heroText }}</p>
@@ -247,7 +247,7 @@ const STAGE_LABELS: Record<string, string> = {
                class="absolute inset-0 h-full w-full object-cover object-[50%_57%]">
           <span class="absolute inset-0 bg-[linear-gradient(100deg,rgba(8,21,39,0.91),rgba(12,27,48,0.81))]" aria-hidden="true"></span>
           <div class="relative max-w-[37rem]">
-            <h2 id="seller-banner-title" class="text-[length:calc(1.75rem*var(--text-scale,1))] leading-tight text-white sm:text-[length:calc(2.1rem*var(--text-scale,1))]">Vous pensez à passer la main ?</h2>
+            <h2 id="seller-banner-title" class="text-[length:calc(1.75rem*var(--text-scale,1)*var(--title-scale,1))] leading-tight text-white sm:text-[length:calc(2.1rem*var(--text-scale,1)*var(--title-scale,1))]">Vous pensez à passer la main ?</h2>
             <p class="mt-3 text-lg leading-relaxed text-[#e2e8f4]">Estimez gratuitement la valeur de votre entreprise ou publiez votre annonce sans commission</p>
           </div>
           <div class="relative grid w-full flex-shrink-0 grid-cols-1 gap-3 sm:flex sm:w-auto sm:items-center">

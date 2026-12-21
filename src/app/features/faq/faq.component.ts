@@ -97,7 +97,7 @@ const CATEGORIES: FaqCategory[] = [
         <div class="mx-auto max-w-3xl">
           <header>
             <p class="eyebrow">Quelques réponses</p>
-            <h1 class="mt-3 text-[length:calc(2.25rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">Questions fréquentes</h1>
+            <h1 class="mt-3 text-[length:calc(2.25rem*var(--text-scale,1)*var(--title-scale,1))] leading-tight text-primary sm:text-5xl">Questions fréquentes</h1>
             <p class="mt-4 text-lg leading-relaxed text-muted-foreground">Vendre, reprendre, payer, protéger vos informations : l'essentiel en quelques réponses</p>
           </header>
 

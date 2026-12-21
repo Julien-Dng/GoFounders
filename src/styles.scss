@@ -198,10 +198,12 @@ html {
   }
 }
 
-/* Taille du texte : -10 % sur tout le site, accueil compris. Seul le texte change, pas les marges ni les largeurs.
-   Tailles Tailwind dans tailwind.config.js ; taille écrite à la main : text-[length:calc(2rem*var(--text-scale,1))]. */
+/* Taille du texte : -12,5 % sur tout le site, accueil compris, et les titres (text-xl et plus) encore -12 %.
+   Seul le texte change, pas les marges ni les largeurs. Tailles Tailwind dans tailwind.config.js ; taille écrite à
+   la main : text-[length:calc(2rem*var(--text-scale,1))], titre : text-[length:calc(2rem*var(--text-scale,1)*var(--title-scale,1))]. */
 html {
-  --text-scale: 0.9;
+  --text-scale: 0.875;
+  --title-scale: 0.88;
 }
 
 body {

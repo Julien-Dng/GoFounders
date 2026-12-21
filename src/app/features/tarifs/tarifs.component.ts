@@ -51,9 +51,10 @@ interface PricingFeature {
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-20 pt-20 sm:px-6 lg:px-8 lg:pt-32">
       <div class="mx-auto max-w-[78rem]">
-        <header class="hidden max-w-[62ch] sm:block">
+        <!-- Centré, comme les blocs de chaque onglet en dessous. -->
+        <header class="mx-auto hidden max-w-[62ch] text-center sm:block">
           <p class="eyebrow">Simple et sans surprise</p>
-          <h1 class="mt-3 text-[length:calc(2.25rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">À chaque projet, son rythme</h1>
+          <h1 class="mt-3 text-[length:calc(2.25rem*var(--text-scale,1)*var(--title-scale,1))] leading-tight text-primary sm:text-5xl">À chaque projet, son rythme</h1>
           <p class="mt-4 text-lg leading-relaxed text-muted-foreground">
             @if (features.associates) {
               Vous cherchez une entreprise à reprendre ou des personnes avec qui entreprendre ? Un seul compte, et les offres qui correspondent à votre objectif
@@ -62,7 +63,7 @@ interface PricingFeature {
             }
           </p>
           @if (features.associates) {
-            <div class="mt-8 flex gap-6 overflow-x-auto border-b border-border [scrollbar-width:none]" role="tablist" aria-label="Choisissez votre objectif">
+            <div class="mt-8 flex justify-center gap-6 overflow-x-auto border-b border-border [scrollbar-width:none]" role="tablist" aria-label="Choisissez votre objectif">
               @for (option of tabs; track option.id) {
                 <button
                   type="button"
@@ -155,7 +156,7 @@ interface PricingFeature {
               <div [id]="first ? 'cedants' : null" class="flex scroll-mt-24">
                 <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-[1.125rem] bg-white p-7" [class]="first ? 'w-full ring-1 ring-border' : 'w-full ring-1 ring-accent'">
                   <h3 class="text-lg font-bold text-primary">{{ offer.title }}</h3>
-                  <p class="tabular mt-3 text-[length:calc(2rem*var(--text-scale,1))] font-extrabold leading-tight tracking-tight text-primary">{{ offer.price }}</p>
+                  <p class="tabular mt-3 text-[length:calc(2rem*var(--text-scale,1)*var(--title-scale,1))] font-extrabold leading-tight tracking-tight text-primary">{{ offer.price }}</p>
                   <p class="mt-2 text-base text-muted-foreground">{{ offer.description }}</p>
                   @if (offer.benefit) {
                     <p class="mt-2 text-base font-semibold text-primary">{{ offer.benefit }}</p>
@@ -236,7 +237,7 @@ interface PricingFeature {
               @for (plan of plans; track plan.name; let i = $index) {
                 <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-[1.125rem] bg-white p-7" [class]="plan.variant === 'pro' ? 'ring-1 ring-accent' : 'ring-1 ring-border'">
                   <h3 class="text-lg font-bold text-primary">{{ plan.name }}</h3>
-                  <p class="tabular mt-3 text-[length:calc(2rem*var(--text-scale,1))] font-extrabold leading-tight tracking-tight text-primary">{{ plan.price }}<span class="text-base font-normal text-muted-foreground">{{ plan.period === '/mois' ? ' par mois' : '' }}</span></p>
+                  <p class="tabular mt-3 text-[length:calc(2rem*var(--text-scale,1)*var(--title-scale,1))] font-extrabold leading-tight tracking-tight text-primary">{{ plan.price }}<span class="text-base font-normal text-muted-foreground">{{ plan.period === '/mois' ? ' par mois' : '' }}</span></p>
                   <p class="mt-2 text-base text-muted-foreground">{{ plan.description }}</p>
                   <ul class="mt-5 flex-1 space-y-2.5 border-t border-border pt-5 text-base text-foreground/85">
                     @for (feature of plan.highlights; track feature) {
@@ -403,7 +404,7 @@ interface PricingFeature {
               @for (offer of group.offers; track offer.title; let i = $index) {
                 <div appReveal [revealDelay]="i * 120" class="lift flex flex-col rounded-[1.125rem] bg-white p-7 ring-1 ring-border">
                   <h3 class="text-lg font-bold text-primary">{{ offer.title }}</h3>
-                  <p class="tabular mt-3 text-[length:calc(2rem*var(--text-scale,1))] font-extrabold leading-tight tracking-tight text-primary">{{ offer.price }}</p>
+                  <p class="tabular mt-3 text-[length:calc(2rem*var(--text-scale,1)*var(--title-scale,1))] font-extrabold leading-tight tracking-tight text-primary">{{ offer.price }}</p>
                   <p class="mt-2 text-base text-muted-foreground">{{ offer.description }}</p>
                   @if (offer.benefit) {
                     <p class="mt-2 text-base font-semibold text-primary">{{ offer.benefit }}</p>

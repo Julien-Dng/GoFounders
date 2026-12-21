@@ -19,7 +19,7 @@ import { RouterLink } from '@angular/router';
       </a>
       <div>
         <p class="text-xs font-bold uppercase tracking-[0.13em] text-[#9DB6FF]">La suite commence par une rencontre</p>
-        <p class="mt-6 max-w-[26rem] text-[length:calc(3.6rem*var(--text-scale,1))] font-extrabold leading-[1.05] tracking-[-0.045em]">Un seul compte. Plusieurs façons d'entreprendre</p>
+        <p class="mt-6 max-w-[26rem] text-[length:calc(3.6rem*var(--text-scale,1)*var(--title-scale,1))] font-extrabold leading-[1.05] tracking-[-0.045em]">Un seul compte. Plusieurs façons d'entreprendre</p>
         <p class="mt-5 max-w-[26rem] text-lg leading-relaxed text-white/75">Une entreprise à reprendre, un projet à construire ou des compétences à partager</p>
       </div>
       <p class="text-sm text-white/60">Inscription gratuite, sans engagement</p>

@@ -23,7 +23,7 @@ import { AuthAsideComponent } from '../../../shared/components/auth-aside/auth-a
         </div>
 
         <div class="mb-8 mt-6">
-          <h1 class="text-[length:calc(2.4rem*var(--text-scale,1))] text-primary sm:text-[length:calc(2.8rem*var(--text-scale,1))]">Heureux de vous retrouver</h1>
+          <h1 class="text-[length:calc(2.4rem*var(--text-scale,1)*var(--title-scale,1))] text-primary sm:text-[length:calc(2.8rem*var(--text-scale,1)*var(--title-scale,1))]">Heureux de vous retrouver</h1>
           <p class="mt-3 text-muted-foreground">Connectez-vous à votre compte GoFounders</p>
         </div>
 

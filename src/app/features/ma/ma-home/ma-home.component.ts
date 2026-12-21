@@ -50,7 +50,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
       <section class="bg-secondary px-4 pb-6 pt-24 sm:px-6 sm:pb-8 sm:pt-28 lg:px-8 lg:pt-32">
         <div class="mx-auto flex max-w-[78rem] flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 class="text-[length:calc(2.25rem*var(--text-scale,1))] leading-tight text-primary sm:text-5xl">Entreprises à reprendre</h1>
+            <h1 class="text-[length:calc(2.25rem*var(--text-scale,1)*var(--title-scale,1))] leading-tight text-primary sm:text-5xl">Entreprises à reprendre</h1>
             <p class="mt-3 max-w-[62ch] text-lg leading-relaxed text-muted-foreground">
               Consultez les annonces librement. Le dossier et le contact du cédant coûtent {{ introPrice }} par entreprise
             </p>
