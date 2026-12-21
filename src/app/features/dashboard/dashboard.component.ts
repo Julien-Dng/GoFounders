@@ -80,7 +80,7 @@ interface Tile {
                   </div>
                 }
                 <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 sm:mt-5">
-                  <a [routerLink]="step.path" [fragment]="step.fragment" class="inline-flex items-center gap-2 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ step.cta }} <span aria-hidden="true">→</span></a>
+                  <a [routerLink]="step.path" [fragment]="step.fragment" class="inline-flex items-center gap-1.5 rounded-[10px] bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ step.cta }} <span aria-hidden="true">→</span></a>
                   <button type="button" (click)="dismissStep(step.id)" class="text-sm font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline">Ne plus me proposer cette étape</button>
                 </div>
               </div>
