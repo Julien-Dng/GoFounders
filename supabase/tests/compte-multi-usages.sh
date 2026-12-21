@@ -19,7 +19,9 @@ BIO="Ancien directeur financier, j accompagne les petites entreprises dans leur 
 COMPLET="update profiles set title='Directeur financier', skills=array['Finance'], bio='$BIO', photo_url='https://exemple.fr/lu.jpg' where id='$LU'"
 # Photo obligatoire pour apparaître comme associé (2026-12-10-photo-associes.sql) : les associés du jeu de test en ont une.
 psql -h $D -p 5499 -U postgres -d tr -qtA -c "update profiles set photo_url = 'https://exemple.fr/' || id || '.jpg' where associate_offered_at is not null and coalesce(photo_url, '') = ''" > /dev/null
-PROJET="insert into projects (owner_id, name, description, skills_needed, is_active) values ('$LU','Atelier','$BIO',array['Commerce'],false)"
+# Projet présenté (2026-12-16-fiche-projet.sql) : présentation, stade et un rôle complet, en brouillon.
+ROLE='{"roles": [{"role": "Associé commercial", "skills": ["Commerce"], "commitment": "temps_partiel", "remuneration": "a_discuter", "equity": "a_discuter"}]}'
+PROJET="insert into projects (owner_id, name, description, stage, project_details, is_active) values ('$LU','Atelier','$BIO','idea','$ROLE'::jsonb,false)"
 echo "== Consulter : tout membre voit les associés visibles et les projets publiés"
 r "Associé voit un porteur de projet"            $A  "select count(*) from profiles where id='$N'" 1
 r "Associé voit un autre associé visible"        $A  "select count(*) from profiles where id='$BR'" 1

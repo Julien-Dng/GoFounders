@@ -85,7 +85,7 @@ CLAIRE=$(psql -h $D -p 5499 -U postgres -d tr -qtA -c "select id from profiles w
 MIXTE="update profiles set usages = array['reprise','cession'], ma_sector = 'SaaS', ma_region = 'Paris', ma_budget = '300 k€', ma_fields_purpose = 'a_confirmer' where id = '$SA'"
 NOUVEAU=e0000000-0000-4000-8000-000000000001
 inscription() { echo "insert into auth.users (id, email, raw_user_meta_data) values ('$NOUVEAU', 'nouveau@exemple.fr', '{\"display_name\": \"Nouveau\", \"usages\": $1, \"ma_sector\": \"Boulangerie\", \"ma_region\": \"Rhône\", \"ma_budget\": \"CA 300 k€\", \"ma_purpose\": \"$2\"}'::jsonb)"; }
-t "Cédant seul : société transférée dans un brouillon"   "$JEAN"   "" "select status, sector, confidential_description from get_my_ma_listings()" "draft|Restauration et hôtellerie|Ordre de grandeur indiqué à l'inscription : CA 600"
+t "Cédant seul : société transférée dans un brouillon"   "$JEAN"   "" "select status, sector, confidential_description from get_my_ma_listings()" "draft|Restauration et hôtellerie|Ordre de grandeur indiqué à l'inscription : 300 k"  # « CA 600 k€ » rangé dans sa tranche (2026-12-17b-listes-fermees.sql)
 t "Cédant seul : valeurs du profil conservées"          "$JEAN"   "" "select ma_fields_purpose, ma_sector, ma_budget from profiles where id = '$JEAN'" "cession|Restauration et hôtellerie|300 k€ à 1 M€"
 t "Cédant ayant déjà des annonces : pas de brouillon"   "$CLAIRE" "" "select count(*) from get_my_ma_listings() where status = 'draft'" 0
 t "Titre automatique de cédant seul retiré"             "$JEAN"   "" "select coalesce(title, '-') from profiles where id = '$JEAN'" "-"
