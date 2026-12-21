@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MaListingData } from '../../core/data/mock-platform.data';
 import { ShowcaseEntry, ShowcaseService } from '../../core/services/showcase.service';
 import { FEATURES } from '../../core/config/features';
+import { OFFER_PRICES } from '../../core/config/offers';
 import { MaService } from '../../core/services/ma.service';
 import { AuthService } from '../../core/services/auth.service';
 import { NavStateService } from '../../core/services/nav-state.service';
@@ -92,17 +93,11 @@ const STAGE_LABELS: Record<string, string> = {
           <div class="relative">
             <img src="/assets/images/v3/partners.webp" alt="Deux associés travaillent ensemble devant un ordinateur" width="1333" height="1000"
                  class="aspect-[4/3] w-full rounded-[1.75rem] rounded-br-[5rem] object-cover lg:aspect-[5/4]" fetchpriority="high">
-            @if (heroProject(); as project) {
-              <!-- Un vrai projet de la vitrine en médaillon (nom et rôle recherché, rien de confidentiel). -->
-              <a [routerLink]="entryLink(project).path" [queryParams]="entryLink(project).params"
-                 class="absolute -left-3 bottom-8 hidden max-w-[16rem] items-center gap-3 rounded-xl bg-white p-3 pr-5 text-primary shadow-xl sm:flex lg:-left-8">
-                <app-sector-icon class="!h-10 !w-10 !rounded-lg" [sector]="project.sector ?? ''" [logo]="project.photo_url" />
-                <span class="min-w-0">
-                  <span class="block truncate font-bold">{{ project.title || 'Projet' }}</span>
-                  <span class="block truncate text-sm text-muted-foreground">{{ projectNeed(project) }}</span>
-                </span>
-              </a>
-            }
+            <!-- Décor (V8) : filet bleu décalé autour du coin arrondi et boucle vert d'eau qui en déborde. -->
+            <span class="pointer-events-none absolute -bottom-3 -right-3 h-2/3 w-2/3 rounded-br-[5.75rem] border-b border-r border-[#3B5BDB]/60 sm:-bottom-4 sm:-right-4" aria-hidden="true"></span>
+            <svg class="pointer-events-none absolute -bottom-6 right-[-0.5rem] h-28 w-44 text-[#8EDCC4] sm:-bottom-8 sm:right-[-2rem] sm:h-36 sm:w-56" viewBox="0 0 220 140" fill="none" aria-hidden="true">
+              <path d="M4 112c40 24 110 18 150-30 22-27 32-62 26-74-8-16-34 2-40 34-6 33 14 52 42 52 14 0 28-3 34-5" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           </div>
         </div>
       </section>
@@ -199,45 +194,36 @@ const STAGE_LABELS: Record<string, string> = {
             <img src="/assets/images/v3/team.webp" alt="Une équipe échange autour d'une table" width="1400" height="933" loading="lazy"
                  class="aspect-[3/2] w-full rounded-[1.75rem] rounded-bl-[5rem] object-cover">
             <div>
-              <h2 id="team-title" class="text-3xl text-primary sm:text-4xl">Un projet cherche peut-être vos compétences</h2>
-              <p class="mt-4 max-w-[32rem] text-lg leading-relaxed text-muted-foreground">Choisissez le rôle qui vous intéresse. Vous pouvez écrire au porteur sans rendre votre profil public</p>
+              <h2 id="team-title" class="text-3xl text-primary sm:text-4xl">Trouvez la personne qui complète votre équipe</h2>
+              <p class="mt-4 max-w-[32rem] text-lg leading-relaxed text-muted-foreground">Présentez les rôles à pourvoir dans votre projet ou proposez vos compétences à une équipe qui se lance</p>
               <div class="mt-7 flex flex-col items-stretch gap-3 text-center sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:text-left">
-                <a [routerLink]="associatesHref()" [queryParams]="{ onglet: 'projets' }" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">Voir les projets</a>
-                <a [routerLink]="associatesHref()" class="font-semibold text-accent hover:underline">Trouver un associé</a>
+                <a [routerLink]="associatesHref()" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">Trouver un associé</a>
+                <a [routerLink]="associatesHref()" [queryParams]="{ onglet: 'projets' }" class="text-sm font-semibold text-accent hover:underline">Voir les projets</a>
               </div>
             </div>
           </div>
         </section>
       }
 
-      <!-- Cession : accroche, trois garanties réelles, photo à droite. -->
-      <section class="px-4 py-12 sm:px-6 sm:py-16 lg:px-8" aria-labelledby="sell-title">
-        <div class="mx-auto grid max-w-[78rem] grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          <div class="order-2 lg:order-1">
-            <h2 id="sell-title" class="text-3xl text-primary sm:text-4xl">Passer le relais, en confiance</h2>
-            <p class="mt-4 max-w-[32rem] text-lg leading-relaxed text-muted-foreground">Des années de travail, des clients fidèles, parfois une équipe. Vous choisissez ce que les repreneurs peuvent découvrir avant d'ouvrir votre dossier</p>
-            <ul class="mt-6 space-y-3">
-              @for (point of sellPoints; track point.text) {
-                <li class="flex items-center gap-3 font-medium text-primary">
-                  <span class="flex h-5 w-5 flex-shrink-0 items-center justify-center text-accent" aria-hidden="true">
-                    @switch (point.icon) {
-                      @case ('shield') { <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> }
-                      @case ('lock') { <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> }
-                      @default { <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg> }
-                    }
-                  </span>
-                  {{ point.text }}
-                </li>
-              }
-            </ul>
-            <div class="mt-8 flex flex-col items-stretch gap-3 text-center sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:text-left">
-              <a [routerLink]="sellHref()" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">{{ hasListing() ? 'Voir mes annonces' : 'Déposer mon annonce' }}</a>
-              <a routerLink="/estimation" class="font-semibold text-accent hover:underline">Estimer sa valeur</a>
-            </div>
-          </div>
-          <img src="/assets/images/v3/advice.webp" alt="Un cédant et une conseillère étudient un dossier" width="1400" height="933" loading="lazy"
-               class="order-1 aspect-[3/2] w-full rounded-[1.75rem] rounded-br-[5rem] object-cover lg:order-2">
-        </div>
+      <!-- Trois repères (V8), seulement ce qui existe sur la plateforme. -->
+      <section class="px-4 py-12 sm:px-6 sm:py-14 lg:px-8" aria-label="Ce qu'il faut savoir">
+        <ul class="mx-auto grid max-w-[78rem] gap-8 sm:grid-cols-3">
+          @for (point of trustPoints; track point.title) {
+            <li class="flex gap-3">
+              <span class="mt-0.5 flex-shrink-0 text-accent" aria-hidden="true">
+                @switch (point.icon) {
+                  @case ('file') { <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg> }
+                  @case ('shield') { <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> }
+                  @default { <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg> }
+                }
+              </span>
+              <div>
+                <p class="font-semibold text-primary">{{ point.title }}</p>
+                <p class="mt-1 max-w-[30ch] text-sm leading-relaxed text-muted-foreground">{{ point.text }}</p>
+              </div>
+            </li>
+          }
+        </ul>
       </section>
 
       <!-- Bandeau cédant (V8) : photo assombrie, accroche, estimation et dépôt d'annonce. -->
@@ -273,10 +259,12 @@ export class LandingComponent implements OnInit {
   readonly heroText = FEATURES.associates
     ? 'Trouvez une entreprise à reprendre, un associé pour votre projet ou une équipe à rejoindre'
     : 'Trouvez une entreprise à reprendre, ou confiez la vôtre à un repreneur';
-  readonly sellPoints = [
-    { icon: 'shield', text: 'Annonce relue avant publication' },
-    { icon: 'lock', text: 'Coordonnées réservées au dossier' },
-    { icon: 'percent', text: 'Publication gratuite, sans commission' },
+  readonly trustPoints = [
+    { icon: 'file', title: `${OFFER_PRICES.INTRO.label} par dossier`, text: 'Consultez les chiffres complets et écrivez au cédant' },
+    { icon: 'shield', title: 'Confidentialité', text: 'Le cédant choisit entre accès direct et accord préalable' },
+    FEATURES.pros
+      ? { icon: 'chat', title: 'Accompagnement', text: 'Des experts-comptables et des avocats dans l’annuaire' }
+      : { icon: 'chat', title: 'Publication gratuite', text: 'Aucune commission sur la vente' },
   ];
 
   readonly tabs: Array<{ value: HomeTab; label: string }> = [
@@ -300,7 +288,6 @@ export class LandingComponent implements OnInit {
     const all = this.showcase().filter(entry => entry.kind === 'project');
     return [...all].sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false)).slice(0, 3);
   });
-  readonly heroProject = computed(() => this.projects()[0] ?? null);
 
   // Porteurs de projet et associés connectés : recherche complète ; les autres : vitrine publique.
   readonly associatesHref = computed(() => (usesTeamMarketplace(this.auth.currentUser()) ? '/recherche' : '/associes'));
