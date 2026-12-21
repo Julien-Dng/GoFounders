@@ -273,20 +273,21 @@ import { MessagingService } from '../../core/services/messaging.service';
                         @if (!publicProfile()?.hasConfidential) {
                           <p class="text-sm text-muted-foreground">Le porteur n'a pas encore ajouté de partie confidentielle à ce projet</p>
                         } @else {
-                          <p class="mb-4 text-sm leading-relaxed text-foreground/80">
+                          <!-- La demande se fait dans la conversation avec le porteur (engagement compris s'il est exigé). -->
+                          <p class="text-sm leading-relaxed text-foreground/80">
                             @if (accessState() === 'refused') {
-                              Le porteur n'a pas donné suite à votre précédente demande. Vous pouvez la renouveler
+                              Le porteur n'a pas donné suite à votre précédente demande. Vous pouvez la renouveler dans votre conversation avec lui
                             } @else if (publicProfile()?.ndaRequired) {
-                              Le porteur partage les détails sensibles de son projet aux associés qui acceptent un engagement de confidentialité, puis valide chaque demande
+                              Détails confidentiels : demandez-les au porteur dans la conversation, après avoir accepté son engagement de confidentialité
                             } @else {
-                              Le porteur partage les détails sensibles de son projet après avoir validé votre demande
+                              Détails confidentiels : demandez-les au porteur dans la conversation
                             }
                           </p>
-                          <!-- Action secondaire : l'action principale de la fiche reste « Échanger sur le projet ». -->
-                          <button type="button" (click)="startAccessRequest()" [disabled]="isRequestingAccess()" class="flex w-full items-center justify-center gap-2 rounded-[10px] border border-input bg-white px-4 py-2.5 font-semibold text-primary transition-colors hover:border-accent hover:text-accent disabled:cursor-wait disabled:opacity-70">
-                            Demander les détails confidentiels
-                          </button>
-                          <p class="mt-2 text-center text-xs text-muted-foreground">Le porteur valide chaque demande</p>
+                          @if (!isOwnProfile()) {
+                            <button type="button" (click)="openConversation()" class="mt-2 text-sm font-semibold text-accent hover:underline">
+                              Échanger sur le projet <span aria-hidden="true">→</span>
+                            </button>
+                          }
                         }
                       }
                     }

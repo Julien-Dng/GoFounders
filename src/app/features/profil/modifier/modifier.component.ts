@@ -80,20 +80,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 <span class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold sm:hidden" [class]="isProjectPublished() ? 'bg-emerald-50 text-emerald-800' : 'bg-white text-muted-foreground ring-1 ring-border'"><span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>{{ isProjectPublished() ? 'Publié' : 'Brouillon' }}</span>
               }
             </h1>
-            <p class="mt-2 hidden max-w-2xl text-sm leading-relaxed text-muted-foreground sm:block sm:text-base">{{ heading().subtitle }}</p>
-            @if (associatesEnabled && !isPro() && mode !== 'projet') {
-              <!-- Mon projet a sa propre rubrique dans le menu (/mon-projet). Une même rubrique « Mon profil » : seuls les onglets qui concernent le membre (objectif choisi ou contenu
-                   déjà commencé, voir profileTabsFor) ; l'onglet de la page ouverte reste affiché (accès direct). -->
-              @if (visibleTabs().length > 1) {
-              <nav class="mt-3 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none] sm:mt-5 [&::-webkit-scrollbar]:hidden" aria-label="Mon profil">
-                @for (item of visibleTabs(); track item.path) {
-                  <a [routerLink]="item.path" [attr.aria-current]="mode === item.mode ? 'page' : null"
-                     class="-mb-px flex-1 whitespace-nowrap border-b-2 px-2 py-2.5 text-center text-sm font-semibold transition-colors sm:flex-none sm:px-4 sm:text-base"
-                     [class]="mode === item.mode ? 'border-accent text-accent' : 'border-transparent text-muted-foreground hover:text-primary'"><span class="sm:hidden">{{ item.short }}</span><span class="hidden sm:inline">{{ item.label }}</span></a>
-                }
-              </nav>
-              }
-            }
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:block sm:text-base" [class.hidden]="mode !== 'profil'">{{ heading().subtitle }}</p>
           </div>
 
           <!-- Cédant seul : aucun pourcentage (rien d'obligatoire dans son profil). Repreneur seul : progression de sa
@@ -108,21 +95,11 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
 
         @if (mode === 'profil' && !sellerOnly() && !buyerOnly()) {
 
-        <!-- Complétion du profil et conseil, dans une seule carte. -->
-        <div class="mb-6 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:p-6">
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-            <div>
-              <h2 class="text-xl font-semibold text-primary sm:text-2xl">Un profil complet inspire plus vite confiance</h2>
-              <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Une photo nette, une présentation concrète et quelques liens utiles suffisent pour donner envie d'échanger
-              </p>
-            </div>
-            <div class="sm:w-56 sm:flex-shrink-0">
-              <p class="text-sm font-semibold text-muted-foreground">Profil complété à <span class="text-accent">{{ currentUser()?.profileComplete ?? 0 }} %</span></p>
-              <div class="mt-2 h-2 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label="Complétion du profil" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="currentUser()?.profileComplete ?? 0">
-                <div class="h-full rounded-full bg-accent" [style.width.%]="currentUser()?.profileComplete ?? 0"></div>
-              </div>
-            </div>
+        <!-- Complétion du profil (le conseil est dans le sous-titre de la page). -->
+        <div class="mb-6 rounded-[1.125rem] bg-white px-5 py-4 ring-1 ring-border">
+          <p class="text-sm font-semibold text-muted-foreground">Profil complété à <span class="text-accent">{{ currentUser()?.profileComplete ?? 0 }} %</span></p>
+          <div class="mt-2 h-2 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label="Complétion du profil" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="currentUser()?.profileComplete ?? 0">
+            <div class="h-full rounded-full bg-accent" [style.width.%]="currentUser()?.profileComplete ?? 0"></div>
           </div>
         </div>
         }
@@ -1077,22 +1054,14 @@ export class ModifierComponent implements OnInit {
   readonly projectId = signal<string | null>(null);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
-  // Trois pages, un même formulaire : le profil général (/profil/modifier), « Mon profil d'associé » (/profil/associe),
-  // onglets de « Mon profil », et « Mon projet » (/mon-projet), rubrique à part dans le menu.
+  // Trois pages indépendantes, un même formulaire : le profil général (/profil/modifier), « Mon profil d'associé »
+  // (/profil/associe) et « Mon projet » (/mon-projet), sans onglets entre elles.
   readonly associatesEnabled = isEnabled('associates');
-  readonly profileTabs = [
-    { path: '/profil/modifier', mode: 'profil', label: 'Profil général', short: 'Général' },
-    { path: '/profil/associe', mode: 'associe', label: 'Profil d’associé', short: 'Associé' },
-  ] as const;
 
   // Onglets selon les objectifs et les contenus déjà créés (profileTabsFor). Un projet existant, même en brouillon,
   // garde l'onglet « Mon projet » ; il est cherché pour toutes les pages de la rubrique.
   readonly ownsProject = signal(false);
   readonly tabFlags = computed(() => profileTabsFor(this.currentUser(), this.ownsProject()));
-  readonly visibleTabs = computed(() => {
-    const flags = this.tabFlags();
-    return this.profileTabs.filter(item => item.mode === 'profil' || item.mode === this.mode || flags[item.mode]);
-  });
   // Profil général d'un repreneur ou d'un cédant seul : sans disponibilité, compétences ni recherche d'associé.
   readonly showTeamFields = computed(() => {
     // Compte pro : ni disponibilité, ni compétences, ni recherche d'associé ; sa fiche d'annuaire suffit.
@@ -1157,7 +1126,7 @@ export class ModifierComponent implements OnInit {
           // Cédant seul : rien n'est réclamé, son annonce compte d'abord.
           subtitle: this.sellerOnly()
             ? 'Votre nom suffit : photo, présentation et liens sont facultatifs. Les informations sur votre entreprise sont dans votre annonce'
-            : 'Ajoutez une présentation, une photo et vos liens professionnels pour rendre votre profil plus crédible',
+            : 'Un profil complet inspire plus vite confiance : ajoutez une photo, une présentation concrète et vos liens professionnels',
           save: 'Enregistrer les modifications',
         };
     }
