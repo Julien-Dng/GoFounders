@@ -113,12 +113,12 @@ import { StatsService } from '../../core/services/stats.service';
               <h2 id="pro-contact" class="text-xl font-semibold text-primary">Parlons de votre projet</h2>
               <p class="mt-1 text-muted-foreground">Présentez votre besoin à {{ firstName() }}</p>
               @if (!isOwn()) {
-                <button type="button" (click)="contact()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">
+                <button type="button" (click)="contact()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                   Envoyer un message
                 </button>
               } @else {
-                <a routerLink="/profil/modifier" class="mt-5 flex w-full items-center justify-center rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary">Modifier ma fiche</a>
+                <a routerLink="/profil/modifier" class="mt-5 flex w-full items-center justify-center rounded-[10px] border border-input bg-white px-4 py-2 font-semibold text-primary transition-colors hover:bg-secondary text-sm">Modifier ma fiche</a>
               }
 
               @if (entry.website_url || entry.linkedin_url) {
@@ -182,7 +182,7 @@ import { StatsService } from '../../core/services/stats.service';
                   <p class="truncate text-sm text-muted-foreground">{{ categoryLabel() }}</p>
                 }
               </div>
-              <button type="button" (click)="contact()" class="flex flex-shrink-0 items-center gap-2 rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white hover:bg-[#173bc3]">
+              <button type="button" (click)="contact()" class="flex flex-shrink-0 items-center gap-2 rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-[#173bc3] text-sm">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 Envoyer un message
               </button>
@@ -192,7 +192,7 @@ import { StatsService } from '../../core/services/stats.service';
           <div class="rounded-[1.125rem] bg-white p-10 text-center ring-1 ring-border" role="alert">
             <h1 class="text-xl font-semibold text-primary">Cette fiche n'est pas accessible</h1>
             <p class="mt-2 text-muted-foreground">Ce professionnel n'apparaît plus dans l'annuaire</p>
-            <a routerLink="/pros" class="mt-5 inline-block rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white hover:bg-[#173bc3]">Voir l'annuaire</a>
+            <a routerLink="/pros" class="mt-5 inline-block rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-[#173bc3] text-sm">Voir l'annuaire</a>
           </div>
         }
         }

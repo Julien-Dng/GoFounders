@@ -57,7 +57,7 @@ const RANGES: Array<[number, string]> = [
               @if (saleError()) {
                 <p class="mt-3 text-sm text-destructive" role="alert">{{ saleError() }}</p>
               }
-              <button type="button" (click)="declareSale()" [disabled]="busy()" class="mt-4 w-full rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">Déclarer la vente</button>
+              <button type="button" (click)="declareSale()" [disabled]="busy()" class="mt-4 w-full rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto text-sm">Déclarer la vente</button>
             </section>
           }
 
@@ -67,7 +67,7 @@ const RANGES: Array<[number, string]> = [
               @if (existing()!.admin_note && existing()!.status === 'rejected') {
                 <p class="mt-2 text-sm text-destructive">Motif : {{ existing()!.admin_note }}</p>
               }
-              <button type="button" (click)="remove(existing()!)" [disabled]="busy()" class="mt-4 rounded-[10px] border border-input bg-white px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:border-destructive hover:text-destructive disabled:opacity-50">Retirer mon témoignage</button>
+              <button type="button" (click)="remove(existing()!)" [disabled]="busy()" class="mt-4 rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-destructive hover:text-destructive disabled:opacity-50">Retirer mon témoignage</button>
             </div>
           } @else if (done()) {
             <div class="mt-4 rounded-[14px] border border-emerald-200 bg-emerald-50 p-5 text-emerald-900 sm:p-6" role="status">{{ message() }}</div>

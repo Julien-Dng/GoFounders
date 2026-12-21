@@ -25,8 +25,10 @@ const SECTOR_LISTING_COLUMNS = `${VERIFIED_LISTING_COLUMNS}, activity_kind, sect
 const MODE_LISTING_COLUMNS = `${SECTOR_LISTING_COLUMNS}, confidentiality_mode`;
 // Photo publique de l'annonce (2026-12-20b-photo-annonce.sql).
 const COVER_LISTING_COLUMNS = `${MODE_LISTING_COLUMNS}, cover_photo_url`;
+// Date de disponibilité confirmée, lisible de tous (2026-12-21-suivi-prive-disponibilite.sql).
+const AVAILABILITY_LISTING_COLUMNS = `${COVER_LISTING_COLUMNS}, availability_confirmed_at`;
 // Du plus complet au plus ancien : repli si une migration n'est pas encore passée.
-const LISTING_COLUMN_SETS = [COVER_LISTING_COLUMNS, MODE_LISTING_COLUMNS, SECTOR_LISTING_COLUMNS, VERIFIED_LISTING_COLUMNS, PUBLIC_LISTING_COLUMNS, BASE_LISTING_COLUMNS];
+const LISTING_COLUMN_SETS = [AVAILABILITY_LISTING_COLUMNS, COVER_LISTING_COLUMNS, MODE_LISTING_COLUMNS, SECTOR_LISTING_COLUMNS, VERIFIED_LISTING_COLUMNS, PUBLIC_LISTING_COLUMNS, BASE_LISTING_COLUMNS];
 
 const EARLY_ACCESS_MS = 48 * 3600 * 1000;
 const LOCAL_MY_LISTINGS_KEY = 'gofounders.mock.my-listings';
@@ -290,7 +292,8 @@ export class MaService {
   async getPublicListing(listingId: string): Promise<MaListingData | undefined> {
     if (!this.supabase.isConfigured) {
       const listing = findMaListingById(listingId);
-      return listing ? { ...listing, description: listing.summary, reason: '', highlights: [], ownerId: undefined, contactInfo: undefined } : undefined;
+      // Mode démo : disponibilité confirmée il y a quelques jours.
+      return listing ? { ...listing, description: listing.summary, reason: '', highlights: [], ownerId: undefined, contactInfo: undefined, availabilityConfirmedAt: listing.availabilityConfirmedAt ?? new Date(Date.now() - 6 * 86400000).toISOString() } : undefined;
     }
 
     const rows = await this.fetchActiveRowsWithFallback(listingId);
@@ -724,6 +727,7 @@ export class MaService {
       ndaOptions: parseNdaOptions(row.nda_options),
       confidentialityMode: isConfidentialityMode(row.confidentiality_mode) ? row.confidentiality_mode : 'standard',
       coverPhotoUrl: row.cover_photo_url ?? null,
+      availabilityConfirmedAt: row.availability_confirmed_at ?? null,
     };
   }
 

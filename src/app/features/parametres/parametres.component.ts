@@ -58,7 +58,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
                     <input id="new-email" type="email" formControlName="email" autocomplete="email" (keyup.enter)="saveEmail()"
                       class="flex-1 rounded-[10px] border border-input bg-white px-4 py-2.5 outline-none focus:border-accent">
                     <button type="button" (click)="saveEmail()" [disabled]="busy() || emailForm.invalid"
-                      class="rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#173bc3] disabled:opacity-50">Envoyer le lien</button>
+                      class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-[#173bc3] disabled:opacity-50">Envoyer le lien</button>
                   </div>
                 </div>
               }
@@ -85,7 +85,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
                       aria-describedby="settings-password-criteria"
                       class="flex-1 rounded-[10px] border border-input bg-white px-4 py-2.5 outline-none focus:border-accent">
                     <button type="button" (click)="savePassword()" [disabled]="busy() || passwordForm.invalid"
-                      class="rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#173bc3] disabled:opacity-50">Enregistrer</button>
+                      class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-[#173bc3] disabled:opacity-50">Enregistrer</button>
                   </div>
                   <app-password-criteria id="settings-password-criteria" [password]="passwordForm.controls.password.value" />
                 </div>
@@ -222,7 +222,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
                     }
                   </ul>
                 }
-                <button type="button" (click)="saveUsages()" [disabled]="busy() || !usagesChanged()" class="mt-4 w-full rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-50">Enregistrer</button>
+                <button type="button" (click)="saveUsages()" [disabled]="busy() || !usagesChanged()" class="mt-4 w-full rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-50 text-sm">Enregistrer</button>
                 @if (usagesFeedback(); as feedback) {
                   <p class="mt-3 text-sm" [class.text-success]="feedback.ok" [class.text-destructive]="!feedback.ok" role="status">{{ feedback.text }}</p>
                 }
@@ -243,7 +243,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
             </p>
             @if (!confirmingDelete()) {
               <button type="button" (click)="confirmingDelete.set(true)"
-                class="rounded-[10px] border border-destructive bg-white px-4 py-2.5 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/5">
+                class="rounded-[10px] border border-destructive bg-white px-4 py-2 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/5">
                 Continuer
               </button>
             } @else {
@@ -255,7 +255,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
                   autocomplete="off" class="flex-1 rounded-[10px] border border-destructive/40 bg-white px-4 py-2.5 outline-none focus:border-destructive">
                 <button type="button" (click)="deleteAccount()" [disabled]="busy() || !canDelete()"
                   class="rounded-[10px] bg-destructive px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40">Supprimer définitivement</button>
-                <button type="button" (click)="cancelDelete()" class="rounded-[10px] border border-input bg-white px-5 py-2.5 text-sm font-semibold text-primary hover:bg-secondary">Annuler</button>
+                <button type="button" (click)="cancelDelete()" class="rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary hover:bg-secondary">Annuler</button>
               </div>
             }
             @if (deleteError()) {

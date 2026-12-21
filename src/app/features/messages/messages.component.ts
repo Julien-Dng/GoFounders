@@ -68,16 +68,16 @@ interface ConversationPreview {
               <!-- Compte pro : ce sont les cédants et les repreneurs qui écrivent depuis la fiche de l'annuaire. -->
               <p class="mx-auto mt-2 max-w-[48ch] text-base text-muted-foreground">Les cédants et les repreneurs vous écrivent depuis votre fiche dans l’annuaire des pros</p>
               <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                <a routerLink="/profil/modifier" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Compléter ma fiche</a>
-                <a routerLink="/pros" class="rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary">Voir l’annuaire</a>
+                <a routerLink="/profil/modifier" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">Compléter ma fiche</a>
+                <a routerLink="/pros" class="rounded-[10px] border border-input bg-white px-4 py-2 font-semibold text-primary transition-colors hover:bg-secondary text-sm">Voir l’annuaire</a>
               </div>
             } @else {
               <p class="mx-auto mt-2 max-w-[48ch] text-base text-muted-foreground">Découvrez un projet, un associé ou une entreprise pour démarrer une conversation</p>
               <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
                 @if (associatesEnabled) {
-                  <a routerLink="/recherche" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Explorer les profils et projets</a>
+                  <a routerLink="/recherche" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">Explorer les profils et projets</a>
                 }
-                <a routerLink="/ma" class="rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary">Voir les entreprises</a>
+                <a routerLink="/ma" class="rounded-[10px] border border-input bg-white px-4 py-2 font-semibold text-primary transition-colors hover:bg-secondary text-sm">Voir les entreprises</a>
               </div>
             }
           </div>
@@ -244,7 +244,7 @@ interface ConversationPreview {
                 type="button"
                 (click)="sendMessage()"
                 [disabled]="!newMessage().trim()"
-                class="px-3.5 py-2.5 sm:px-5 bg-accent text-white rounded-[10px] font-semibold text-sm hover:bg-[#173bc3] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+                class="px-3.5 py-2 sm:px-5 bg-accent text-white rounded-[10px] font-semibold text-sm hover:bg-[#173bc3] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
                 aria-label="Envoyer"
               >
                 <svg class="sm:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
@@ -369,9 +369,9 @@ interface ConversationPreview {
               }
 
               @if (!selectedProfile() && selectedConv()!.topic?.link) {
-                <a [routerLink]="selectedConv()!.topic!.link" class="mt-4 block rounded-[10px] bg-accent px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#173bc3]">Voir l'annonce</a>
+                <a [routerLink]="selectedConv()!.topic!.link" class="mt-4 block rounded-[10px] bg-accent px-4 py-2 text-center text-sm font-semibold text-white hover:bg-[#173bc3]">Voir l'annonce</a>
               } @else if (selectedConv()!.participantProfileId) {
-                <a [routerLink]="['/profil', selectedConv()!.participantProfileId]" class="mt-4 block rounded-[10px] bg-accent px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#173bc3]">Voir le profil complet</a>
+                <a [routerLink]="['/profil', selectedConv()!.participantProfileId]" class="mt-4 block rounded-[10px] bg-accent px-4 py-2 text-center text-sm font-semibold text-white hover:bg-[#173bc3]">Voir le profil complet</a>
               }
             </div>
           } @else {
@@ -514,10 +514,10 @@ interface ConversationPreview {
               <p class="mt-2 text-sm text-destructive" role="alert">{{ accessError() }}</p>
             }
             <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <button type="button" (click)="closeNda()" class="rounded-lg border border-border px-5 py-2.5 text-sm font-semibold transition-colors hover:border-accent">
+              <button type="button" (click)="closeNda()" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">
                 Annuler
               </button>
-              <button type="button" (click)="submitConfidentialRequest(true)" [disabled]="!ndaChecked() || accessBusy()" class="rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="button" (click)="submitConfidentialRequest(true)" [disabled]="!ndaChecked() || accessBusy()" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
                 {{ partnerAccess() === 'approved' ? 'Accepter et lire' : 'Accepter et envoyer ma demande' }}
               </button>
             </div>

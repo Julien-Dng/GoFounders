@@ -87,7 +87,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                       Vos coordonnées servent uniquement à vous répondre.
                       <a routerLink="/confidentialite" class="font-semibold text-accent underline-offset-4 hover:underline">Confidentialité</a>
                     </p>
-                    <button type="button" (click)="submit()" [disabled]="sending()" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">
+                    <button type="button" (click)="submit()" [disabled]="sending()" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60 text-sm">
                       {{ sending() ? 'Envoi…' : 'Envoyer le message' }}
                     </button>
                   </div>
@@ -109,7 +109,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                 <p class="mt-2 text-base leading-relaxed text-muted-foreground">
                   Pour préparer une cession ou une reprise avec nos experts partenaires, demandez un devis gratuit
                 </p>
-                <a routerLink="/tarifs" fragment="premium" class="mt-4 inline-block rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary">Demander un devis</a>
+                <a routerLink="/tarifs" fragment="premium" class="mt-4 inline-block rounded-[10px] border border-input bg-white px-4 py-2 font-semibold text-primary transition-colors hover:bg-secondary text-sm">Demander un devis</a>
               </div>
               <div class="rounded-[1.125rem] bg-primary p-6 text-white">
                 <h2 class="text-lg font-bold">Par email</h2>

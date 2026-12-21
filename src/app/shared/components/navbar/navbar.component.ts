@@ -94,7 +94,7 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
               <a routerLink="/connexion" class="px-4 py-2 text-sm font-semibold transition-colors" [class]="onDark() ? 'text-white/85 hover:text-white' : 'text-primary hover:text-accent'">
                 Connexion
               </a>
-              <a routerLink="/inscription" class="rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">
+              <a routerLink="/inscription" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">
                 S'inscrire
               </a>
             }
@@ -272,8 +272,8 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
             </a>
           } @else {
             <div class="grid gap-2">
-              <a routerLink="/connexion" (click)="drawerOpen.set(false)" class="rounded-[10px] border border-white/25 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-white/10">Connexion</a>
-              <a routerLink="/inscription" (click)="drawerOpen.set(false)" class="rounded-[10px] bg-accent px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">S'inscrire</a>
+              <a routerLink="/connexion" (click)="drawerOpen.set(false)" class="rounded-[10px] border border-white/25 px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-white/10">Connexion</a>
+              <a routerLink="/inscription" (click)="drawerOpen.set(false)" class="rounded-[10px] bg-accent px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">S'inscrire</a>
             </div>
           }
         </div>

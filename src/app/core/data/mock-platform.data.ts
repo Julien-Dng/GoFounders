@@ -115,6 +115,8 @@ export interface MaListingData {
   confidentialityMode?: 'standard' | 'reinforced';
   // Photo publique du cédant (2026-12-20b-photo-annonce.sql) ; sans elle, photo d'illustration du secteur.
   coverPhotoUrl?: string | null;
+  // Dernière confirmation de disponibilité par le cédant (2026-12-21-suivi-prive-disponibilite.sql).
+  availabilityConfirmedAt?: string | null;
 }
 
 // Logos de démonstration (SVG simples) : le logo d'un projet est facultatif, les autres projets gardent le pictogramme du secteur.

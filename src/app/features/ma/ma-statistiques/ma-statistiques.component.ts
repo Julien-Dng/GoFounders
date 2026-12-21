@@ -68,14 +68,14 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
           <div class="rounded-[1.125rem] bg-white border border-dashed border-input p-10 text-center">
             <p class="text-muted-foreground">Vous n'avez pas encore d'annonce</p>
             <p class="mt-1 text-sm text-muted-foreground">Contacts reçus sur {{ days() }} jours : {{ stats().contacts.contacts_period }} ({{ stats().contacts.contacts_total }} au total)</p>
-            <a routerLink="/ma/deposer" class="mt-4 inline-block rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#173bc3]">Déposer une annonce</a>
+            <a routerLink="/ma/deposer" class="mt-4 inline-block rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-[#173bc3]">Déposer une annonce</a>
           </div>
         } @else {
           @if (!hasPublished()) {
           <div class="rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:p-6" role="status">
             <p class="font-semibold text-primary">Vos statistiques commenceront à la publication de votre annonce</p>
             <p class="mt-1 text-sm text-muted-foreground">Une fois relue et en ligne, vous suivrez ici ses vues, les dossiers ouverts et les contacts reçus</p>
-            <a routerLink="/ma/mes-annonces" class="mt-4 inline-block rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#173bc3]">Voir mes annonces</a>
+            <a routerLink="/ma/mes-annonces" class="mt-4 inline-block rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-[#173bc3]">Voir mes annonces</a>
           </div>
           } @else {
           <div class="grid grid-cols-3 gap-2 sm:gap-4">

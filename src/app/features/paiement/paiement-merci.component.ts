@@ -42,9 +42,9 @@ interface ThanksContent {
           <h1 class="mt-5 text-2xl font-semibold text-primary sm:text-3xl">{{ content().title }}</h1>
           <p class="mx-auto mt-3 max-w-[46ch] text-base leading-relaxed text-muted-foreground">{{ content().text }}</p>
           <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-            <a [routerLink]="content().primary.path" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ content().primary.label }}</a>
+            <a [routerLink]="content().primary.path" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">{{ content().primary.label }}</a>
             @if (content().secondary; as secondary) {
-              <a [routerLink]="secondary.path" class="rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary">{{ secondary.label }}</a>
+              <a [routerLink]="secondary.path" class="rounded-[10px] border border-input bg-white px-4 py-2 font-semibold text-primary transition-colors hover:bg-secondary text-sm">{{ secondary.label }}</a>
             }
           </div>
           <p class="mt-6 text-sm text-muted-foreground">

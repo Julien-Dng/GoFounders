@@ -137,7 +137,7 @@ const CATEGORIES: FaqCategory[] = [
           <div class="mt-14 rounded-[1.125rem] bg-primary p-8 text-center text-white">
             <h2 class="text-2xl">Vous n'avez pas trouvé votre réponse ?</h2>
             <p class="mt-2 text-base text-white/70">Écrivez-nous, nous vous répondons par email</p>
-            <a routerLink="/contact" class="mt-5 inline-block rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Nous contacter</a>
+            <a routerLink="/contact" class="mt-5 inline-block rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">Nous contacter</a>
           </div>
         </div>
       </section>

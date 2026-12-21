@@ -137,7 +137,7 @@ const STAGE_LABELS: Record<string, string> = {
               <p class="mx-auto mt-3 max-w-[52ch] text-base leading-relaxed text-muted-foreground">
                 La communauté démarre. Inscrivez-vous pour être parmi les premiers visibles : vous serez prévenu dès qu'un profil compatible rejoint GoFounders
               </p>
-              <a routerLink="/inscription" [queryParams]="{ profil: tab() === 'talent' ? 'talent' : 'entrepreneur' }" class="mt-6 inline-block rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">
+              <a routerLink="/inscription" [queryParams]="{ profil: tab() === 'talent' ? 'talent' : 'entrepreneur' }" class="mt-6 inline-block rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">
                 {{ tab() === 'talent' ? 'Rejoindre la liste des associés' : 'Présenter mon projet' }}
               </a>
             </div>
