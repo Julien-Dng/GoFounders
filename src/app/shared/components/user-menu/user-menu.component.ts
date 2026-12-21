@@ -176,7 +176,7 @@ import { AuthService } from '../../../core/services/auth.service';
           <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
             <button
               type="button"
-              class="rounded-[10px] border border-input bg-white px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
+              class="rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
               (click)="cancelLogout()"
             >
               Annuler

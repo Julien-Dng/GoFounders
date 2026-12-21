@@ -155,7 +155,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 <button
                   type="button"
                   (click)="removePhoto()"
-                  class="mt-3 inline-flex w-full items-center justify-center rounded-[10px] border border-input bg-white px-4 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
+                  class="mt-3 inline-flex w-full items-center justify-center rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
                 >
                   Supprimer la photo
                 </button>
@@ -489,7 +489,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                     <h2 class="text-lg font-semibold text-primary">Votre entreprise à céder</h2>
                     <p class="mt-1 text-sm text-muted-foreground">Ses informations se gèrent dans votre annonce, relue avant publication. Vos coordonnées pour les repreneurs restent dans le dossier</p>
                   </div>
-                  <a routerLink="/ma/mes-annonces" class="flex-shrink-0 rounded-[10px] bg-accent px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#173bc3]">Voir mes annonces</a>
+                  <a routerLink="/ma/mes-annonces" class="flex-shrink-0 rounded-[10px] bg-accent px-4 py-2 text-center text-sm font-semibold text-white hover:bg-[#173bc3]">Voir mes annonces</a>
                 </div>
               }
 
@@ -760,7 +760,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                         }
                         @if (projectForm.controls.roles.length < rolesMax) {
                           <button type="button" (click)="addRole()"
-                                  class="w-full rounded-[10px] border border-dashed border-input bg-white px-4 py-2.5 text-sm font-semibold text-accent hover:bg-secondary">
+                                  class="w-full rounded-[10px] border border-dashed border-input bg-white px-4 py-2 text-sm font-semibold text-accent hover:bg-secondary">
                             + Ajouter un autre rôle
                           </button>
                         }
@@ -987,7 +987,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               <div class="grid grid-cols-2 gap-3 border-t border-border pt-6 sm:flex sm:items-center sm:justify-between">
                 <a
                   [routerLink]="profileLink()"
-                  class="inline-flex items-center justify-center rounded-[10px] border border-input bg-white px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
+                  class="inline-flex items-center justify-center rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
                   [ngClass]="mode === 'projet' ? 'max-sm:order-3 max-sm:col-span-2' : 'max-sm:order-2 max-sm:col-span-2'"
                 >
                   Voir mon profil
@@ -996,11 +996,11 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 @if (mode === 'projet') {
                   <div class="contents sm:flex sm:flex-row sm:gap-3">
                     <button type="button" (click)="saveProjectAs(false)" [disabled]="isSaving()"
-                            class="max-sm:order-2 max-sm:col-span-2 inline-flex items-center justify-center rounded-[10px] border border-input bg-white px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-60">
+                            class="max-sm:order-2 max-sm:col-span-2 inline-flex items-center justify-center rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-60">
                       {{ isProjectPublished() ? 'Repasser en brouillon' : 'Enregistrer le brouillon' }}
                     </button>
                     <button type="button" (click)="saveProjectAs(true)" [disabled]="isSaving()"
-                            class="max-sm:order-1 max-sm:col-span-2 inline-flex items-center justify-center rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-60">
+                            class="max-sm:order-1 max-sm:col-span-2 inline-flex items-center justify-center rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-60">
                       {{ isSaving() ? 'Enregistrement...' : isProjectPublished() ? 'Enregistrer et garder publié' : 'Publier mon projet' }}
                     </button>
                   </div>
@@ -1010,7 +1010,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   (click)="saveProfile()"
                   [disabled]="isSaving()"
                   [ngClass]="isSaving() ? 'cursor-wait opacity-70' : ''"
-                  class="inline-flex items-center justify-center gap-2 rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] max-sm:order-1 max-sm:col-span-2"
+                  class="inline-flex items-center justify-center gap-2 rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] max-sm:order-1 max-sm:col-span-2"
                 >
                   @if (isSaving()) {
                     Enregistrement...

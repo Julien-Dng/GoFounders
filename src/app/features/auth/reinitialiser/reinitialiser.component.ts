@@ -31,7 +31,7 @@ import { PasswordCriteriaComponent } from '../../../shared/components/password-c
               <p class="mb-6 rounded-[14px] border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive" role="alert">
                 Ce lien a expiré ou a déjà été utilisé. Refaites une demande depuis la page de connexion
               </p>
-              <a routerLink="/connexion" class="block w-full rounded-[10px] bg-accent py-2.5 text-center font-semibold text-white hover:bg-[#173bc3]">
+              <a routerLink="/connexion" class="block w-full rounded-[10px] bg-accent py-2 text-center font-semibold text-white hover:bg-[#173bc3] text-sm">
                 Retour à la connexion
               </a>
             }
@@ -98,7 +98,7 @@ import { PasswordCriteriaComponent } from '../../../shared/components/password-c
                 type="button"
                 (click)="submit()"
                 [disabled]="isSubmitting() || form.invalid"
-                class="mt-6 w-full rounded-[10px] bg-accent py-2.5 text-lg font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50"
+                class="mt-6 w-full rounded-[10px] bg-accent py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {{ isSubmitting() ? 'Enregistrement…' : 'Enregistrer le mot de passe' }}
               </button>

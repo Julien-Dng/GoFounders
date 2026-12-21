@@ -62,7 +62,7 @@ interface PaymentRow {
                       @if (isOwned(offer.product)) {
                         <p class="text-sm text-muted-foreground">Active jusqu’au {{ ownedUntil(offer.product) }}</p>
                       } @else {
-                        <button type="button" (click)="buyPro(offer.product)" [disabled]="busyProduct() !== null" class="w-full rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">
+                        <button type="button" (click)="buyPro(offer.product)" [disabled]="busyProduct() !== null" class="w-full rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60 text-sm">
                           {{ busyProduct() === offer.product ? 'Ouverture du paiement…' : 'Essayer gratuitement 1 mois' }}
                         </button>
                       }
@@ -109,7 +109,7 @@ interface PaymentRow {
                       <p class="tabular font-semibold text-primary">{{ proPrice }}</p>
                     </div>
                     @if (currentPlan() === 'FREE') {
-                      <button type="button" (click)="activatePlan('PRO')" class="flex-shrink-0 rounded-[10px] bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">
+                      <button type="button" (click)="activatePlan('PRO')" class="flex-shrink-0 rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">
                         {{ isSimulation ? 'Activer PRO (simulé)' : 'Passer en PRO' }}
                       </button>
                     } @else {
@@ -205,7 +205,7 @@ interface PaymentRow {
                 </ul>
               }
               @if (!isSimulation) {
-                <button type="button" (click)="openPortal()" class="mt-4 w-full rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary">Gérer la facturation</button>
+                <button type="button" (click)="openPortal()" class="mt-4 w-full rounded-[10px] border border-input bg-white px-4 py-2 font-semibold text-primary transition-colors hover:bg-secondary text-sm">Gérer la facturation</button>
                 <p class="mt-2 text-center text-sm text-muted-foreground">Moyens de paiement, factures et résiliation, dans l'espace sécurisé de Stripe</p>
               }
             </div>

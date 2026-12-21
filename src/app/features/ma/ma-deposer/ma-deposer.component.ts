@@ -108,9 +108,9 @@ import { ListingCoverComponent } from '../../../shared/components/listing-cover/
                 }
               </p>
               @if (proAccountOffered) {
-                <a routerLink="/tarifs" fragment="pros" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les offres professionnelles</a>
+                <a routerLink="/tarifs" fragment="pros" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">Voir les offres professionnelles</a>
               } @else {
-                <a routerLink="/contact" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Nous contacter</a>
+                <a routerLink="/contact" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">Nous contacter</a>
               }
             </div>
           } @else if (listingStatus() === 'refused') {
@@ -120,7 +120,7 @@ import { ListingCoverComponent } from '../../../shared/components/listing-cover/
                 <p class="mx-auto mb-2 max-w-xl text-muted-foreground">Motif : {{ moderationNote() }}</p>
               }
               <p class="mx-auto mb-6 max-w-xl text-muted-foreground">Cette décision est définitive : l'annonce ne peut pas être modifiée ni republiée. Si vous pensez qu'il s'agit d'une erreur, écrivez-nous</p>
-              <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Nous contacter</a>
+              <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">Nous contacter</a>
             </div>
           } @else if (!checkoutRequested()) {
             <div class="space-y-8">
@@ -155,7 +155,7 @@ import { ListingCoverComponent } from '../../../shared/components/listing-cover/
                       type="button"
                       (click)="prepareWithAi()"
                       [disabled]="aiLoading() || aiInput().trim().length < 40"
-                      class="rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50"
+                      class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {{ aiLoading() ? 'Préparation…' : 'Préparer mon annonce' }}
                     </button>
@@ -532,22 +532,22 @@ import { ListingCoverComponent } from '../../../shared/components/listing-cover/
               }
 
               <div class="grid grid-cols-2 gap-3 border-t border-border pt-5 sm:flex sm:items-center sm:justify-between sm:pt-6">
-                <button type="button" (click)="previousStep()" [disabled]="currentStep() === 1" class="rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40" [class]="currentStep() === totalSteps ? 'max-sm:order-2 max-sm:col-span-2 max-sm:border-0 max-sm:py-2 max-sm:text-accent' : ''">
+                <button type="button" (click)="previousStep()" [disabled]="currentStep() === 1" class="rounded-[10px] border border-input bg-white px-4 py-2 font-semibold text-primary transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40 text-sm" [class]="currentStep() === totalSteps ? 'max-sm:order-2 max-sm:col-span-2 max-sm:border-0 max-sm:py-2 max-sm:text-accent' : ''">
                   Retour
                 </button>
 
                 @if (canSaveDraft()) {
                   <!-- Brouillon privé : enregistrer à toute étape et revenir plus tard (« Mes annonces »). -->
-                  <button type="button" (click)="saveDraft()" [disabled]="isSubmitting()" class="rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-60 sm:ml-auto max-sm:order-3 max-sm:col-span-2">
+                  <button type="button" (click)="saveDraft()" [disabled]="isSubmitting()" class="rounded-[10px] border border-input bg-white px-4 py-2 font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-60 sm:ml-auto max-sm:order-3 max-sm:col-span-2 text-sm">
                     {{ listingStatus() === 'changes_requested' ? 'Enregistrer sans envoyer' : 'Enregistrer le brouillon' }}
                   </button>
                 }
                 @if (currentStep() < totalSteps) {
-                  <button type="button" (click)="nextStep()" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">
+                  <button type="button" (click)="nextStep()" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">
                     Continuer
                   </button>
                 } @else {
-                  <button type="button" (click)="submitListing()" [disabled]="isSubmitting()" class="max-sm:order-1 max-sm:col-span-2 rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">
+                  <button type="button" (click)="submitListing()" [disabled]="isSubmitting()" class="max-sm:order-1 max-sm:col-span-2 rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60 text-sm">
                     {{ finalActionLabel() }}
                   </button>
                 }
@@ -568,10 +568,10 @@ import { ListingCoverComponent } from '../../../shared/components/listing-cover/
                   nous vérifions qu'elle est sérieuse et qu'elle ne permet pas de vous reconnaître. Vous serez prévenu dès qu'elle sera visible
                 </p>
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
-                  <a routerLink="/dashboard" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">
+                  <a routerLink="/dashboard" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">
                     Mon tableau de bord
                   </a>
-                  <a routerLink="/ma/mes-annonces" class="rounded-lg border border-border px-6 py-3 font-semibold transition-colors hover:border-primary">
+                  <a routerLink="/ma/mes-annonces" class="rounded-lg border border-border px-4 py-2 font-semibold transition-colors hover:border-primary text-sm">
                     Mettre en avant ou faire vérifier
                   </a>
                 </div>
@@ -587,7 +587,7 @@ import { ListingCoverComponent } from '../../../shared/components/listing-cover/
                   Votre annonce n'a pas pu être enregistrée. Vérifiez votre connexion puis réessayez
                 </p>
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
-                  <button type="button" (click)="checkoutRequested.set(false)" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">
+                  <button type="button" (click)="checkoutRequested.set(false)" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">
                     Revenir à mon annonce
                   </button>
                 </div>

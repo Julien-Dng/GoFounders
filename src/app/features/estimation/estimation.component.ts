@@ -125,7 +125,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                     </ul>
                   </div>
 
-                  <a [routerLink]="'/ma/deposer'" [queryParams]="depositParams()" class="mt-6 block rounded-[10px] bg-accent px-5 py-2.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">
+                  <a [routerLink]="'/ma/deposer'" [queryParams]="depositParams()" class="mt-6 block rounded-[10px] bg-accent px-4 py-2 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">
                     Déposer mon annonce avec ces chiffres
                   </a>
                   <p class="mt-2 text-center text-sm text-muted-foreground">Gratuit, anonyme, sans commission sur la vente</p>

@@ -98,7 +98,7 @@ import { AuthAsideComponent } from '../../../shared/components/auth-aside/auth-a
                 type="button"
                 (click)="handlePasswordReset()"
                 [disabled]="isSendingReset()"
-                class="w-full rounded-[10px] border border-input bg-white py-2.5 font-semibold text-primary transition-colors hover:bg-secondary disabled:cursor-wait disabled:opacity-60"
+                class="w-full rounded-[10px] border border-input bg-white py-2 font-semibold text-primary transition-colors hover:bg-secondary disabled:cursor-wait disabled:opacity-60 text-sm"
               >
                 {{ isSendingReset() ? 'Envoi…' : 'Recevoir le lien de réinitialisation' }}
               </button>
@@ -118,7 +118,7 @@ import { AuthAsideComponent } from '../../../shared/components/auth-aside/auth-a
             (click)="handleLogin()"
             [disabled]="isSubmitting()"
             [ngClass]="isSubmitting() ? 'opacity-70 cursor-wait' : ''"
-            class="w-full rounded-[10px] bg-accent py-2.5 text-lg font-semibold text-white transition-colors hover:bg-[#173bc3]"
+            class="w-full rounded-[10px] bg-accent py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]"
           >
             {{ isSubmitting() ? 'Connexion...' : 'Se connecter' }}
           </button>

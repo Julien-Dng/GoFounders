@@ -202,7 +202,7 @@ const STAGE_LABELS: Record<string, string> = {
               <h2 id="team-title" class="text-3xl text-primary sm:text-4xl">Un projet cherche peut-être vos compétences</h2>
               <p class="mt-4 max-w-[32rem] text-lg leading-relaxed text-muted-foreground">Choisissez le rôle qui vous intéresse. Vous pouvez écrire au porteur sans rendre votre profil public</p>
               <div class="mt-7 flex flex-col items-stretch gap-3 text-center sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:text-left">
-                <a [routerLink]="associatesHref()" [queryParams]="{ onglet: 'projets' }" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les projets</a>
+                <a [routerLink]="associatesHref()" [queryParams]="{ onglet: 'projets' }" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">Voir les projets</a>
                 <a [routerLink]="associatesHref()" class="font-semibold text-accent hover:underline">Trouver un associé</a>
               </div>
             </div>
@@ -231,7 +231,7 @@ const STAGE_LABELS: Record<string, string> = {
               }
             </ul>
             <div class="mt-8 flex flex-col items-stretch gap-3 text-center sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:text-left">
-              <a [routerLink]="sellHref()" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ hasListing() ? 'Voir mes annonces' : 'Déposer mon annonce' }}</a>
+              <a [routerLink]="sellHref()" class="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">{{ hasListing() ? 'Voir mes annonces' : 'Déposer mon annonce' }}</a>
               <a routerLink="/estimation" class="font-semibold text-accent hover:underline">Estimer sa valeur</a>
             </div>
           </div>
@@ -251,8 +251,8 @@ const STAGE_LABELS: Record<string, string> = {
             <p class="mt-3 text-lg leading-relaxed text-[#e2e8f4]">Estimez gratuitement la valeur de votre entreprise ou publiez votre annonce sans commission</p>
           </div>
           <div class="relative grid w-full flex-shrink-0 grid-cols-1 gap-3 sm:flex sm:w-auto sm:items-center">
-            <a routerLink="/estimation" class="rounded-[11px] border border-white/45 bg-[#091628]/20 px-5 py-2.5 text-center font-semibold text-white transition-colors hover:border-white hover:bg-white/10">Estimer mon entreprise</a>
-            <a [routerLink]="sellHref()" class="rounded-[11px] bg-accent px-5 py-2.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ hasListing() ? 'Voir mes annonces' : 'Déposer mon annonce' }}</a>
+            <a routerLink="/estimation" class="rounded-[11px] border border-white/45 bg-[#091628]/20 px-4 py-2 text-center font-semibold text-white transition-colors hover:border-white hover:bg-white/10 text-sm">Estimer mon entreprise</a>
+            <a [routerLink]="sellHref()" class="rounded-[11px] bg-accent px-4 py-2 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">{{ hasListing() ? 'Voir mes annonces' : 'Déposer mon annonce' }}</a>
           </div>
         </div>
       </section>

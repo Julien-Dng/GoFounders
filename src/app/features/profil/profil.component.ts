@@ -46,7 +46,7 @@ import { MessagingService } from '../../core/services/messaging.service';
           <p class="mb-6 text-sm leading-relaxed text-muted-foreground">
             Il n'existe pas, ou il n'est plus visible : son auteur l'a peut-être retiré de la recherche ou passé en brouillon
           </p>
-          <a routerLink="/dashboard" class="inline-block rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white hover:bg-[#173bc3]">Retour au tableau de bord</a>
+          <a routerLink="/dashboard" class="inline-block rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-[#173bc3] text-sm">Retour au tableau de bord</a>
         </div>
       </div>
     } @else {
@@ -250,7 +250,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                           <p class="mb-4 text-sm leading-relaxed text-foreground/80">
                             Le porteur de ce projet vous ouvre sa partie confidentielle. Acceptez d’abord son engagement de confidentialité pour la lire
                           </p>
-                          <button type="button" (click)="startAccessRequest()" [disabled]="isRequestingAccess()" class="flex w-full items-center justify-center gap-2 rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-70">
+                          <button type="button" (click)="startAccessRequest()" [disabled]="isRequestingAccess()" class="flex w-full items-center justify-center gap-2 rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-70 text-sm">
                             Lire l'engagement et accéder au projet
                           </button>
                         } @else if (confidentialDetails()) {
@@ -332,7 +332,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                               </div>
                             }
                           </dl>
-                              <button type="button" (click)="openConversation()" class="mt-4 flex w-full items-center justify-center gap-2 rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">
+                              <button type="button" (click)="openConversation()" class="mt-4 flex w-full items-center justify-center gap-2 rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">
                                 Échanger sur ce rôle
                               </button>
                             </div>
@@ -366,7 +366,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                             }
                           </dl>
                       }
-                      <button type="button" (click)="openConversation()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">
+                      <button type="button" (click)="openConversation()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                         Échanger sur le projet
                       </button>
@@ -435,7 +435,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                     <p class="mt-2 inline-flex items-center gap-1.5 text-base text-foreground/80"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>{{ member.location }}</p>
                   }
                 </div>
-                <a routerLink="/messages" [queryParams]="{ conversation: member.id }" class="flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">
+                <a routerLink="/messages" [queryParams]="{ conversation: member.id }" class="flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                   Écrire un message
                 </a>
@@ -492,7 +492,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                     }
                   </div>
                 </div>
-                <a routerLink="/profil/modifier" class="inline-flex items-center justify-center whitespace-nowrap rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary">Modifier mon profil</a>
+                <a routerLink="/profil/modifier" class="inline-flex items-center justify-center whitespace-nowrap rounded-[10px] border border-input bg-white px-4 py-2 font-semibold text-primary transition-colors hover:bg-secondary text-sm">Modifier mon profil</a>
               </div>
             </header>
 
@@ -573,7 +573,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                     </dl>
                   } @else {
                     <p class="mt-3 text-muted-foreground">Précisez le secteur, le budget et la zone recherchés</p>
-                    <a routerLink="/profil/modifier" class="mt-4 inline-flex self-start rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Définir ma recherche</a>
+                    <a routerLink="/profil/modifier" class="mt-4 inline-flex self-start rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">Définir ma recherche</a>
                   }
                 </section>
               }
@@ -598,7 +598,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                     <a routerLink="/ma/mes-annonces" class="mt-4 inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">Gérer mes annonces <span aria-hidden="true">→</span></a>
                   } @else {
                     <p class="mt-3 text-muted-foreground">Déposez votre annonce : elle reste anonyme et la publication est gratuite</p>
-                    <a routerLink="/ma/deposer" class="mt-4 inline-flex self-start rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Déposer une annonce</a>
+                    <a routerLink="/ma/deposer" class="mt-4 inline-flex self-start rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">Déposer une annonce</a>
                   }
                 </section>
               }
@@ -682,7 +682,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                     } @else {
                       <p class="mt-2 text-muted-foreground">{{ ownHiddenReason() }}</p>
                     }
-                    <a routerLink="/profil/associe" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">
+                    <a routerLink="/profil/associe" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       Modifier ma fiche d’associé
                     </a>
@@ -690,7 +690,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                   } @else {
                     <h2 id="associate-contact" class="text-xl font-bold text-primary sm:text-2xl">Construisons la suite ensemble</h2>
                     <p class="mt-2 text-muted-foreground">Votre projet correspond à son profil ? Présentez-lui votre idée</p>
-                    <button type="button" (click)="openConversation()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">
+                    <button type="button" (click)="openConversation()" class="mt-5 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                       Envoyer un message
                     </button>
@@ -744,7 +744,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                       <p class="mb-4 text-sm leading-relaxed text-foreground/80">
                         Ce profil vous intéresse ? Ouvrez-lui la partie confidentielle de votre projet{{ myProjectNda() ? ' : il devra d’abord accepter votre engagement de confidentialité' : '' }}. Il en est prévenu, et vous pouvez retirer l’accès à tout moment.
                       </p>
-                      <button type="button" (click)="inviteToProject()" [disabled]="inviting()" class="w-full rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-70">
+                      <button type="button" (click)="inviteToProject()" [disabled]="inviting()" class="w-full rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-70 text-sm">
                         {{ inviting() ? 'Envoi…' : 'Ouvrir mon projet à cet associé' }}
                       </button>
                     }
@@ -800,10 +800,10 @@ import { MessagingService } from '../../core/services/messaging.service';
               Votre acceptation est enregistrée comme preuve (nom, date, version du texte, adresse IP). GoFounders n'est pas partie à cet engagement et n'assure pas de conseil juridique
             </p>
             <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <button type="button" (click)="closeNdaModal()" class="rounded-lg border border-border px-5 py-2.5 text-sm font-semibold transition-colors hover:border-accent">
+              <button type="button" (click)="closeNdaModal()" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">
                 Annuler
               </button>
-              <button type="button" (click)="submitAccessRequest(true)" [disabled]="!ndaChecked() || isRequestingAccess()" class="rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="button" (click)="submitAccessRequest(true)" [disabled]="!ndaChecked() || isRequestingAccess()" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
                 Accepter et envoyer ma demande
               </button>
             </div>
@@ -820,7 +820,7 @@ import { MessagingService } from '../../core/services/messaging.service';
             <p class="truncate text-sm text-muted-foreground">{{ bar.detail }}</p>
           }
         </div>
-        <button type="button" (click)="openConversation()" class="flex flex-shrink-0 items-center gap-2 rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white hover:bg-[#173bc3]">
+        <button type="button" (click)="openConversation()" class="flex flex-shrink-0 items-center gap-2 rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-[#173bc3] text-sm">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           {{ bar.label }}
         </button>

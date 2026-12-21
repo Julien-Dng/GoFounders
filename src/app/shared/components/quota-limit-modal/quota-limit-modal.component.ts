@@ -31,7 +31,7 @@ import { FREE_CONTACTS_PER_MONTH, OFFER_PRICES } from '../../../core/config/offe
               <span class="rounded-md bg-accent px-2 py-0.5 text-xs font-bold text-white">Sans engagement</span>
             </div>
             <p class="mt-1 text-sm text-foreground/80">Nouveaux contacts illimités, raisons détaillées des scores, recherche avancée et projet mis en avant</p>
-            <a routerLink="/abonnement" (click)="closed.emit()" class="mt-3 block rounded-lg bg-accent px-4 py-2.5 text-center font-semibold text-white transition-colors hover:bg-accent/90">Passer en PRO</a>
+            <a routerLink="/abonnement" (click)="closed.emit()" class="mt-3 block rounded-lg bg-accent px-4 py-2 text-center font-semibold text-white transition-colors hover:bg-accent/90 text-sm">Passer en PRO</a>
           </div>
           <div class="rounded-xl p-4 ring-1 ring-border">
             <p class="font-semibold text-primary">PREMIUM · sur devis</p>
@@ -40,7 +40,7 @@ import { FREE_CONTACTS_PER_MONTH, OFFER_PRICES } from '../../../core/config/offe
           </div>
         </div>
 
-        <button type="button" (click)="closed.emit()" class="mt-5 w-full rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-primary hover:border-primary">Plus tard</button>
+        <button type="button" (click)="closed.emit()" class="mt-5 w-full rounded-lg border border-border px-4 py-2 text-sm font-semibold text-primary hover:border-primary">Plus tard</button>
       </div>
     </div>
   `,
