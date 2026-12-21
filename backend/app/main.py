@@ -37,6 +37,8 @@ from .ma_ai import (
     MaAiUnusable,
     analysis_input_hash,
     compute_metrics,
+    listing_injection,
+    unsafe_analysis,
 )
 from .models import ChatRequest, ChatResponse, ContextItem, ContextResponse, UserContext
 from .payments import OFFERS, PRO_TRIAL_DAYS, PRO_TRIAL_PRODUCTS, email_fingerprint, StripeClient, StripeError, WebhookSignatureError, checkout_params, verify_webhook
@@ -231,6 +233,16 @@ MA_AI_REQUESTS_PER_HOUR = 10
 # Générations de l'IA pour le cédant, par annonce (préparation et améliorations comprises).
 LISTING_AI_LIMIT = 5
 DAILY_LIMIT_REACHED = "L'IA a atteint sa limite du jour. Réessayez demain"
+# Dossier ou réponse suspects (consigne glissée pour l'IA) : message neutre, annonce signalée aux admins.
+ANALYSIS_WITHHELD = "L'analyse n'est pas disponible pour ce dossier pour le moment. Notre équipe vérifie l'annonce"
+
+
+async def flag_listing(supabase: SupabaseClient, listing_id: str, reason: str) -> None:
+    logger.warning("Analyse IA retenue pour l'annonce %s : %s", listing_id, reason)
+    try:
+        await supabase.flag_listing_for_ai(listing_id, reason)
+    except SupabaseError as error:
+        logger.error("Signalement impossible : %s", error)
 
 
 async def use_listing_generation(supabase: SupabaseClient, settings: Settings, listing_id: str, user_id: str) -> int:
@@ -349,6 +361,11 @@ async def ma_listing_analysis(
         except ValueError:
             logger.warning("Analyse enregistrée illisible, nouvelle génération")
 
+    suspicious = listing_injection(listing)
+    if suspicious:
+        await flag_listing(supabase, str(listing_id), f"Consigne suspecte dans le dossier : « {suspicious} »")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, ANALYSIS_WITHHELD)
+
     enforce_rate_limit(request, f"ma-analysis:{user_id}", MA_AI_REQUESTS_PER_HOUR)
     try:
         allowed = await supabase.consume_ai_budget("analysis", settings.ai_daily_analyses)
@@ -364,6 +381,11 @@ async def ma_listing_analysis(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Je n'ai pas pu analyser ce dossier. Réessayez plus tard.") from error
     except AssistantUnavailable as error:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Service IA momentanément indisponible") from error
+
+    refusal = unsafe_analysis(analysis)
+    if refusal:
+        await flag_listing(supabase, str(listing_id), refusal)
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, ANALYSIS_WITHHELD)
 
     generated_at = datetime.now(UTC).isoformat()
     try:

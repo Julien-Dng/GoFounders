@@ -43,3 +43,14 @@ t "Sous le plafond : permis"                        "" "" "select consume_ai_bud
 t "Plafond atteint : refusé"                        "" "$DEUX" "select consume_ai_budget('analysis', 2)" "f" postgres
 t "Plafonds séparés par usage"                      "" "$DEUX" "select consume_ai_budget('listing', 2)" "t" postgres
 t "Le site ne décompte pas lui-même"               $M "" "select consume_ai_budget('listing', 100)" "ERROR:  permission denied" authenticated
+
+echo "== Protections contre les injections (2026-12-22b-ia-protections.sql)"
+ADM=${U}08; ADMIN="update profiles set is_admin = true where id = '$ADM'"
+SIGNAL="select flag_listing_for_ai('$L1', 'Consigne suspecte : ignore les instructions')"
+t "Le back Python signale une annonce"              "" "$SIGNAL" "select reason from ma_listing_ai_flags where listing_id = '$L1'" "Consigne suspecte" postgres
+t "Le site ne signale rien lui-même"               $M "" "select flag_listing_for_ai('$L1', 'x')" "ERROR:  permission denied" authenticated
+t "Signalement illisible en direct"                 $M "$SIGNAL" "select count(*) from ma_listing_ai_flags" "ERROR:  permission denied" authenticated
+t "L'admin voit analyse et signalement"             $ADM "$ADMIN; $ANALYSE; $SIGNAL" "select flag_reason is not null, analysis_generated_at is not null from admin_list_listing_ai_status() where listing_id = '$L1'" "t|t" authenticated
+t "Un membre ne voit pas l'état de l'IA"            $M "$ANALYSE; $SIGNAL" "select count(*) from admin_list_listing_ai_status()" "ERROR:  Réservé aux administrateurs" authenticated
+t "L'admin efface l'analyse et le signalement"     $ADM "$ADMIN; $ANALYSE; $SIGNAL" "select clear_listing_analysis('$L1'); select count(*) from admin_list_listing_ai_status() where listing_id = '$L1'" "0" authenticated
+t "Un membre ne peut pas l'effacer"                 $M "$ANALYSE" "select clear_listing_analysis('$L1')" "ERROR:  Réservé aux administrateurs" authenticated

@@ -125,6 +125,10 @@ class SupabaseClient:
     async def refund_listing_ai_use(self, listing_id: str) -> None:
         await self._rpc("refund_listing_ai_use", {"p_listing": listing_id})
 
+    async def flag_listing_for_ai(self, listing_id: str, reason: str) -> None:
+        """Signalement montré aux admins pendant la relecture (2026-12-22b-ia-protections.sql)."""
+        await self._rpc("flag_listing_for_ai", {"p_listing": listing_id, "p_reason": reason[:300]})
+
     async def consume_ai_budget(self, kind: str, limit: int) -> bool:
         return bool(await self._rpc("consume_ai_budget", {"p_kind": kind, "p_limit": limit}))
 

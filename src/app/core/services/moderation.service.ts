@@ -28,6 +28,15 @@ export interface ModeratedListing {
   withdrawn_by_admin: boolean;
 }
 
+// État de l'IA pour une annonce (admin_list_listing_ai_status, 2026-12-22b-ia-protections.sql) : analyse enregistrée
+// et signalement posé par le back quand le dossier ou la réponse de l'IA semblait contenir une consigne.
+export interface ListingAiStatus {
+  listing_id: string;
+  analysis_generated_at: string | null;
+  flag_reason: string | null;
+  flagged_at: string | null;
+}
+
 const DEMO_LISTINGS: ModeratedListing[] = [
   {
     id: 'MA-001',
@@ -92,5 +101,27 @@ export class ModerationService {
     };
 
     return { success: true, message: messages[action] };
+  }
+
+  async listAiStatus(): Promise<ListingAiStatus[]> {
+    if (!this.supabase.isConfigured) {
+      return [];
+    }
+
+    const { data, error } = await this.supabase.client.rpc('admin_list_listing_ai_status');
+    return error ? [] : ((data ?? []) as ListingAiStatus[]);
+  }
+
+  // Efface l'analyse enregistrée et le signalement : la prochaine demande d'un repreneur relance une analyse.
+  async clearAnalysis(listingId: string): Promise<{ success: boolean; message: string }> {
+    if (!this.supabase.isConfigured) {
+      return { success: false, message: 'Action indisponible en mode démo.' };
+    }
+
+    const { error } = await this.supabase.client.rpc('clear_listing_analysis', { p_listing: listingId });
+    if (error) {
+      return { success: false, message: error.message.replace(/^.*?:\s*/, '').trim() || 'Une erreur est survenue.' };
+    }
+    return { success: true, message: 'Analyse effacée : elle sera refaite à la prochaine demande d’un repreneur.' };
   }
 }

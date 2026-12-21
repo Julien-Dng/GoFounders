@@ -2,7 +2,8 @@ import { AdminTabsComponent } from '../../shared/components/admin-tabs/admin-tab
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { ModeratedListing, ModerationAction, ModerationFilter, ModerationService } from '../../core/services/moderation.service';
+import { ListingAiStatus, ModeratedListing, ModerationAction, ModerationFilter, ModerationService } from '../../core/services/moderation.service';
+import { findAiInjection } from '../../core/ma/ai-safety';
 
 // Admins : relecture des annonces M&A publiées (elles sont en ligne dès leur publication).
 // Les droits sont contrôlés par Supabase, cette page ne fait qu'afficher et transmettre les décisions.
@@ -95,6 +96,31 @@ import { ModeratedListing, ModerationAction, ModerationFilter, ModerationService
                         <p class="mt-1 text-foreground/80">{{ listing.contact_info || '–' }}</p>
                       </div>
                     </div>
+                    @if (suspicion(listing); as excerpt) {
+                      <p class="rounded-[10px] border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="note">
+                        <span class="font-semibold">Consigne à l’IA possible dans le texte :</span> « {{ excerpt }} ». Vérifiez le passage
+                        et demandez des corrections s’il n’a rien à faire dans une annonce
+                      </p>
+                    }
+                    @if (aiStatus()[listing.id]; as ai) {
+                      <div class="flex flex-col gap-3 rounded-[10px] bg-secondary px-3 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                        <div class="space-y-1">
+                          @if (ai.flag_reason) {
+                            <p class="text-red-800">
+                              <span class="font-semibold">Analyse IA bloquée</span>
+                              @if (ai.flagged_at) { le {{ formatDate(ai.flagged_at) }} }
+                              : {{ ai.flag_reason }}
+                            </p>
+                          }
+                          @if (ai.analysis_generated_at) {
+                            <p>Analyse IA générée le {{ formatDate(ai.analysis_generated_at) }}, montrée aux repreneurs ayant débloqué le dossier</p>
+                          }
+                        </div>
+                        <button type="button" (click)="clearAnalysis(listing)" [disabled]="busy()" class="flex-shrink-0 rounded-[10px] border border-input bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-destructive hover:text-destructive disabled:opacity-50">
+                          {{ ai.analysis_generated_at ? 'Effacer l’analyse' : 'Lever le blocage' }}
+                        </button>
+                      </div>
+                    }
                     @if (listing.moderation_note) {
                       <p class="rounded-[10px] bg-secondary px-3 py-2 text-sm"><span class="font-semibold">Note de modération :</span> {{ listing.moderation_note }}</p>
                     }
@@ -150,6 +176,7 @@ export class AdminAnnoncesComponent implements OnInit {
   readonly isAdmin = this.auth.isAdmin;
   readonly filter = signal<ModerationFilter>('to_review');
   readonly listings = signal<ModeratedListing[]>([]);
+  readonly aiStatus = signal<Record<string, ListingAiStatus | undefined>>({});
   readonly notes = signal<Record<string, string | undefined>>({});
   readonly isLoading = signal(true);
   readonly busy = signal(false);
@@ -180,6 +207,26 @@ export class AdminAnnoncesComponent implements OnInit {
 
       if (result.success) {
         this.setNote(listing.id, '');
+        await this.load();
+      }
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  suspicion(listing: ModeratedListing): string | null {
+    return findAiInjection(listing.public_summary, listing.confidential_description, listing.sale_reason);
+  }
+
+  async clearAnalysis(listing: ModeratedListing): Promise<void> {
+    this.busy.set(true);
+
+    try {
+      const result = await this.moderation.clearAnalysis(listing.id);
+      this.messageIsError.set(!result.success);
+      this.message.set(result.message);
+
+      if (result.success) {
         await this.load();
       }
     } finally {
@@ -229,7 +276,9 @@ export class AdminAnnoncesComponent implements OnInit {
     }
 
     this.isLoading.set(true);
-    this.listings.set(await this.moderation.list(this.filter()));
+    const [listings, aiStatus] = await Promise.all([this.moderation.list(this.filter()), this.moderation.listAiStatus()]);
+    this.listings.set(listings);
+    this.aiStatus.set(Object.fromEntries(aiStatus.map(status => [status.listing_id, status])));
     this.isLoading.set(false);
   }
 }
