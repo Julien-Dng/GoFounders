@@ -282,9 +282,11 @@ import { MessagingService } from '../../core/services/messaging.service';
                               Le porteur partage les détails sensibles de son projet après avoir validé votre demande
                             }
                           </p>
-                          <button type="button" (click)="startAccessRequest()" [disabled]="isRequestingAccess()" class="flex w-full items-center justify-center gap-2 rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-70">
-                            Demander l'accès
+                          <!-- Action secondaire : l'action principale de la fiche reste « Échanger sur le projet ». -->
+                          <button type="button" (click)="startAccessRequest()" [disabled]="isRequestingAccess()" class="flex w-full items-center justify-center gap-2 rounded-[10px] border border-input bg-white px-4 py-2.5 font-semibold text-primary transition-colors hover:border-accent hover:text-accent disabled:cursor-wait disabled:opacity-70">
+                            Demander les détails confidentiels
                           </button>
+                          <p class="mt-2 text-center text-xs text-muted-foreground">Le porteur valide chaque demande</p>
                         }
                       }
                     }

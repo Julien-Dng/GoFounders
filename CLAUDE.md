@@ -205,7 +205,7 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Fiche projet (`projects.project_details`, `core/config/project-details.ts`, `2026-12-16-fiche-projet.sql`) : en-tête
   (pictogramme du secteur, nom, accroche, « secteur · stade · lieu ») ; à gauche « Le projet », « Où nous en sommes » (ce
   qui existe, premiers résultats, prochaine étape ; frise du stade à défaut), « L'équipe » (« Le porteur du projet » s'il
-  est seul : équipe facultative), « Pour aller plus loin » (partie confidentielle, « Demander l'accès ») ; à droite un seul
+  est seul : équipe facultative), « Pour aller plus loin » (partie confidentielle, bouton secondaire « Demander les détails confidentiels », le porteur valide) ; à droite un seul
   rôle → carte « Associé recherché » et « Échanger sur le projet », plusieurs → « Les associés recherchés · n rôles
   ouverts » en accordéon et « Échanger sur ce rôle ». Un à trois rôles, chacun : compétences (5), responsabilités,
   engagement, démarrage, rémunération, place au capital, apport (sans montant). Publier exige présentation, stade et

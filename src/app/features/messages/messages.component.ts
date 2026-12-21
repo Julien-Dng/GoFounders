@@ -161,7 +161,7 @@ interface ConversationPreview {
               </summary>
               <p class="mt-2 text-sm text-muted-foreground">{{ accessLabel() }}</p>
               @if (partnerAccess() !== 'approved' && partnerAccess() !== 'pending') {
-                <a [routerLink]="['/profil', partnerProject()!.id]" class="mt-2 inline-block text-sm font-semibold text-accent hover:underline">Demander l'accès <span aria-hidden="true">→</span></a>
+                <a [routerLink]="['/profil', partnerProject()!.id]" class="mt-2 inline-block text-sm font-semibold text-accent hover:underline">Demander les détails confidentiels <span aria-hidden="true">→</span></a>
               } @else if (partnerAccess() === 'approved') {
                 <a [routerLink]="['/profil', partnerProject()!.id]" class="mt-2 inline-block text-sm font-semibold text-accent hover:underline">Lire la partie confidentielle <span aria-hidden="true">→</span></a>
               }
@@ -343,7 +343,7 @@ interface ConversationPreview {
                       </p>
                       <p class="mt-1 text-sm text-muted-foreground">{{ accessLabel() }}</p>
                       @if (partnerAccess() !== 'approved' && partnerAccess() !== 'pending') {
-                        <a [routerLink]="['/profil', project.id]" class="mt-2 block rounded-[10px] border border-input bg-white px-3 py-2 text-center text-sm font-semibold text-primary hover:bg-secondary">Demander l'accès</a>
+                        <a [routerLink]="['/profil', project.id]" class="mt-2 block rounded-[10px] border border-input bg-white px-3 py-2 text-center text-sm font-semibold text-primary hover:bg-secondary">Demander les détails confidentiels</a>
                       } @else if (partnerAccess() === 'approved') {
                         <a [routerLink]="['/profil', project.id]" class="mt-2 block text-sm font-semibold text-accent hover:underline">Lire la partie confidentielle <span aria-hidden="true">→</span></a>
                       }
