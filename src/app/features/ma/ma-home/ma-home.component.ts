@@ -39,9 +39,9 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
               <p class="mt-2 text-muted-foreground">Des entreprises de tous secteurs, partout en France. Dossier et contact du cédant : 50 € par entreprise</p>
             </div>
             @if (hasListing()) {
-              <a routerLink="/ma/mes-annonces" class="hidden flex-shrink-0 rounded-[10px] border border-input bg-white px-5 py-3 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:inline-block">Mes annonces</a>
+              <a routerLink="/ma/mes-annonces" class="inline-block flex-shrink-0 self-start rounded-[10px] border border-input bg-white px-5 py-3 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:self-auto">Mes annonces</a>
             } @else if (canDepositListing()) {
-              <a routerLink="/ma/deposer" class="hidden flex-shrink-0 rounded-[10px] border border-input bg-white px-5 py-3 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:inline-block">Déposer une annonce</a>
+              <a routerLink="/ma/deposer" class="inline-block flex-shrink-0 self-start rounded-[10px] border border-input bg-white px-5 py-3 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:self-auto">Déposer une annonce</a>
             }
           </div>
         </div>
@@ -258,6 +258,8 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
       </section>
 
 
+      <!-- Bandeau cédant : visiteurs seulement (un membre a « Déposer une annonce » ou « Mes annonces » en haut de page). -->
+      @if (!isMember()) {
       <section class="relative overflow-hidden bg-primary px-4 py-20 text-primary-foreground sm:px-6 lg:px-8 lg:py-24" aria-labelledby="ma-sell-title">
         <img src="/assets/images/provisoire/statistiques-ecran.jpg" alt="" aria-hidden="true" width="1400" height="933" loading="lazy" class="absolute inset-0 h-full w-full object-cover">
         <div class="absolute inset-0" style="background: rgba(13, 27, 45, 0.86)" aria-hidden="true"></div>
@@ -292,6 +294,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
           }
         </div>
       </section>
+      }
     </div>
     @if (!isMember()) {
       <app-footer />
