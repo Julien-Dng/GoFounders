@@ -1,6 +1,6 @@
 import { FEATURES } from '../../core/config/features';
-import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, HostListener, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnInit, ViewChild, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs/operators';
@@ -20,6 +20,18 @@ import { MaService } from '../../core/services/ma.service';
 import { ProjectAccessService } from '../../core/services/project-access.service';
 import { ConversationThread, MessagingService } from '../../core/services/messaging.service';
 import { projectStageLabel } from '../../core/config/project-details';
+import { DEFAULT_NDA_OPTIONS, NDA_VERSION, NdaOptions, ndaArticles } from '../../core/legal/nda';
+
+interface PartnerProject {
+  id: string;
+  name: string;
+  tags: string[];
+  lookingFor: string;
+  hasConfidential: boolean;
+  ndaRequired: boolean;
+  ndaOptions: NdaOptions;
+  ownerName: string;
+}
 
 interface ConversationPreview {
   id: string;
@@ -39,7 +51,7 @@ interface ConversationPreview {
 @Component({
   selector: 'app-messages',
   standalone: true,
-  imports: [NgClass, RouterLink, AvatarComponent, QuotaLimitModalComponent, ContactGateModalComponent],
+  imports: [NgClass, NgTemplateOutlet, RouterLink, AvatarComponent, QuotaLimitModalComponent, ContactGateModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (conversationsLoaded() && conversations().length === 0) {
@@ -152,19 +164,16 @@ interface ConversationPreview {
             }
           </div>
 
-          @if (partnerProject()?.hasConfidential) {
+          @if (partnerProject()?.hasConfidential || ownAccessVisible()) {
             <details class="group flex-shrink-0 border-t border-border bg-white px-4 py-2.5 2xl:hidden">
               <summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-primary">
                 <svg class="text-accent" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                <span class="flex-1">Projet et confidentialité</span>
+                <span class="flex-1">{{ partnerProject() ? 'Projet et confidentialité' : 'Partie confidentielle de mon projet' }}</span>
                 <svg class="transition-transform group-open:rotate-180" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </summary>
-              <p class="mt-2 text-sm text-muted-foreground">{{ accessLabel() }}</p>
-              @if (partnerAccess() !== 'approved' && partnerAccess() !== 'pending') {
-                <a [routerLink]="['/profil', partnerProject()!.id]" class="mt-2 inline-block text-sm font-semibold text-accent hover:underline">Demander les détails confidentiels <span aria-hidden="true">→</span></a>
-              } @else if (partnerAccess() === 'approved') {
-                <a [routerLink]="['/profil', partnerProject()!.id]" class="mt-2 inline-block text-sm font-semibold text-accent hover:underline">Lire la partie confidentielle <span aria-hidden="true">→</span></a>
-              }
+              <div class="mt-2">
+                <ng-container [ngTemplateOutlet]="partnerProject() ? confidentialRequest : confidentialOwner" />
+              </div>
             </details>
           }
 
@@ -341,15 +350,21 @@ interface ConversationPreview {
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         Partie confidentielle
                       </p>
-                      <p class="mt-1 text-sm text-muted-foreground">{{ accessLabel() }}</p>
-                      @if (partnerAccess() !== 'approved' && partnerAccess() !== 'pending') {
-                        <a [routerLink]="['/profil', project.id]" class="mt-2 block rounded-[10px] border border-input bg-white px-3 py-2 text-center text-sm font-semibold text-primary hover:bg-secondary">Demander les détails confidentiels</a>
-                      } @else if (partnerAccess() === 'approved') {
-                        <a [routerLink]="['/profil', project.id]" class="mt-2 block text-sm font-semibold text-accent hover:underline">Lire la partie confidentielle <span aria-hidden="true">→</span></a>
-                      }
+                      <ng-container [ngTemplateOutlet]="confidentialRequest" />
                     </div>
                   }
                   <a [routerLink]="['/profil', project.id]" class="mt-3 inline-block text-sm font-semibold text-accent hover:underline">Voir le projet <span aria-hidden="true">→</span></a>
+                </section>
+              }
+
+              @if (ownAccessVisible()) {
+                <!-- Porteur : ouvre sa partie confidentielle à cet associé sans quitter la conversation. -->
+                <section class="mt-4 rounded-xl border border-border p-3 text-left" aria-labelledby="conv-own-confidential">
+                  <p id="conv-own-confidential" class="flex items-center gap-1.5 text-sm font-semibold text-primary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Partie confidentielle de mon projet
+                  </p>
+                  <ng-container [ngTemplateOutlet]="confidentialOwner" />
                 </section>
               }
 
@@ -421,6 +436,96 @@ interface ConversationPreview {
       </div>
     </div>
     }
+    <ng-template #confidentialRequest>
+      <p class="mt-1 text-sm text-muted-foreground">{{ accessLabel() }}</p>
+      @if (partnerAccess() === 'approved' && partnerProject()?.ndaRequired && !partnerNdaAccepted()) {
+        <button type="button" (click)="startConfidentialRequest()" [disabled]="accessBusy()" class="mt-2 block w-full rounded-[10px] border border-input bg-white px-3 py-2 text-center text-sm font-semibold text-primary hover:bg-secondary disabled:cursor-wait disabled:opacity-70">Lire et accepter l’engagement</button>
+      } @else if (partnerAccess() === 'approved') {
+        <a [routerLink]="['/profil', partnerProject()!.id]" class="mt-2 block text-sm font-semibold text-accent hover:underline">Lire la partie confidentielle <span aria-hidden="true">→</span></a>
+      } @else if (partnerAccess() !== 'pending') {
+        <button type="button" (click)="startConfidentialRequest()" [disabled]="accessBusy()" class="mt-2 block w-full rounded-[10px] border border-input bg-white px-3 py-2 text-center text-sm font-semibold text-primary hover:bg-secondary disabled:cursor-wait disabled:opacity-70">Demander les détails confidentiels</button>
+        @if (partnerProject()?.ndaRequired) {
+          <p class="mt-1.5 text-xs text-muted-foreground">Engagement de confidentialité à accepter, le porteur valide ensuite</p>
+        }
+      }
+      @if (accessError() && !ndaOpen()) {
+        <p class="mt-2 text-sm text-destructive" role="alert">{{ accessError() }}</p>
+      }
+    </ng-template>
+
+    <ng-template #confidentialOwner>
+      @switch (ownAccess()) {
+        @case ('approved') {
+          <p class="mt-1 text-sm text-muted-foreground">Ouverte à {{ selectedConv()?.name }}</p>
+        }
+        @case ('pending') {
+          <p class="mt-1 text-sm text-muted-foreground">{{ selectedConv()?.name }} demande à lire la partie confidentielle</p>
+          <div class="mt-2 flex gap-2">
+            <button type="button" (click)="decideOwnAccess(true)" [disabled]="accessBusy()" class="flex-1 rounded-[10px] bg-accent px-3 py-2 text-sm font-semibold text-white hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-70">Accepter</button>
+            <button type="button" (click)="decideOwnAccess(false)" [disabled]="accessBusy()" class="flex-1 rounded-[10px] border border-input bg-white px-3 py-2 text-sm font-semibold text-primary hover:bg-secondary disabled:cursor-wait disabled:opacity-70">Refuser</button>
+          </div>
+        }
+        @default {
+          <p class="mt-1 text-sm text-muted-foreground">
+            {{ myProjectNda() ? 'Il acceptera d’abord votre engagement de confidentialité' : 'Partagez les détails sensibles de votre projet quand vous le souhaitez' }}
+          </p>
+          <button type="button" (click)="openOwnConfidential()" [disabled]="accessBusy()" class="mt-2 block w-full rounded-[10px] border border-input bg-white px-3 py-2 text-center text-sm font-semibold text-primary hover:bg-secondary disabled:cursor-wait disabled:opacity-70">Ouvrir la partie confidentielle</button>
+        }
+      }
+      @if (accessError() && !ndaOpen()) {
+        <p class="mt-2 text-sm text-destructive" role="alert">{{ accessError() }}</p>
+      }
+    </ng-template>
+
+    <dialog
+      #ndaDialog
+      class="m-auto w-[calc(100%_-_2rem)] max-w-2xl rounded-2xl border-0 bg-white p-0 shadow-2xl backdrop:bg-black/40"
+      aria-labelledby="conv-nda-title"
+      (close)="ndaOpen.set(false)"
+      (click)="onNdaDialogClick($event)"
+    >
+      @if (ndaOpen()) {
+        <div class="flex max-h-[85vh] flex-col">
+          <div class="border-b border-border px-6 py-5">
+            <h2 id="conv-nda-title" class="text-xl font-semibold text-primary">Engagement de confidentialité</h2>
+            <p class="mt-1 text-sm text-muted-foreground">
+              Le porteur de « {{ partnerProject()?.name }} » demande cet engagement avant de partager les détails de son projet
+            </p>
+          </div>
+          <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-foreground/85">
+            @for (article of ndaText(); track article.title) {
+              <section>
+                <h3 class="mb-1 font-semibold text-foreground">{{ article.title }}</h3>
+                @for (paragraph of article.paragraphs; track $index) {
+                  <p class="mb-2">{{ paragraph }}</p>
+                }
+              </section>
+            }
+          </div>
+          <div class="border-t border-border px-6 py-5">
+            <label class="flex cursor-pointer items-start gap-3 text-sm">
+              <input type="checkbox" [checked]="ndaChecked()" (change)="ndaChecked.set(!ndaChecked())" class="mt-0.5 h-4 w-4 flex-shrink-0 accent-accent">
+              <span>J'ai lu et j'accepte cet engagement de confidentialité (version {{ ndaVersion }})</span>
+            </label>
+            <p class="mt-2 text-sm text-muted-foreground">
+              Votre acceptation est enregistrée comme preuve (nom, date, version du texte, adresse IP). GoFounders n'est pas partie à cet engagement et n'assure pas de conseil juridique
+            </p>
+            @if (accessError()) {
+              <p class="mt-2 text-sm text-destructive" role="alert">{{ accessError() }}</p>
+            }
+            <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button type="button" (click)="closeNda()" class="rounded-lg border border-border px-5 py-2.5 text-sm font-semibold transition-colors hover:border-accent">
+                Annuler
+              </button>
+              <button type="button" (click)="submitConfidentialRequest(true)" [disabled]="!ndaChecked() || accessBusy()" class="rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
+                {{ partnerAccess() === 'approved' ? 'Accepter et lire' : 'Accepter et envoyer ma demande' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </dialog>
+
     @if (quotaReached()) {
       <app-quota-limit-modal (closed)="quotaReached.set(false)" />
     }
@@ -481,8 +586,26 @@ export class MessagesComponent implements OnInit {
     }
   }, { allowSignalWrites: true });
   // Projet de l'interlocuteur (porteur) et état de ma demande d'accès à sa partie confidentielle.
-  readonly partnerProject = signal<{ id: string; name: string; tags: string[]; lookingFor: string; hasConfidential: boolean } | null>(null);
+  readonly partnerProject = signal<PartnerProject | null>(null);
   readonly partnerAccess = signal<'none' | 'pending' | 'approved' | 'refused'>('none');
+  readonly partnerNdaAccepted = signal(false);
+  readonly accessBusy = signal(false);
+  readonly accessError = signal('');
+  // Porteur : mon projet et la demande de cet interlocuteur (associé) sur sa partie confidentielle.
+  private myProject: { id: string; name: string; ndaRequired: boolean } | null | undefined;
+  readonly myProjectNda = signal(false);
+  readonly ownAccessVisible = signal(false);
+  readonly ownAccess = signal<'none' | 'pending' | 'approved' | 'refused'>('none');
+  private ownRequestId: string | null = null;
+  @ViewChild('ndaDialog') private ndaDialog?: ElementRef<HTMLDialogElement>;
+  readonly ndaOpen = signal(false);
+  readonly ndaChecked = signal(false);
+  readonly ndaVersion = NDA_VERSION;
+  readonly ndaText = computed(() => ndaArticles({
+    ownerName: this.partnerProject()?.ownerName ?? 'le porteur de projet',
+    associateName: this.auth.currentUser()?.displayName ?? 'l’associé',
+    projectName: this.partnerProject()?.name ?? 'le projet',
+  }, this.partnerProject()?.ndaOptions ?? DEFAULT_NDA_OPTIONS));
   readonly accessLabel = computed(() => ({
     none: 'Le détail du projet est confidentiel. L’accès est accordé par le porteur',
     pending: 'Demande envoyée, en attente de la réponse du porteur',
@@ -494,6 +617,10 @@ export class MessagesComponent implements OnInit {
     const profile = this.selectedProfile();
     this.partnerProject.set(null);
     this.partnerAccess.set('none');
+    this.partnerNdaAccepted.set(false);
+    this.ownAccessVisible.set(false);
+    this.ownAccess.set('none');
+    this.accessError.set('');
     if (participantId) {
       void this.loadPartnerProject(participantId, profile);
     }
@@ -654,6 +781,9 @@ export class MessagesComponent implements OnInit {
         tags: [project.sector, this.stageLabel(project.stage)].filter(Boolean),
         lookingFor: (project.lookingFor.length ? project.lookingFor : project.skillsNeeded).slice(0, 3).join(', '),
         hasConfidential: true,
+        ndaRequired: project.ndaRequired,
+        ndaOptions: project.ndaOptions,
+        ownerName: this.selectedConv()?.name ?? 'Porteur de projet',
       });
     } else if (profile?.profileType === 'entrepreneur') {
       // Mode démo ou fiche chargée par le projet : les informations publiques de la fiche suffisent.
@@ -663,12 +793,138 @@ export class MessagesComponent implements OnInit {
         tags: [profile.sector, profile.stage].filter(Boolean),
         lookingFor: profile.lookingFor.slice(0, 3).join(', '),
         hasConfidential: profile.hasConfidential !== false,
+        ndaRequired: profile.ndaRequired === true,
+        ndaOptions: profile.ndaOptions ?? DEFAULT_NDA_OPTIONS,
+        ownerName: profile.ownerName ?? profile.displayName,
       });
     } else {
+      await this.loadOwnAccess(participantId, profile);
       return;
     }
-    const request = await this.projectAccess.getMyRequest(this.partnerProject()!.id);
+    await this.refreshPartnerAccess();
+  }
+
+  private async refreshPartnerAccess(): Promise<void> {
+    const project = this.partnerProject();
+    if (!project) {
+      return;
+    }
+    const request = await this.projectAccess.getMyRequest(project.id);
+    if (this.partnerProject()?.id !== project.id) {
+      return;
+    }
     this.partnerAccess.set(request?.status ?? 'none');
+    this.partnerNdaAccepted.set(Boolean(request?.ndaAcceptedAt));
+  }
+
+  // Associé : demande la partie confidentielle depuis la conversation (engagement d'abord s'il est exigé).
+  startConfidentialRequest(): void {
+    this.accessError.set('');
+    if (this.partnerProject()?.ndaRequired) {
+      this.ndaChecked.set(false);
+      this.ndaOpen.set(true);
+      this.ndaDialog?.nativeElement.showModal();
+      return;
+    }
+    void this.submitConfidentialRequest(false);
+  }
+
+  closeNda(): void {
+    this.ndaDialog?.nativeElement.close();
+    this.ndaOpen.set(false);
+  }
+
+  onNdaDialogClick(event: MouseEvent): void {
+    if (event.target === this.ndaDialog?.nativeElement) {
+      this.closeNda();
+    }
+  }
+
+  async submitConfidentialRequest(acceptNda: boolean): Promise<void> {
+    const project = this.partnerProject();
+    if (!project || this.accessBusy()) {
+      return;
+    }
+    this.accessBusy.set(true);
+    this.accessError.set('');
+    try {
+      const result = await this.projectAccess.requestAccess(project.id, acceptNda, project.ndaRequired, {
+        projectName: project.name,
+        ownerName: project.ownerName,
+        ndaOptions: project.ndaOptions,
+      });
+      if (!result.success) {
+        this.accessError.set(result.message ?? "La demande n'a pas pu être envoyée.");
+        return;
+      }
+      this.closeNda();
+      await this.refreshPartnerAccess();
+    } finally {
+      this.accessBusy.set(false);
+    }
+  }
+
+  // Porteur : bloc affiché quand l'interlocuteur est un associé et que j'ai un projet.
+  private async loadOwnAccess(participantId: string, profile: MarketplaceProfile | undefined): Promise<void> {
+    const uid = this.auth.currentUser()?.uid;
+    const topicLink = this.selectedConv()?.topic?.link ?? '';
+    if (!uid || !FEATURES.associates || this.isPro() || topicLink.startsWith('/ma/') || topicLink.startsWith('/pros')
+      || (profile && profile.profileType !== 'talent')) {
+      return;
+    }
+    if (this.myProject === undefined) {
+      const owned = await this.projects.getOwnedProject(uid);
+      this.myProject = owned ? { id: owned.id, name: owned.name, ndaRequired: owned.ndaRequired } : null;
+    }
+    if (!this.myProject || this.selectedConv()?.participantProfileId !== participantId) {
+      return;
+    }
+    const requests = await this.projectAccess.listForProject(this.myProject.id);
+    if (this.selectedConv()?.participantProfileId !== participantId) {
+      return;
+    }
+    const request = requests.find(item => item.requesterId === participantId) ?? null;
+    this.ownRequestId = request?.id ?? null;
+    this.ownAccess.set(request?.status ?? 'none');
+    this.myProjectNda.set(this.myProject.ndaRequired);
+    this.ownAccessVisible.set(true);
+  }
+
+  async openOwnConfidential(): Promise<void> {
+    const participantId = this.selectedConv()?.participantProfileId;
+    if (!participantId || !this.myProject || this.accessBusy()) {
+      return;
+    }
+    this.accessBusy.set(true);
+    this.accessError.set('');
+    try {
+      const result = await this.projectAccess.inviteToProject(participantId, { id: this.myProject.id, name: this.myProject.name });
+      if (!result.success) {
+        this.accessError.set(result.message ?? "La partie confidentielle n'a pas pu être ouverte.");
+        return;
+      }
+      this.ownAccess.set('approved');
+    } finally {
+      this.accessBusy.set(false);
+    }
+  }
+
+  async decideOwnAccess(approve: boolean): Promise<void> {
+    if (!this.ownRequestId || this.accessBusy()) {
+      return;
+    }
+    this.accessBusy.set(true);
+    this.accessError.set('');
+    try {
+      const done = await this.projectAccess.decide(this.ownRequestId, approve);
+      if (!done) {
+        this.accessError.set('La réponse n’a pas pu être enregistrée. Réessayez dans un instant.');
+        return;
+      }
+      this.ownAccess.set(approve ? 'approved' : 'refused');
+    } finally {
+      this.accessBusy.set(false);
+    }
   }
 
   private stageLabel(stage: string): string {
