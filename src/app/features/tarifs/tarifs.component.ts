@@ -173,7 +173,7 @@ interface PricingFeature {
                       @if (isOwned(offer.product)) {
                         <p class="rounded-lg bg-emerald-50 py-3 text-center font-semibold text-emerald-800">Actif sur votre compte</p>
                       } @else {
-                        <button type="button" (click)="buy(offer.product)" [disabled]="busyProduct() === offer.product" class="w-full rounded-[10px] bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">
+                        <button type="button" (click)="buy(offer.product)" [disabled]="busyProduct() === offer.product" class="w-full rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">
                           {{ busyProduct() === offer.product ? 'Activation…' : (offer.cta ?? 'Activer') }}
                         </button>
                         @if (statusProduct() === offer.product && statusMessage()) {
@@ -181,7 +181,7 @@ interface PricingFeature {
                         }
                       }
                     } @else if (offer.link) {
-                      <a [routerLink]="offer.link.href" [fragment]="offer.link.fragment" class="block w-full rounded-[10px] px-4 py-3 text-center font-semibold transition-colors" [class]="first ? 'border border-input bg-white text-primary hover:bg-secondary' : 'bg-accent text-white hover:bg-[#173bc3]'">{{ offer.link.label }}</a>
+                      <a [routerLink]="offer.link.href" [fragment]="offer.link.fragment" class="block w-full rounded-[10px] px-4 py-2.5 text-center font-semibold transition-colors" [class]="first ? 'border border-input bg-white text-primary hover:bg-secondary' : 'bg-accent text-white hover:bg-[#173bc3]'">{{ offer.link.label }}</a>
                     }
                   </div>
                 </div>
@@ -250,7 +250,7 @@ interface PricingFeature {
                     @if (plan.variant === 'premium') {
                       <button type="button" (click)="askAccompaniment()" class="block w-full rounded-lg border border-input bg-white px-4 py-3 text-center font-semibold text-primary transition-colors hover:bg-secondary">{{ plan.cta }}</button>
                     } @else {
-                      <a [routerLink]="planHref(plan)" [queryParams]="planParams(plan)" class="block w-full rounded-[10px] px-4 py-3 text-center font-semibold transition-colors" [class]="plan.variant === 'pro' ? 'bg-accent text-white hover:bg-[#173bc3]' : 'border border-input bg-white text-primary hover:bg-secondary'">{{ plan.cta }}</a>
+                      <a [routerLink]="planHref(plan)" [queryParams]="planParams(plan)" class="block w-full rounded-[10px] px-4 py-2.5 text-center font-semibold transition-colors" [class]="plan.variant === 'pro' ? 'bg-accent text-white hover:bg-[#173bc3]' : 'border border-input bg-white text-primary hover:bg-secondary'">{{ plan.cta }}</a>
                     }
                     @if (plan.reassurance) {
                       <p class="mt-2 text-center text-sm text-muted-foreground">{{ plan.reassurance }}</p>
@@ -383,7 +383,7 @@ interface PricingFeature {
             <textarea id="premium-message" rows="4" maxlength="3000" [value]="premiumMessage()" (input)="premiumMessage.set($any($event.target).value)" class="min-h-[7.5rem] w-full flex-1 resize-y rounded-[10px] border border-input bg-white px-3 py-2.5 text-base outline-none focus:border-accent" [placeholder]="tab() === 'associes' ? 'Votre projet, les compétences recherchées, votre calendrier' : 'Activité, taille, calendrier souhaité'"></textarea>
             <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p class="text-sm text-muted-foreground">20 caractères minimum</p>
-              <button type="button" (click)="sendPremium()" [disabled]="premiumSending() || premiumMessage().trim().length < 20" class="rounded-[10px] bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="button" (click)="sendPremium()" [disabled]="premiumSending() || premiumMessage().trim().length < 20" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50">
                 {{ premiumSending() ? 'Envoi…' : 'Demander un devis' }}
               </button>
             </div>
@@ -418,13 +418,13 @@ interface PricingFeature {
                       @if (isOwned(offer.product)) {
                         <p class="rounded-lg bg-emerald-50 py-3 text-center font-semibold text-emerald-800">Actif sur votre compte</p>
                       } @else {
-                        <button type="button" (click)="buy(offer.product)" [disabled]="busyProduct() === offer.product" class="w-full rounded-[10px] bg-accent px-4 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-60">{{ busyProduct() === offer.product ? 'Activation…' : (offer.cta ?? 'Activer') }}</button>
+                        <button type="button" (click)="buy(offer.product)" [disabled]="busyProduct() === offer.product" class="w-full rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-60">{{ busyProduct() === offer.product ? 'Activation…' : (offer.cta ?? 'Activer') }}</button>
                         @if (statusProduct() === offer.product && statusMessage()) {
                           <p class="mt-3 text-sm font-medium" [class]="statusIsError() ? 'text-red-700' : 'text-emerald-700'" role="status">{{ statusMessage() }}</p>
                         }
                       }
                     } @else if (offer.link) {
-                      <a [routerLink]="offer.link.href" class="block w-full rounded-[10px] bg-accent px-4 py-3 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ offer.link.label }}</a>
+                      <a [routerLink]="offer.link.href" class="block w-full rounded-[10px] bg-accent px-4 py-2.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ offer.link.label }}</a>
                     }
                   </div>
                 </div>

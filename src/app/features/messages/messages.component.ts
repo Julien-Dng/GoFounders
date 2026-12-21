@@ -56,16 +56,16 @@ interface ConversationPreview {
               <!-- Compte pro : ce sont les cédants et les repreneurs qui écrivent depuis la fiche de l'annuaire. -->
               <p class="mx-auto mt-2 max-w-[48ch] text-base text-muted-foreground">Les cédants et les repreneurs vous écrivent depuis votre fiche dans l’annuaire des pros</p>
               <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                <a routerLink="/profil/modifier" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Compléter ma fiche</a>
-                <a routerLink="/pros" class="rounded-[10px] border border-input bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-secondary">Voir l’annuaire</a>
+                <a routerLink="/profil/modifier" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Compléter ma fiche</a>
+                <a routerLink="/pros" class="rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary">Voir l’annuaire</a>
               </div>
             } @else {
               <p class="mx-auto mt-2 max-w-[48ch] text-base text-muted-foreground">Découvrez un projet, un associé ou une entreprise pour démarrer une conversation</p>
               <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
                 @if (associatesEnabled) {
-                  <a routerLink="/recherche" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Explorer les profils et projets</a>
+                  <a routerLink="/recherche" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Explorer les profils et projets</a>
                 }
-                <a routerLink="/ma" class="rounded-[10px] border border-input bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-secondary">Voir les entreprises</a>
+                <a routerLink="/ma" class="rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary">Voir les entreprises</a>
               </div>
             }
           </div>

@@ -28,7 +28,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
         <div class="mb-8 mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p class="text-muted-foreground">Suivez la relecture de vos annonces et les repreneurs qui ont ouvert votre dossier</p>
           <div class="flex flex-wrap gap-2">
-            <a routerLink="/ma/statistiques" class="rounded-[10px] border border-input bg-white px-5 py-3 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary">Mes statistiques</a>
+            <a routerLink="/ma/statistiques" class="rounded-[10px] border border-input bg-white px-5 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary">Mes statistiques</a>
           </div>
         </div>
 
@@ -47,7 +47,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
         } @else if (listings().length === 0) {
           <div class="rounded-[1.125rem] bg-white border border-dashed border-input p-10 text-center">
             <p class="text-muted-foreground">Vous n'avez pas encore d'annonce</p>
-            <a routerLink="/ma/deposer" class="mt-4 inline-block rounded-[10px] bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-[#173bc3]">Déposer une annonce</a>
+            <a routerLink="/ma/deposer" class="mt-4 inline-block rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#173bc3]">Déposer une annonce</a>
           </div>
         } @else {
           <ul class="space-y-6">

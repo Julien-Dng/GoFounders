@@ -121,7 +121,7 @@ interface Tile {
             <p class="mt-2 text-sm text-muted-foreground sm:text-base">{{ card.state.explanation }}</p>
             <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
               @if (card.state.action; as action) {
-                <a [routerLink]="action.link" [queryParams]="action.queryParams" [fragment]="action.fragment" class="inline-flex items-center gap-2 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ action.label }} <span aria-hidden="true">→</span></a>
+                <a [routerLink]="action.link" [queryParams]="action.queryParams" [fragment]="action.fragment" class="inline-flex items-center gap-2 rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">{{ action.label }} <span aria-hidden="true">→</span></a>
               }
               @if (card.others > 0) {
                 <a routerLink="/ma/mes-annonces" class="text-sm font-semibold text-accent hover:underline">{{ card.others === 1 ? '1 autre annonce' : card.others + ' autres annonces' }} <span aria-hidden="true">→</span></a>

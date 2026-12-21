@@ -134,8 +134,8 @@ export function buildFavoriteCards(
               Touchez le cœur sur une entreprise, un projet ou un profil d'associé pour le retrouver ici
             </p>
             <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              <a routerLink="/ma" class="rounded-[10px] bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les entreprises</a>
-              <a routerLink="/recherche" class="rounded-[10px] border border-input bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-secondary">Voir les associés et projets</a>
+              <a routerLink="/ma" class="rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les entreprises</a>
+              <a routerLink="/recherche" class="rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary">Voir les associés et projets</a>
             </div>
           </div>
         } @else {

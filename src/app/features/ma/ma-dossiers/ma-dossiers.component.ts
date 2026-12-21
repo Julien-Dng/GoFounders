@@ -27,7 +27,7 @@ import { MesEntreprisesTabsComponent } from '../../../shared/components/mes-entr
             <p class="mx-auto mt-3 max-w-[48ch] text-base leading-relaxed text-muted-foreground">
               Depuis la fiche d'une entreprise, acceptez l'engagement de confidentialité puis débloquez son dossier : il s'affichera ici
             </p>
-            <a routerLink="/ma" class="mt-6 inline-block rounded-[10px] bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Explorer les entreprises</a>
+            <a routerLink="/ma" class="mt-6 inline-block rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3]">Explorer les entreprises</a>
           </div>
         } @else {
           <ul class="mt-6 space-y-3">

@@ -222,7 +222,7 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
                     }
                   </ul>
                 }
-                <button type="button" (click)="saveUsages()" [disabled]="busy() || !usagesChanged()" class="mt-4 w-full rounded-[10px] bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-50">Enregistrer</button>
+                <button type="button" (click)="saveUsages()" [disabled]="busy() || !usagesChanged()" class="mt-4 w-full rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:opacity-50">Enregistrer</button>
                 @if (usagesFeedback(); as feedback) {
                   <p class="mt-3 text-sm" [class.text-success]="feedback.ok" [class.text-destructive]="!feedback.ok" role="status">{{ feedback.text }}</p>
                 }

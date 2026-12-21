@@ -57,7 +57,7 @@ const RANGES: Array<[number, string]> = [
               @if (saleError()) {
                 <p class="mt-3 text-sm text-destructive" role="alert">{{ saleError() }}</p>
               }
-              <button type="button" (click)="declareSale()" [disabled]="busy()" class="mt-4 w-full rounded-[10px] bg-accent px-5 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">Déclarer la vente</button>
+              <button type="button" (click)="declareSale()" [disabled]="busy()" class="mt-4 w-full rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">Déclarer la vente</button>
             </section>
           }
 

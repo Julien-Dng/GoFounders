@@ -253,25 +253,25 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                       </ul>
                       @if (canRequest()) {
                         @if (needsInquiry()) {
-                          <button type="button" (click)="scrollToInquiry()" class="mt-5 block w-full rounded-[10px] border border-input bg-white px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-secondary">Demander l'accès</button>
+                          <button type="button" (click)="scrollToInquiry()" class="mt-5 block w-full rounded-[10px] border border-input bg-white px-5 py-2.5 text-center font-semibold text-primary transition-colors hover:bg-secondary">Demander l'accès</button>
                         } @else if (inquiryWaiting() || inquiryRefused()) {
                           <p class="mt-4 text-base text-muted-foreground">{{ requestStatusText() }}</p>
                         } @else if (needsCommitment()) {
-                          <button type="button" (click)="scrollToRequest()" class="mt-5 block w-full rounded-[10px] border border-input bg-white px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-secondary">Débloquer le dossier</button>
+                          <button type="button" (click)="scrollToRequest()" class="mt-5 block w-full rounded-[10px] border border-input bg-white px-5 py-2.5 text-center font-semibold text-primary transition-colors hover:bg-secondary">Débloquer le dossier</button>
                         } @else if (needsUnlock()) {
-                          <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : unlockLabel }}</button>
+                          <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-2.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : unlockLabel }}</button>
                           @if (buyError()) {
                             <p class="mt-3 text-sm font-medium text-red-700" role="alert">{{ buyError() }}</p>
                           }
                         }
                       } @else if (cta()) {
                         @if (cta()!.buy) {
-                          <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-5 block w-full rounded-[10px] border border-input bg-white px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-secondary disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : cta()!.label }}</button>
+                          <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-5 block w-full rounded-[10px] border border-input bg-white px-5 py-2.5 text-center font-semibold text-primary transition-colors hover:bg-secondary disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : cta()!.label }}</button>
                         @if (buyError()) {
                           <p class="mt-3 text-sm font-medium text-red-700" role="alert">{{ buyError() }}</p>
                         }
                         } @else {
-                          <a [routerLink]="cta()!.link" [queryParams]="cta()!.params" [fragment]="cta()!.fragment" class="mt-5 block rounded-[10px] border border-input bg-white px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-secondary">{{ cta()!.label }}</a>
+                          <a [routerLink]="cta()!.link" [queryParams]="cta()!.params" [fragment]="cta()!.fragment" class="mt-5 block rounded-[10px] border border-input bg-white px-5 py-2.5 text-center font-semibold text-primary transition-colors hover:bg-secondary">{{ cta()!.label }}</a>
                         }
                       } @else {
                         <p class="mt-4 text-base text-muted-foreground">{{ lockedMessage() }}</p>
@@ -489,11 +489,11 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                     <p class="mt-4 text-sm text-muted-foreground">Coordonnées transmises aux repreneurs</p>
                     <p class="mt-1 whitespace-pre-line break-words text-base font-medium text-primary">{{ item.contactInfo }}</p>
                   }
-                  <a routerLink="/ma/statistiques" class="mt-5 block rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les statistiques</a>
-                  <a routerLink="/ma/deposer" [queryParams]="{ modifier: item.id }" class="mt-3 block rounded-[10px] border border-input bg-white px-5 py-3 text-center font-semibold text-primary transition-colors hover:bg-secondary">Modifier l'annonce</a>
+                  <a routerLink="/ma/statistiques" class="mt-5 block rounded-[10px] bg-accent px-5 py-2.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les statistiques</a>
+                  <a routerLink="/ma/deposer" [queryParams]="{ modifier: item.id }" class="mt-3 block rounded-[10px] border border-input bg-white px-5 py-2.5 text-center font-semibold text-primary transition-colors hover:bg-secondary">Modifier l'annonce</a>
                   <a routerLink="/ma/mes-annonces" class="mt-3 block text-center font-medium text-accent underline-offset-4 hover:underline">Gérer mes annonces</a>
                 } @else if (canContact()) {
-                  <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="mt-5 block rounded-[10px] bg-accent px-5 py-3.5 font-semibold text-center font-medium text-white transition-colors hover:bg-[#173bc3]">Contacter le cédant</a>
+                  <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="mt-5 block rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-center font-medium text-white transition-colors hover:bg-[#173bc3]">Contacter le cédant</a>
                   @if (creditNote(); as note) {
                     <p class="mt-3 text-sm" [class]="note.css" role="status">{{ note.text }}</p>
                   }
@@ -515,12 +515,12 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                   <div class="mt-5 border-t border-border pt-5">
                     <p class="text-base font-semibold" [class]="requestStatusCss()">{{ requestStatusText() }}</p>
                     @if (needsInquiry()) {
-                      <button type="button" (click)="scrollToInquiry()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Demander l'accès</button>
+                      <button type="button" (click)="scrollToInquiry()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-2.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Demander l'accès</button>
                       <p class="mt-3 text-sm text-muted-foreground">Demande gratuite. {{ pricingNote }}</p>
                     } @else if (needsCommitment()) {
-                      <button type="button" (click)="scrollToRequest()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Débloquer le dossier</button>
+                      <button type="button" (click)="scrollToRequest()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-2.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Débloquer le dossier</button>
                     } @else if (needsUnlock()) {
-                      <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : unlockLabel }}</button>
+                      <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-2.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : unlockLabel }}</button>
                       @if (buyError()) {
                         <p class="mt-3 text-sm font-medium text-red-700" role="alert">{{ buyError() }}</p>
                       }
@@ -534,13 +534,13 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                     <p class="text-base text-foreground/85">{{ lockedMessage() }}</p>
                     @if (cta(); as action) {
                       @if (action.buy) {
-                        <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : action.label }}</button>
+                        <button type="button" (click)="buyAccess()" [disabled]="buying()" class="mt-4 block w-full rounded-[10px] bg-accent px-5 py-2.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">{{ buying() ? 'Ouverture du paiement…' : action.label }}</button>
                         @if (buyError()) {
                           <p class="mt-3 text-sm font-medium text-red-700" role="alert">{{ buyError() }}</p>
                         }
                         <a routerLink="/tarifs" fragment="repreneurs" class="mt-3 block text-center font-medium text-accent underline-offset-4 hover:underline">Ce que comprend l'accès</a>
                       } @else {
-                        <a [routerLink]="action.link" [queryParams]="action.params" [fragment]="action.fragment" class="mt-4 block rounded-[10px] bg-accent px-5 py-3.5 font-semibold text-center font-medium text-white transition-colors hover:bg-[#173bc3]">{{ action.label }}</a>
+                        <a [routerLink]="action.link" [queryParams]="action.params" [fragment]="action.fragment" class="mt-4 block rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-center font-medium text-white transition-colors hover:bg-[#173bc3]">{{ action.label }}</a>
                       }
                       @if (!isAuthenticated()) {
                         <a routerLink="/connexion" [queryParams]="{ returnUrl: currentUrl() }" class="mt-3 block text-center font-medium text-accent underline-offset-4 hover:underline">J'ai déjà un compte</a>
@@ -567,18 +567,18 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                 <p class="tabular truncate text-lg font-semibold text-accent">{{ item.priceMin }} à {{ item.priceMax }}</p>
               </div>
               @if (canContact()) {
-                <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3]">Contacter</a>
+                <a [routerLink]="'/messages'" [queryParams]="{ conversation: item.ownerId, annonce: item.id }" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white hover:bg-[#173bc3]">Contacter</a>
               } @else if (needsInquiry()) {
-                <button type="button" (click)="scrollToInquiry()" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3]">Demander l'accès</button>
+                <button type="button" (click)="scrollToInquiry()" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white hover:bg-[#173bc3]">Demander l'accès</button>
               } @else if (needsCommitment()) {
-                <button type="button" (click)="scrollToRequest()" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3]">Débloquer le dossier</button>
+                <button type="button" (click)="scrollToRequest()" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white hover:bg-[#173bc3]">Débloquer le dossier</button>
               } @else if (needsUnlock()) {
-                <button type="button" (click)="buyAccess()" [disabled]="buying()" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3] disabled:opacity-60">{{ buying() ? 'Ouverture…' : 'Débloquer le dossier' }}</button>
+                <button type="button" (click)="buyAccess()" [disabled]="buying()" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white hover:bg-[#173bc3] disabled:opacity-60">{{ buying() ? 'Ouverture…' : 'Débloquer le dossier' }}</button>
               } @else if (cta()) {
                 @if (cta()!.buy) {
-                  <button type="button" (click)="buyAccess()" [disabled]="buying()" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3] disabled:opacity-60">{{ buying() ? 'Ouverture…' : cta()!.short }}</button>
+                  <button type="button" (click)="buyAccess()" [disabled]="buying()" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white hover:bg-[#173bc3] disabled:opacity-60">{{ buying() ? 'Ouverture…' : cta()!.short }}</button>
                 } @else {
-                  <a [routerLink]="cta()!.link" [queryParams]="cta()!.params" [fragment]="cta()!.fragment" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-3 font-semibold text-white hover:bg-[#173bc3]">{{ cta()!.short }}</a>
+                  <a [routerLink]="cta()!.link" [queryParams]="cta()!.params" [fragment]="cta()!.fragment" class="flex-shrink-0 rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white hover:bg-[#173bc3]">{{ cta()!.short }}</a>
                 }
               }
             </div>

@@ -105,3 +105,4 @@ Les règles ci-dessous restent valables, sauf la police et les rayons, remplacé
 - Dire ce que fait le bouton : « Prendre l'accès repreneur », « Déposer mon annonce », pas « Choisir cette offre ».
 - Phrases courtes, voix active, pas de superlatifs ni de promesses invérifiables.
 - Jamais de faux chiffres ni de faux témoignages : seules les données réelles sont affichées.
+- Boutons : compacts (`px-5 py-2.5`, rayon 10 px), jamais de `py-3` ou plus sur un bouton ou un lien-bouton

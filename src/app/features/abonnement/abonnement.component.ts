@@ -62,7 +62,7 @@ interface PaymentRow {
                       @if (isOwned(offer.product)) {
                         <p class="text-sm text-muted-foreground">Active jusqu’au {{ ownedUntil(offer.product) }}</p>
                       } @else {
-                        <button type="button" (click)="buyPro(offer.product)" [disabled]="busyProduct() !== null" class="w-full rounded-[10px] bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">
+                        <button type="button" (click)="buyPro(offer.product)" [disabled]="busyProduct() !== null" class="w-full rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] disabled:cursor-wait disabled:opacity-60">
                           {{ busyProduct() === offer.product ? 'Ouverture du paiement…' : 'Essayer gratuitement 1 mois' }}
                         </button>
                       }

@@ -18,11 +18,11 @@ import { AuthService } from '../../core/services/auth.service';
           L'adresse <span class="break-all font-semibold text-white">{{ path }}</span> ne mène nulle part. Si vous cherchiez une annonce, elle a peut-être été vendue ou retirée
         </p>
         <div class="mt-9 flex flex-col gap-3 sm:flex-row">
-          <a routerLink="/ma" class="rounded-[10px] bg-accent px-6 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les annonces</a>
+          <a routerLink="/ma" class="rounded-[10px] bg-accent px-5 py-2.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">Voir les annonces</a>
           @if (auth.isAuthenticated()) {
-            <a routerLink="/dashboard" class="rounded-[10px] border border-white/30 px-6 py-3.5 text-center font-semibold text-white transition-colors hover:border-white/70">Mon tableau de bord</a>
+            <a routerLink="/dashboard" class="rounded-[10px] border border-white/30 px-5 py-2.5 text-center font-semibold text-white transition-colors hover:border-white/70">Mon tableau de bord</a>
           } @else {
-            <a routerLink="/" class="rounded-[10px] border border-white/30 px-6 py-3.5 text-center font-semibold text-white transition-colors hover:border-white/70">Retour à l'accueil</a>
+            <a routerLink="/" class="rounded-[10px] border border-white/30 px-5 py-2.5 text-center font-semibold text-white transition-colors hover:border-white/70">Retour à l'accueil</a>
           }
           <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="px-2 py-3.5 text-center font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Signaler un lien cassé</a>
         </div>

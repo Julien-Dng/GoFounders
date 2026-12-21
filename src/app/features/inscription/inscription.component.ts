@@ -275,14 +275,14 @@ interface ProfileOption {
                 <button
                   type="button"
                   (click)="goToStep(1)"
-                  class="rounded-[10px] border border-input bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-secondary"
+                  class="rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary"
                 >
                   Retour
                 </button>
                 <button
                   type="button"
                   (click)="goToStep(3)"
-                  class="flex-1 rounded-[10px] bg-accent py-3.5 text-lg font-semibold text-white transition-colors hover:bg-[#173bc3]"
+                  class="flex-1 rounded-[10px] bg-accent py-2.5 text-lg font-semibold text-white transition-colors hover:bg-[#173bc3]"
                 >
                   Continuer
                 </button>
@@ -583,7 +583,7 @@ interface ProfileOption {
                 <button
                   type="button"
                   (click)="goToStep(2)"
-                  class="rounded-[10px] border border-input bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-secondary"
+                  class="rounded-[10px] border border-input bg-white px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-secondary"
                 >
                   Retour
                 </button>
@@ -592,7 +592,7 @@ interface ProfileOption {
                   (click)="submitRegistration()"
                   [disabled]="isSubmitting()"
                   [ngClass]="isSubmitting() ? 'cursor-wait opacity-70' : ''"
-                  class="flex-1 rounded-[10px] bg-accent py-3.5 text-lg font-semibold text-white transition-colors hover:bg-[#173bc3]"
+                  class="flex-1 rounded-[10px] bg-accent py-2.5 text-lg font-semibold text-white transition-colors hover:bg-[#173bc3]"
                 >
                   {{ isSubmitting() ? 'Création du compte...' : 'Créer mon compte' }}
                 </button>

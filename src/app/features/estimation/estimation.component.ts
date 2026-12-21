@@ -109,7 +109,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                     <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Multiple appliqué</dt><dd class="font-semibold text-primary">{{ multiple(estimate.multipleLow) }} à {{ multiple(estimate.multipleHigh) }}</dd></div>
                   </dl>
 
-                  <button type="button" (click)="calcOpen.set(!calcOpen())" [attr.aria-expanded]="calcOpen()" class="mt-5 flex w-full items-center justify-between gap-3 rounded-[10px] border border-input bg-white px-4 py-3 text-left font-semibold text-primary sm:hidden">
+                  <button type="button" (click)="calcOpen.set(!calcOpen())" [attr.aria-expanded]="calcOpen()" class="mt-5 flex w-full items-center justify-between gap-3 rounded-[10px] border border-input bg-white px-4 py-2.5 text-left font-semibold text-primary sm:hidden">
                     Comprendre le calcul
                     <svg class="flex-shrink-0 transition-transform" [class.rotate-180]="calcOpen()" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                   </button>
@@ -125,7 +125,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                     </ul>
                   </div>
 
-                  <a [routerLink]="'/ma/deposer'" [queryParams]="depositParams()" class="mt-6 block rounded-[10px] bg-accent px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">
+                  <a [routerLink]="'/ma/deposer'" [queryParams]="depositParams()" class="mt-6 block rounded-[10px] bg-accent px-5 py-2.5 text-center font-semibold text-white transition-colors hover:bg-[#173bc3]">
                     Déposer mon annonce avec ces chiffres
                   </a>
                   <p class="mt-2 text-center text-sm text-muted-foreground">Gratuit, anonyme, sans commission sur la vente</p>

@@ -118,7 +118,7 @@ import { AuthAsideComponent } from '../../../shared/components/auth-aside/auth-a
             (click)="handleLogin()"
             [disabled]="isSubmitting()"
             [ngClass]="isSubmitting() ? 'opacity-70 cursor-wait' : ''"
-            class="w-full rounded-[10px] bg-accent py-3.5 text-lg font-semibold text-white transition-colors hover:bg-[#173bc3]"
+            class="w-full rounded-[10px] bg-accent py-2.5 text-lg font-semibold text-white transition-colors hover:bg-[#173bc3]"
           >
             {{ isSubmitting() ? 'Connexion...' : 'Se connecter' }}
           </button>

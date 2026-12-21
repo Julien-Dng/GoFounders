@@ -39,9 +39,9 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
               <p class="mt-2 text-muted-foreground">Des entreprises de tous secteurs, partout en France. Dossier et contact du cédant : 50 € par entreprise</p>
             </div>
             @if (hasListing()) {
-              <a routerLink="/ma/mes-annonces" class="inline-block flex-shrink-0 self-start rounded-[10px] border border-input bg-white px-5 py-3 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:self-auto">Mes annonces</a>
+              <a routerLink="/ma/mes-annonces" class="inline-block flex-shrink-0 self-start rounded-[10px] border border-input bg-white px-5 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:self-auto">Mes annonces</a>
             } @else if (canDepositListing()) {
-              <a routerLink="/ma/deposer" class="inline-block flex-shrink-0 self-start rounded-[10px] border border-input bg-white px-5 py-3 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:self-auto">Déposer une annonce</a>
+              <a routerLink="/ma/deposer" class="inline-block flex-shrink-0 self-start rounded-[10px] border border-input bg-white px-5 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:self-auto">Déposer une annonce</a>
             }
           </div>
         </div>
@@ -56,7 +56,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
             </p>
           </div>
           @if (canDepositListing()) {
-            <a routerLink="/ma/deposer" class="inline-block flex-shrink-0 self-start rounded-[10px] bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#173bc3] lg:self-auto">
+            <a routerLink="/ma/deposer" class="inline-block flex-shrink-0 self-start rounded-[10px] bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#173bc3] lg:self-auto">
               Déposer une annonce gratuitement
             </a>
           }
@@ -274,7 +274,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
             </div>
             <div class="flex flex-shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
               <a routerLink="/ma/statistiques" class="px-2 py-3 text-center font-medium text-white underline decoration-white/40 decoration-2 underline-offset-4 hover:decoration-white">Voir mes statistiques</a>
-              <a routerLink="/ma/mes-annonces" class="rounded-[10px] bg-white px-6 py-3.5 text-center font-semibold text-primary transition-colors hover:bg-white/90">Voir mes annonces</a>
+              <a routerLink="/ma/mes-annonces" class="rounded-[10px] bg-white px-5 py-2.5 text-center font-semibold text-primary transition-colors hover:bg-white/90">Voir mes annonces</a>
             </div>
           } @else {
           <div>
@@ -286,7 +286,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
           @if (canDepositListing()) {
             <div class="flex flex-shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
               <a routerLink="/estimation" class="px-2 py-3 text-center font-medium text-white underline decoration-white/40 decoration-2 underline-offset-4 hover:decoration-white">Estimer sa valeur d'abord</a>
-              <a routerLink="/ma/deposer" class="rounded-[10px] bg-white px-6 py-3.5 text-center font-semibold text-primary transition-colors hover:bg-white/90">Déposer mon annonce</a>
+              <a routerLink="/ma/deposer" class="rounded-[10px] bg-white px-5 py-2.5 text-center font-semibold text-primary transition-colors hover:bg-white/90">Déposer mon annonce</a>
             </div>
           } @else {
             <p class="text-base text-primary-foreground/75">Le dépôt d'annonce est réservé aux comptes vendeur et professionnels</p>
