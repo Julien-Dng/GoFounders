@@ -206,6 +206,14 @@ html {
   --title-scale: 0.88;
 }
 
+/* Téléphone : texte et titres moins réduits, sinon trop petits à lire. */
+@media (max-width: 639px) {
+  html {
+    --text-scale: 0.95;
+    --title-scale: 0.95;
+  }
+}
+
 body {
   font-size: calc(1rem * var(--text-scale, 1));
 }

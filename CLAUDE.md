@@ -274,7 +274,7 @@ Référence complète : **`docs/DESIGN.md`** (couleurs, typographie, rayons, rè
   sur mobile, le sélecteur natif du téléphone. `data-native` sur un `<select>` pour garder la liste du navigateur
 - Pas de point final sur les titres et textes courts
 - Taille du texte : -12,5 % sur tout le site, accueil compris, par `--text-scale` (0,875), et les titres (`text-xl` et
-  plus) encore -12 % par `--title-scale` (0,88) (`styles.scss`, tailles de `tailwind.config.js`) ; taille écrite à la
+  plus) encore -12 % par `--title-scale` (0,88) ; sur téléphone (moins de 640 px) 0,95 et 0,95 (`styles.scss`, tailles de `tailwind.config.js`) ; taille écrite à la
   main : `text-[length:calc(0.95rem*var(--text-scale,1))]`, titre : `…*var(--text-scale,1)*var(--title-scale,1))]`
 
 Composants partagés (`src/app/shared/components/`) : `navbar`, `footer`, `root-layout`, `member-shell`, `user-menu`,
