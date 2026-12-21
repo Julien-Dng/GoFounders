@@ -93,15 +93,6 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 }
               </nav>
               }
-              @if (discoverActions().length) {
-                <!-- Usage pas encore choisi : un accès discret au formulaire, qui ne rend rien public. -->
-                <p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                  <span class="text-muted-foreground">{{ discoverQuestion() }}</span>
-                  @for (action of discoverActions(); track action.path) {
-                    <a [routerLink]="action.path" class="font-semibold text-accent hover:underline">{{ action.label }}&nbsp;<span aria-hidden="true">→</span></a>
-                  }
-                </p>
-              }
             }
           </div>
 
@@ -1101,22 +1092,6 @@ export class ModifierComponent implements OnInit {
   readonly visibleTabs = computed(() => {
     const flags = this.tabFlags();
     return this.profileTabs.filter(item => item.mode === 'profil' || item.mode === this.mode || flags[item.mode]);
-  });
-  readonly discoverActions = computed(() => {
-    const shown = new Set<string>(this.visibleTabs().map(item => item.mode));
-    if (this.tabFlags().projet) {
-      shown.add('projet');
-    }
-    return [
-      ...(shown.has('associe') ? [] : [{ path: '/profil/associe', label: 'Créer mon profil d’associé' }]),
-      ...(shown.has('projet') ? [] : [{ path: '/mon-projet', label: 'Présenter mon projet' }]),
-    ];
-  });
-  readonly discoverQuestion = computed(() => {
-    const paths = this.discoverActions().map(action => action.path);
-    return paths.length > 1
-      ? 'Vous cherchez aussi un associé ou un projet ?'
-      : paths[0] === '/mon-projet' ? 'Vous cherchez aussi des associés ?' : 'Vous voulez aussi rejoindre un projet ?';
   });
   // Profil général d'un repreneur ou d'un cédant seul : sans disponibilité, compétences ni recherche d'associé.
   readonly showTeamFields = computed(() => {

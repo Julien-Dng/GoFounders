@@ -96,6 +96,7 @@ export function memberDiscoverActions(): MemberDiscoverAction[] {
   return [
     { id: 'deposer', label: 'Déposer une annonce', description: 'Vendre votre entreprise, gratuitement', path: '/ma/deposer' },
     { id: 'explorer', label: 'Explorer les entreprises', description: 'Trouver une entreprise à reprendre', path: '/ma' },
+    { id: 'estimer', label: 'Estimer mon entreprise', description: 'Estimation indicative, gratuite', path: '/estimation' },
     ...(FEATURES.associates ? [
       { id: 'projet', label: 'Présenter un projet', description: 'Trouver des associés', path: '/mon-projet' },
       { id: 'associe', label: 'Proposer mes compétences', description: 'Rejoindre un projet', path: '/profil/associe' },
