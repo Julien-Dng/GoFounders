@@ -24,7 +24,9 @@ import { NavStateService } from '../../../core/services/nav-state.service';
       <div class="flex items-center gap-4">
         <!-- Action principale selon l'onglet ouvert : chercher une entreprise (dossiers) ou en déposer une (annonces). -->
         @if (current() === 'dossiers') {
+          @if (!hideAction()) {
           <a routerLink="/ma" class="rounded-[10px] bg-accent px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">Explorer les entreprises</a>
+          }
         } @else {
           <a routerLink="/ma/deposer" class="rounded-[10px] bg-accent px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">Déposer une annonce</a>
           @if (showDossiers()) {
@@ -52,6 +54,8 @@ export class MesEntreprisesTabsComponent {
 
   /** Page ouverte : son onglet reste affiché, même arrivé par lien direct. */
   readonly current = input.required<'dossiers' | 'annonces'>();
+  /** Action déjà proposée dans la page (état vide) : pas de doublon en haut. */
+  readonly hideAction = input(false);
 
   private readonly wantsDossiers = computed(() => hasUsage(this.auth.currentUser(), 'reprise') || this.navState.flags().dossier);
   private readonly wantsAnnonces = computed(() => hasUsage(this.auth.currentUser(), 'cession') || this.navState.flags().listing);

@@ -20,6 +20,7 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
             <h1 class="text-2xl font-semibold text-primary sm:text-4xl">Mes statistiques</h1>
             <p class="mt-2 text-muted-foreground">L'intérêt suscité par vos annonces auprès des repreneurs</p>
           </div>
+          @if (showPeriods()) {
           <div class="flex gap-2" role="group" aria-label="Période">
             @for (option of periods; track option) {
               <button
@@ -32,6 +33,7 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
               >{{ option }} jours</button>
             }
           </div>
+          }
         </div>
 
         @if (!isLoading() && proStats(); as pro) {
@@ -200,6 +202,8 @@ export class MaStatistiquesComponent implements OnInit {
   // Annonce déjà publiée (en ligne, retirée ou vendue) : sinon, ni chiffres ni graphique.
   // Brouillons et annonces jamais publiées : pas de chiffres à montrer.
   readonly shownListings = computed(() => this.stats().listings.filter(listing => listing.status !== 'draft'));
+  // Période inutile tant qu'aucune annonce n'a été publiée (sauf fiche d'annuaire ou contacts reçus sans annonce).
+  readonly showPeriods = computed(() => this.isLoading() || !!this.proStats() || this.stats().listings.length === 0 || this.hasPublished());
   readonly hasPublished = computed(() => this.stats().listings.some(listing => ['active', 'withdrawn', 'sold'].includes(listing.status)));
 
   readonly tiles = computed(() => {
