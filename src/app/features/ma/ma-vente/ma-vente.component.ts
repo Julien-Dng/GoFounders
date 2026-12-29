@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { MaListing } from '../../../core/models/ma-listing.model';
-import { SectorIconComponent } from '../../../shared/components/sector-icon/sector-icon.component';
+import { ListingCoverComponent } from '../../../shared/components/listing-cover/listing-cover.component';
 import { MaService } from '../../../core/services/ma.service';
 import { MySuccessStory, PriceDisplay, SuccessStoriesService } from '../../../core/services/success-stories.service';
 
@@ -19,7 +19,7 @@ const RANGES: Array<[number, string]> = [
 @Component({
   selector: 'app-ma-vente',
   standalone: true,
-  imports: [RouterLink, SectorIconComponent],
+  imports: [RouterLink, ListingCoverComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
@@ -31,13 +31,19 @@ const RANGES: Array<[number, string]> = [
           <p class="mt-6 text-muted-foreground" role="status">Chargement…</p>
         } @else if (!listing()) {
           <div class="mt-6 rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Annonce introuvable</div>
+        } @else if (!canDeclare()) {
+          <div class="mt-6 rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center">
+            <p class="font-semibold text-primary">La vente se déclare pour une annonce publiée ou retirée</p>
+            <p class="mt-1 text-sm text-muted-foreground">Cette annonce n'a pas encore été publiée</p>
+            <a routerLink="/ma/mes-annonces" class="mt-5 inline-block rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">Mes annonces</a>
+          </div>
         } @else {
           <div class="mt-5 flex items-center gap-3 rounded-[1.125rem] bg-white p-4 ring-1 ring-border">
-            <app-sector-icon [sector]="listing()!.sector" class="!h-11 !w-11 flex-shrink-0 !rounded-xl" />
+            <app-listing-cover [compact]="true" class="aspect-[4/3] w-16 flex-shrink-0 rounded-xl" [listingId]="listing()!.id" [sector]="listing()!.sector" [photoUrl]="listing()!.coverPhotoUrl" />
             <div class="min-w-0">
               <p class="truncate font-semibold text-primary">{{ listingName() }}</p>
               @if (hasOwnTitle()) {
-                <p class="text-sm text-muted-foreground">{{ listing()!.sector }} · {{ listing()!.region }}</p>
+                <p class="text-sm text-muted-foreground">{{ placeLabel(' · ') }}</p>
               }
             </div>
             @if (listing()!.status === 'sold') {
@@ -113,7 +119,7 @@ const RANGES: Array<[number, string]> = [
                     <span class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-white" aria-hidden="true">{{ (authorLabel().trim() || 'V').charAt(0) }}</span>
                     <span class="min-w-0">
                       <span class="block font-semibold leading-snug text-primary">{{ authorLabel().trim() || 'Votre signature' }}</span>
-                      <span class="mt-0.5 block text-sm text-muted-foreground">{{ listing()!.sector }}, {{ listing()!.region }}</span>
+                      <span class="mt-0.5 block text-sm text-muted-foreground">{{ placeLabel(', ') }}</span>
                     </span>
                   </figcaption>
                 </figure>
@@ -156,6 +162,14 @@ export class MaVenteComponent implements OnInit {
 
   readonly listing = signal<MaListing | null>(null);
   // Nom vu par le cédant (titre de son annonce) ; l'aperçu public du témoignage reste anonyme (secteur · région).
+  readonly canDeclare = computed(() => ['active', 'withdrawn', 'sold'].includes(this.listing()?.status ?? ''));
+
+  // « Secteur · région », sans séparateur orphelin si la région manque.
+  placeLabel(separator: string): string {
+    const listing = this.listing();
+    return listing ? [listing.sector, listing.region].filter(part => !!part?.trim()).join(separator) : '';
+  }
+
   readonly listingName = computed(() => {
     const listing = this.listing();
     return listing ? listing.title?.trim() || `${listing.sector} · ${listing.region}` : '';

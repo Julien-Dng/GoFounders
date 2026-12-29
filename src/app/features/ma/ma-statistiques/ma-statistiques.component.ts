@@ -145,10 +145,11 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
           </section>
           }
 
+          @if (shownListings().length) {
           <section class="mt-4 rounded-[1.125rem] bg-white p-5 ring-1 ring-border sm:mt-6 sm:p-6" aria-labelledby="detail-title">
             <h2 id="detail-title" class="text-lg font-semibold">Détail par annonce</h2>
             <ul class="mt-4 space-y-3">
-              @for (listing of stats().listings; track listing.listing_id) {
+              @for (listing of shownListings(); track listing.listing_id) {
                 <li class="rounded-[14px] border border-border p-4">
                   <div class="flex items-start gap-3">
                     <app-sector-icon [sector]="listing.sector" class="!h-10 !w-10 flex-shrink-0 !rounded-xl" />
@@ -178,6 +179,7 @@ const EMPTY_STATS: SellerStats = { listings: [], daily: [], contacts: { contacts
               « Dossier consulté » : un repreneur avec un accès en cours a ouvert le dossier complet
             </p>
           </section>
+          }
         }
       </div>
     </div>
@@ -196,6 +198,8 @@ export class MaStatistiquesComponent implements OnInit {
   readonly proStats = signal<ProStats | null>(null);
 
   // Annonce déjà publiée (en ligne, retirée ou vendue) : sinon, ni chiffres ni graphique.
+  // Brouillons et annonces jamais publiées : pas de chiffres à montrer.
+  readonly shownListings = computed(() => this.stats().listings.filter(listing => listing.status !== 'draft'));
   readonly hasPublished = computed(() => this.stats().listings.some(listing => ['active', 'withdrawn', 'sold'].includes(listing.status)));
 
   readonly tiles = computed(() => {
