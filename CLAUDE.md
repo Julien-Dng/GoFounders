@@ -308,7 +308,8 @@ src/app/
 ├── app.routes.ts  app.config.ts  app.component.ts
 supabase/              migrations datées (à exécuter dans l'ordre), tests/, seed/, verifier-migrations.sql
 supabase/functions/    envoyer-emails : modèles des e-mails et envoi par Resend (README.md : déploiement, secrets)
-backend/               FastAPI : assistant IA, outils IA M&A, paiements Stripe, webhook
+backend/               FastAPI : assistant IA, outils IA M&A, paiements Stripe, webhook ; déployé sur Cloudflare Containers
+                       (Dockerfile, worker/index.ts, wrangler.jsonc : README.md, « Déploiement »)
 ```
 
 ### Principes Angular à respecter

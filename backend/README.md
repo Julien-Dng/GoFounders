@@ -105,7 +105,37 @@ Aucun produit n'est à créer dans Stripe. PREMIUM reste sur devis (non achetabl
 
 ## Déploiement
 
-N'importe quel hébergeur Python (Render, Railway, Fly.io, Scaleway…) : commande de démarrage
-`uvicorn app.main:app --host 0.0.0.0 --port $PORT`, variables d'environnement de `.env.example`, et
-l'URL du site Angular dans `ALLOWED_ORIGINS`. La limite de requêtes est gardée en mémoire : avec
-plusieurs instances, elle s'applique par instance.
+### Cloudflare Containers (choix retenu)
+
+Un Worker (`worker/index.ts`, configuration `wrangler.jsonc`) reçoit les requêtes et les transmet à un conteneur
+construit depuis le `Dockerfile` (seuls `requirements.txt` et `app/` y entrent, aucun secret). Le conteneur démarre à
+la première requête (quelques secondes) et s'endort après 15 minutes sans requête ; un seul conteneur sert tout le
+site, ce qui garde juste la limite de demandes à l'IA par heure. Les e-mails ne dépendent pas du back (Supabase).
+
+Prérequis : un compte Cloudflare avec l'offre payante Workers (les conteneurs ne sont pas dans l'offre gratuite),
+Node 20 ou plus récent et Docker lancé sur l'ordinateur qui déploie (l'image doit tourner en `linux/amd64`).
+
+1. Dans `backend/` : `npm install`, puis `npx wrangler login`.
+2. Premier déploiement : `npx wrangler deploy`. Attendre quelques minutes avant que le conteneur réponde.
+3. Secrets (`npx wrangler secret put NOM`, la valeur se tape dans le terminal, ou tableau de bord : Workers >
+   gofounders-api > Settings > Variables and Secrets) :
+   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` ;
+   - `openAIkey` (ou `ANTHROPIC_API_KEY`) ;
+   - `ALLOWED_ORIGINS` et `SITE_URL` : l'adresse du site, par exemple `https://gofounders.fr` ;
+   - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.
+   Seules les variables listées dans `worker/index.ts` (`FORWARDED`) entrent dans le conteneur ; une nouvelle valeur
+   est prise au prochain démarrage du conteneur (au plus tard 15 minutes sans requête, ou après un nouveau déploiement).
+4. Vérifier : `https://gofounders-api.<compte>.workers.dev/health` répond `{"status":"ok"}`. Une adresse à vous
+   (`api.votre-domaine.fr`) s'ajoute dans Workers > gofounders-api > Settings > Domains & Routes.
+5. Brancher le reste : `AI_API_URL` du site sur cette adresse, et le webhook Stripe sur
+   `https://<adresse>/api/stripe/webhook`.
+
+Mise à jour du back : `npx wrangler deploy` depuis `backend/`. Journaux : Workers > gofounders-api > Logs, ou
+`npx wrangler tail`.
+
+### Autre hébergeur
+
+N'importe quel hébergeur de conteneurs ou de Python (Render, Railway, Fly.io, Scaleway…) : le même `Dockerfile`, ou la
+commande `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, avec les variables de `.env.example` et l'URL du site
+Angular dans `ALLOWED_ORIGINS`. La limite de requêtes est gardée en mémoire : avec plusieurs instances, elle
+s'applique par instance.

@@ -1,0 +1,5 @@
+# Seuls requirements.txt et app/ entrent dans l'image : ni secrets, ni tests, ni fichiers du Worker.
+*
+!requirements.txt
+!app/
+app/**/__pycache__
