@@ -529,10 +529,7 @@ export class AuthService {
     const { data, error } = await this.supabase.client.auth.signInWithPassword({ email, password });
 
     if (error || !data.user) {
-      return {
-        success: false,
-        message: error?.message ?? 'Email ou mot de passe incorrect',
-      };
+      return { success: false, message: authErrorMessage(error, 'Email ou mot de passe incorrect') };
     }
 
     if (!data.user.email_confirmed_at) {
@@ -540,7 +537,7 @@ export class AuthService {
 
       return {
         success: false,
-        message: 'Confirmez votre email avant de vous connecter.',
+        message: 'Confirmez votre email avant de vous connecter : cliquez sur le lien reçu par e-mail',
       };
     }
 
@@ -549,7 +546,7 @@ export class AuthService {
     if (!loaded) {
       return {
         success: false,
-        message: 'Compte authentifie, mais profil GoFounders introuvable.',
+        message: 'Compte reconnu, mais profil GoFounders introuvable. Écrivez-nous depuis la page contact',
       };
     }
 
@@ -593,9 +590,7 @@ export class AuthService {
     if (error || !data.user) {
       return {
         success: false,
-        message: error?.code === 'weak_password'
-          ? 'Mot de passe trop faible : 8 caractères minimum, avec une minuscule, une majuscule, un chiffre et un symbole.'
-          : error?.message ?? 'Creation du compte impossible.',
+        message: authErrorMessage(error, 'Création du compte impossible. Réessayez dans quelques minutes'),
       };
     }
 
@@ -1450,4 +1445,33 @@ export class AuthService {
 
     return `user-${Date.now()}`;
   }
+}
+
+// Messages de Supabase Auth traduits : jamais de message technique en anglais affiché au membre.
+function authErrorMessage(error: { code?: string; status?: number; message?: string } | null, fallback: string): string {
+  switch (error?.code) {
+    case 'user_already_exists':
+    case 'email_exists':
+      return 'Un compte existe déjà avec cet email : connectez-vous, ou choisissez « Mot de passe oublié »';
+    case 'invalid_credentials':
+      return 'Email ou mot de passe incorrect';
+    case 'email_not_confirmed':
+      return 'Confirmez votre email avant de vous connecter : cliquez sur le lien reçu par e-mail';
+    case 'weak_password':
+      return 'Mot de passe trop faible : 8 caractères minimum, avec une minuscule, une majuscule, un chiffre et un symbole';
+    case 'email_address_invalid':
+      return 'Adresse email invalide';
+    case 'signup_disabled':
+      return 'Les inscriptions sont momentanément fermées';
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit':
+      return 'Trop de tentatives. Réessayez dans quelques minutes';
+  }
+  if (error?.status === 429) {
+    return 'Trop de tentatives. Réessayez dans quelques minutes';
+  }
+  if (/already registered/i.test(error?.message ?? '')) {
+    return 'Un compte existe déjà avec cet email : connectez-vous, ou choisissez « Mot de passe oublié »';
+  }
+  return fallback;
 }
