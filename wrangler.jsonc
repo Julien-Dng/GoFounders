@@ -1,0 +1,12 @@
+// Site Angular hébergé sur Cloudflare Workers (fichiers statiques). Build : node scripts/write-environment.mjs &&
+// npx ng build (variables SUPABASE_URL, SUPABASE_ANON_KEY, PAYMENT_MODE, AI_API_URL), puis npx wrangler deploy.
+// Toute adresse inconnue renvoie index.html : le routeur Angular affiche la bonne page (ou la page 404 du site).
+// Le back Python a sa propre configuration : backend/wrangler.jsonc.
+{
+  "name": "gofounders",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/gofounders/browser",
+    "not_found_handling": "single-page-application"
+  }
+}
