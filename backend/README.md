@@ -112,26 +112,31 @@ construit depuis le `Dockerfile` (seuls `requirements.txt` et `app/` y entrent, 
 la première requête (quelques secondes) et s'endort après 15 minutes sans requête ; un seul conteneur sert tout le
 site, ce qui garde juste la limite de demandes à l'IA par heure. Les e-mails ne dépendent pas du back (Supabase).
 
-Prérequis : un compte Cloudflare avec l'offre payante Workers (les conteneurs ne sont pas dans l'offre gratuite),
-Node 20 ou plus récent et Docker lancé sur l'ordinateur qui déploie (l'image doit tourner en `linux/amd64`).
+Prérequis : un compte Cloudflare avec l'offre payante Workers (les conteneurs ne sont pas dans l'offre gratuite).
+Docker n'est pas nécessaire sur votre ordinateur : GitHub construit l'image et déploie
+(`.github/workflows/deploy-api.yml`, à chaque push sur `astra-design` qui touche `backend/`, après les tests).
 
-1. Dans `backend/` : `npm install`, puis `npx wrangler login`.
-2. Premier déploiement : `npx wrangler deploy`. Attendre quelques minutes avant que le conteneur réponde.
-3. Secrets (`npx wrangler secret put NOM`, la valeur se tape dans le terminal, ou tableau de bord : Workers >
-   gofounders-api > Settings > Variables and Secrets) :
+1. Cloudflare : My Profile > API Tokens > Create Token, modèle « Edit Cloudflare Workers » ; ajouter la permission
+   de compte « Containers : Edit » si elle est proposée. Noter aussi l'Account ID (page d'accueil du compte, à droite).
+2. GitHub : dépôt > Settings > Secrets and variables > Actions > New repository secret : `CLOUDFLARE_API_TOKEN` et
+   `CLOUDFLARE_ACCOUNT_ID`. Puis onglet Actions > « Déployer le back » > Run workflow pour le premier déploiement.
+   Attendre quelques minutes avant que le conteneur réponde. Sans ces deux secrets, le déploiement est ignoré
+   (les tests tournent quand même).
+3. Secrets du back, dans Cloudflare (tableau de bord : Workers > gofounders-api > Settings > Variables and Secrets,
+   type « Secret » ; ou `npx wrangler secret put NOM`, la valeur se tape dans le terminal) :
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` ;
    - `openAIkey` (ou `ANTHROPIC_API_KEY`) ;
    - `ALLOWED_ORIGINS` et `SITE_URL` : l'adresse du site, par exemple `https://gofounders.fr` ;
    - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.
    Seules les variables listées dans `worker/index.ts` (`FORWARDED`) entrent dans le conteneur ; une nouvelle valeur
-   est prise au prochain démarrage du conteneur (au plus tard 15 minutes sans requête, ou après un nouveau déploiement).
+   est prise au prochain démarrage du conteneur (après 15 minutes sans requête, ou après un nouveau déploiement).
 4. Vérifier : `https://gofounders-api.<compte>.workers.dev/health` répond `{"status":"ok"}`. Une adresse à vous
    (`api.votre-domaine.fr`) s'ajoute dans Workers > gofounders-api > Settings > Domains & Routes.
 5. Brancher le reste : `AI_API_URL` du site sur cette adresse, et le webhook Stripe sur
    `https://<adresse>/api/stripe/webhook`.
 
-Mise à jour du back : `npx wrangler deploy` depuis `backend/`. Journaux : Workers > gofounders-api > Logs, ou
-`npx wrangler tail`.
+Mise à jour du back : un push sur `astra-design` qui touche `backend/` (ou Run workflow). Avec Docker sur l'ordinateur,
+`npm install` puis `npx wrangler deploy` depuis `backend/` marche aussi. Journaux : Workers > gofounders-api > Logs.
 
 ### Autre hébergeur
 
