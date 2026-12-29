@@ -201,34 +201,6 @@ class SupabaseClient:
         """Demande d'accès au dossier acceptée par le cédant (2026-10-28-lancement.sql)."""
         return bool(await self._rpc("has_approved_listing_access", {"p_listing": listing_id, "p_user": user_id}))
 
-    # File d'e-mails (email_outbox) -------------------------------------------------------------------
-    async def list_pending_emails(self, limit: int) -> list[dict[str, Any]]:
-        return await self._select(
-            "email_outbox",
-            {"sent_at": "is.null", "attempts": "lt.5", "order": "created_at.asc", "limit": str(limit),
-             "select": "id,user_id,template,payload,attempts"},
-        )
-
-    async def get_email_recipient(self, user_id: str) -> dict[str, Any] | None:
-        rows = await self._select("profiles", {"id": f"eq.{user_id}", "select": "email,display_name"})
-        return rows[0] if rows else None
-
-    async def _patch_outbox(self, email_id: str, values: dict[str, Any]) -> None:
-        response = await self._http.patch(
-            f"{self._url}/rest/v1/email_outbox",
-            params={"id": f"eq.{email_id}"},
-            json=values,
-            headers=self._service_headers(),
-        )
-        if response.status_code not in (200, 204):
-            raise SupabaseError(f"Mise à jour de la file d'e-mails impossible ({response.status_code}) : {response.text[:300]}")
-
-    async def mark_email_sent(self, email_id: str) -> None:
-        await self._patch_outbox(email_id, {"sent_at": datetime.now(UTC).isoformat(), "last_error": None})
-
-    async def mark_email_failed(self, email_id: str, attempts: int, error: str) -> None:
-        await self._patch_outbox(email_id, {"attempts": attempts, "last_error": error})
-
     async def has_purchased(self, user_id: str, products: frozenset[str]) -> bool:
         """Le membre a-t-il déjà souscrit l'une de ces offres (pour n'accorder l'essai gratuit qu'une fois) ?"""
         rows = await self._select(

@@ -56,6 +56,7 @@ from (values
   (46, '2026-12-20b-photo-annonce.sql',               exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ma_listings' and column_name = 'cover_photo_url')),
   (47, '2026-12-21-suivi-prive-disponibilite.sql',   exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'listing_notes')),
   (48, '2026-12-22-ia-analyse-partagee.sql',          exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'ma_listing_analyses')),
-  (49, '2026-12-22b-ia-protections.sql',             exists (select 1 from pg_proc where proname = 'clear_listing_analysis'))
+  (49, '2026-12-22b-ia-protections.sql',             exists (select 1 from pg_proc where proname = 'clear_listing_analysis')),
+  (50, '2026-12-29-emails-supabase.sql',              exists (select 1 from pg_proc where proname = 'claim_pending_emails'))
 ) as check_list(ordre, migration, passee)
 order by ordre;

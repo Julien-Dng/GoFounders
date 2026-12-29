@@ -9,8 +9,8 @@
 > industrie, activités en ligne ; `2026-11-05c-toutes-entreprises.sql`) et la **recherche d'associés**. Notes détaillées :
 > `docs/REFONTE-REPRISE.md`, `docs/PLAN-COMPTE-MULTI-USAGES.md` et le système de design `docs/DESIGN.md` (sobre,
 > « fiche de cession »), qui priment en cas de conflit.
-> **Backend : Supabase** (base, authentification, stockage, fonctions SQL) + back Python FastAPI (`backend/`) pour l'IA,
-> Stripe et les e-mails (Resend, `backend/app/emails.py`). Il n'y a pas de Firebase.
+> **Backend : Supabase** (base, authentification, stockage, fonctions SQL, e-mails par la fonction `envoyer-emails` et
+> Resend) + back Python FastAPI (`backend/`) pour l'IA et Stripe. Il n'y a pas de Firebase.
 > **Modules** activés ou masqués par `src/app/core/config/features.ts` (associés, pros, compte pro des cabinets, assistant,
 > accès Plus, offres cédant payantes) : un module masqué disparaît du site, ses règles Supabase restent.
 
@@ -307,7 +307,8 @@ src/app/
 │                      profil, messages, favoris, ma, tarifs, abonnement, parametres, admin, associes, pros, faq…)
 ├── app.routes.ts  app.config.ts  app.component.ts
 supabase/              migrations datées (à exécuter dans l'ordre), tests/, seed/, verifier-migrations.sql
-backend/               FastAPI : assistant IA, outils IA M&A, paiements Stripe, webhook, e-mails
+supabase/functions/    envoyer-emails : modèles des e-mails et envoi par Resend (README.md : déploiement, secrets)
+backend/               FastAPI : assistant IA, outils IA M&A, paiements Stripe, webhook
 ```
 
 ### Principes Angular à respecter
@@ -330,9 +331,9 @@ backend/               FastAPI : assistant IA, outils IA M&A, paiements Stripe, 
 | **Supabase Auth** | Authentification (email et mot de passe) |
 | **Supabase Postgres** | Base de données, règles d'accès (RLS) et fonctions SQL (`supabase/`) |
 | **Supabase Storage** | Photos de profil (bucket `avatars`), logos de projet (bucket `project-logos`), photos d'annonce (bucket `listing-covers`) |
-| **Python / FastAPI** (`backend/`) | Assistant IA, outils IA M&A, sessions Stripe, webhook, e-mails |
+| **Python / FastAPI** (`backend/`) | Assistant IA, outils IA M&A, sessions Stripe, webhook |
 | **Stripe** | Abonnement PRO, offres pros, mise en relation 50 €, offres cédant |
-| **Resend** | E-mails métier (file `email_outbox`) |
+| **Resend** | E-mails métier : file `email_outbox`, vidée chaque minute par la fonction Supabase `envoyer-emails` (pg_cron `gofounders-emails` + pg_net, `2026-12-29-emails-supabase.sql`) ; tout nouveau modèle va dans `supabase/functions/envoyer-emails/templates.ts` |
 | **OpenAI** (ou **Claude** en option) | Assistant IA, fournisseur choisi selon la clé présente dans `.env` |
 
 ---

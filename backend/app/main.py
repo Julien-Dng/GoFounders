@@ -3,7 +3,6 @@
 Lancement local : uvicorn app.main:app --reload --port 8000
 """
 
-import asyncio
 import json
 import logging
 import time
@@ -23,7 +22,6 @@ from pydantic import BaseModel, Field
 
 from .assistant import Assistant, AssistantUnavailable, LlmBackend
 from .config import Settings, get_settings
-from .emails import ResendClient, send_pending
 from .llm_anthropic import AnthropicBackend
 from .llm_openai import OpenAIBackend
 from .ma_ai import (
@@ -58,18 +56,6 @@ def build_backend(settings: Settings) -> LlmBackend:
     )
 
 
-async def email_loop(store: SupabaseClient, sender: ResendClient, settings: Settings) -> None:
-    """Vide la file d'e-mails toutes les minutes (RESEND_API_KEY configurée)."""
-    while True:
-        try:
-            sent = await send_pending(store, sender, settings.site_url)
-            if sent:
-                logger.info("%s e-mail(s) envoyé(s)", sent)
-        except Exception as error:  # noqa: BLE001 - la boucle ne doit jamais s'arrêter sur une erreur passagère
-            logger.warning("File d'e-mails indisponible : %s", error)
-        await asyncio.sleep(max(settings.email_poll_seconds, 15))
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
@@ -80,13 +66,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.ma_ai = MaAi(backend)
         app.state.request_log = defaultdict(deque)
         app.state.stripe = StripeClient(settings.stripe_secret_key, http) if settings.stripe_secret_key else None
-        email_task = None
-        if settings.resend_api_key:
-            sender = ResendClient(settings.resend_api_key, settings.resend_from, http)
-            email_task = asyncio.create_task(email_loop(app.state.supabase, sender, settings))
         yield
-        if email_task:
-            email_task.cancel()
 
 
 app = FastAPI(title="GoFounders API", lifespan=lifespan)

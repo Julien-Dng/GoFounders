@@ -23,6 +23,8 @@ bash supabase/tests/dossiers-renforces.sh   # dossiers standards et renforcés, 
 bash supabase/tests/photo-annonce.sh         # photo de l'annonce : relecture, adresse, bucket public
 bash supabase/tests/suivi-prive.sh          # suivi privé du repreneur, date de disponibilité lisible
 bash supabase/tests/ia-analyse-partagee.sh  # IA : analyse partagée, 5 générations par annonce, plafond quotidien, signalements
+bash supabase/tests/emails.sh               # file d'e-mails : lot réservé, nouvel essai, abandon, droits
+node --test supabase/functions/envoyer-emails/emails.test.ts # modèles et envoi des e-mails (Node 22.18+)
 ```
 
 `socle-local.sql` ajoute aussi les droits par défaut que Supabase accorde et qui ne figurent pas dans les migrations
