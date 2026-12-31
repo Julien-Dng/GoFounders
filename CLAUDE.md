@@ -347,7 +347,7 @@ backend/               FastAPI : assistant IA, outils IA M&A, paiements Stripe, 
 | **Supabase Storage** | Photos de profil (bucket `avatars`), logos de projet (bucket `project-logos`), photos d'annonce (bucket `listing-covers`) |
 | **Python / FastAPI** (`backend/`) | Assistant IA, outils IA M&A, sessions Stripe, webhook |
 | **Stripe** | Abonnement PRO, offres pros, mise en relation 50 €, offres cédant |
-| **Resend** | E-mails métier : file `email_outbox`, vidée chaque minute par la fonction Supabase `envoyer-emails` (pg_cron `gofounders-emails` + pg_net, `2026-12-29-emails-supabase.sql`) ; tout nouveau modèle va dans `supabase/functions/envoyer-emails/templates.ts` |
+| **Resend** | E-mails métier : file `email_outbox`, vidée chaque minute par la fonction Supabase `envoyer-emails` (pg_cron `gofounders-emails` + pg_net, `2026-12-29-emails-supabase.sql`) ; tout nouveau modèle va dans `supabase/functions/envoyer-emails/templates.ts`. Réglage du membre « Recevoir les notifications par e-mail » (Paramètres > Notifications, `profiles.email_notifications`, activé par défaut) : désactivé, `enqueue_email` ne met plus rien en file, tous modèles confondus (`2026-12-31c-notifications-email.sql`) ; code d'inscription et mot de passe (Supabase Auth) toujours envoyés. Adresses `.test` jamais servies |
 | **OpenAI** (ou **Claude** en option) | Assistant IA, fournisseur choisi selon la clé présente dans `.env` |
 
 ---

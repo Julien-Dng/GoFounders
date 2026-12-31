@@ -106,3 +106,19 @@ test('file vide : rien envoyé', async () => {
   const report = await sendPending(CONFIG, async () => new Response('[]', { status: 200 }));
   assert.deepEqual(report, { sent: 0, failed: 0 });
 });
+
+test('compte de démonstration : jamais envoyé, abandonné', async () => {
+  const item = { id: '10', template: 'new_message', payload: {}, attempts: 0, email: 'marie@gofounders.test', display_name: null };
+  const finished: Record<string, unknown>[] = [];
+  const report = await sendPending(CONFIG, async (url: string, init?: RequestInit) => {
+    if (url.endsWith('/rpc/claim_pending_emails')) {
+      return new Response(JSON.stringify([item]), { status: 200 });
+    }
+    assert.ok(url.endsWith('/rpc/finish_email'), url);
+    finished.push(JSON.parse(String(init?.body)));
+    return new Response(null, { status: 204 });
+  });
+  assert.deepEqual(report, { sent: 0, failed: 0 });
+  assert.equal(finished[0]['p_sent'], false);
+  assert.equal(finished[0]['p_final'], true);
+});

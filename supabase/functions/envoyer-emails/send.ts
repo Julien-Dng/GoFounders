@@ -73,6 +73,11 @@ export async function sendPending(config: SendConfig, fetchFn: Fetch = fetch): P
         await finish(config, fetchFn, item.id, false, 'Adresse e-mail introuvable', true);
         continue;
       }
+      // Comptes de démonstration (@….test) : adresses inexistantes, dont les rejets abîmeraient la réputation du domaine.
+      if (item.email.trim().toLowerCase().endsWith('.test')) {
+        await finish(config, fetchFn, item.id, false, 'Compte de démonstration', true);
+        continue;
+      }
       const firstName = (item.display_name ?? '').trim().split(' ')[0] || null;
       const email = render(item.template, item.payload, config.siteUrl, firstName);
       if (!email) {

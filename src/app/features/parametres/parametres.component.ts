@@ -155,10 +155,13 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
 
             <div class="flex items-start justify-between gap-4" [ngClass]="isPro() || hasVisibilitySettings() ? 'mt-5 border-t border-border pt-5' : ''">
               <div>
-                <div class="text-sm font-semibold text-primary" id="emails-label">E-mail à chaque nouveau message</div>
+                <div class="text-sm font-semibold text-primary" id="emails-label">Recevoir les notifications par e-mail</div>
                 <p class="mt-1 text-sm text-muted-foreground">
-                  Au plus un e-mail par conversation toutes les 3 heures, sans le contenu du message{{ isPro() ? '' : '. Les e-mails sur vos annonces et vos demandes d’accès restent envoyés' }}
+                  {{ isPro() ? 'Vos nouveaux messages' : 'Nouveaux messages, suivi de vos annonces et demandes d’accès' }}, sans contenu confidentiel. Les e-mails liés à votre compte (code de confirmation, mot de passe) restent envoyés
                 </p>
+                @if (emailNotifications() === false && isSeller()) {
+                  <p class="mt-2 text-sm text-primary">Pensez à vous connecter souvent : une demande d’accès expire au bout de 72 heures, et la disponibilité d’une annonce se confirme tous les 30 jours</p>
+                }
               </div>
               @if (emailNotifications() !== null) {
                 <button type="button" role="switch" [attr.aria-checked]="emailNotifications()" aria-labelledby="emails-label" (click)="toggleEmailNotifications()" [disabled]="busy()" class="relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:opacity-50" [class.bg-accent]="emailNotifications()" [class.bg-border]="!emailNotifications()">
@@ -287,6 +290,7 @@ export class ParametresComponent implements OnInit {
   readonly visibilityFeedback = signal<Feedback | null>(null);
 
   readonly isPro = computed(() => this.auth.currentUser()?.profileType === 'pro');
+  readonly isSeller = computed(() => usagesOf(this.auth.currentUser()).includes('cession'));
   // Fiche d'annuaire activée (abonnement en cours) : sans elle, rien à masquer.
   readonly proListed = computed(() => isActiveUntil(this.auth.currentUser()?.proDirectoryUntil));
   readonly associatesEnabled = FEATURES.associates;

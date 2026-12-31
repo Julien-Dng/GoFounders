@@ -539,7 +539,7 @@ export class AuthService {
       return { success: false, message: 'Connectez-vous pour modifier ce réglage.' };
     }
 
-    const message = enabled ? 'Vous serez prévenu par e-mail de vos nouveaux messages.' : 'Vous ne recevrez plus d’e-mail pour les nouveaux messages.';
+    const message = enabled ? 'Vous recevrez vos notifications par e-mail' : 'Vous ne recevrez plus de notifications par e-mail';
     if (!this.supabase.isConfigured) {
       localStorage.setItem(`gofounders.mock.email-notifications.${user.uid}`, enabled ? 'on' : 'off');
       return { success: true, message };
