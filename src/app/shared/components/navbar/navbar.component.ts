@@ -409,7 +409,7 @@ export class NavbarComponent {
     const url = this.currentUrl() ?? '';
     // Le tableau de bord utilise la même barre que les autres pages ; seul l'assistant IA garde sa mise en page.
     // Connexion et inscription (V3) : pleine page avec leur propre volet, sans barre du haut.
-    return url.startsWith('/coaching-ia') || url.startsWith('/connexion') || url.startsWith('/inscription');
+    return url.startsWith('/coaching-ia') || url.startsWith('/connexion') || url.startsWith('/inscription') || url.startsWith('/confirmer-email');
   });
 
   readonly logoLink = computed(() =>

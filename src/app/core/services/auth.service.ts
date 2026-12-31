@@ -52,6 +52,8 @@ interface StoredUserRecord {
   lastActive: string;
   profileComplete: number;
   verified: boolean;
+  // Mode démo : inscription dont le code reçu par e-mail n'a pas encore été saisi.
+  emailPending?: boolean;
 }
 
 export interface SignInPayload {
@@ -243,6 +245,69 @@ export class AuthService {
     }
 
     return this.updateProfileLocally(payload);
+  }
+
+  // Code reçu par e-mail après l'inscription (page /confirmer-email) : l'email est confirmé et la session ouverte.
+  async confirmEmail(email: string, code: string, returnUrl?: string | null): Promise<AuthResult> {
+    const address = email.trim().toLowerCase();
+
+    if (!this.supabase.isConfigured) {
+      return this.confirmEmailLocally(address, returnUrl);
+    }
+
+    const { data, error } = await this.supabase.client.auth.verifyOtp({ email: address, token: code, type: 'email' });
+
+    if (error || !data.user) {
+      return {
+        success: false,
+        message: error?.code === 'otp_expired' || error?.status === 403
+          ? 'Code incorrect ou expiré. Vérifiez-le, ou demandez un nouveau code'
+          : authErrorMessage(error, 'Vérification impossible pour le moment. Réessayez dans quelques minutes'),
+      };
+    }
+
+    if (!(await this.loadSupabaseProfile(data.user.id, data.user))) {
+      return { success: false, message: 'Email confirmé, mais profil Foundeel introuvable. Écrivez-nous depuis la page contact' };
+    }
+
+    await this.router.navigateByUrl(this.resolvePostAuthUrl(returnUrl));
+    return { success: true };
+  }
+
+  // Même réponse que le compte existe ou non, pour ne pas révéler les emails inscrits.
+  async resendConfirmationCode(email: string): Promise<AuthResult> {
+    if (!this.supabase.isConfigured) {
+      return { success: true, message: 'Mode démonstration : aucun e-mail n’est envoyé, saisissez 6 chiffres au choix' };
+    }
+
+    const { error } = await this.supabase.client.auth.resend({ type: 'signup', email: email.trim().toLowerCase() });
+
+    return error
+      ? { success: false, message: authErrorMessage(error, 'Envoi impossible pour le moment. Réessayez dans quelques minutes') }
+      : { success: true, message: 'Un nouveau code vient de partir. Seul le dernier code reçu est valable' };
+  }
+
+  private async openEmailConfirmation(email: string, returnUrl?: string | null, fromLogin = false): Promise<AuthResult> {
+    await this.router.navigate(['/confirmer-email'], {
+      queryParams: { email, ...(fromLogin ? { connexion: '1' } : {}), ...(returnUrl ? { returnUrl } : {}) },
+    });
+    return { success: true };
+  }
+
+  private async confirmEmailLocally(email: string, returnUrl?: string | null): Promise<AuthResult> {
+    const users = this.readUsers();
+    const user = users.find(candidate => candidate.email === email && candidate.emailPending);
+
+    if (!user) {
+      return { success: false, message: 'Aucun compte en attente de confirmation avec cet email' };
+    }
+
+    user.emailPending = false;
+    user.lastActive = new Date().toISOString();
+    this.writeUsers(users);
+    this.setAuthenticatedUser(user);
+    await this.router.navigateByUrl(this.resolvePostAuthUrl(returnUrl));
+    return { success: true };
   }
 
   // Envoie l'email de réinitialisation ; le lien ramène sur /reinitialiser-mot-de-passe.
@@ -528,17 +593,17 @@ export class AuthService {
     const password = payload.password.trim();
     const { data, error } = await this.supabase.client.auth.signInWithPassword({ email, password });
 
+    if (error?.code === 'email_not_confirmed') {
+      return this.openEmailConfirmation(email, returnUrl, true);
+    }
+
     if (error || !data.user) {
       return { success: false, message: authErrorMessage(error, 'Email ou mot de passe incorrect') };
     }
 
     if (!data.user.email_confirmed_at) {
       await this.supabase.client.auth.signOut();
-
-      return {
-        success: false,
-        message: 'Confirmez votre email avant de vous connecter : cliquez sur le lien reçu par e-mail',
-      };
+      return this.openEmailConfirmation(email, returnUrl, true);
     }
 
     const loaded = await this.loadSupabaseProfile(data.user.id, data.user);
@@ -599,18 +664,12 @@ export class AuthService {
         await this.supabase.client.auth.signOut();
       }
 
-      await this.router.navigate(['/connexion'], {
-        queryParams: {
-          email,
-          confirmation: '1',
-          ...(returnUrl ? { returnUrl } : {}),
-        },
-      });
+      // Email déjà inscrit et confirmé : Supabase répond sans erreur et n'envoie rien (aucune identité renvoyée).
+      if (data.user.identities?.length === 0) {
+        return { success: false, message: ACCOUNT_EXISTS_MESSAGE };
+      }
 
-      return {
-        success: true,
-        message: 'Compte cree. Confirmez votre email, puis connectez-vous.',
-      };
+      return this.openEmailConfirmation(email, returnUrl);
     }
 
     const { profile, errorMessage } = await this.saveSupabaseProfileAfterSignUp(data.user.id, email, payload);
@@ -946,6 +1005,10 @@ export class AuthService {
       });
     }
 
+    if (users[userIndex].emailPending) {
+      return this.openEmailConfirmation(email, returnUrl, true);
+    }
+
     const updatedUser: StoredUserRecord = {
       ...users[userIndex],
       lastActive: new Date().toISOString(),
@@ -965,7 +1028,7 @@ export class AuthService {
     if (users.some(user => user.email === email)) {
       return Promise.resolve({
         success: false,
-        message: 'Un compte existe deja avec cet email.',
+        message: ACCOUNT_EXISTS_MESSAGE,
       });
     }
 
@@ -998,14 +1061,14 @@ export class AuthService {
       lastActive: now,
       profileComplete: 65,
       verified: false,
+      emailPending: true,
     };
 
     newUser.profileComplete = this.computeProfileComplete(newUser);
     users.push(newUser);
     this.writeUsers(users);
-    this.setAuthenticatedUser(newUser);
 
-    return this.router.navigateByUrl(this.resolvePostAuthUrl(returnUrl)).then(() => ({ success: true }));
+    return this.openEmailConfirmation(email, returnUrl);
   }
 
   private async updateProfileLocally(payload: UpdateProfilePayload): Promise<AuthResult> {
@@ -1454,16 +1517,18 @@ export class AuthService {
   }
 }
 
+const ACCOUNT_EXISTS_MESSAGE = 'Un compte existe déjà avec cet email : connectez-vous, ou choisissez « Mot de passe oublié »';
+
 // Messages de Supabase Auth traduits : jamais de message technique en anglais affiché au membre.
 function authErrorMessage(error: { code?: string; status?: number; message?: string } | null, fallback: string): string {
   switch (error?.code) {
     case 'user_already_exists':
     case 'email_exists':
-      return 'Un compte existe déjà avec cet email : connectez-vous, ou choisissez « Mot de passe oublié »';
+      return ACCOUNT_EXISTS_MESSAGE;
     case 'invalid_credentials':
       return 'Email ou mot de passe incorrect';
     case 'email_not_confirmed':
-      return 'Confirmez votre email avant de vous connecter : cliquez sur le lien reçu par e-mail';
+      return 'Confirmez votre email avant de vous connecter, avec le code reçu par e-mail';
     case 'weak_password':
       return 'Mot de passe trop faible : 8 caractères minimum, avec une minuscule, une majuscule, un chiffre et un symbole';
     case 'email_address_invalid':
@@ -1478,7 +1543,7 @@ function authErrorMessage(error: { code?: string; status?: number; message?: str
     return 'Trop de tentatives. Réessayez dans quelques minutes';
   }
   if (/already registered/i.test(error?.message ?? '')) {
-    return 'Un compte existe déjà avec cet email : connectez-vous, ou choisissez « Mot de passe oublié »';
+    return ACCOUNT_EXISTS_MESSAGE;
   }
   return fallback;
 }

@@ -44,7 +44,8 @@ Fichiers : `index.ts` (point d'entrée, vérifie le secret), `send.ts` (envoi du
 - Edge Functions > envoyer-emails > Logs : erreurs de Resend.
 
 Les e-mails de compte (confirmation, mot de passe) restent envoyés par Supabase Auth : configurer Resend comme serveur
-SMTP (Authentication > Emails > SMTP Settings) pour qu'ils partent aussi de votre domaine.
+SMTP (Authentication > Emails > SMTP Settings) pour qu'ils partent aussi de votre domaine. Réglages et modèles en français :
+`supabase/modeles-emails-compte/README.md`.
 
 ### Ajouter un e-mail
 

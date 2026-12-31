@@ -608,7 +608,7 @@ interface ProfileOption {
               }
 
               @if (errorMessage()) {
-                <div class="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+                <div role="alert" class="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
                   {{ errorMessage() }}
                 </div>
               }

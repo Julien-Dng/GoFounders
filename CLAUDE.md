@@ -112,6 +112,7 @@ Publiques
 /faq  /contact             Questions fréquentes ; formulaire de contact (visiteurs compris)
 /conditions-generales  /confidentialite  /mentions-legales
 /inscription  /connexion  /reinitialiser-mot-de-passe
+/confirmer-email           Code reçu par e-mail après l'inscription (?email=, ?connexion=1 depuis la connexion)
 **                         Page 404
 
 Membres (authGuard)
@@ -171,6 +172,10 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   Mon profil d'associé / Mon profil (pro). Le reste de la fiche se complète ensuite, guidé par la carte « Complétez votre
   fiche » du tableau de bord
 - Barre de progression en haut ; pas de `<form>` natif
+- Après la création du compte : `/confirmer-email`, code reçu par e-mail (`confirmEmail` → `verifyOtp`, type `email` ; 6 à 10 chiffres
+  acceptés ; renvoi possible après 60 s, `resendConfirmationCode`), puis session ouverte et tableau de bord. Se connecter avec un
+  email non confirmé ramène à cette page. Le code n'arrive que si « Confirm email » est activé dans Supabase et si le modèle
+  « Confirm signup » contient `{{ .Token }}` (`supabase/modeles-emails-compte/`). Mode démo : n'importe quels 6 chiffres
 - Champs obligatoires marqués d'un astérisque rouge (« * Champ obligatoire »), à l'inscription comme dans Mon profil,
   Mon profil d'associé et Mon projet ; ceux qui ne le sont que pour apparaître ou publier le disent entre parenthèses
 
@@ -314,6 +319,7 @@ src/app/
 │                      profil, messages, favoris, ma, tarifs, abonnement, parametres, admin, associes, pros, faq…)
 ├── app.routes.ts  app.config.ts  app.component.ts
 supabase/              migrations datées (à exécuter dans l'ordre), tests/, seed/, verifier-migrations.sql
+supabase/modeles-emails-compte/  modèles des e-mails de compte, à coller dans Supabase (README.md : réglages et adresses)
 supabase/functions/    envoyer-emails : modèles des e-mails et envoi par Resend (README.md : déploiement, secrets)
 backend/               FastAPI : assistant IA, outils IA M&A, paiements Stripe, webhook ; déployé sur Cloudflare Containers
                        (Dockerfile, worker/index.ts, wrangler.jsonc : README.md, « Déploiement »)

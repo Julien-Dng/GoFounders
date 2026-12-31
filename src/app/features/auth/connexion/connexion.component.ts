@@ -143,9 +143,7 @@ export class ConnexionComponent {
   private readonly route = inject(ActivatedRoute);
 
   readonly returnUrl = signal<string | null>(this.route.snapshot.queryParamMap.get('returnUrl'));
-  readonly infoMessage = signal(this.route.snapshot.queryParamMap.get('confirmation') === '1'
-    ? "Compte créé. Confirmez votre email si vous avez reçu un message, puis connectez-vous"
-    : this.route.snapshot.queryParamMap.get('reinitialisation') === '1'
+  readonly infoMessage = signal(this.route.snapshot.queryParamMap.get('reinitialisation') === '1'
       ? 'Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe'
       : this.route.snapshot.queryParamMap.get('compteSupprime') === '1'
         ? 'Votre compte et vos données ont été supprimés'

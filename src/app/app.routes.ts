@@ -70,6 +70,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/auth/connexion/connexion.component').then(m => m.ConnexionComponent)
       },
       {
+        path: 'confirmer-email',
+        loadComponent: () => import('./features/auth/confirmer-email/confirmer-email.component').then(m => m.ConfirmerEmailComponent)
+      },
+      {
         path: 'reinitialiser-mot-de-passe',
         loadComponent: () => import('./features/auth/reinitialiser/reinitialiser.component').then(m => m.ReinitialiserComponent)
       },
