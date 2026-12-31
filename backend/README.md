@@ -132,7 +132,8 @@ Docker n'est pas nécessaire sur votre ordinateur : GitHub construit l'image et 
    Seules les variables listées dans `worker/index.ts` (`FORWARDED`) entrent dans le conteneur ; une nouvelle valeur
    est prise au prochain démarrage du conteneur (après 15 minutes sans requête, ou après un nouveau déploiement).
 4. Vérifier : `https://api.foundeel.com/health` répond `{"status":"ok"}` (adresse créée par `routes`, `wrangler.jsonc`).
-5. Brancher le reste : `AI_API_URL` du site sur `https://api.foundeel.com`, et le webhook Stripe sur
+5. Brancher le reste : le site en ligne appelle déjà `https://api.foundeel.com` (`scripts/write-environment.mjs`, à
+   remplacer par la variable de build `AI_API_URL` si l'adresse change) ; mettre le webhook Stripe sur
    `https://api.foundeel.com/api/stripe/webhook`.
 
 Mise à jour du back : un push sur `astra-design` qui touche `backend/` (ou Run workflow). Avec Docker sur l'ordinateur,

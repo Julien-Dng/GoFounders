@@ -42,7 +42,8 @@ const config = {
   supabaseUrl,
   supabaseAnonKey: anonKey,
   paymentMode: clean(env.PAYMENT_MODE) === 'stripe' ? 'stripe' : 'simulation',
-  aiApiUrl: clean(env.AI_API_URL).replace(/\/+$/, '') || 'http://localhost:8000',
+  // Adresse publique du back (backend/wrangler.jsonc) ; AI_API_URL la remplace si besoin.
+  aiApiUrl: clean(env.AI_API_URL).replace(/\/+$/, '') || 'https://api.foundeel.com',
 };
 
 writeFileSync('src/environments/environment.ts', `export const environment = ${JSON.stringify(config, null, 2)};\n`);
