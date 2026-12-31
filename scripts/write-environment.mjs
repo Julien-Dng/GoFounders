@@ -41,7 +41,8 @@ const config = {
   production: true,
   supabaseUrl,
   supabaseAnonKey: anonKey,
-  paymentMode: clean(env.PAYMENT_MODE) === 'stripe' ? 'stripe' : 'simulation',
+  // Le site en ligne paie avec Stripe ; PAYMENT_MODE=simulation pour revenir aux achats simulés.
+  paymentMode: clean(env.PAYMENT_MODE) === 'simulation' ? 'simulation' : 'stripe',
   // Adresse publique du back (backend/wrangler.jsonc) ; AI_API_URL la remplace si besoin.
   aiApiUrl: clean(env.AI_API_URL).replace(/\/+$/, '') || 'https://api.foundeel.com',
 };

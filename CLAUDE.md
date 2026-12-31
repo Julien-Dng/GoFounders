@@ -401,8 +401,9 @@ Sans clé d'IA, le back démarre et seules les routes d'IA répondent 503.
 
 ## 💳 Stripe — Flux de paiement
 
-Implémenté dans `backend/app/payments.py` (migration `2026-10-24-paiements-stripe.sql`). `environment.paymentMode =
-'simulation'` reste le défaut tant que les clés ne sont pas renseignées ; en `'stripe'` :
+Implémenté dans `backend/app/payments.py` (migration `2026-10-24-paiements-stripe.sql`). Le site en ligne
+paie avec Stripe (`paymentMode: 'stripe'`, défaut de `scripts/write-environment.mjs` ; variable de build
+`PAYMENT_MODE=simulation` pour revenir aux achats simulés) ; en local, `'simulation'` reste le défaut. En `'stripe'` :
 1. `PaymentService` appelle `POST /api/paiements/session` (produit, et annonce pour les produits liés à une annonce)
 2. Redirection vers Stripe Checkout, retour sur `/paiement/merci`
 3. Seul le webhook signé (`POST /api/stripe/webhook`) accorde les droits (`apply_purchase`, idempotent)
