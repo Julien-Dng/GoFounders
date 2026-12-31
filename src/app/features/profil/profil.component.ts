@@ -2,8 +2,8 @@ import { MaService } from '../../core/services/ma.service';
 import { MaListing } from '../../core/models/ma-listing.model';
 import { SellerListingState, sellerListingState } from '../../core/ma/listing-state';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { MarketplaceProfile } from '../../core/data/mock-platform.data';
@@ -866,7 +866,6 @@ import { MessagingService } from '../../core/services/messaging.service';
 })
 export class ProfilComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly stats = inject(StatsService);
   private readonly maService = inject(MaService);
   private readonly auth = inject(AuthService);
@@ -1255,11 +1254,8 @@ export class ProfilComponent implements OnInit {
 
 
   ngOnInit(): void {
-    // Rechargé à chaque changement d'id : le composant est réutilisé d'un profil à l'autre.
-    this.route.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.loadedPublicProfile.set(undefined);
-      void this.loadProfile();
-    });
+    // Un autre profil = une nouvelle page (QueryParamReuseStrategy) : un seul chargement suffit.
+    void this.loadProfile();
   }
 
 

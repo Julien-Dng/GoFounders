@@ -143,7 +143,8 @@ Admins (authGuard ; droits vérifiés par Supabase, is_admin)
 
 **Guards** (`core/guards/`) : `authGuard` (redirige vers `/connexion`), `planGuard` (`data.requiredPlan`),
 `featureGuard(nom)` (module masqué → retour à l'accueil). Il n'y a plus de garde par rôle : un compte cumule les usages
-et les droits sont vérifiés par Supabase. `QueryParamReuseStrategy` recrée une page quand un paramètre listé dans
+et les droits sont vérifiés par Supabase. `QueryParamReuseStrategy` recrée une page quand l'identifiant du chemin
+(`:id`) change (une autre annonce, un autre profil = une page neuve) ou quand un paramètre listé dans
 `data.recreateOnQueryParams` change. Défilement : chaque nouvelle page s'ouvre en haut, retour/avancer rendent la
 position, les ancres et les changements de seuls paramètres sur la même page ne bougent pas (`core/routing/scroll-to-top.ts`).
 
