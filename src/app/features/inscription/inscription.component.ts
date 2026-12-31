@@ -1,14 +1,14 @@
 import { AuthAsideComponent } from '../../shared/components/auth-aside/auth-aside.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FEATURES } from '../../core/config/features';
 import { PROJECT_STAGES } from '../../core/config/project-details';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MaService } from '../../core/services/ma.service';
 import { NavStateService } from '../../core/services/nav-state.service';
-import { ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, AssociateDetails, EMPTY_ASSOCIATE_DETAILS } from '../../core/config/associate-details';
+import { ASSOCIATE_INVOLVEMENTS, ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, AssociateDetails, EMPTY_ASSOCIATE_DETAILS } from '../../core/config/associate-details';
 import { EMPTY_PRO_DETAILS, PRO_SERVICES, ProDetails, ProService } from '../../core/config/pro-details';
 import { AuthService } from '../../core/services/auth.service';
 import { PRO_CATEGORY_LABELS, ProCategory, ProfileType, Usage, primaryProfileType } from '../../core/models/user.model';
@@ -20,9 +20,20 @@ import { passwordPolicyValidator, passwordsMatchValidator } from '../../core/val
 import { PasswordCriteriaComponent } from '../../shared/components/password-criteria/password-criteria.component';
 import { ClosedSelectComponent } from '../../shared/components/closed-select/closed-select.component';
 
+// Carte de l'étape 1 : un type de profil, ou « associé investisseur » (même usage que l'associé, rôle déjà choisi).
+type ProfileChoice = ProfileType | 'investor';
+const PROFILE_CHOICES: readonly ProfileChoice[] = ['entrepreneur', 'talent', 'investor', 'buyer', 'seller', 'pro'];
+
+function isChoiceEnabled(choice: ProfileChoice): boolean {
+  if (choice === 'entrepreneur' || choice === 'talent' || choice === 'investor') {
+    return FEATURES.associates;
+  }
+  return choice !== 'pro' || FEATURES.pros;
+}
+
 interface ProfileOption {
-  id: ProfileType;
-  icon: 'project' | 'talent' | 'buyer' | 'seller' | 'pro';
+  id: ProfileChoice;
+  icon: 'project' | 'talent' | 'investor' | 'buyer' | 'seller' | 'pro';
   title: string;
   description: string;
 }
@@ -69,12 +80,12 @@ interface ProfileOption {
                   <button
                     type="button"
                     (click)="toggleType(type.id)"
-                    [attr.aria-pressed]="isSelected(type.id)"
-                    [ngClass]="isSelected(type.id)
+                    [attr.aria-pressed]="isChosen(type.id)"
+                    [ngClass]="isChosen(type.id)
                       ? 'relative flex items-start gap-3.5 rounded-[10px] border border-accent bg-accent/5 p-4 pr-11 text-left ring-1 ring-accent transition-colors sm:p-5 sm:pr-12'
                       : 'relative flex items-start gap-3.5 rounded-[10px] border border-border bg-card p-4 pr-11 text-left transition-colors hover:border-accent/50 sm:p-5 sm:pr-12'"
                   >
-                    <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-primary" [ngClass]="isSelected(type.id) ? 'bg-white' : 'bg-primary/5'">
+                    <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-primary" [ngClass]="isChosen(type.id) ? 'bg-white' : 'bg-primary/5'">
                       @switch (type.icon) {
                         @case ('project') {
                           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -88,6 +99,13 @@ interface ProfileOption {
                             <rect x="3" y="7" width="18" height="13" rx="2" />
                             <path d="M8 7V5a4 4 0 0 1 8 0v2" />
                             <path d="M3 12h18" />
+                          </svg>
+                        }
+                        @case ('investor') {
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <ellipse cx="12" cy="6" rx="7" ry="3" />
+                            <path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6" />
+                            <path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" />
                           </svg>
                         }
                         @case ('buyer') {
@@ -119,8 +137,8 @@ interface ProfileOption {
                     </div>
 
                     <span class="absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-full border transition-colors sm:right-5 sm:top-5"
-                          [ngClass]="isSelected(type.id) ? 'border-accent bg-accent text-white' : 'border-border bg-white'" aria-hidden="true">
-                      @if (isSelected(type.id)) {
+                          [ngClass]="isChosen(type.id) ? 'border-accent bg-accent text-white' : 'border-border bg-white'" aria-hidden="true">
+                      @if (isChosen(type.id)) {
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
                       }
                     </span>
@@ -351,21 +369,34 @@ interface ProfileOption {
                 }
                 <div class="mt-8 grid grid-cols-1 [h3+&]:mt-0 gap-5 md:grid-cols-2 md:gap-6">
                   <!-- Choix rapides obligatoires : ils remplissent la fiche d'associé (2026-12-10d-inscription-fiches.sql). -->
-                  <div>
-                    <label class="mb-2 block text-sm font-semibold" for="talent-role">Rôle souhaité dans un projet<span class="text-destructive" aria-hidden="true"> *</span></label>
-                    <select id="talent-role" formControlName="talentRole" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
-                      <option value="">Choisir…</option>
-                      @for (role of associateRoles; track role.value) {
-                        <option [value]="role.value">{{ role.label }}</option>
+                  @if (isInvestorSignup()) {
+                    <div>
+                      <label class="mb-2 block text-sm font-semibold" for="talent-involvement">Comment souhaitez-vous vous impliquer ?<span class="text-destructive" aria-hidden="true"> *</span></label>
+                      <select id="talent-involvement" formControlName="talentInvolvement" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                        <option value="">Choisir…</option>
+                        @for (involvement of associateInvolvements; track involvement.value) {
+                          <option [value]="involvement.value">{{ involvement.label }}</option>
+                        }
+                      </select>
+                      @if (fieldError('talentInvolvement')) {
+                        <p class="mt-2 text-sm text-destructive" role="alert">Choisissez votre implication</p>
                       }
-                    </select>
-                    @if (fieldError('talentRole')) {
-                      <p class="mt-2 text-sm text-destructive" role="alert">Choisissez le rôle souhaité</p>
-                    }
-                    @if (isInvestorSignup()) {
-                      <p class="mt-2 text-sm text-muted-foreground">Un apport suffit, aucune compétence n’est exigée. Les conditions se discutent directement avec le porteur : aucun montant n’est affiché</p>
-                    }
-                  </div>
+                      <p class="mt-2 text-sm text-muted-foreground">Aucun montant n’est demandé ni affiché : les conditions se discutent directement avec le porteur</p>
+                    </div>
+                  } @else {
+                    <div>
+                      <label class="mb-2 block text-sm font-semibold" for="talent-role">Rôle souhaité dans un projet<span class="text-destructive" aria-hidden="true"> *</span></label>
+                      <select id="talent-role" formControlName="talentRole" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
+                        <option value="">Choisir…</option>
+                        @for (role of associateRoles; track role.value) {
+                          <option [value]="role.value">{{ role.label }}</option>
+                        }
+                      </select>
+                      @if (fieldError('talentRole')) {
+                        <p class="mt-2 text-sm text-destructive" role="alert">Choisissez le rôle souhaité</p>
+                      }
+                    </div>
+                  }
 
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="talent-headline">{{ isInvestorSignup() ? 'Votre métier ou parcours' : 'Votre métier' }}<span class="text-destructive" aria-hidden="true"> *</span></label>
@@ -382,7 +413,7 @@ interface ProfileOption {
                   </div>
 
                   <div>
-                    <label class="mb-2 block text-sm font-semibold" for="talent-skill">Compétence clé@if (isInvestorSignup()) {&nbsp;<span class="font-normal text-muted-foreground">(facultatif)</span>} @else {<span class="text-destructive" aria-hidden="true"> *</span>}</label>
+                    <label class="mb-2 block text-sm font-semibold" for="talent-skill">Compétence clé@if (isSkillOptional()) {&nbsp;<span class="font-normal text-muted-foreground">(facultatif)</span>} @else {<span class="text-destructive" aria-hidden="true"> *</span>}</label>
                     <input
                       id="talent-skill"
                       type="text"
@@ -633,11 +664,16 @@ export class InscriptionComponent {
   readonly currentStep = signal(1);
   // Compte multi-usages : plusieurs choix possibles (« Je propose des services d’accompagnement » est exclusif).
   // ?profil=buyer (depuis une annonce) : choix présélectionné, modifiable à l'étape 1.
-  readonly selectedTypes = signal<ProfileType[]>(
-    (['entrepreneur', 'talent', 'buyer', 'seller', 'pro'] as const)
-      .filter(type => (FEATURES.associates || (type !== 'entrepreneur' && type !== 'talent')) && (FEATURES.pros || type !== 'pro'))
-      .filter(type => type === this.route.snapshot.queryParamMap.get('profil'))
+  readonly choices = signal<ProfileChoice[]>(
+    PROFILE_CHOICES.filter(choice => isChoiceEnabled(choice) && choice === this.route.snapshot.queryParamMap.get('profil'))
   );
+  // Types de compte correspondants : « associé investisseur » est un associé.
+  readonly selectedTypes = computed<ProfileType[]>(() =>
+    [...new Set(this.choices().map(choice => (choice === 'investor' ? 'talent' : choice)))]
+  );
+  // Associé investisseur : rôle déjà choisi ; la compétence reste demandée s'il se présente aussi comme associé.
+  readonly isInvestorSignup = computed(() => this.choices().includes('investor'));
+  readonly isSkillOptional = computed(() => this.isInvestorSignup() && !this.choices().includes('talent'));
   readonly returnUrl = signal<string | null>(this.route.snapshot.queryParamMap.get('returnUrl'));
   readonly isPasswordVisible = signal(false);
   // Confirmation : son propre bouton « œil », indépendant de celui du mot de passe.
@@ -648,11 +684,6 @@ export class InscriptionComponent {
   constructor() {
     // Choix présélectionné par le lien (?profil=…) : mêmes règles de saisie qu'un clic.
     queueMicrotask(() => this.updateDetailValidators(this.selectedTypes()));
-    // Associé investisseur : la compétence devient facultative.
-    this.detailsForm.controls.talentRole.valueChanges.pipe(takeUntilDestroyed()).subscribe(role => {
-      this.isInvestorSignup.set(role === 'investisseur');
-      this.updateDetailValidators(this.selectedTypes());
-    });
   }
 
   togglePasswordVisibility(): void {
@@ -693,10 +724,12 @@ export class InscriptionComponent {
     proCompany: [''],
     talentRole: [''],
     talentMobility: [''],
+    talentInvolvement: [''],
   });
 
-  readonly isInvestorSignup = signal(false);
-  readonly associateRoles = ASSOCIATE_ROLES;
+  // « Associé investisseur » se choisit à l'étape 1.
+  readonly associateRoles = ASSOCIATE_ROLES.filter(role => role.value !== 'investisseur');
+  readonly associateInvolvements = ASSOCIATE_INVOLVEMENTS;
   readonly associateMobilities = ASSOCIATE_MOBILITIES;
   readonly proServiceOptions = PRO_SERVICES;
   readonly proServices = signal<ProService[]>([]);
@@ -718,9 +751,11 @@ export class InscriptionComponent {
 
   // Choix rapides de l'étape 3 : la fiche d'associé ou de pro part déjà remplie (rien si rien n'est choisi).
   private signupAssociateDetails(): AssociateDetails | undefined {
-    const role = ASSOCIATE_ROLES.find(option => option.value === this.detailsForm.controls.talentRole.getRawValue())?.value ?? null;
+    const investor = this.isInvestorSignup();
+    const role = investor ? 'investisseur' : ASSOCIATE_ROLES.find(option => option.value === this.detailsForm.controls.talentRole.getRawValue())?.value ?? null;
     const mobility = ASSOCIATE_MOBILITIES.find(option => option.value === this.detailsForm.controls.talentMobility.getRawValue())?.value ?? null;
-    return role || mobility ? { ...EMPTY_ASSOCIATE_DETAILS, role, mobility } : undefined;
+    const involvement = investor ? ASSOCIATE_INVOLVEMENTS.find(option => option.value === this.detailsForm.controls.talentInvolvement.getRawValue())?.value ?? null : null;
+    return role || mobility ? { ...EMPTY_ASSOCIATE_DETAILS, role, mobility, involvement } : undefined;
   }
 
   private signupProDetails(): ProDetails | undefined {
@@ -745,7 +780,7 @@ export class InscriptionComponent {
       case 'entrepreneur':
         return 'porteur de projet';
       case 'talent':
-        return 'associé';
+        return this.isSkillOptional() ? 'associé investisseur' : 'associé';
       case 'buyer':
         return 'acheteur / repreneur';
       case 'seller':
@@ -773,7 +808,9 @@ export class InscriptionComponent {
       case 'entrepreneur':
         return 'Présentez rapidement votre projet pour que les futurs associés sachent ce que vous construisez';
       case 'talent':
-        return 'Présentez votre expertise pour que les entrepreneurs trouvent le bon profil plus vite';
+        return this.isSkillOptional()
+          ? 'Présentez-vous en quelques mots : les porteurs de projet sauront ce que vous apportez, en plus d’un financement'
+          : 'Présentez votre expertise pour que les entrepreneurs trouvent le bon profil plus vite';
       case 'buyer':
         return 'Indiquez ce que vous souhaitez reprendre pour repérer les entreprises qui vous correspondent';
       case 'seller':
@@ -785,9 +822,7 @@ export class InscriptionComponent {
     }
   });
 
-  readonly profileTypes: ProfileOption[] = this.allProfileTypes().filter(type =>
-    (FEATURES.associates || (type.id !== 'entrepreneur' && type.id !== 'talent')) && (FEATURES.pros || type.id !== 'pro')
-  );
+  readonly profileTypes: ProfileOption[] = this.allProfileTypes().filter(type => isChoiceEnabled(type.id));
 
   private allProfileTypes(): ProfileOption[] {
     return [
@@ -795,13 +830,19 @@ export class InscriptionComponent {
       id: 'entrepreneur',
       icon: 'project',
       title: 'Je cherche des associés',
-      description: 'Je construis un projet et je veux trouver les bons associés pour le faire avancer',
+      description: 'Je construis un projet et je veux trouver les bons associés, avec des compétences ou un apport',
     },
     {
       id: 'talent',
       icon: 'talent',
       title: 'Je veux devenir associé',
-      description: 'Je veux rejoindre un projet avec mes compétences, un apport financier ou les deux',
+      description: 'Je veux découvrir des projets et rejoindre une équipe avec mes compétences',
+    },
+    {
+      id: 'investor',
+      icon: 'investor',
+      title: 'Je veux devenir associé investisseur',
+      description: 'J’apporte un financement à un projet et je m’implique à ma manière, sans compétence exigée',
     },
     {
       id: 'buyer',
@@ -856,8 +897,12 @@ export class InscriptionComponent {
     return this.selectedTypes().includes(id);
   }
 
-  toggleType(id: ProfileType): void {
-    this.selectedTypes.update(types => {
+  isChosen(id: ProfileChoice): boolean {
+    return this.choices().includes(id);
+  }
+
+  toggleType(id: ProfileChoice): void {
+    this.choices.update(types => {
       if (id === 'pro') {
         return types.includes('pro') ? [] : ['pro'];
       }
@@ -980,6 +1025,7 @@ export class InscriptionComponent {
       proCompany,
       talentRole,
       talentMobility,
+      talentInvolvement,
     } = this.detailsForm.controls;
 
     projectName.clearValidators();
@@ -993,6 +1039,7 @@ export class InscriptionComponent {
     proCompany.clearValidators();
     talentRole.clearValidators();
     talentMobility.clearValidators();
+    talentInvolvement.clearValidators();
 
     // Projet et compétences : nécessaires pour publier le projet et compléter le profil d'associé.
     // Reprise et cession : secteur et budget demandés seulement si c'est l'unique choix (personnalisation).
@@ -1004,9 +1051,10 @@ export class InscriptionComponent {
 
     if (types.includes('talent')) {
       talentHeadline.setValidators([Validators.required]);
-      talentSkill.setValidators(this.isInvestorSignup() ? [] : [Validators.required]);
-      // Fiche d'associé : rôle souhaité et mobilité demandés dès l'inscription.
-      talentRole.setValidators([Validators.required]);
+      talentSkill.setValidators(this.isSkillOptional() ? [] : [Validators.required]);
+      // Fiche d'associé : rôle souhaité (ou implication, associé investisseur) et mobilité demandés dès l'inscription.
+      talentRole.setValidators(this.isInvestorSignup() ? [] : [Validators.required]);
+      talentInvolvement.setValidators(this.isInvestorSignup() ? [Validators.required] : []);
       talentMobility.setValidators([Validators.required]);
     }
 
@@ -1032,5 +1080,6 @@ export class InscriptionComponent {
     proCompany.updateValueAndValidity({ emitEvent: false });
     talentRole.updateValueAndValidity({ emitEvent: false });
     talentMobility.updateValueAndValidity({ emitEvent: false });
+    talentInvolvement.updateValueAndValidity({ emitEvent: false });
   }
 }

@@ -42,7 +42,7 @@ const STAGE_LABELS: Record<string, string> = {
         <div class="mx-auto grid max-w-[78rem] grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
           <div>
             <h1 class="max-w-[16ch] text-[length:calc(2.4rem*var(--text-scale,1)*var(--title-scale,1))] leading-[1.06] text-white sm:text-[length:calc(3.3rem*var(--text-scale,1)*var(--title-scale,1))]">Trouvez votre prochain associé</h1>
-            <p class="mt-5 max-w-[44ch] text-lg leading-relaxed text-white/75">Présentez votre idée et rencontrez les profils qui vous manquent</p>
+            <p class="mt-5 max-w-[44ch] text-lg leading-relaxed text-white/75">Présentez votre idée et rencontrez un associé qui apporte ses compétences, un financement, ou les deux</p>
             <!-- Liens discrets avec pictogramme, comme sous la recherche de l'accueil. -->
             <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-white/85">
               @if (canBrowseFull()) {

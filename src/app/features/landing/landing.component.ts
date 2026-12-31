@@ -195,7 +195,7 @@ const STAGE_LABELS: Record<string, string> = {
                  class="aspect-[3/2] w-full rounded-[1.75rem] rounded-bl-[5rem] object-cover">
             <div>
               <h2 id="team-title" class="text-3xl text-primary sm:text-4xl">Trouvez la personne qui complète votre équipe</h2>
-              <p class="mt-4 max-w-[32rem] text-lg leading-relaxed text-muted-foreground">Présentez les rôles à pourvoir dans votre projet ou proposez vos compétences à une équipe qui se lance</p>
+              <p class="mt-4 max-w-[32rem] text-lg leading-relaxed text-muted-foreground">Un associé peut apporter ses compétences, un financement, ou les deux. Présentez les rôles à pourvoir dans votre projet ou rejoignez une équipe qui se lance</p>
               <div class="mt-7 flex flex-col items-stretch gap-3 text-center sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:text-left">
                 <a [routerLink]="associatesHref()" class="rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173bc3]">Trouver un associé</a>
                 <a [routerLink]="associatesHref()" [queryParams]="{ onglet: 'projets' }" class="text-sm font-semibold text-accent hover:underline">Voir les projets</a>
