@@ -60,6 +60,7 @@ from (values
   (50, '2026-12-29-emails-supabase.sql',              exists (select 1 from pg_proc where proname = 'claim_pending_emails')),
   (51, '2026-12-31-nom-foundeel.sql',                  not exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and prosrc like '%GoFounders%')),
   (52, '2026-12-31b-associe-investisseur.sql',         exists (select 1 from pg_proc where proname = 'keep_investor_contribution')),
-  (53, '2026-12-31c-notifications-email.sql',          exists (select 1 from pg_proc where proname = 'enqueue_email' and prosrc not like '%new_message%'))
+  (53, '2026-12-31c-notifications-email.sql',          exists (select 1 from pg_proc where proname = 'enqueue_email' and prosrc not like '%new_message%')),
+  (54, '2026-12-31d-suppression-annonce.sql',          has_table_privilege('authenticated', 'public.ma_listings', 'delete'))
 ) as check_list(ordre, migration, passee)
 order by ordre;

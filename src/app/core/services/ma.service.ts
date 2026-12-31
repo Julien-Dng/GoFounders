@@ -561,11 +561,12 @@ export class MaService {
       this.writeLocalListings(this.readLocalListings().filter(row => row.id !== listingId));
       return { success: true, message: 'Brouillon supprimé' };
     }
-    const { error } = await this.supabase.client.from('ma_listings').delete().eq('id', listingId);
-    if (error) {
+    // Lignes supprimées relues : une suppression ignorée par les règles d'accès ne renvoie pas d'erreur.
+    const { data, error } = await this.supabase.client.from('ma_listings').delete().eq('id', listingId).select('id');
+    if (error || !data?.length) {
       return {
         success: false,
-        message: error.message.includes('ANNONCE_DEBLOQUEE')
+        message: error?.message.includes('ANNONCE_DEBLOQUEE')
           ? 'Des repreneurs ont déjà ouvert ce dossier : retirez l’annonce au lieu de la supprimer.'
           : 'Impossible de supprimer cette annonce pour le moment.',
       };

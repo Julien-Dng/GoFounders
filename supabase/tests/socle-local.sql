@@ -78,7 +78,9 @@ grant select, insert, update, delete on public.conversations, public.messages, p
 create policy conv_participants on public.conversations for select to authenticated using (auth.uid() in (participant_a, participant_b));
 create policy msg_participants on public.messages for select to authenticated using (exists (select 1 from public.conversations c where c.id = conversation_id and auth.uid() in (c.participant_a, c.participant_b)));
 -- Droits de base de Supabase absents des migrations du dépôt (base de test locale uniquement).
-grant insert, update, delete on public.projects, public.ma_listings to authenticated;
+-- Pas de « delete » sur ma_listings : comme en production, c'est une migration qui l'accorde (2026-12-31d).
+grant insert, update, delete on public.projects to authenticated;
+grant insert, update on public.ma_listings to authenticated;
 create policy profiles_update_own on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
 create policy conv_insert_own on public.conversations for insert to authenticated with check (participant_a = auth.uid());
 create policy conv_update_own on public.conversations for update to authenticated using (auth.uid() in (participant_a, participant_b));
