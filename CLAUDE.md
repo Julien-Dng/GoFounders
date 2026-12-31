@@ -5,7 +5,7 @@
 > **Nom** : la plateforme s'appelle **Foundeel** (anciennement GoFounders, `2026-12-31-nom-foundeel.sql`). Seuls les
 > identifiants techniques gardent l'ancien nom : dépôt, Workers Cloudflare `gofounders` / `gofounders-api`, projet Angular et
 > `dist/gofounders`, tâches pg_cron `gofounders-*`, secrets du coffre `gofounders_*`, clés du navigateur `gofounders.*`,
-> comptes de test `@gofounders.test`. Tout texte affiché dit Foundeel. Logo : `src/assets/images/foundeel-logo-256.png`
+> comptes de test `@gofounders.test`. Tout texte affiché dit Foundeel. Domaine : `foundeel.com` (`wrangler.jsonc`, assistance `support@foundeel.com`). Logo : `src/assets/images/foundeel-logo-256.png`
 > (symbole), `foundeel-logo-complet.png` (symbole et nom), icônes `src/assets/icons/` ; nom écrit « Found » + « eel » en `#0BD2B1`.
 
 ---

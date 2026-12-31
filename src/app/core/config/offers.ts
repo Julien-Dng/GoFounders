@@ -43,4 +43,4 @@ export const PRO_TRIAL_LABEL = '1 mois d’essai gratuit';
 
 // Adresse de contact affichée sur le site (page contact, messages d'erreur). À changer en un seul endroit
 // si le nom de domaine change.
-export const SUPPORT_EMAIL = 'support@foundeel.fr';
+export const SUPPORT_EMAIL = 'support@foundeel.com';

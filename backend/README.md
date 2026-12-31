@@ -126,7 +126,7 @@ Docker n'est pas nécessaire sur votre ordinateur : GitHub construit l'image et 
    type « Secret » ; ou `npx wrangler secret put NOM`, la valeur se tape dans le terminal) :
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` ;
    - `openAIkey` (ou `ANTHROPIC_API_KEY`) ;
-   - `ALLOWED_ORIGINS` et `SITE_URL` : l'adresse du site, par exemple `https://foundeel.fr` ;
+   - `ALLOWED_ORIGINS` et `SITE_URL` : l'adresse du site, par exemple `https://foundeel.com` ;
    - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.
    Seules les variables listées dans `worker/index.ts` (`FORWARDED`) entrent dans le conteneur ; une nouvelle valeur
    est prise au prochain démarrage du conteneur (après 15 minutes sans requête, ou après un nouveau déploiement).
