@@ -8,14 +8,14 @@ const CONTENT: Record<ContactGateKind, { title: string; text: string; points: st
   projet: {
     title: 'Finalisez d’abord votre projet',
     text: 'Pour écrire à un associé, votre projet doit être présenté. Il peut rester en brouillon : seuls les associés à qui vous écrivez le liront',
-    points: ['Un titre', 'Une présentation d’au moins 50 caractères', 'Au moins une compétence recherchée'],
+    points: ['Un titre', 'Une présentation d’au moins 50 caractères', 'Au moins une compétence, ou un associé investisseur recherché'],
     cta: 'Finaliser mon projet',
     path: '/mon-projet',
   },
   associe: {
     title: 'Complétez d’abord votre profil d’associé',
     text: 'Pour écrire à un porteur de projet, votre profil d’associé doit être complété. Il n’a pas besoin d’être visible dans la recherche',
-    points: ['Un intitulé', 'Au moins une compétence', 'Une présentation d’au moins 50 caractères'],
+    points: ['Un intitulé', 'Au moins une compétence, ou le rôle « Associé investisseur »', 'Une présentation d’au moins 50 caractères'],
     cta: 'Compléter mon profil d’associé',
     path: '/profil/associe',
   },

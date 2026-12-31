@@ -59,6 +59,7 @@ const CGU: readonly LegalSection[] = [
     title: '5. Profils et projets',
     blocks: [
       'Les profils et projets doivent être exacts et loyaux. Le membre choisit leur visibilité depuis son espace : un profil masqué n’apparaît pas dans la recherche. L’affichage anonyme sur la page publique « Trouver un associé » n’a lieu qu’avec son accord.',
+      'Un membre peut indiquer qu’il est prêt à entrer au capital d’un projet, et un porteur qu’il recherche un associé investisseur. Il s’agit d’une mise en relation entre futurs associés : Foundeel ne propose aucun placement, ne donne aucun conseil en investissement, ne reçoit aucun fonds et n’intervient ni dans la négociation ni dans l’entrée au capital. Il est interdit de publier un montant recherché, un rendement ou une promesse de gain. Entrer au capital d’une entreprise comporte un risque de perte, y compris de la totalité de l’apport : chaque membre se fait conseiller avant de s’engager.',
     ],
   },
   {

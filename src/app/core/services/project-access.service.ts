@@ -35,7 +35,7 @@ export interface RequestAccessResult {
 
 const ERROR_MESSAGES: Record<string, string> = {
   NDA_REQUIS: "Ce projet exige l'acceptation de l'engagement de confidentialité.",
-  ACCES_RESERVE_ASSOCIES: "Complétez votre profil d'associé (« Rejoindre un projet » dans Paramètres, puis vos compétences) pour demander l'accès à un projet.",
+  ACCES_RESERVE_ASSOCIES: "Complétez votre profil d'associé (« Rejoindre un projet » dans Paramètres, puis vos compétences ou votre apport) pour demander l'accès à un projet.",
   PROJET_INDISPONIBLE: "Ce projet n'est plus disponible.",
   PROJET_REQUIS: "Publiez d'abord votre projet (Modifier mon profil) pour l'ouvrir à un associé.",
   ASSOCIE_INTROUVABLE: "Ce profil n'est pas un associé.",

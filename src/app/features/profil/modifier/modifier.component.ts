@@ -25,6 +25,8 @@ import {
   ProjectStart,
   isProjectRoleComplete,
   rolesSkills,
+  INVESTOR_PROJECT_ROLE,
+  rolesLookingFor,
 } from '../../../core/config/project-details';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -38,7 +40,7 @@ import { NdaOptionsComponent } from '../../../shared/components/nda-options/nda-
 import { ProjectAccessStatus } from '../../../core/models/supabase-database.model';
 import { INVESTMENT_OPTIONS, InvestmentReadiness, MIN_PRESENTATION_LENGTH, PRO_CATEGORY_LABELS, ProCategory, hasUsage, shortDisplayName, hasRepriseSearch, isBuyerOnly, isProjectPresented, isSellerOnly, profileTabsFor, repriseSearchProgress, usagesOf } from '../../../core/models/user.model';
 import { isEnabled } from '../../../core/config/features';
-import { ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, AssociateMobility, ASSOCIATE_SECTORS, ASSOCIATE_SECTORS_MAX, ASSOCIATE_WANTED_PROJECT_MAX, AssociateDetails, AssociateSector, EMPTY_ASSOCIATE_DETAILS } from '../../../core/config/associate-details';
+import { ASSOCIATE_INVOLVEMENTS, ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, AssociateMobility, ASSOCIATE_SECTORS, ASSOCIATE_SECTORS_MAX, ASSOCIATE_WANTED_PROJECT_MAX, AssociateDetails, AssociateSector, EMPTY_ASSOCIATE_DETAILS, isInvestorAssociate } from '../../../core/config/associate-details';
 import { EMPTY_PRO_DETAILS, PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, PRO_TAGLINE_MAX, ProClientType, ProCoverage, ProDetails, ProService } from '../../../core/config/pro-details';
 import { TagInputComponent } from '../../../shared/components/tag-input/tag-input.component';
 import { ShowcaseTalentComponent } from '../../../shared/components/showcase-talent/showcase-talent.component';
@@ -273,9 +275,12 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               @if (showTeamFields()) {
               <div class="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
                 <div>
-                  <label for="profile-skills" class="mb-2 block text-sm font-semibold">Compétences@if (mode === 'associe') {&nbsp;<span class="font-normal text-muted-foreground">(obligatoire pour apparaître dans la recherche)</span>}</label>
+                  <label for="profile-skills" class="mb-2 block text-sm font-semibold">Compétences@if (mode === 'associe') {<span class="font-normal text-muted-foreground">&nbsp;{{ isInvestor() ? '(facultatif pour un associé investisseur)' : '(obligatoire pour apparaître dans la recherche)' }}</span>}</label>
                   <app-tag-input inputId="profile-skills" formControlName="skills" placeholder="Angular, vente B2B, finance…" />
                   <p class="mt-2 text-sm text-muted-foreground">Appuyez sur Entrée ou tapez une virgule pour ajouter</p>
+                  @if (mode === 'associe' && !isInvestor()) {
+                    <p class="mt-1 text-sm text-muted-foreground">Vous apportez surtout un financement ? Choisissez plus bas le rôle « Associé investisseur » : aucune compétence n’est exigée</p>
+                  }
                 </div>
 
                 <div>
@@ -319,6 +324,17 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                         }
                       </select>
                     </div>
+                    @if (isInvestor()) {
+                      <div class="sm:col-span-2">
+                        <label for="associate-involvement" class="mb-2 block text-sm font-semibold">Comment souhaitez-vous vous impliquer ?<span class="text-destructive" aria-hidden="true"> *</span></label>
+                        <select id="associate-involvement" aria-required="true" [value]="associateDetails().involvement ?? ''" (change)="setAssociateInvolvement($any($event.target).value)" class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none focus:border-accent">
+                          <option value="">Choisir…</option>
+                          @for (involvement of associateInvolvements; track involvement.value) {
+                            <option [value]="involvement.value" [selected]="involvement.value === associateDetails().involvement">{{ involvement.label }}</option>
+                          }
+                        </select>
+                      </div>
+                    }
                   </div>
 
                   <div class="mt-4">
@@ -355,20 +371,24 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                 <!-- Légende en titre dans le cadre (float), pas à cheval sur la bordure. -->
                 <fieldset class="rounded-[14px] border border-border p-5 sm:p-6">
                   <legend class="float-left w-full text-lg font-semibold text-primary">Êtes-vous prêt à entrer au capital avec un apport ?</legend>
-                  <p class="clear-left pt-1 text-sm text-muted-foreground">Facultatif et sans montant : il se discute avec le porteur. Visible des membres, jamais sur la vitrine publique</p>
+                  <p class="clear-left pt-1 text-sm text-muted-foreground">{{ isInvestor()
+                    ? 'Sans montant : les conditions se discutent directement avec le porteur, avec l’aide d’un professionnel. Foundeel ne propose pas d’investissement et ne reçoit aucun fonds'
+                    : 'Facultatif et sans montant : il se discute avec le porteur. Visible des membres, jamais sur la vitrine publique' }}</p>
                   <div class="mt-3 grid gap-2 sm:grid-cols-2">
-                    @for (option of investmentOptions; track option.value) {
+                    @for (option of investmentOptions(); track option.value) {
                       <label class="flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium transition-colors"
                              [class]="investment() === option.value ? 'border-accent bg-accent/5 text-primary' : 'border-border hover:border-accent/40'">
                         <input type="radio" name="investment" class="h-4 w-4 accent-accent" [checked]="investment() === option.value" (change)="investment.set(option.value)">
                         {{ option.label }}
                       </label>
                     }
+                    @if (!isInvestor()) {
                     <label class="flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium transition-colors"
                            [class]="investment() === null ? 'border-accent bg-accent/5 text-primary' : 'border-border hover:border-accent/40'">
                       <input type="radio" name="investment" class="h-4 w-4 accent-accent" [checked]="investment() === null" (change)="investment.set(null)">
                       Je préfère ne pas le préciser
                     </label>
+                    }
                   </div>
                 </fieldset>
 
@@ -543,7 +563,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                       <!-- État (Brouillon / Publié) : pastille à droite du titre, pas de libellé en double. -->
                       <h2 class="text-xl font-semibold text-primary">Présentation du projet</h2>
                       <p class="mt-1 hidden max-w-2xl text-sm leading-relaxed text-muted-foreground sm:block">
-                        Un titre, une présentation d'au moins 50 caractères et un rôle avec une compétence suffisent pour écrire aux associés,
+                        Un titre, une présentation d'au moins 50 caractères et un rôle avec une compétence (ou un associé investisseur) suffisent pour écrire aux associés,
                         même en brouillon. Publié, votre projet apparaît dans la recherche, les recommandations et sur la page publique Trouver un associé
                       </p>
                       <p class="mt-3 flex max-w-2xl items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm leading-relaxed text-foreground/80">
@@ -675,7 +695,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                         <h3 class="text-base font-semibold text-primary">Les associés recherchés<span class="text-destructive" aria-hidden="true"> *</span></h3>
                         <p class="mt-1 text-sm text-muted-foreground">
                           Un à {{ rolesMax }} rôles. Pour publier, chaque rôle indique une compétence, le temps attendu, la rémunération et la place au capital
-                          (« À discuter » accepté)
+                          (« À discuter » accepté). Pour un associé investisseur, la place au capital et l’apport suffisent
                         </p>
                       </div>
 
@@ -692,7 +712,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                             <div class="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
                               <div>
                                 <label [for]="'role-' + i" class="mb-2 block text-sm font-semibold">Rôle<span class="text-destructive" aria-hidden="true"> *</span></label>
-                                <select [id]="'role-' + i" formControlName="role" aria-required="true"
+                                <select [id]="'role-' + i" formControlName="role" aria-required="true" (change)="onRoleKindChange(i)"
                                         class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
                                   <option value="">Choisir</option>
                                   @for (option of projectRoles; track option) {
@@ -702,18 +722,18 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                               </div>
                               <div>
                                 <label [for]="'role-skills-' + i" class="mb-2 block text-sm font-semibold">
-                                  Compétences<span class="text-destructive" aria-hidden="true"> *</span>&nbsp;<span class="font-normal text-muted-foreground">({{ roleSkillsMax }} au plus)</span>
+                                  Compétences@if (!isInvestorRole(i)) {<span class="text-destructive" aria-hidden="true"> *</span>}<span class="font-normal text-muted-foreground">&nbsp;({{ isInvestorRole(i) ? 'facultatif, ' : '' }}{{ roleSkillsMax }} au plus)</span>
                                 </label>
                                 <app-tag-input [inputId]="'role-skills-' + i" formControlName="skills" [max]="roleSkillsMax" placeholder="React, vente B2B…" />
                               </div>
                               <div class="md:col-span-2">
-                                <label [for]="'role-resp-' + i" class="mb-2 block text-sm font-semibold">Ce qu'il ou elle prendra en charge</label>
+                                <label [for]="'role-resp-' + i" class="mb-2 block text-sm font-semibold">{{ isInvestorRole(i) ? 'Ce que vous attendez de cet associé, en plus de son apport' : "Ce qu'il ou elle prendra en charge" }}</label>
                                 <textarea [id]="'role-resp-' + i" formControlName="responsibilities" rows="2" [attr.maxlength]="textMax"
                                           class="w-full resize-none rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                                          placeholder="Construire la plateforme, recruter les premiers développeurs…"></textarea>
+                                          [placeholder]="isInvestorRole(i) ? 'Un regard sur la stratégie, un réseau…' : 'Construire la plateforme, recruter les premiers développeurs…'"></textarea>
                               </div>
                               <div>
-                                <label [for]="'role-commit-' + i" class="mb-2 block text-sm font-semibold">Temps attendu<span class="text-destructive" aria-hidden="true"> *</span></label>
+                                <label [for]="'role-commit-' + i" class="mb-2 block text-sm font-semibold">Temps attendu@if (!isInvestorRole(i)) {<span class="text-destructive" aria-hidden="true"> *</span>}</label>
                                 <select [id]="'role-commit-' + i" formControlName="commitment"
                                         class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
                                   <option value="">Choisir</option>
@@ -729,7 +749,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                                 </select>
                               </div>
                               <div>
-                                <label [for]="'role-rem-' + i" class="mb-2 block text-sm font-semibold">Rémunération<span class="text-destructive" aria-hidden="true"> *</span></label>
+                                <label [for]="'role-rem-' + i" class="mb-2 block text-sm font-semibold">Rémunération@if (!isInvestorRole(i)) {<span class="text-destructive" aria-hidden="true"> *</span>}</label>
                                 <select [id]="'role-rem-' + i" formControlName="remuneration"
                                         class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent">
                                   <option value="">Choisir</option>
@@ -745,11 +765,11 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                                 </select>
                               </div>
                               <div class="md:col-span-2">
-                                <label [for]="'role-contrib-' + i" class="mb-2 block text-sm font-semibold">Apport financier de l'associé</label>
+                                <label [for]="'role-contrib-' + i" class="mb-2 block text-sm font-semibold">Apport financier de l'associé@if (isInvestorRole(i)) {<span class="text-destructive" aria-hidden="true"> *</span>}</label>
                                 <select [id]="'role-contrib-' + i" formControlName="contribution" [attr.aria-describedby]="'role-contrib-help-' + i"
                                         class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent md:max-w-sm">
                                   <option value="">Choisir</option>
-                                  @for (option of projectContributions; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+                                  @for (option of contributionsFor(i); track option.value) { <option [value]="option.value">{{ option.label }}</option> }
                                 </select>
                                 <p [id]="'role-contrib-help-' + i" class="mt-2 text-sm leading-relaxed text-muted-foreground">
                                   Sans montant : les conditions se discutent en privé, avec l'aide d'un professionnel. Foundeel ne propose pas d'investissement
@@ -1134,11 +1154,14 @@ export class ModifierComponent implements OnInit {
   // Case « Rendre mon profil visible » : décochée tant que le membre ne l'a pas choisie. Elle vaut aussi pour la vitrine publique,
   // photo comprise (obligatoire pour apparaître, comme sur les places de marché de freelances ; 2026-12-16c-vitrine-associes-visibles.sql).
   readonly associateOffer = signal(!!this.auth.currentUser()?.associateOfferedAt);
-  readonly investmentOptions = INVESTMENT_OPTIONS;
+  // Associé investisseur (2026-12-31b-associe-investisseur.sql) : l'apport remplace la compétence, il ne peut pas être « Non ».
+  readonly isInvestor = computed(() => this.mode === 'associe' && isInvestorAssociate(this.associateDetails()));
+  readonly investmentOptions = computed(() => INVESTMENT_OPTIONS.filter(option => !this.isInvestor() || option.value !== 'no'));
   readonly investment = signal<InvestmentReadiness | null>(this.auth.currentUser()?.investmentReadiness ?? null);
   readonly associateRoles = ASSOCIATE_ROLES;
   readonly associateSectors = ASSOCIATE_SECTORS;
   readonly associateMobilities = ASSOCIATE_MOBILITIES;
+  readonly associateInvolvements = ASSOCIATE_INVOLVEMENTS;
   readonly associateWantedMax = ASSOCIATE_WANTED_PROJECT_MAX;
   readonly associateSectorsMax = ASSOCIATE_SECTORS_MAX;
   readonly associateDetails = signal<AssociateDetails>(this.auth.currentUser()?.associateDetails ?? EMPTY_ASSOCIATE_DETAILS);
@@ -1149,6 +1172,13 @@ export class ModifierComponent implements OnInit {
 
   setAssociateRole(value: string): void {
     this.associateDetails.update(details => ({ ...details, role: ASSOCIATE_ROLES.find(option => option.value === value)?.value ?? null }));
+    if (this.isInvestor() && this.investment() !== 'yes') {
+      this.investment.set('discuss');
+    }
+  }
+
+  setAssociateInvolvement(value: string): void {
+    this.associateDetails.update(details => ({ ...details, involvement: ASSOCIATE_INVOLVEMENTS.find(option => option.value === value)?.value ?? null }));
   }
 
   setAssociateMobility(value: string): void {
@@ -1223,7 +1253,7 @@ export class ModifierComponent implements OnInit {
     const user = this.currentUser();
     switch (user?.profileType === 'pro' ? 'pro' : this.mode === 'associe' ? 'associe' : usagesOf(user)[0]) {
       case 'associe':
-        return 'Développeur full-stack, CTO freelance, Growth marketer...';
+        return this.isInvestor() ? 'Ancien dirigeant, investisseur dans la restauration...' : 'Développeur full-stack, CTO freelance, Growth marketer...';
       case 'reprise':
         return 'Repreneur actif, entrepreneur en acquisition...';
       case 'cession':
@@ -1265,7 +1295,9 @@ export class ModifierComponent implements OnInit {
     const value = this.profileValues();
     return [
       { label: 'Un intitulé', done: !!value.profileTitle?.trim() },
-      { label: 'Au moins une compétence', done: this.splitTags(value.skills ?? '').length > 0 },
+      this.isInvestor()
+        ? { label: 'Un apport, à la place d’une compétence', done: true }
+        : { label: 'Au moins une compétence', done: this.splitTags(value.skills ?? '').length > 0 },
       { label: `Une présentation d'au moins ${MIN_PRESENTATION_LENGTH} caractères (${(value.bio ?? '').trim().length}/${MIN_PRESENTATION_LENGTH})`, done: (value.bio ?? '').trim().length >= MIN_PRESENTATION_LENGTH },
     ];
   });
@@ -1317,7 +1349,8 @@ export class ModifierComponent implements OnInit {
 
   // Téléphones : partie confidentielle repliée tant qu'on ne l'ouvre pas.
   readonly confidentialOpen = signal(false);
-  readonly isProjectPublished = toSignal(this.projectForm.controls.isActive.valueChanges, { initialValue: false });
+  // Statut enregistré, pas celui du bouton cliqué : une publication refusée laisse le projet en brouillon.
+  readonly isProjectPublished = signal(false);
 
   readonly projectStages = PROJECT_STAGES;
   readonly projectRoles = PROJECT_ROLES;
@@ -1325,7 +1358,6 @@ export class ModifierComponent implements OnInit {
   readonly projectStarts = PROJECT_STARTS;
   readonly projectRemunerations = PROJECT_REMUNERATIONS;
   readonly projectEquities = PROJECT_EQUITIES;
-  readonly projectContributions = PROJECT_CONTRIBUTIONS;
   readonly projectWorkModes = PROJECT_WORK_MODES;
   readonly rolesMax = PROJECT_ROLES_MAX;
   readonly roleSkillsMax = PROJECT_ROLE_SKILLS_MAX;
@@ -1344,6 +1376,22 @@ export class ModifierComponent implements OnInit {
       equity: [role?.equity ?? ''],
       contribution: [role?.contribution ?? ''],
     });
+  }
+
+  isInvestorRole(index: number): boolean {
+    return this.projectForm.controls.roles.at(index).controls.role.value === INVESTOR_PROJECT_ROLE;
+  }
+
+  // Associé investisseur : l'apport est « Souhaité » ou « À discuter ».
+  contributionsFor(index: number): typeof PROJECT_CONTRIBUTIONS {
+    return this.isInvestorRole(index) ? PROJECT_CONTRIBUTIONS.filter(option => option.value !== 'non') : PROJECT_CONTRIBUTIONS;
+  }
+
+  onRoleKindChange(index: number): void {
+    const contribution = this.projectForm.controls.roles.at(index).controls.contribution;
+    if (this.isInvestorRole(index) && contribution.value === 'non') {
+      contribution.setValue('');
+    }
   }
 
   addRole(): void {
@@ -1404,7 +1452,9 @@ export class ModifierComponent implements OnInit {
     }
     return roles
       .filter(role => !isProjectRoleComplete(role))
-      .map(role => `${role.role} : compétence, temps attendu, rémunération et place au capital`);
+      .map(role => role.role === INVESTOR_PROJECT_ROLE
+        ? `${role.role} : place au capital et apport`
+        : `${role.role} : compétence, temps attendu, rémunération et place au capital`);
   }
 
   ngOnInit(): void {
@@ -1537,6 +1587,10 @@ export class ModifierComponent implements OnInit {
       this.errorMessage.set('Indiquez le rôle souhaité et votre mobilité, dans « Le projet que vous souhaitez rejoindre ».');
       return;
     }
+    if (this.isInvestor() && !this.associateDetails().involvement) {
+      this.errorMessage.set('Indiquez comment vous souhaitez vous impliquer, dans « Le projet que vous souhaitez rejoindre ».');
+      return;
+    }
     if (this.mode === 'profil' && this.isPro() && this.proDetails().services.length === 0) {
       this.errorMessage.set('Choisissez au moins un domaine d’intervention pour votre fiche professionnelle.');
       return;
@@ -1549,7 +1603,7 @@ export class ModifierComponent implements OnInit {
     const value = this.profileForm.getRawValue();
     const skills = this.splitTags(value.skills);
     if (this.mode === 'associe' && this.associateOffer() && !this.associateChecklistDone()) {
-      this.errorMessage.set(`Pour rendre votre profil visible, complétez-le : un intitulé, au moins une compétence et une présentation d'au moins ${MIN_PRESENTATION_LENGTH} caractères.`);
+      this.errorMessage.set(`Pour rendre votre profil visible, complétez-le : un intitulé${this.isInvestor() ? '' : ', au moins une compétence'} et une présentation d'au moins ${MIN_PRESENTATION_LENGTH} caractères.`);
       return;
     }
     // Profil d'associé visible : la photo ne se supprime pas sans d'abord le masquer.
@@ -1653,11 +1707,12 @@ export class ModifierComponent implements OnInit {
       }
       this.ownsProject.set(true);
       const published = this.projectForm.controls.isActive.value;
+      this.isProjectPublished.set(published);
       if (published) {
         await this.auth.noteActionUsage('projet');
       }
       const value = this.projectForm.getRawValue();
-      const presented = isProjectPresented({ name: value.name, description: value.description, skillsNeeded: rolesSkills(this.projectRolesValue()) });
+      const presented = isProjectPresented({ name: value.name, description: value.description, skillsNeeded: rolesSkills(this.projectRolesValue()), lookingFor: rolesLookingFor(this.projectRolesValue()) });
       this.returnReady.set(presented);
       this.successMessage.set(published
         ? 'Projet publié : il est visible des membres dans la recherche.'
@@ -1768,6 +1823,7 @@ export class ModifierComponent implements OnInit {
         ndaOptions: project?.ndaOptions ?? DEFAULT_NDA_OPTIONS,
         publicListing: project?.publicListing ?? false,
       });
+      this.isProjectPublished.set(project?.isActive ?? false);
       this.projectLogo.set(project?.logoUrl ?? '');
     } finally {
       this.isProjectLoading.set(false);

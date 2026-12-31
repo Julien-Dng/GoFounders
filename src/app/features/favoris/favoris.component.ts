@@ -1,4 +1,4 @@
-import { shortDisplayName } from '../../core/models/user.model';
+import { associateHighlights, shortDisplayName } from '../../core/models/user.model';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MaListingData, MarketplaceProfile } from '../../core/data/mock-platform.data';
@@ -70,7 +70,7 @@ export function buildFavoriteCards(
         detail: entry.kind === 'project'
           ? (profile.lookingFor.length ? `Recherche : ${profile.lookingFor.slice(0, 2).join(', ')}` : '')
           : profile.availabilityLabel,
-        tags: entry.kind === 'project' ? [profile.stage].filter(Boolean) : profile.skills.slice(0, 2),
+        tags: entry.kind === 'project' ? [profile.stage].filter(Boolean) : associateHighlights(profile),
         initials: profile.initials || profile.displayName.slice(0, 2).toUpperCase(),
         sector: profile.sector ?? '',
         logo: entry.kind === 'project' ? profile.logoUrl ?? null : null,

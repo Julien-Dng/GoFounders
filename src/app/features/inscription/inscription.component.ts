@@ -1,7 +1,7 @@
 import { AuthAsideComponent } from '../../shared/components/auth-aside/auth-aside.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FEATURES } from '../../core/config/features';
 import { PROJECT_STAGES } from '../../core/config/project-details';
@@ -350,42 +350,6 @@ interface ProfileOption {
                   <h3 class="mb-4 mt-8 text-lg font-semibold text-primary">Votre profil d'associé</h3>
                 }
                 <div class="mt-8 grid grid-cols-1 [h3+&]:mt-0 gap-5 md:grid-cols-2 md:gap-6">
-                  <div>
-                    <label class="mb-2 block text-sm font-semibold" for="talent-headline">Votre métier<span class="text-destructive" aria-hidden="true"> *</span></label>
-                    <input
-                      id="talent-headline"
-                      type="text"
-                      formControlName="talentHeadline"
-                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                      placeholder="Développeur full-stack, sales, product..."
-                    >
-                    @if (fieldError('talentHeadline')) {
-                      <p class="mt-2 text-sm text-destructive" role="alert">Indiquez votre métier</p>
-                    }
-                  </div>
-
-                  <div>
-                    <label class="mb-2 block text-sm font-semibold" for="talent-skill">Compétence clé<span class="text-destructive" aria-hidden="true"> *</span></label>
-                    <input
-                      id="talent-skill"
-                      type="text"
-                      formControlName="talentSkill"
-                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                      placeholder="Angular, closing, growth..."
-                    >
-                    @if (fieldError('talentSkill')) {
-                      <p class="mt-2 text-sm text-destructive" role="alert">Indiquez au moins une compétence</p>
-                    }
-                  </div>
-
-                  <label class="flex items-center justify-between gap-4 rounded-[10px] border border-input bg-white px-4 py-4 md:col-span-2">
-                    <span>
-                      <span class="block font-semibold text-primary">Disponible rapidement</span>
-                      <span class="text-sm text-muted-foreground">Les entrepreneurs verront si vous êtes joignable tout de suite</span>
-                    </span>
-                    <input type="checkbox" formControlName="talentAvailability" class="h-5 w-5 accent-accent">
-                  </label>
-
                   <!-- Choix rapides obligatoires : ils remplissent la fiche d'associé (2026-12-10d-inscription-fiches.sql). -->
                   <div>
                     <label class="mb-2 block text-sm font-semibold" for="talent-role">Rôle souhaité dans un projet<span class="text-destructive" aria-hidden="true"> *</span></label>
@@ -397,6 +361,37 @@ interface ProfileOption {
                     </select>
                     @if (fieldError('talentRole')) {
                       <p class="mt-2 text-sm text-destructive" role="alert">Choisissez le rôle souhaité</p>
+                    }
+                    @if (isInvestorSignup()) {
+                      <p class="mt-2 text-sm text-muted-foreground">Un apport suffit, aucune compétence n’est exigée. Les conditions se discutent directement avec le porteur : aucun montant n’est affiché</p>
+                    }
+                  </div>
+
+                  <div>
+                    <label class="mb-2 block text-sm font-semibold" for="talent-headline">{{ isInvestorSignup() ? 'Votre métier ou parcours' : 'Votre métier' }}<span class="text-destructive" aria-hidden="true"> *</span></label>
+                    <input
+                      id="talent-headline"
+                      type="text"
+                      formControlName="talentHeadline"
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                      [placeholder]="isInvestorSignup() ? 'Ancien dirigeant, cadre, investisseur...' : 'Développeur full-stack, sales, product...'"
+                    >
+                    @if (fieldError('talentHeadline')) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Indiquez votre métier</p>
+                    }
+                  </div>
+
+                  <div>
+                    <label class="mb-2 block text-sm font-semibold" for="talent-skill">Compétence clé@if (isInvestorSignup()) {&nbsp;<span class="font-normal text-muted-foreground">(facultatif)</span>} @else {<span class="text-destructive" aria-hidden="true"> *</span>}</label>
+                    <input
+                      id="talent-skill"
+                      type="text"
+                      formControlName="talentSkill"
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
+                      placeholder="Angular, closing, growth..."
+                    >
+                    @if (fieldError('talentSkill')) {
+                      <p class="mt-2 text-sm text-destructive" role="alert">Indiquez au moins une compétence</p>
                     }
                   </div>
 
@@ -412,6 +407,14 @@ interface ProfileOption {
                       <p class="mt-2 text-sm text-destructive" role="alert">Choisissez votre mobilité</p>
                     }
                   </div>
+
+                  <label class="flex items-center justify-between gap-4 rounded-[10px] border border-input bg-white px-4 py-4 md:col-span-2">
+                    <span>
+                      <span class="block font-semibold text-primary">Disponible rapidement</span>
+                      <span class="text-sm text-muted-foreground">Les entrepreneurs verront si vous êtes joignable tout de suite</span>
+                    </span>
+                    <input type="checkbox" formControlName="talentAvailability" class="h-5 w-5 accent-accent">
+                  </label>
                 </div>
               }
 
@@ -645,6 +648,11 @@ export class InscriptionComponent {
   constructor() {
     // Choix présélectionné par le lien (?profil=…) : mêmes règles de saisie qu'un clic.
     queueMicrotask(() => this.updateDetailValidators(this.selectedTypes()));
+    // Associé investisseur : la compétence devient facultative.
+    this.detailsForm.controls.talentRole.valueChanges.pipe(takeUntilDestroyed()).subscribe(role => {
+      this.isInvestorSignup.set(role === 'investisseur');
+      this.updateDetailValidators(this.selectedTypes());
+    });
   }
 
   togglePasswordVisibility(): void {
@@ -687,6 +695,7 @@ export class InscriptionComponent {
     talentMobility: [''],
   });
 
+  readonly isInvestorSignup = signal(false);
   readonly associateRoles = ASSOCIATE_ROLES;
   readonly associateMobilities = ASSOCIATE_MOBILITIES;
   readonly proServiceOptions = PRO_SERVICES;
@@ -792,7 +801,7 @@ export class InscriptionComponent {
       id: 'talent',
       icon: 'talent',
       title: 'Je veux devenir associé',
-      description: 'Je veux découvrir des projets et rejoindre une équipe entrepreneuriale',
+      description: 'Je veux rejoindre un projet avec mes compétences, un apport financier ou les deux',
     },
     {
       id: 'buyer',
@@ -995,7 +1004,7 @@ export class InscriptionComponent {
 
     if (types.includes('talent')) {
       talentHeadline.setValidators([Validators.required]);
-      talentSkill.setValidators([Validators.required]);
+      talentSkill.setValidators(this.isInvestorSignup() ? [] : [Validators.required]);
       // Fiche d'associé : rôle souhaité et mobilité demandés dès l'inscription.
       talentRole.setValidators([Validators.required]);
       talentMobility.setValidators([Validators.required]);

@@ -1,6 +1,6 @@
 import { closedListError } from '../config/sectors';
 import { ProDetails, ProDetailsRow, parseProDetails, proDetailsToRow } from '../config/pro-details';
-import { AssociateDetails, AssociateDetailsRow, associateDetailsToRow, parseAssociateDetails } from '../config/associate-details';
+import { AssociateDetails, AssociateDetailsRow, associateDetailsToRow, isInvestorAssociate, parseAssociateDetails } from '../config/associate-details';
 import { SUPPORT_EMAIL } from '../config/offers';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
@@ -409,7 +409,7 @@ export class AuthService {
   }
 
   // « Proposer mon profil aux porteurs de projet » : choix explicite (set_associate_offer). Proposer ajoute l'objectif
-  // « Rejoindre un projet » et exige au moins une compétence ; retirer ne touche pas aux objectifs.
+  // « Rejoindre un projet » et exige au moins une compétence (ou un apport, associé investisseur) ; retirer ne touche pas aux objectifs.
   async setAssociateOffer(offer: boolean): Promise<AuthResult> {
     const user = this._currentUser();
     if (!user || user.profileType === 'pro') {
@@ -417,7 +417,7 @@ export class AuthService {
     }
 
     if (offer && !isAssociateProfileComplete(user)) {
-      return { success: false, message: 'Complétez votre profil d’associé (intitulé, compétence, présentation d’au moins 50 caractères) pour le rendre visible.' };
+      return { success: false, message: 'Complétez votre profil d’associé (intitulé, compétence ou apport, présentation d’au moins 50 caractères) pour le rendre visible.' };
     }
 
     if (offer && !user.photoURL?.trim()) {
@@ -428,7 +428,7 @@ export class AuthService {
       const { error } = await this.supabase.client.rpc('set_associate_offer', { p_offer: offer });
       if (error) {
         return { success: false, message: error.message.includes('PROFIL_ASSOCIE_INCOMPLET')
-          ? 'Complétez votre profil d’associé (intitulé, compétence, présentation d’au moins 50 caractères) pour le rendre visible.'
+          ? 'Complétez votre profil d’associé (intitulé, compétence ou apport, présentation d’au moins 50 caractères) pour le rendre visible.'
           : error.message.includes('PHOTO_REQUISE')
             ? PHOTO_REQUIRED_MESSAGE
             : 'Impossible d’enregistrer ce choix pour le moment.' };
@@ -989,6 +989,8 @@ export class AuthService {
       maFieldsPurpose: this.initialMaField(payload, payload.maSector) || this.initialMaField(payload, payload.maRegion) || this.initialMaField(payload, payload.maBudget) ? this.maPurpose(payload) : undefined,
       proCategory: payload.profileType === 'pro' ? payload.proCategory : undefined,
       associateDetails: this.has(payload, 'associe') ? payload.associateDetails : undefined,
+      // Associé investisseur : apport « À discuter » par défaut (keep_investor_contribution côté Supabase).
+      investmentReadiness: this.has(payload, 'associe') && isInvestorAssociate(payload.associateDetails) ? 'discuss' : undefined,
       proDetails: payload.profileType === 'pro' ? payload.proDetails : undefined,
       plan: 'FREE',
       maAccess: false,
@@ -1322,7 +1324,7 @@ export class AuthService {
         : this.computeMemberComplete(
             usesTeamMarketplace({ profileType: profile.role, usages: profile.usages ?? undefined }),
             [profile.display_name, profile.location, profile.bio, profile.photo_url],
-            [profile.title, profile.skills, profile.looking_for, profile.availability_label],
+            this.teamFields(profile.title, profile.skills, profile.looking_for, profile.availability_label, parseAssociateDetails(profile.associate_details)),
             profile.title,
           ),
       verified: Boolean(authUser?.email_confirmed_at),
@@ -1404,7 +1406,7 @@ export class AuthService {
     return this.computeMemberComplete(
       usesTeamMarketplace(user),
       [user.displayName, user.location, user.bio, user.photoURL],
-      [user.profileTitle, user.skills, user.lookingFor, user.availabilityLabel],
+      this.teamFields(user.profileTitle, user.skills, user.lookingFor, user.availabilityLabel, user.associateDetails),
       user.profileTitle,
     );
   }
@@ -1414,6 +1416,11 @@ export class AuthService {
   // (absent du profil d'un cédant seul), compte seulement s'il est renseigné.
   private computeMemberComplete(team: boolean, base: Array<string | string[] | null | undefined>, teamFields: Array<string | string[] | null | undefined>, title: string | null | undefined): number {
     return this.computeProfileCompleteFromFields(team ? [...base, ...teamFields] : title?.trim() ? [...base, title] : base);
+  }
+
+  // Associé investisseur : les compétences, facultatives pour lui, ne comptent que s'il en a renseigné.
+  private teamFields(title: string | null | undefined, skills: string[] | null | undefined, lookingFor: string[] | null | undefined, availability: string | null | undefined, details: AssociateDetails | undefined): Array<string | string[] | null | undefined> {
+    return isInvestorAssociate(details) && !skills?.length ? [title, lookingFor, availability] : [title, skills, lookingFor, availability];
   }
 
   // Compte pro : sa fiche d'annuaire (accroche, domaines, projets) plutôt que les champs d'associé.

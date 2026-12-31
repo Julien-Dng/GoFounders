@@ -58,6 +58,7 @@ from (values
   (48, '2026-12-22-ia-analyse-partagee.sql',          exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'ma_listing_analyses')),
   (49, '2026-12-22b-ia-protections.sql',             exists (select 1 from pg_proc where proname = 'clear_listing_analysis')),
   (50, '2026-12-29-emails-supabase.sql',              exists (select 1 from pg_proc where proname = 'claim_pending_emails')),
-  (51, '2026-12-31-nom-foundeel.sql',                  not exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and prosrc like '%GoFounders%'))
+  (51, '2026-12-31-nom-foundeel.sql',                  not exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and prosrc like '%GoFounders%')),
+  (52, '2026-12-31b-associe-investisseur.sql',         exists (select 1 from pg_proc where proname = 'keep_investor_contribution'))
 ) as check_list(ordre, migration, passee)
 order by ordre;

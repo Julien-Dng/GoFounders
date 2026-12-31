@@ -7,7 +7,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { MarketplaceProfile } from '../../core/data/mock-platform.data';
-import { associateMobilityLabel, associateRoleLabel, associateSectorLabels } from '../../core/config/associate-details';
+import { associateInvolvementLabel, associateMobilityLabel, associateRoleLabel, associateSectorLabels, isInvestorAssociate } from '../../core/config/associate-details';
 import {
   EMPTY_PROJECT_ROLE,
   PROJECT_COMMITMENTS,
@@ -17,10 +17,11 @@ import {
   projectPlaceLabel,
   projectProgressItems,
   roleConditionRows,
+  INVESTOR_PROJECT_ROLE,
 } from '../../core/config/project-details';
 import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
 import { PRO_CLIENT_TYPES, PRO_COVERAGES, PRO_SERVICES, proModesLabel } from '../../core/config/pro-details';
-import { isActiveUntil, INVESTMENT_OPTIONS, PROFILE_TYPE_LABELS, USAGE_SHORT_LABELS, isBuyerOnly, isAutoMaTitle, isSellerOnly, usagesOf, shortDisplayName, canSeeMatchReasons, hasUsage, hasRepriseSearch, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
+import { bringsSkillOrContribution, investmentBadge, isActiveUntil, INVESTMENT_OPTIONS, PROFILE_TYPE_LABELS, USAGE_SHORT_LABELS, isBuyerOnly, isAutoMaTitle, isSellerOnly, usagesOf, shortDisplayName, canSeeMatchReasons, hasUsage, hasRepriseSearch, isAssociateProfileComplete, isProjectPresented, offersAssociateProfile, profileTabsFor } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MatchingService } from '../../core/services/matching.service';
 import { StatsService } from '../../core/services/stats.service';
@@ -370,7 +371,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                         Échanger sur le projet
                       </button>
-                      <p class="mt-2 text-center text-sm text-muted-foreground">Présentez vos compétences{{ projectOwnerFirst() ? ' à ' + projectOwnerFirst() : ' au porteur' }}</p>
+                      <p class="mt-2 text-center text-sm text-muted-foreground">{{ role.role === investorRole ? 'Présentez-vous' : 'Présentez vos compétences' }}{{ projectOwnerFirst() ? ' à ' + projectOwnerFirst() : ' au porteur' }}</p>
                     </aside>
                   }
                 }
@@ -642,6 +643,16 @@ import { MessagingService } from '../../core/services/messaging.service';
                           <li class="rounded-lg bg-secondary px-4 py-2 font-medium text-foreground">{{ skill }}</li>
                         }
                       </ul>
+                    </div>
+                  }
+                  @if (investorBadge()) {
+                    <!-- Associé investisseur : son apport, sans montant, à la place des compétences exigées des autres. -->
+                    <div class="mt-6 border-t border-border pt-6">
+                      <h3 class="text-lg font-bold text-primary">Apport financier</h3>
+                      <p class="mt-3 inline-flex rounded-lg bg-secondary px-4 py-2 font-medium text-foreground">{{ investorBadge() }}</p>
+                      <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+                        Foundeel ne propose pas d'investissement et ne reçoit aucun fonds. Les conditions se négocient directement entre les parties, avec l'aide d'un professionnel (avocat, expert-comptable)
+                      </p>
                     </div>
                   }
                 </section>
@@ -1109,7 +1120,7 @@ export class ProfilComponent implements OnInit {
     if (!user?.associateOfferedAt) {
       return 'Votre profil n’apparaît pas dans la recherche : cochez « Proposer mon profil aux porteurs de projet »';
     }
-    if ((user.skills?.length ?? 0) === 0) {
+    if (!bringsSkillOrContribution(user)) {
       return 'Votre profil n’apparaît pas dans la recherche : ajoutez au moins une compétence';
     }
     return 'Votre profil n’apparaît pas dans la recherche : ajoutez une photo';
@@ -1163,9 +1174,12 @@ export class ProfilComponent implements OnInit {
     return [
       ...(sectors.length > 0 ? [{ icon: 'sectors', label: 'Secteurs recherchés', value: sectors.join(' · ') }] : []),
       ...(role ? [{ icon: 'role', label: 'Rôle souhaité', value: role }] : []),
+      ...(isInvestorAssociate(details) && details?.involvement ? [{ icon: 'role', label: 'Implication souhaitée', value: associateInvolvementLabel(details.involvement) }] : []),
       ...(lookingFor.length > 0 ? [{ icon: 'search', label: 'Ce que je recherche', value: lookingFor.join(' · ') }] : []),
     ];
   });
+  readonly investorRole = INVESTOR_PROJECT_ROLE;
+  readonly investorBadge = computed(() => isInvestorAssociate(this.associateDetailsOf()) ? investmentBadge(this.associateView()?.investmentReadiness ?? 'discuss') : null);
   readonly practicalRows = computed(() => {
     const profile = this.associateView();
     if (!profile) {
@@ -1177,7 +1191,7 @@ export class ProfilComponent implements OnInit {
       ...(profile.availabilityLabel ? [{ icon: 'calendar', label: 'Disponibilité', value: profile.availabilityLabel }] : []),
       ...(profile.location ? [{ icon: 'pin', label: 'Localisation', value: profile.location }] : []),
       ...(mobility ? [{ icon: 'laptop', label: 'Mobilité', value: mobility }] : []),
-      ...(investment ? [{ icon: 'coins', label: 'Apport financier', value: investment }] : []),
+      ...(investment && !this.investorBadge() ? [{ icon: 'coins', label: 'Apport financier', value: investment }] : []),
     ];
   });
   // Fiche projet : porteur en « Prénom N. » (nom du porteur, sinon l'intitulé « Fondateur · Nom »).

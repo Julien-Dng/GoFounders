@@ -1,5 +1,6 @@
 import { ProDetails } from '../config/pro-details';
-import { AssociateDetails } from '../config/associate-details';
+import { AssociateDetails, isInvestorAssociate } from '../config/associate-details';
+import { INVESTOR_PROJECT_ROLE } from '../config/project-details';
 
 // Compte multi-usages (docs/PLAN-COMPTE-MULTI-USAGES.md) : un membre cumule des usages, modifiables à tout moment.
 // Les usages personnalisent le site ; les droits viennent des actions et des achats (règles Supabase).
@@ -85,10 +86,16 @@ export function usesTeamMarketplace(user: Pick<User, 'profileType' | 'usages'> |
   return hasUsage(user, 'projet') || hasUsage(user, 'associe');
 }
 
-// Profil d'associé proposé (case « Proposer mon profil aux porteurs de projet ») avec au moins une compétence :
+// Ce qu'un associé apporte : au moins une compétence, ou un apport s'il est associé investisseur
+// (2026-12-31b-associe-investisseur.sql).
+export function bringsSkillOrContribution(user: Pick<User, 'skills' | 'associateDetails'> | null | undefined): boolean {
+  return (user?.skills?.length ?? 0) > 0 || isInvestorAssociate(user?.associateDetails);
+}
+
+// Profil d'associé proposé (case « Proposer mon profil aux porteurs de projet ») avec au moins une compétence ou un apport :
 // c'est ce qui ouvre les projets (is_associate côté Supabase), pas l'objectif.
-export function offersAssociateProfile(user: Pick<User, 'profileType' | 'associateOfferedAt' | 'skills'> | null | undefined): boolean {
-  return !!user && user.profileType !== 'pro' && !!user.associateOfferedAt && (user.skills?.length ?? 0) > 0;
+export function offersAssociateProfile(user: Pick<User, 'profileType' | 'associateOfferedAt' | 'skills' | 'associateDetails'> | null | undefined): boolean {
+  return !!user && user.profileType !== 'pro' && !!user.associateOfferedAt && bringsSkillOrContribution(user);
 }
 
 // Apport de l'associé (2026-11-25-apport-associe.sql) : miroir de « projet ouvert à un apport ».
@@ -172,24 +179,35 @@ export function investmentBadge(value: InvestmentReadiness | null | undefined): 
   return value === 'yes' || value === 'discuss' ? INVESTMENT_OPTIONS.find(option => option.value === value)!.badge : null;
 }
 
+// Cartes d'associé (recherche, tableau de bord, favoris) : deux mentions ; pour un associé investisseur, son apport d'abord.
+export function associateHighlights(associate: { skills: string[]; associateDetails?: AssociateDetails; investmentReadiness?: InvestmentReadiness }): string[] {
+  const contribution = isInvestorAssociate(associate.associateDetails) ? investmentBadge(associate.investmentReadiness ?? 'discuss') : null;
+  return [...(contribution ? [contribution] : []), ...associate.skills].slice(0, 2);
+}
+
 // Prise de contact (2026-11-17-visibilite-contact.sql) : présentation d'au moins 50 caractères, vérifiée aussi par Supabase.
 export const MIN_PRESENTATION_LENGTH = 50;
 
-// Profil d'associé complété : intitulé, au moins une compétence, présentation. Suffit pour écrire à un porteur de
+// Profil d'associé complété : intitulé, au moins une compétence (ou un apport, associé investisseur), présentation. Suffit pour écrire à un porteur de
 // projet, même sans être visible dans la recherche (associate_profile_complete côté Supabase).
-export function isAssociateProfileComplete(user: Pick<User, 'profileType' | 'profileTitle' | 'skills' | 'bio'> | null | undefined): boolean {
+export function isAssociateProfileComplete(user: Pick<User, 'profileType' | 'profileTitle' | 'skills' | 'bio' | 'associateDetails'> | null | undefined): boolean {
   return !!user && user.profileType !== 'pro'
     && !!user.profileTitle?.trim()
-    && (user.skills?.length ?? 0) > 0
+    && bringsSkillOrContribution(user)
     && (user.bio?.trim().length ?? 0) >= MIN_PRESENTATION_LENGTH;
 }
 
-// Projet présenté : titre, présentation, au moins une compétence recherchée. Suffit pour écrire à un associé, même en
+// Projet présenté : titre, présentation, au moins une compétence ou un associé investisseur recherché. Suffit pour écrire à un associé, même en
 // brouillon ; obligatoire pour publier (project_presented et enforce_project_minimum côté Supabase).
-export function isProjectPresented(project: { name: string; description: string; skillsNeeded: string[] } | null | undefined): boolean {
+export function isProjectPresented(project: { name: string; description: string; skillsNeeded: string[]; lookingFor: string[] } | null | undefined): boolean {
   return !!project && !!project.name.trim()
     && project.description.trim().length >= MIN_PRESENTATION_LENGTH
-    && project.skillsNeeded.length > 0;
+    && seeksAssociates(project);
+}
+
+// Le porteur a dit qui il cherche : une compétence, ou un associé investisseur.
+export function seeksAssociates(project: { skillsNeeded: string[]; lookingFor: string[] }): boolean {
+  return project.skillsNeeded.length > 0 || project.lookingFor.includes(INVESTOR_PROJECT_ROLE);
 }
 
 // Reprise : tout membre (hors compte pro) peut ouvrir un dossier pour 50 € ; les droits sont vérifiés par Supabase.

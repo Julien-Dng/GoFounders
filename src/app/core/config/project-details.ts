@@ -1,6 +1,7 @@
 // Fiche d'un projet qui cherche des associés (/profil/:id, « Mon projet ») : qu'est-ce qu'on construit, où en est-on,
 // quelle place puis-je prendre. Un à trois rôles recherchés, chacun avec ses compétences, ses responsabilités et ses
-// conditions. Listes fermées identiques à project_details_valid() (2026-12-16-fiche-projet.sql).
+// conditions. Listes fermées identiques à project_details_valid() (2026-12-16-fiche-projet.sql,
+// 2026-12-31b-associe-investisseur.sql).
 // Rien n'est affiché qui n'a pas été renseigné ; une donnée absente n'est jamais présentée comme zéro.
 import { AssociateMobility } from './associate-details';
 
@@ -17,6 +18,8 @@ export function projectStageLabel(stage: string | null | undefined): string {
 }
 
 // Rôles recherchés (libellés repris dans projects.looking_for pour les filtres et les cartes de la recherche).
+// Associé qui rejoint le projet avec un apport : ni compétence, ni temps, ni rémunération exigés pour publier.
+export const INVESTOR_PROJECT_ROLE = 'Associé investisseur';
 export const PROJECT_ROLES: ReadonlyArray<string> = [
   'Associé technique',
   'Associé commercial',
@@ -25,6 +28,7 @@ export const PROJECT_ROLES: ReadonlyArray<string> = [
   'Associé opérations',
   'Associé finance',
   'Expert métier',
+  INVESTOR_PROJECT_ROLE,
 ];
 export const PROJECT_ROLES_MAX = 3;
 export const PROJECT_ROLE_SKILLS_MAX = 5;
@@ -244,8 +248,12 @@ export function labelIn<T extends string>(options: ReadonlyArray<{ value: T; lab
   return options.find(option => option.value === value)?.label ?? '';
 }
 
-// Un rôle est publiable avec son intitulé, une compétence, le temps attendu, la rémunération et la place au capital.
+// Un rôle est publiable avec son intitulé, une compétence, le temps attendu, la rémunération et la place au capital ;
+// un associé investisseur, avec la place au capital et l'apport (souhaité ou à discuter).
 export function isProjectRoleComplete(role: ProjectRole): boolean {
+  if (role.role === INVESTOR_PROJECT_ROLE) {
+    return !!role.equity && (role.contribution === 'oui' || role.contribution === 'a_discuter');
+  }
   return !!role.role && role.skills.length > 0 && !!role.commitment && !!role.remuneration && !!role.equity;
 }
 

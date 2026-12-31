@@ -29,7 +29,7 @@ const SECTIONS: readonly LegalSection[] = [
       'Nous ne collectons que les données utiles au service :',
       [
         'Compte : nom, adresse e-mail, mot de passe (enregistré sous forme chiffrée, nous ne le connaissons pas), localisation, objectifs choisis sur Foundeel',
-        'Profil : photo, présentation, intitulé, compétences, disponibilité, disposition à investir (sans montant), liens LinkedIn, site et GitHub, recherche de reprise (type d’entreprise, budget, région), selon ce que vous renseignez. La photo est obligatoire pour apparaître comme associé dans la recherche ; sur les cartes de résultats, seuls le prénom et l’initiale du nom sont affichés',
+        'Profil : photo, présentation, intitulé, compétences, disponibilité, projet et rôle souhaités, disposition à investir (sans montant) et, pour un associé investisseur, manière de s’impliquer, liens LinkedIn, site et GitHub, recherche de reprise (type d’entreprise, budget, région), selon ce que vous renseignez. La photo est obligatoire pour apparaître comme associé dans la recherche ; sur les cartes de résultats, seuls le prénom et l’initiale du nom sont affichés',
         'Projet : description, secteur, stade, profils recherchés, partie confidentielle éventuelle',
         'Annonce de cession : informations et chiffres de l’entreprise, prix, photo publique facultative (réencodée avant l’envoi, sans le lieu ni l’appareil enregistrés dans le fichier d’origine), partie confidentielle du dossier, coordonnées que vous choisissez de communiquer aux repreneurs, justificatifs indiqués pour le dossier vérifié',
         'Échanges : messages envoyés par la messagerie, favoris, suivi privé des entreprises (étape, notes, date de relance, visibles de vous seul), notifications',

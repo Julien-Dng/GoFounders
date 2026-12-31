@@ -1,6 +1,7 @@
 // Score de compatibilité entre un projet (ce qu'il recherche) et un talent (ce qu'il propose).
 // Calcul par règles, sans IA : déterministe, gratuit et explicable par des raisons affichées.
 
+import { INVESTOR_PROJECT_ROLE } from '../config/project-details';
 import { FRANCE_ENTIERE, isLocation, regionOfLocation } from '../config/places';
 
 export interface ProjectSide {
@@ -23,6 +24,8 @@ export interface TalentSide {
   availableNow: boolean;
   // Prêt à entrer au capital avec un apport : yes, discuss, no ; absent = non précisé.
   investment?: 'yes' | 'discuss' | 'no';
+  // Associé investisseur : son apport tient lieu de compétence.
+  investor?: boolean;
 }
 
 export interface CompatibilityResult {
@@ -130,6 +133,15 @@ function sectorTerms(sector: string): string[] {
   return normalize(sector).split(/,| et /).map(term => term.trim()).filter(term => term.length > 2);
 }
 
+// Part du critère « compétences » couverte par un apport : entière quand le projet cherche un associé investisseur, la moitié
+// quand il accepte seulement un apport ; pour un autre associé, selon qu'il est prêt à investir ou à en discuter.
+function contributionShare(project: ProjectSide, talent: TalentSide, seeksInvestor: boolean): number {
+  if (talent.investor) {
+    return seeksInvestor ? 1 : project.openToEquity ? 0.5 : 0;
+  }
+  return !seeksInvestor ? 0 : talent.investment === 'yes' ? 1 : talent.investment === 'discuss' ? 0.5 : 0;
+}
+
 export function computeCompatibility(project: ProjectSide, talent: TalentSide): CompatibilityResult {
   const reasons: string[] = [];
   let score = 0;
@@ -137,17 +149,22 @@ export function computeCompatibility(project: ProjectSide, talent: TalentSide): 
   // 1. Compétences : part des besoins du projet couverts par le talent.
   // Le secteur est parfois rangé dans les profils recherchés : il est évalué au critère 4, pas ici.
   const sectorKey = normalize(project.sector ?? '');
-  const needs = meaningful(project.needs).filter(need => normalize(need) !== sectorKey);
+  const wanted = meaningful(project.needs).filter(need => normalize(need) !== sectorKey);
+  // « Associé investisseur » se compare à l'apport, pas aux compétences.
+  const investorNeed = normalize(INVESTOR_PROJECT_ROLE);
+  const seeksInvestor = wanted.some(need => normalize(need) === investorNeed);
+  const needs = wanted.filter(need => normalize(need) !== investorNeed);
   const offers = meaningful(talent.offers);
-  if (needs.length > 0 && offers.length > 0) {
-    const covered = needs.filter(need => needIsCovered(need, offers));
-    score += Math.round((covered.length / needs.length) * WEIGHTS.skills);
-    if (covered.length > 0) {
-      reasons.push(`Correspond à la recherche : ${covered.slice(0, 3).join(', ')}`);
-    }
-  } else {
-    // Besoins ou compétences non renseignés : critère neutre plutôt que pénalisant.
-    score += Math.round(WEIGHTS.skills * 0.3);
+  const covered = needs.filter(need => needIsCovered(need, offers));
+  // Besoins ou compétences non renseignés : critère neutre plutôt que pénalisant, sauf quand c'est voulu (projet qui ne
+  // cherche qu'un investisseur, ou investisseur sans compétence).
+  const neutralShare = (needs.length === 0 ? seeksInvestor : talent.investor) ? 0 : 0.3;
+  const skillsShare = needs.length > 0 && offers.length > 0 ? covered.length / needs.length : neutralShare;
+  const investorShare = contributionShare(project, talent, seeksInvestor);
+  score += Math.round(Math.max(skillsShare, investorShare) * WEIGHTS.skills);
+  const matched = [...(seeksInvestor && investorShare === 1 ? [INVESTOR_PROJECT_ROLE] : []), ...covered];
+  if (matched.length > 0) {
+    reasons.push(`Correspond à la recherche : ${matched.slice(0, 3).join(', ')}`);
   }
 
   // 2. Localisation : même département, puis même région (listes fermées), sinon même ville (anciennes saisies).

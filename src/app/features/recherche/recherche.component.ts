@@ -17,10 +17,11 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FavoriteButtonComponent } from '../../shared/components/favorite-button/favorite-button.component';
 import { StickyBarDirective } from '../../shared/directives/sticky-bar.directive';
 import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
+import { associateRoleLabel } from '../../core/config/associate-details';
 import { PROJECT_STAGES } from '../../core/config/project-details';
 import { Subscription } from 'rxjs';
 import { MarketplaceProfile } from '../../core/data/mock-platform.data';
-import { ProfileType, MATCH_REASONS_UPSELL, canSeeMatchReasons, canUseAdvancedSearch, hasUsage, profileTabsFor, shortDisplayName } from '../../core/models/user.model';
+import { ProfileType, MATCH_REASONS_UPSELL, canSeeMatchReasons, canUseAdvancedSearch, hasUsage, associateHighlights, profileTabsFor, shortDisplayName } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MatchingService } from '../../core/services/matching.service';
 import { ProjectService } from '../../core/services/project.service';
@@ -292,8 +293,8 @@ type SearchProfileType = ProfileType;
                       </svg>
                     }
                   </p>
-                  @if (profile.skills.length > 0) {
-                    <p class="mt-1 line-clamp-1 text-muted-foreground"><span class="sr-only">Compétences : </span>{{ profile.skills.slice(0, 2).join(' · ') }}</p>
+                  @if (associateHighlights(profile).join(' · '); as line) {
+                    <p class="mt-1 line-clamp-1 text-muted-foreground"><span class="sr-only">Ce qu’il ou elle apporte : </span>{{ line }}</p>
                   }
 
                   <div class="mt-auto flex items-center justify-between gap-3 pt-4">
@@ -376,6 +377,7 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   projectMetaLine(profile: MarketplaceProfile): string {
     return [profile.sector, profile.stage].filter(Boolean).join(' · ');
   }
+  readonly associateHighlights = associateHighlights;
   // Carte de projet : le premier rôle recherché (sinon compétence recherchée), « +n » pour les autres.
   projectSearch(profile: MarketplaceProfile): string {
     const wanted = profile.lookingFor.length > 0 ? profile.lookingFor : profile.skills;
@@ -424,7 +426,7 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
       const matchesEquity = (!equityOnly || profile.openToEquity === true)
         && (!investorsOnly || profile.investmentReadiness === 'yes' || profile.investmentReadiness === 'discuss');
       const profileSkills = profile.skills.map(skill => this.normalize(skill));
-      const haystack = this.normalize([profile.displayName, profile.title, profile.bio, profile.sector, ...profile.skills, ...profile.lookingFor].join(' '));
+      const haystack = this.normalize([profile.displayName, profile.title, profile.bio, profile.sector, associateRoleLabel(profile.associateDetails?.role), ...profile.skills, ...profile.lookingFor].join(' '));
       const matchesKeywords = keywords.every(keyword => haystack.includes(keyword));
       const matchesSkills = skills.every(skill => profileSkills.includes(skill));
       const matchesScore = profile.match >= minScore;

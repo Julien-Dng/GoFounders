@@ -138,8 +138,8 @@ membres, les règles « par rôle complémentaire » décrites plus haut.
 | Consulter | Tout membre connecté voit les associés visibles et les projets publiés ; visiteurs : vitrine anonyme |
 | Apparaître | Associé : « Rendre mon profil visible » (profil complété exigé) ; projet : publié |
 | Vitrine publique | Option en plus, seulement si l'on est visible (`profiles.public_listing`, `projects.public_listing`) |
-| Contacter un porteur | Profil d'associé complété (intitulé, compétence, présentation ≥ 50 caractères), visible ou non |
-| Contacter un associé | Projet présenté (titre, présentation ≥ 50 caractères, compétence recherchée), même en brouillon ; quota FREE |
+| Contacter un porteur | Profil d'associé complété (intitulé, compétence ou rôle « Associé investisseur », présentation ≥ 50 caractères), visible ou non |
+| Contacter un associé | Projet présenté (titre, présentation ≥ 50 caractères, compétence ou associé investisseur recherché), même en brouillon ; quota FREE |
 | Confidentiel | Autorisation du porteur |
 
 - Le destinataire lit toujours le profil de qui lui écrit, et le projet en brouillon de qui lui écrit (jamais sa partie

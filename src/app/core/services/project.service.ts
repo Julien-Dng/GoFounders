@@ -257,7 +257,7 @@ export class ProjectService {
     const closedList = closedListError(message);
     if (closedList) return closedList;
     if (message?.includes('PROJET_INCOMPLET')) {
-      return 'Pour publier, indiquez la présentation (50 caractères au moins), le stade, le rôle recherché, une compétence, le temps attendu, la rémunération et la place au capital. Vous pouvez aussi enregistrer un brouillon.';
+      return 'Pour publier, indiquez la présentation (50 caractères au moins), le stade, le rôle recherché, une compétence, le temps attendu, la rémunération et la place au capital (pour un associé investisseur : la place au capital et l’apport). Vous pouvez aussi enregistrer un brouillon.';
     }
     return message;
   }

@@ -3,7 +3,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { MaListingData, MarketplaceProfile } from '../../core/data/mock-platform.data';
 import { FEATURES } from '../../core/config/features';
-import { hasUsage, offersAssociateProfile, isAssociateProfileComplete, shortDisplayName, isBuyerOnly, isProjectPresented, isSellerOnly, repriseSearchProgress, usesTeamMarketplace, profileTabsFor } from '../../core/models/user.model';
+import { isInvestorAssociate } from '../../core/config/associate-details';
+import { associateHighlights, bringsSkillOrContribution, hasUsage, offersAssociateProfile, seeksAssociates, isAssociateProfileComplete, shortDisplayName, isBuyerOnly, isProjectPresented, isSellerOnly, repriseSearchProgress, usesTeamMarketplace, profileTabsFor } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { FavoritesService } from '../../core/services/favorites.service';
 import { StatsService } from '../../core/services/stats.service';
@@ -227,7 +228,7 @@ interface Tile {
                     <span class="tabular flex-shrink-0 whitespace-nowrap text-sm font-bold text-accent">{{ profile.match }} %</span>
                   </div>
                   <div class="mt-3 flex flex-wrap gap-1.5">
-                    @for (skill of profile.skills.slice(0, 2); track skill) {
+                    @for (skill of associateHighlights(profile); track skill) {
                       <span class="rounded-md bg-secondary px-2 py-0.5 text-sm font-medium text-foreground">{{ skill }}</span>
                     }
                   </div>
@@ -318,6 +319,7 @@ interface Tile {
   `
 })
 export class DashboardComponent {
+  readonly associateHighlights = associateHighlights;
   private readonly auth = inject(AuthService);
   private readonly messaging = inject(MessagingService);
   private readonly matchingService = inject(MatchingService);
@@ -462,23 +464,26 @@ export class DashboardComponent {
         path: '/mon-projet',
         steps: [
           { label: 'Présentation', done: !!project && project.description.trim().length >= 50 },
-          { label: 'Compétences recherchées', done: !!project && project.skillsNeeded.length > 0 },
+          { label: 'Associés recherchés', done: !!project && seeksAssociates(project) },
           { label: 'Publication', done: !!project?.isActive },
         ],
       });
     }
     if (FEATURES.associates && hasUsage(user, 'associe') && !user.associateOfferedAt) {
       const complete = isAssociateProfileComplete(user);
+      const investor = isInvestorAssociate(user.associateDetails);
       steps.push({
         id: 'associe',
         eyebrow: 'Votre prochaine étape',
-        title: 'Proposez vos compétences aux porteurs de projet',
-        text: 'Un intitulé, vos compétences et une courte présentation suffisent pour écrire aux porteurs. Rendez ensuite votre profil visible si vous le souhaitez',
+        title: investor ? 'Présentez-vous aux porteurs de projet' : 'Proposez vos compétences aux porteurs de projet',
+        text: investor
+          ? 'Un intitulé et une courte présentation suffisent pour écrire aux porteurs : votre apport remplace les compétences. Rendez ensuite votre profil visible si vous le souhaitez'
+          : 'Un intitulé, vos compétences et une courte présentation suffisent pour écrire aux porteurs. Rendez ensuite votre profil visible si vous le souhaitez',
         cta: complete ? 'Rendre mon profil visible' : 'Compléter mon profil d’associé',
         path: '/profil/associe',
         steps: [
           { label: 'Intitulé', done: !!user.profileTitle?.trim() },
-          { label: 'Compétences', done: (user.skills?.length ?? 0) > 0 },
+          { label: investor ? 'Apport' : 'Compétences', done: bringsSkillOrContribution(user) },
           { label: 'Présentation', done: (user.bio?.trim().length ?? 0) >= 50 },
         ],
       });

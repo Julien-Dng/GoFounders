@@ -1,11 +1,11 @@
 import { DEMO_PRO_DIRECTORY } from './ma.service';
 import { parseNdaOptions } from '../legal/nda';
-import { associateSectorLabels, parseAssociateDetails } from '../config/associate-details';
+import { associateSectorLabels, isInvestorAssociate, parseAssociateDetails } from '../config/associate-details';
 import { Injectable, inject } from '@angular/core';
 import { MARKETPLACE_PROFILES, MarketplaceProfile, findMarketplaceProfileById } from '../data/mock-platform.data';
 import { SupabaseProfileRow, SupabaseProjectRow, PROFILE_COLUMNS, PROJECT_COLUMNS, PROJECT_COLUMNS_LEGACY, PROJECT_COLUMNS_NO_LOGO } from '../models/supabase-database.model';
 import { parseProjectDetails, projectStageLabel } from '../config/project-details';
-import { PRO_CATEGORY_LABELS, PROFILE_TYPE_LABELS, ProfileType, hasUsage, isFeaturedProjectPlan, offersAssociateProfile } from '../models/user.model';
+import { PRO_CATEGORY_LABELS, PROFILE_TYPE_LABELS, ProfileType, bringsSkillOrContribution, hasUsage, isFeaturedProjectPlan, offersAssociateProfile } from '../models/user.model';
 import { ProjectSide, TalentSide, computeCompatibility } from '../matching/compatibility';
 import { AuthService } from './auth.service';
 import { ProjectService } from './project.service';
@@ -55,7 +55,8 @@ export class MatchingService {
 
       const me = this.auth.currentUser()?.uid;
       const associates = profileRows
-        .filter(profile => profile.id !== me && profile.role !== 'pro' && !!profile.associate_offered_at && !!profile.photo_url?.trim() && (profile.skills?.length ?? 0) > 0)
+        .filter(profile => profile.id !== me && profile.role !== 'pro' && !!profile.associate_offered_at && !!profile.photo_url?.trim()
+          && bringsSkillOrContribution({ skills: profile.skills ?? undefined, associateDetails: parseAssociateDetails(profile.associate_details) }))
         .map(profile => ({ ...this.mapProfileRowToMarketplaceProfile(profile), profileType: 'talent' as ProfileType }));
       const projects = projectRows
         .filter(project => project.owner_id !== me)
@@ -310,6 +311,7 @@ export class MatchingService {
           sectors: associateSectorLabels(user.associateDetails?.sectors),
           availableNow: (user.availabilityLabel ?? '').toLowerCase().includes('disponible'),
           investment: user.investmentReadiness,
+          investor: isInvestorAssociate(user.associateDetails),
         },
       });
     }
@@ -341,6 +343,7 @@ export class MatchingService {
         sectors: associateSectorLabels(profile.associateDetails?.sectors),
         availableNow: profile.availableNow,
         investment: profile.investmentReadiness,
+        investor: isInvestorAssociate(profile.associateDetails),
       };
       const result = computeCompatibility(viewer.project, talent);
       return { ...profile, match: result.score, matchReasons: result.reasons };
