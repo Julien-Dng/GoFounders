@@ -28,6 +28,17 @@ Fichiers : `index.ts` (point d'entrée, vérifie le secret), `send.ts` (envoi du
    - `CRON_SECRET` : le secret affiché à l'étape 2.
    L'adresse du projet et sa clé secrète sont fournies par Supabase, rien à faire.
 
+L'éditeur donne parfois à la fonction une adresse tirée au hasard (`smooth-task`…), que le changement de nom affiché ne
+modifie pas. L'adresse réelle est la fin de l'URL de la fonction. Dans ce cas, inutile de redéployer : la fonction répond
+aussi aux sous-adresses, il suffit d'indiquer la sienne dans le coffre.
+
+```sql
+select vault.update_secret(id, 'https://<projet>.supabase.co/functions/v1/<adresse réelle>')
+from vault.secrets where name = 'gofounders_functions_url';
+```
+
+C'est le cas en production : `…/functions/v1/smooth-task`.
+
 En ligne de commande : `supabase functions deploy envoyer-emails --no-verify-jwt --project-ref <référence du projet>`.
 Après une modification de la fonction : `node supabase/outils/generer-fonction-emails.mjs`, puis recoller le fichier.
 
