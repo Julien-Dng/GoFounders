@@ -224,6 +224,25 @@ def test_provider_choice_reads_openaikey_from_env_file(tmp_path, monkeypatch):
     assert only_claude.ai_provider == "anthropic"
 
 
+def test_starts_without_ai_key(monkeypatch):
+    """Sans clé d'IA, le back démarre (paiements) ; seules les routes d'IA répondent 503."""
+    from app import main
+    from app.config import Settings
+
+    settings = Settings(_env_file=None, supabase_url="https://x.supabase.co", supabase_service_role_key="k",
+                        openAIkey=None, anthropic_api_key=None)
+    monkeypatch.setattr(main, "get_settings", lambda: settings)
+    app.dependency_overrides[get_supabase] = lambda: FakeSupabase(make_context())
+    try:
+        with TestClient(app) as client:
+            assert client.get("/health").status_code == 200
+            response = client.post("/api/coaching-ia/messages", headers=AUTH, json={"messages": [{"role": "user", "content": "Bonjour"}]})
+            assert response.status_code == 503
+            assert "pas encore activé" in response.json()["detail"]
+    finally:
+        app.dependency_overrides.clear()
+
+
 @pytest.fixture
 def anyio_backend():
     return "asyncio"

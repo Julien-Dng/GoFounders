@@ -388,6 +388,8 @@ plan PRO/PREMIUM, charge le contexte (profil, correspondances, statistiques), ap
 Prompt : `backend/app/prompt.py`. Outils IA M&A (`backend/app/ma_ai.py`) : préparation et amélioration d'annonce
 (`/api/ma/annonces/{id}/brouillon`, `/ameliorer`) et analyse de dossier partagée (`/api/ma/annonces/{id}/analyse`). Voir `backend/README.md`.
 Clé d'IA : `openAIkey` (ou `ANTHROPIC_API_KEY`) dans les variables d'environnement du back Python, jamais dans le site.
+Adresse du back : `https://api.foundeel.com` (`backend/wrangler.jsonc`, valeurs publiques dans `vars`, clés en secrets Cloudflare).
+Sans clé d'IA, le back démarre et seules les routes d'IA répondent 503.
 
 ### Règles pour l'IA
 - Toujours contextualiser avec les données réelles de l'utilisateur

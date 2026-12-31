@@ -116,24 +116,24 @@ Prérequis : un compte Cloudflare avec l'offre payante Workers (les conteneurs n
 Docker n'est pas nécessaire sur votre ordinateur : GitHub construit l'image et déploie
 (`.github/workflows/deploy-api.yml`, à chaque push sur `astra-design` qui touche `backend/`, après les tests).
 
-1. Cloudflare : My Profile > API Tokens > Create Token, modèle « Edit Cloudflare Workers » ; ajouter la permission
-   de compte « Containers : Edit » si elle est proposée. Noter aussi l'Account ID (page d'accueil du compte, à droite).
+1. Cloudflare : activer l'offre Workers Paid, puis My Profile > API Tokens > Create Token, modèle « Edit Cloudflare
+   Workers », en ajoutant la permission de compte « Containers : Edit » (ou « Cloudchamber : Edit ») ; zone `foundeel.com`.
 2. GitHub : dépôt > Settings > Secrets and variables > Actions > New repository secret : `CLOUDFLARE_API_TOKEN` et
-   `CLOUDFLARE_ACCOUNT_ID`. Puis onglet Actions > « Déployer le back » > Run workflow pour le premier déploiement.
-   Attendre quelques minutes avant que le conteneur réponde. Sans ces deux secrets, le déploiement est ignoré
-   (les tests tournent quand même).
-3. Secrets du back, dans Cloudflare (tableau de bord : Workers > gofounders-api > Settings > Variables and Secrets,
-   type « Secret » ; ou `npx wrangler secret put NOM`, la valeur se tape dans le terminal) :
-   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` ;
-   - `openAIkey` (ou `ANTHROPIC_API_KEY`) ;
-   - `ALLOWED_ORIGINS` et `SITE_URL` : l'adresse du site, par exemple `https://foundeel.com` ;
-   - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.
+   `CLOUDFLARE_ACCOUNT_ID`. Le déploiement part au prochain push qui touche `backend/` (le bouton Run workflow n'apparaît
+   que si le fichier est aussi sur la branche `main`), ou en relançant le dernier passage (onglet Actions > Re-run all jobs).
+   Sans ces deux secrets, le déploiement est ignoré (les tests tournent quand même).
+3. Secrets du back, dans Cloudflare (Workers & Pages > gofounders-api > Settings > Variables and Secrets > Add, type
+   « Secret » ; ou `npx wrangler secret put NOM`, la valeur se tape dans le terminal) :
+   - `SUPABASE_SERVICE_ROLE_KEY` : clé secrète Supabase (`sb_secret_…` ou ancienne `service_role`) ;
+   - `openAIkey` (ou `ANTHROPIC_API_KEY`) : sans elle, le back démarre et seules les routes d'IA répondent 503 ;
+   - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` : sans elles, les routes de paiement répondent 503.
+   `SUPABASE_URL`, `SITE_URL` et `ALLOWED_ORIGINS` ne sont pas secrets : ils sont dans `wrangler.jsonc` (`vars`).
+   Sans `SUPABASE_SERVICE_ROLE_KEY`, le conteneur ne démarre pas.
    Seules les variables listées dans `worker/index.ts` (`FORWARDED`) entrent dans le conteneur ; une nouvelle valeur
    est prise au prochain démarrage du conteneur (après 15 minutes sans requête, ou après un nouveau déploiement).
-4. Vérifier : `https://gofounders-api.<compte>.workers.dev/health` répond `{"status":"ok"}`. Une adresse à vous
-   (`api.votre-domaine.fr`) s'ajoute dans Workers > gofounders-api > Settings > Domains & Routes.
-5. Brancher le reste : `AI_API_URL` du site sur cette adresse, et le webhook Stripe sur
-   `https://<adresse>/api/stripe/webhook`.
+4. Vérifier : `https://api.foundeel.com/health` répond `{"status":"ok"}` (adresse créée par `routes`, `wrangler.jsonc`).
+5. Brancher le reste : `AI_API_URL` du site sur `https://api.foundeel.com`, et le webhook Stripe sur
+   `https://api.foundeel.com/api/stripe/webhook`.
 
 Mise à jour du back : un push sur `astra-design` qui touche `backend/` (ou Run workflow). Avec Docker sur l'ordinateur,
 `npm install` puis `npx wrangler deploy` depuis `backend/` marche aussi. Journaux : Workers > gofounders-api > Logs.

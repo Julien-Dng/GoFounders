@@ -5,6 +5,15 @@
   "name": "gofounders-api",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
+  // Adresse du back (AI_API_URL du site, webhook Stripe).
+  "routes": [{ "pattern": "api.foundeel.com", "custom_domain": true }],
+  "workers_dev": true,
+  // Valeurs publiques. Les clés (SUPABASE_SERVICE_ROLE_KEY, openAIkey, STRIPE_…) sont des secrets, jamais ici.
+  "vars": {
+    "SUPABASE_URL": "https://ukbxhlmvtevcellspeeb.supabase.co",
+    "SITE_URL": "https://foundeel.com",
+    "ALLOWED_ORIGINS": "https://foundeel.com,https://gofounders.julien-duong10.workers.dev"
+  },
   "observability": { "enabled": true },
   "containers": [
     {

@@ -2,9 +2,9 @@
 // qui démarre à la première requête et s'endort après 15 minutes sans requête (les e-mails ne dépendent pas de
 // lui : ils partent de Supabase). Un seul conteneur sert tout le site, ce qui garde juste la limite de demandes à
 // l'IA par heure, comptée en mémoire.
-// Secrets (npx wrangler secret put NOM, ou tableau de bord > Workers > gofounders-api > Settings > Variables) :
-// SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, openAIkey, ALLOWED_ORIGINS, SITE_URL, STRIPE_SECRET_KEY,
-// STRIPE_WEBHOOK_SECRET ; facultatifs : ANTHROPIC_API_KEY, AI_DAILY_ANALYSES, AI_DAILY_LISTING_CALLS.
+// Secrets (npx wrangler secret put NOM, ou Workers & Pages > gofounders-api > Settings > Variables and Secrets) :
+// SUPABASE_SERVICE_ROLE_KEY, openAIkey, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET ; facultatifs : ANTHROPIC_API_KEY,
+// AI_DAILY_ANALYSES, AI_DAILY_LISTING_CALLS. Valeurs publiques (adresses) : « vars » de wrangler.jsonc.
 import { Container, getContainer } from '@cloudflare/containers';
 
 // Variables transmises au conteneur ; les autres variables du Worker n'y entrent pas.

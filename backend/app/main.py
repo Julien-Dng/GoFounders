@@ -48,7 +48,13 @@ PAID_PLANS = {"PRO", "PREMIUM"}
 HISTORY_LIMIT = 20
 
 
-def build_backend(settings: Settings) -> LlmBackend:
+AI_NOT_CONFIGURED = "L'assistant IA n'est pas encore activé"
+
+
+def build_backend(settings: Settings) -> LlmBackend | None:
+    if not settings.openai_api_key and not settings.anthropic_api_key:
+        logger.warning("Aucune clé d'IA : les routes d'IA répondent 503, le reste du back fonctionne")
+        return None
     if settings.ai_provider == "openai":
         return OpenAIBackend(openai.AsyncOpenAI(api_key=settings.openai_api_key), settings.openai_model)
     return AnthropicBackend(
@@ -62,8 +68,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     async with httpx.AsyncClient(timeout=10.0) as http:
         app.state.supabase = SupabaseClient(settings.supabase_url, settings.supabase_service_role_key, http)
         backend = build_backend(settings)
-        app.state.assistant = Assistant(backend)
-        app.state.ma_ai = MaAi(backend)
+        app.state.assistant = Assistant(backend) if backend else None
+        app.state.ma_ai = MaAi(backend) if backend else None
         app.state.request_log = defaultdict(deque)
         app.state.stripe = StripeClient(settings.stripe_secret_key, http) if settings.stripe_secret_key else None
         yield
@@ -83,11 +89,17 @@ def get_supabase(request: Request) -> SupabaseClient:
 
 
 def get_assistant(request: Request) -> Assistant:
-    return request.app.state.assistant
+    assistant = request.app.state.assistant
+    if assistant is None:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, AI_NOT_CONFIGURED)
+    return assistant
 
 
 def get_ma_ai(request: Request) -> MaAi:
-    return request.app.state.ma_ai
+    ma_ai = request.app.state.ma_ai
+    if ma_ai is None:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, AI_NOT_CONFIGURED)
+    return ma_ai
 
 
 async def get_user_id(
