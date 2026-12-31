@@ -39,8 +39,8 @@ interface ProfileOption {
       <div class="mx-auto w-full max-w-3xl">
         <div class="flex items-center justify-between gap-4 lg:block">
           <a routerLink="/" class="flex items-center gap-2 lg:hidden" aria-label="Foundeel, accueil">
-            <img src="/assets/images/gofounders-logo-256.png" alt="" class="h-7 w-7 object-contain">
-            <span class="text-lg font-bold text-primary">Foundeel</span>
+            <img src="/assets/images/foundeel-logo-256.png" alt="" class="h-7 w-7 object-contain">
+            <span class="text-lg font-bold text-primary">Found<span class="text-[#0BD2B1]">eel</span></span>
           </a>
           <a routerLink="/" class="text-sm font-medium text-accent hover:underline">Retour au site</a>
         </div>

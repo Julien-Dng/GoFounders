@@ -47,12 +47,12 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
           <a [routerLink]="logoLink()" class="group flex flex-shrink-0 items-center gap-2.5 px-2 sm:px-4 xl:px-0">
             <div class="brand-logo-mark h-8 w-8 flex-shrink-0">
               <img
-                src="/assets/images/gofounders-logo-256.png"
+                src="/assets/images/foundeel-logo-256.png"
                 alt="Logo Foundeel"
                 class="h-full w-full object-contain"
               >
             </div>
-            <span class="font-display truncate text-xl font-bold" [class]="onDark() ? 'text-white' : 'text-primary'">Foundeel</span>
+            <span class="font-display truncate text-xl font-bold" [class]="onDark() ? 'text-white' : 'text-primary'">Found<span class="text-[#0BD2B1]">eel</span></span>
           </a>
 
           <!-- Nav links (center) -->
@@ -122,8 +122,8 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
       >
         <div class="flex h-14 items-center justify-between border-b border-white/10 px-5 sm:h-16">
           <a routerLink="/" (click)="drawerOpen.set(false)" class="flex items-center gap-2.5">
-            <span class="brand-logo-mark h-9 w-9"><img src="/assets/images/gofounders-logo-256.png" alt="Logo Foundeel" class="h-full w-full object-contain"></span>
-            <span class="font-display text-xl font-extrabold">Foundeel</span>
+            <span class="brand-logo-mark h-9 w-9"><img src="/assets/images/foundeel-logo-256.png" alt="Logo Foundeel" class="h-full w-full object-contain"></span>
+            <span class="font-display text-xl font-extrabold">Found<span class="text-[#0BD2B1]">eel</span></span>
           </a>
           <button
             type="button"

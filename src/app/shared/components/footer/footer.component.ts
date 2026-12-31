@@ -15,9 +15,9 @@ import { SUPPORT_EMAIL } from '../../../core/config/offers';
           <div>
             <div class="flex items-center gap-2.5">
               <div class="brand-logo-mark h-8 w-8">
-                <img src="/assets/images/gofounders-logo-256.png" alt="" class="h-full w-full object-contain">
+                <img src="/assets/images/foundeel-logo-256.png" alt="" class="h-full w-full object-contain">
               </div>
-              <span class="font-display text-xl font-extrabold">Foundeel</span>
+              <span class="font-display text-xl font-extrabold">Found<span class="text-[#0BD2B1]">eel</span></span>
             </div>
             <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
               Des entreprises à transmettre.<br>Des rencontres pour entreprendre

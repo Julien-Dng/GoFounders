@@ -14,8 +14,8 @@ import { RouterLink } from '@angular/router';
     <div class="absolute inset-0 bg-gradient-to-b from-primary/40 via-primary/70 to-primary/90" aria-hidden="true"></div>
     <div class="sticky top-0 flex h-screen flex-col justify-between p-14">
       <a routerLink="/" class="flex items-center gap-2.5" aria-label="Foundeel, accueil">
-        <span class="brand-logo-mark h-9 w-9"><img src="/assets/images/gofounders-logo-256.png" alt="" class="h-full w-full object-contain"></span>
-        <span class="font-display text-2xl font-extrabold">Foundeel</span>
+        <span class="brand-logo-mark h-9 w-9"><img src="/assets/images/foundeel-logo-256.png" alt="" class="h-full w-full object-contain"></span>
+        <span class="font-display text-2xl font-extrabold">Found<span class="text-[#0BD2B1]">eel</span></span>
       </a>
       <div>
         <p class="text-xs font-bold uppercase tracking-[0.13em] text-[#9DB6FF]">La suite commence par une rencontre</p>

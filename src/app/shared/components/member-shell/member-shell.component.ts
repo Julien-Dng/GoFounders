@@ -29,8 +29,8 @@ import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.compo
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
       <a routerLink="/dashboard" class="flex items-center gap-2 lg:hidden">
-        <span class="brand-logo-mark h-8 w-8"><img src="/assets/images/gofounders-logo-256.png" alt="" class="h-full w-full object-contain"></span>
-        <span class="font-display text-lg font-bold text-primary">Foundeel</span>
+        <span class="brand-logo-mark h-8 w-8"><img src="/assets/images/foundeel-logo-256.png" alt="" class="h-full w-full object-contain"></span>
+        <span class="font-display text-lg font-bold text-primary">Found<span class="text-[#0BD2B1]">eel</span></span>
       </a>
       <!-- Recherche globale : entreprises, noms des projets et des associés, pages de l'espace membre. -->
       <div class="relative ml-2 hidden max-w-md flex-1 md:block" (focusin)="openSearch()">
@@ -75,8 +75,8 @@ import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.compo
            [attr.inert]="drawerOpen() || isDesktop() ? null : ''">
       <div class="flex h-16 items-center justify-between border-b border-white/10 px-5">
         <a routerLink="/dashboard" class="flex items-center gap-2.5">
-          <span class="brand-logo-mark h-9 w-9"><img src="/assets/images/gofounders-logo-256.png" alt="Logo Foundeel" class="h-full w-full object-contain"></span>
-          <span class="font-display text-xl font-extrabold">Foundeel</span>
+          <span class="brand-logo-mark h-9 w-9"><img src="/assets/images/foundeel-logo-256.png" alt="Logo Foundeel" class="h-full w-full object-contain"></span>
+          <span class="font-display text-xl font-extrabold">Found<span class="text-[#0BD2B1]">eel</span></span>
         </a>
         <button type="button" (click)="drawerOpen.set(false)" class="-mr-2 rounded-lg p-2 text-white/70 hover:text-white lg:hidden" aria-label="Fermer le menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
