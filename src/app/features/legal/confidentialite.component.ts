@@ -87,7 +87,7 @@ const SECTIONS: readonly LegalSection[] = [
     blocks: [
       [
         'Supabase : base de données, comptes et stockage des photos, des logos de projet et des photos d’annonces',
-        'Vercel : hébergement du site et des services applicatifs',
+        'Cloudflare : hébergement du site et des services applicatifs',
         'Stripe : paiements (Stripe traite également certaines données pour son propre compte, notamment pour lutter contre la fraude)',
         'Resend : envoi des e-mails',
         'OpenAI ou Anthropic : fonctions d’intelligence artificielle, uniquement pour les contenus que vous soumettez à ces fonctions et, lorsqu’un repreneur qui l’a débloqué demande son analyse, pour le dossier d’une annonce (sans l’identité ni les coordonnées du cédant)',
