@@ -70,23 +70,26 @@ Ils ne passent plus par ce back. Supabase met les événements en file (`email_o
 
 ## Paiements Stripe
 
-Tant que `STRIPE_SECRET_KEY` est vide, les routes de paiement répondent `503` et le site reste en
-`paymentMode: 'simulation'`. Pour passer aux vrais paiements :
+Sans `STRIPE_SECRET_KEY`, les routes de paiement répondent `503`. Compte Stripe à part pour Foundeel (société Oasis Web
+Agency). Mise en route, d'abord dans un sandbox (espace de test), puis à l'identique dans le compte réel :
 
-1. **Supabase** : exécuter `supabase/2026-10-24-paiements-stripe.sql` (après les migrations précédentes).
-2. **Stripe, mode test d'abord** (dashboard.stripe.com, interrupteur « Mode test ») :
-   - Développeurs > Clés API : copier la clé secrète `sk_test_…` dans `STRIPE_SECRET_KEY` ;
-   - Développeurs > Webhooks > Ajouter un endpoint : `https://<votre-back>/api/stripe/webhook`, événements
-     `checkout.session.completed`, `checkout.session.async_payment_succeeded` (paiements différés, ex. SEPA), `invoice.paid`, `customer.subscription.deleted` ; copier le secret de
-     signature `whsec_…` dans `STRIPE_WEBHOOK_SECRET` ;
-   - Paramètres > Facturation > Portail client : activer le portail (résiliation, factures, moyens de paiement).
-3. **`.env`** : renseigner aussi `SITE_URL` (adresse publique du site Angular).
-4. **Site** : `paymentMode: 'stripe'` dans `src/environments/environment.ts`.
-5. **Tester** avec la carte `4242 4242 4242 4242` (date future, n'importe quel CVC). En local, la CLI Stripe
+1. **Supabase** : `supabase/2026-10-24-paiements-stripe.sql` et les migrations suivantes sont passées.
+2. **Clé API** : clé limitée (`rk_…`) nommée « Foundeel back », autorisations personnalisées, tout sur « Aucune » sauf :
+   Checkout Sessions, Customers, Subscriptions et Customer Portal en écriture, Payment Methods en lecture. La mettre dans
+   Cloudflare, secret `STRIPE_SECRET_KEY`.
+3. **Webhook** (Workbench > Webhooks) : événements de « Votre compte », format instantané (Snapshot),
+   `https://api.foundeel.com/api/stripe/webhook`, événements `checkout.session.completed`,
+   `checkout.session.async_payment_succeeded` (paiements différés, ex. SEPA), `invoice.paid`,
+   `customer.subscription.deleted`. Clé de signature `whsec_…` dans Cloudflare, secret `STRIPE_WEBHOOK_SECRET`.
+4. **Portail client** : Paramètres > Facturation > Portail client, à activer (résiliation, factures, moyens de paiement).
+5. **Redémarrer le back** (nouveau déploiement, ou 15 minutes sans requête) : `/health` doit répondre `"paiements":true`.
+6. **Site** : `paymentMode: 'stripe'` (`scripts/write-environment.mjs` pour le site en ligne,
+   `src/environments/environment.ts` en local).
+7. **Tester** dans le sandbox avec la carte `4242 4242 4242 4242` (date future, n'importe quel CVC). En local, la CLI Stripe
    relaie les webhooks : `stripe listen --forward-to localhost:8000/api/stripe/webhook`.
-6. **Mise en ligne** : passer aux clés `sk_live_…` et au webhook du mode réel, puis exécuter
-   `supabase/production/supprimer-paiements-simules.sql` (supprime `simulate_purchase` et
-   `simulate_listing_purchase`).
+8. **Mise en ligne** : clé, webhook et portail du compte réel (`rk_live_…`), puis exécuter
+   `supabase/production/supprimer-paiements-simules.sql` (supprime `simulate_purchase` et `simulate_listing_purchase`,
+   efface les clients Stripe de test).
 
 Les prix sont définis dans `app/payments.py` (`OFFERS`), à garder alignés sur `src/app/core/config/offers.ts`.
 Aucun produit n'est à créer dans Stripe. PREMIUM reste sur devis (non achetable en ligne).
