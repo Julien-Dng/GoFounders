@@ -7,7 +7,7 @@ import { TEMPLATES, render } from './templates.ts';
 
 const CONFIG: SendConfig = {
   supabaseUrl: 'https://projet.supabase.co',
-  serviceKey: 'cle-service',
+  serviceKey: 'eyJ-cle-service',
   resendKey: 'cle-resend',
   from: 'Foundeel <notifications@site.fr>',
   siteUrl: 'https://site.fr/',
@@ -56,7 +56,7 @@ test('un lot : envoyé, échec retenté, adresse ou modèle introuvable définit
   const fakeFetch = async (url: string, init?: RequestInit): Promise<Response> => {
     const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
     if (url.endsWith('/rpc/claim_pending_emails')) {
-      assert.equal((init?.headers as Record<string, string>)['Authorization'], 'Bearer cle-service');
+      assert.equal((init?.headers as Record<string, string>)['Authorization'], 'Bearer eyJ-cle-service');
       return new Response(JSON.stringify(items), { status: 200 });
     }
     if (url.endsWith('/rpc/finish_email')) {
@@ -121,4 +121,23 @@ test('compte de démonstration : jamais envoyé, abandonné', async () => {
   assert.deepEqual(report, { sent: 0, failed: 0 });
   assert.equal(finished[0]['p_sent'], false);
   assert.equal(finished[0]['p_final'], true);
+});
+
+test('nouvelle clé Supabase (sb_secret_…) : envoyée par apikey seulement', async () => {
+  const headers: Record<string, string>[] = [];
+  const read = async (_url: string, init?: RequestInit) => {
+    headers.push(init?.headers as Record<string, string>);
+    return new Response('[]', { status: 200 });
+  };
+  await sendPending({ ...CONFIG, serviceKey: 'sb_secret_x' }, read);
+  await sendPending({ ...CONFIG, serviceKey: 'eyJx' }, read);
+  assert.equal(headers[0]['apikey'], 'sb_secret_x');
+  assert.equal(headers[0]['Authorization'], undefined);
+  assert.equal(headers[1]['Authorization'], 'Bearer eyJx');
+});
+
+test('le fichier à coller dans Supabase est à jour', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { OUTPUT, bundle } = await import('../../outils/generer-fonction-emails.mjs');
+  assert.equal(readFileSync(OUTPUT, 'utf8'), bundle(), 'relancer node supabase/outils/generer-fonction-emails.mjs');
 });

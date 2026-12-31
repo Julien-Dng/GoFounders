@@ -34,7 +34,8 @@ async function rpc<T>(config: SendConfig, fetchFn: Fetch, name: string, args: Re
     method: 'POST',
     headers: {
       apikey: config.serviceKey,
-      Authorization: `Bearer ${config.serviceKey}`,
+      // Seule l'ancienne clé service_role est un jeton (eyJ…) ; une clé sb_secret_… passe par apikey seulement.
+      ...(config.serviceKey.startsWith('eyJ') ? { Authorization: `Bearer ${config.serviceKey}` } : {}),
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(args),
