@@ -1,4 +1,4 @@
--- GoFounders : modération des annonces M&A, vérification des profils et statistiques des vendeurs.
+-- Foundeel : modération des annonces M&A, vérification des profils et statistiques des vendeurs.
 -- À exécuter après les migrations précédentes (dont 2026-10-12-offres.sql). Rejouable.
 --
 -- 1. Modération : une annonce reste en ligne dès sa publication, un admin la relit ensuite et peut la
@@ -52,7 +52,7 @@ begin
   new.withdrawn_by_admin := old.withdrawn_by_admin;
 
   if old.withdrawn_by_admin and new.status = 'active' then
-    raise exception 'Annonce retirée par la modération : contactez l''équipe GoFounders pour la remettre en ligne';
+    raise exception 'Annonce retirée par la modération : contactez l''équipe Foundeel pour la remettre en ligne';
   end if;
 
   if (new.sector, new.region, new.type, new.revenue, new.margin, new.age, new.price_min, new.price_max,

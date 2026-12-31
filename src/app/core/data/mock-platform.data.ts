@@ -40,7 +40,7 @@ export interface MarketplaceProfile {
   confidentialDetails?: string;
   // Projets uniquement : porteur en PRO ou PREMIUM, projet affiché en tête de la recherche des associés.
   featured?: boolean;
-  // Profil (ou porteur du projet) vérifié par l'équipe GoFounders.
+  // Profil (ou porteur du projet) vérifié par l'équipe Foundeel.
   verified?: boolean;
   // Projets : identifiant du projet (favoris) ; absent quand la fiche est chargée par le profil du porteur.
   projectId?: string;

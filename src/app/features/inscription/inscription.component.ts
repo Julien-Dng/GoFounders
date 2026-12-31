@@ -38,9 +38,9 @@ interface ProfileOption {
     <div class="px-4 py-8 sm:px-8 lg:px-12 lg:py-12">
       <div class="mx-auto w-full max-w-3xl">
         <div class="flex items-center justify-between gap-4 lg:block">
-          <a routerLink="/" class="flex items-center gap-2 lg:hidden" aria-label="GoFounders, accueil">
+          <a routerLink="/" class="flex items-center gap-2 lg:hidden" aria-label="Foundeel, accueil">
             <img src="/assets/images/gofounders-logo-256.png" alt="" class="h-7 w-7 object-contain">
-            <span class="text-lg font-bold text-primary">GoFounders</span>
+            <span class="text-lg font-bold text-primary">Foundeel</span>
           </a>
           <a routerLink="/" class="text-sm font-medium text-accent hover:underline">Retour au site</a>
         </div>
@@ -744,7 +744,7 @@ export class InscriptionComponent {
       case 'pro':
         return 'professionnel';
       default:
-        return 'GoFounders';
+        return 'Foundeel';
     }
   });
 

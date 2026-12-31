@@ -1,4 +1,4 @@
--- GoFounders : ventes réussies affichées en témoignages (prix de vente compris, si le vendeur l'accepte).
+-- Foundeel : ventes réussies affichées en témoignages (prix de vente compris, si le vendeur l'accepte).
 -- À exécuter après 2026-10-21-moderation-verification-stats.sql. Rejouable.
 --
 -- Le vendeur déclare la vente de son annonce (« J'ai vendu ») : prix, affichage du prix (exact, fourchette
@@ -87,7 +87,7 @@ begin
   end if;
 
   if listing.withdrawn_by_admin then
-    raise exception 'Annonce retirée par la modération : contactez l''équipe GoFounders';
+    raise exception 'Annonce retirée par la modération : contactez l''équipe Foundeel';
   end if;
 
   if not coalesce(p_consent, false) then

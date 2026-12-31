@@ -546,7 +546,7 @@ export class AuthService {
     if (!loaded) {
       return {
         success: false,
-        message: 'Compte reconnu, mais profil GoFounders introuvable. Écrivez-nous depuis la page contact',
+        message: 'Compte reconnu, mais profil Foundeel introuvable. Écrivez-nous depuis la page contact',
       };
     }
 
@@ -1380,7 +1380,7 @@ export class AuthService {
 
   private deriveDisplayNameFromEmail(email: string): string {
     const localPart = email.split('@')[0]?.trim();
-    return localPart ? localPart : 'Utilisateur GoFounders';
+    return localPart ? localPart : 'Utilisateur Foundeel';
   }
 
   private cleanOptionalText(value: string | undefined): string | undefined {

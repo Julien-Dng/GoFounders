@@ -17,7 +17,7 @@
 - Jamais de `select('*')` sur `profiles` ou `projects`. Les colonnes confidentielles de `ma_listings` ne se lisent que par `get_ma_listing_detail`.
 - Droits accordés uniquement côté serveur. En mode Stripe, seul le webhook signé accorde un accès.
 - Migrations rejouables, dans `supabase/AAAA-MM-JJ-sujet.sql`, avec `revoke`/`grant` explicites sur chaque fonction.
-- Textes en français. Pas de conseil juridique promis. GoFounders n'est pas partie au NDA. Le NDA reste marqué provisoire tant qu'un avocat ne l'a pas validé. Une modification du texte impose une nouvelle version.
+- Textes en français. Pas de conseil juridique promis. Foundeel n'est pas partie au NDA. Le NDA reste marqué provisoire tant qu'un avocat ne l'a pas validé. Une modification du texte impose une nouvelle version.
 - Aucune commission sur les ventes (loi Hoguet).
 - Prix : accès repreneur **149 € pour 12 mois**. Publication vendeur **gratuite**.
 - Toute tâche qui change une règle, une route ou une offre met à jour `CLAUDE.md` et `docs/REFONTE-REPRISE.md` dans le même commit.
@@ -120,7 +120,7 @@ Le code est écrit. Sauf mention « Exécuté », il reste à confirmer par la r
 | 10 | Moyen | Google Fonts est appelé depuis le navigateur (transfert d'adresse IP, à examiner au regard du RGPD). La police réelle est Plus Jakarta Sans, alors que l'historique indique Geist | **Lu** : `src/index.html:10`, `styles.scss:31`, `modif.md` |
 | 11 | Faible | Firebase reste embarqué pour le seul type `Timestamp` (au moins 80 kB dans le build) ; sa part dans le dépassement de budget reste à mesurer | **Exécuté** : build avec statistiques, recherche des imports |
 | 12 | À vérifier | L'envoi d'e-mails de compte passe-t-il par le serveur SMTP par défaut de Supabase, limité en volume ? À contrôler dans le tableau de bord | Non vérifiable avec la clé publique |
-| 13 | À vérifier | Le modèle par défaut `gpt-6.1-sol` et la boîte `support@gofounders.fr` existent-ils ? | **Lu** : `config.py`, `offers.ts` |
+| 13 | À vérifier | Le modèle par défaut `gpt-6.1-sol` et la boîte `support@foundeel.fr` existent-ils ? | **Lu** : `config.py`, `offers.ts` |
 
 **Sans effet tant que les modules restent masqués, à corriger avant de les rouvrir :**
 - La suppression d'un compte ne résilie pas ses abonnements Stripe (`2026-10-12-parametres.sql:50`).
@@ -609,8 +609,8 @@ git commit -m "Parcours repreneur : NDA, demande d'accès, décision du cédant"
 ```python
 async def test_le_corps_ne_contient_que_le_lien():
     mailer = FakeMailer()
-    await process_outbox(FakeSupabase(batch=[ligne(link="/messages?conversation=abc", subject="Nouveau message sur GoFounders")]), mailer, "https://gofounders.fr")
-    assert "https://gofounders.fr/messages?conversation=abc" in mailer.sent[0].text
+    await process_outbox(FakeSupabase(batch=[ligne(link="/messages?conversation=abc", subject="Nouveau message sur Foundeel")]), mailer, "https://foundeel.fr")
+    assert "https://foundeel.fr/messages?conversation=abc" in mailer.sent[0].text
     assert "CONTENU_CONFIDENTIEL" not in mailer.sent[0].text + mailer.sent[0].subject
 
 async def test_echec_envoi_marque_nok():

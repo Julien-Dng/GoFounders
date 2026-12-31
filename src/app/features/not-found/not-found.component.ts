@@ -38,7 +38,7 @@ export class NotFoundComponent implements OnDestroy {
   private readonly previousTitle = this.title.getTitle();
 
   constructor() {
-    this.title.setTitle('Page introuvable · GoFounders');
+    this.title.setTitle('Page introuvable · Foundeel');
   }
 
   ngOnDestroy(): void {

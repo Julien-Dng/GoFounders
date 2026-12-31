@@ -8,7 +8,7 @@
   --card-foreground: #1E293B;
   --popover: #FFFFFF;
   --popover-foreground: #1E293B;
-  --primary: #0F1F3D;              /* navy GoFounders */
+  --primary: #0F1F3D;              /* navy Foundeel */
   --primary-foreground: #FFFFFF;
   --secondary: #F8FAFC;
   --secondary-foreground: #1E293B;
@@ -27,7 +27,7 @@
   --ring: #2563EB;
   --radius: 0.5rem;
 
-  /* GoFounders custom — n'existent pas dans shadcn */
+  /* Foundeel custom — n'existent pas dans shadcn */
   --ma: #D97706;                   /* amber M&A */
   --ma-foreground: #FFFFFF;
   --success: #10B981;

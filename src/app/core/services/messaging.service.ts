@@ -164,9 +164,9 @@ export class MessagingService {
         return {
           id: conversation.id,
           participantProfileId,
-          participantName: profile?.displayName ?? profileRow?.display_name ?? 'Profil GoFounders',
-          participantInitials: profile?.initials ?? this.initials(profileRow?.display_name ?? 'GoFounders'),
-          participantRole: profile?.title ?? profileRow?.title ?? 'Profil GoFounders',
+          participantName: profile?.displayName ?? profileRow?.display_name ?? 'Profil Foundeel',
+          participantInitials: profile?.initials ?? this.initials(profileRow?.display_name ?? 'Foundeel'),
+          participantRole: profile?.title ?? profileRow?.title ?? 'Profil Foundeel',
           time: lastMessage?.time ?? this.formatTime(conversation.created_at),
           unread: messageRows.filter(message =>
             message.conversation_id === conversation.id &&

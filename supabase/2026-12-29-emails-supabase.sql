@@ -1,4 +1,4 @@
--- GoFounders : envoi des e-mails par Supabase (fonction « envoyer-emails », supabase/functions/envoyer-emails/).
+-- Foundeel : envoi des e-mails par Supabase (fonction « envoyer-emails », supabase/functions/envoyer-emails/).
 -- À exécuter après 2026-12-22b-ia-protections.sql. Rejouable.
 --
 -- La file email_outbox (2026-10-28-lancement.sql) ne change pas : les fonctions SQL y mettent les e-mails, sans

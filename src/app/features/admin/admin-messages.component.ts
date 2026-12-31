@@ -131,7 +131,7 @@ export class AdminMessagesComponent implements OnInit {
   }
 
   replyLink(item: InboxItem): string {
-    const subject = encodeURIComponent(`GoFounders : votre ${item.kind === 'premium' ? 'demande de devis' : 'message'}`);
+    const subject = encodeURIComponent(`Foundeel : votre ${item.kind === 'premium' ? 'demande de devis' : 'message'}`);
     return `mailto:${item.email}?subject=${subject}`;
   }
 

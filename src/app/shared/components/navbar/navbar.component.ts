@@ -48,11 +48,11 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
             <div class="brand-logo-mark h-8 w-8 flex-shrink-0">
               <img
                 src="/assets/images/gofounders-logo-256.png"
-                alt="Logo GoFounders"
+                alt="Logo Foundeel"
                 class="h-full w-full object-contain"
               >
             </div>
-            <span class="font-display truncate text-xl font-bold" [class]="onDark() ? 'text-white' : 'text-primary'">GoFounders</span>
+            <span class="font-display truncate text-xl font-bold" [class]="onDark() ? 'text-white' : 'text-primary'">Foundeel</span>
           </a>
 
           <!-- Nav links (center) -->
@@ -122,8 +122,8 @@ type DrawerIcon = 'home' | 'search' | 'users' | 'chart' | 'credit-card';
       >
         <div class="flex h-14 items-center justify-between border-b border-white/10 px-5 sm:h-16">
           <a routerLink="/" (click)="drawerOpen.set(false)" class="flex items-center gap-2.5">
-            <span class="brand-logo-mark h-9 w-9"><img src="/assets/images/gofounders-logo-256.png" alt="Logo GoFounders" class="h-full w-full object-contain"></span>
-            <span class="font-display text-xl font-extrabold">GoFounders</span>
+            <span class="brand-logo-mark h-9 w-9"><img src="/assets/images/gofounders-logo-256.png" alt="Logo Foundeel" class="h-full w-full object-contain"></span>
+            <span class="font-display text-xl font-extrabold">Foundeel</span>
           </a>
           <button
             type="button"

@@ -15,43 +15,43 @@ interface LegalSection {
 // Conditions générales d'utilisation et de vente. PROJET à faire valider par un avocat avant la mise en ligne
 // (avec le NDA de core/legal/nda.ts). Les prix viennent de OFFER_PRICES : ne jamais écrire un montant en dur ici.
 // Toute modification de fond = nouvelle LEGAL_VERSION et information des membres.
-const LEGAL_VERSION = '20 décembre 2026';
+const LEGAL_VERSION = '31 décembre 2026';
 const P = OFFER_PRICES;
 
 const CGU: readonly LegalSection[] = [
   {
     title: '1. Objet et acceptation',
     blocks: [
-      'Les présentes conditions générales encadrent l’utilisation du site GoFounders, édité par Oasis Web Agency (voir les mentions légales), ainsi que les achats qui y sont réalisés. La première partie (conditions d’utilisation) s’applique à toute personne qui utilise le site ; la seconde (conditions de vente) s’applique en plus à tout achat.',
+      'Les présentes conditions générales encadrent l’utilisation du site Foundeel, édité par Oasis Web Agency (voir les mentions légales), ainsi que les achats qui y sont réalisés. La première partie (conditions d’utilisation) s’applique à toute personne qui utilise le site ; la seconde (conditions de vente) s’applique en plus à tout achat.',
       'La création d’un compte vaut acceptation des présentes conditions. Elles peuvent évoluer : les membres sont informés de toute modification importante avant son entrée en vigueur. Un achat reste régi par la version acceptée au moment de la commande.',
     ],
   },
   {
     title: '2. Le service',
     blocks: [
-      'GoFounders est une plateforme en ligne qui permet notamment :',
+      'Foundeel est une plateforme en ligne qui permet notamment :',
       [
         'aux cédants de publier une annonce anonymisée de cession de leur entreprise',
         'aux repreneurs de consulter ces annonces et, contre paiement, d’accéder au dossier complet d’une entreprise et d’échanger avec son cédant',
         'aux porteurs de projet et aux personnes souhaitant s’associer de présenter leur projet ou leur profil et d’entrer en contact',
         'aux professionnels de l’accompagnement de figurer dans un annuaire',
       ],
-      'GoFounders publie les contenus de ses membres et met à leur disposition des outils de mise en relation. GoFounders n’intervient pas dans les négociations, ne rédige aucun acte, ne perçoit aucune commission sur une vente ou une association et n’agit ni comme mandataire, ni comme agent, ni comme conseil juridique, financier, fiscal ou comptable d’un membre. GoFounders ne garantit pas qu’une mise en relation aboutisse à une cession, une association ou un financement.',
+      'Foundeel publie les contenus de ses membres et met à leur disposition des outils de mise en relation. Foundeel n’intervient pas dans les négociations, ne rédige aucun acte, ne perçoit aucune commission sur une vente ou une association et n’agit ni comme mandataire, ni comme agent, ni comme conseil juridique, financier, fiscal ou comptable d’un membre. Foundeel ne garantit pas qu’une mise en relation aboutisse à une cession, une association ou un financement.',
       'Les estimations de valeur sont indicatives et non contractuelles. Les scores de compatibilité sont calculés par des règles fixes à partir des informations déclarées et ne constituent pas une recommandation.',
     ],
   },
   {
     title: '3. Compte',
     blocks: [
-      'GoFounders s’adresse aux professionnels : le compte est réservé aux personnes majeures et capables qui agissent dans le cadre d’une activité professionnelle ou en vue d’en exercer une (reprise ou création d’entreprise, recherche d’associés, accompagnement d’entreprises), pour elles-mêmes ou pour une personne morale qu’elles sont habilitées à représenter. Le service ne s’adresse pas aux consommateurs. Chaque personne ne détient qu’un compte.',
-      'Le membre fournit des informations exactes et les tient à jour. Il garde ses identifiants confidentiels et répond des actions faites depuis son compte. En cas d’utilisation non autorisée, il prévient GoFounders sans délai.',
+      'Foundeel s’adresse aux professionnels : le compte est réservé aux personnes majeures et capables qui agissent dans le cadre d’une activité professionnelle ou en vue d’en exercer une (reprise ou création d’entreprise, recherche d’associés, accompagnement d’entreprises), pour elles-mêmes ou pour une personne morale qu’elles sont habilitées à représenter. Le service ne s’adresse pas aux consommateurs. Chaque personne ne détient qu’un compte.',
+      'Le membre fournit des informations exactes et les tient à jour. Il garde ses identifiants confidentiels et répond des actions faites depuis son compte. En cas d’utilisation non autorisée, il prévient Foundeel sans délai.',
     ],
   },
   {
     title: '4. Annonces de cession',
     blocks: [
       'Le cédant déclare être habilité à céder l’entreprise présentée ou à agir pour le compte de son propriétaire. Il garantit que les informations et chiffres publiés sont sincères et exacts, et en assume seul la responsabilité.',
-      'La partie publique de l’annonce ne doit permettre d’identifier ni l’entreprise ni son dirigeant. Chaque annonce est relue avant publication : GoFounders peut demander des corrections, refuser ou retirer une annonce contraire aux présentes conditions, avec indication du motif. Le cédant peut retirer son annonce à tout moment et s’engage à la retirer ou à la déclarer vendue lorsque l’entreprise n’est plus à céder.',
+      'La partie publique de l’annonce ne doit permettre d’identifier ni l’entreprise ni son dirigeant. Chaque annonce est relue avant publication : Foundeel peut demander des corrections, refuser ou retirer une annonce contraire aux présentes conditions, avec indication du motif. Le cédant peut retirer son annonce à tout moment et s’engage à la retirer ou à la déclarer vendue lorsque l’entreprise n’est plus à céder.',
       'Le badge « Dossier vérifié » indique seulement que les chiffres annoncés ont été rapprochés des justificatifs fournis par le cédant. Il ne constitue ni un audit, ni une certification, ni une garantie de la situation de l’entreprise.',
     ],
   },
@@ -64,7 +64,7 @@ const CGU: readonly LegalSection[] = [
   {
     title: '6. Confidentialité entre membres',
     blocks: [
-      'L’accès au dossier complet d’une entreprise, ou à la partie confidentielle d’un projet lorsque son porteur l’exige, suppose d’accepter au préalable un engagement de confidentialité. Cet engagement est conclu directement entre les membres concernés : GoFounders n’y est pas partie. GoFounders conserve la preuve de son acceptation (version du texte, date, noms des parties).',
+      'L’accès au dossier complet d’une entreprise, ou à la partie confidentielle d’un projet lorsque son porteur l’exige, suppose d’accepter au préalable un engagement de confidentialité. Cet engagement est conclu directement entre les membres concernés : Foundeel n’y est pas partie. Foundeel conserve la preuve de son acceptation (version du texte, date, noms des parties).',
       'Le membre qui divulgue ou utilise des informations confidentielles en violation de cet engagement en répond seul ; son compte peut en outre être suspendu.',
     ],
   },
@@ -75,7 +75,7 @@ const CGU: readonly LegalSection[] = [
       [
         'les contenus illicites, trompeurs, diffamatoires, discriminatoires ou portant atteinte aux droits d’un tiers',
         'les faux profils, l’usurpation d’identité et les annonces fictives',
-        'le démarchage en masse, les messages publicitaires non sollicités et toute utilisation des coordonnées obtenues sur GoFounders à une autre fin que l’échange prévu',
+        'le démarchage en masse, les messages publicitaires non sollicités et toute utilisation des coordonnées obtenues sur Foundeel à une autre fin que l’échange prévu',
         'l’extraction automatisée de données, le contournement des limites d’usage ou des mesures de sécurité',
       ],
       'Pour préserver la qualité des échanges, le nombre de nouvelles conversations ouvertes par jour est limité.',
@@ -84,21 +84,21 @@ const CGU: readonly LegalSection[] = [
   {
     title: '8. Signalement et modération',
     blocks: [
-      'Tout contenu ou comportement contraire aux présentes conditions peut être signalé depuis le site ou par le formulaire de contact. GoFounders examine les signalements et peut retirer un contenu, suspendre ou fermer un compte. Sauf urgence ou manquement grave, le membre est d’abord averti ; la décision lui est toujours motivée et il peut la contester en écrivant à GoFounders.',
+      'Tout contenu ou comportement contraire aux présentes conditions peut être signalé depuis le site ou par le formulaire de contact. Foundeel examine les signalements et peut retirer un contenu, suspendre ou fermer un compte. Sauf urgence ou manquement grave, le membre est d’abord averti ; la décision lui est toujours motivée et il peut la contester en écrivant à Foundeel.',
     ],
   },
   {
     title: '9. Responsabilité',
     blocks: [
-      'GoFounders fait ses meilleurs efforts pour assurer l’accès au service et la sécurité des données, sans pouvoir garantir une disponibilité ininterrompue. Des interruptions pour maintenance peuvent avoir lieu.',
-      'Les contenus publiés (annonces, chiffres, profils, messages) le sont sous la seule responsabilité de leurs auteurs. Il appartient à chaque membre de procéder à ses propres vérifications et de se faire conseiller (expert-comptable, avocat, notaire) avant toute décision. GoFounders n’est responsable ni de l’exactitude des informations déclarées par les membres, ni de l’issue de leurs échanges ou de leurs transactions.',
-      'Ces limites ne s’appliquent pas en cas de faute lourde ou intentionnelle de GoFounders.',
+      'Foundeel fait ses meilleurs efforts pour assurer l’accès au service et la sécurité des données, sans pouvoir garantir une disponibilité ininterrompue. Des interruptions pour maintenance peuvent avoir lieu.',
+      'Les contenus publiés (annonces, chiffres, profils, messages) le sont sous la seule responsabilité de leurs auteurs. Il appartient à chaque membre de procéder à ses propres vérifications et de se faire conseiller (expert-comptable, avocat, notaire) avant toute décision. Foundeel n’est responsable ni de l’exactitude des informations déclarées par les membres, ni de l’issue de leurs échanges ou de leurs transactions.',
+      'Ces limites ne s’appliquent pas en cas de faute lourde ou intentionnelle de Foundeel.',
     ],
   },
   {
     title: '10. Propriété intellectuelle',
     blocks: [
-      'Le membre conserve ses droits sur les contenus qu’il publie et autorise GoFounders, à titre gratuit et non exclusif, à les afficher sur le site pour les besoins du service, pendant la durée de leur publication. Les éléments du site (nom, marque, textes, interfaces) appartiennent à Oasis Web Agency.',
+      'Le membre conserve ses droits sur les contenus qu’il publie et autorise Foundeel, à titre gratuit et non exclusif, à les afficher sur le site pour les besoins du service, pendant la durée de leur publication. Les éléments du site (nom, marque, textes, interfaces) appartiennent à Oasis Web Agency.',
     ],
   },
   {
@@ -135,7 +135,7 @@ const CGV: readonly LegalSection[] = [
   {
     title: '13. Champ d’application',
     blocks: [
-      'Les présentes conditions de vente s’appliquent à tout achat réalisé sur GoFounders. Les services payants sont réservés aux professionnels et aux personnes qui agissent en vue de reprendre ou de créer une entreprise ; en passant commande, l’acheteur déclare agir à ce titre. Le vendeur est Oasis Web Agency. La publication d’une annonce de cession, la création d’un compte et l’usage de base du service sont gratuits.',
+      'Les présentes conditions de vente s’appliquent à tout achat réalisé sur Foundeel. Les services payants sont réservés aux professionnels et aux personnes qui agissent en vue de reprendre ou de créer une entreprise ; en passant commande, l’acheteur déclare agir à ce titre. Le vendeur est Oasis Web Agency. La publication d’une annonce de cession, la création d’un compte et l’usage de base du service sont gratuits.',
     ],
   },
   {
@@ -149,7 +149,7 @@ const CGV: readonly LegalSection[] = [
   {
     title: '15. Commande et paiement',
     blocks: [
-      'Le paiement se fait en ligne par carte bancaire, par l’intermédiaire du prestataire de paiement Stripe. GoFounders n’a jamais accès aux numéros de carte. La commande est ferme dès la confirmation du paiement, qui ouvre aussitôt l’accès acheté. Les factures sont disponibles sur demande et, pour les abonnements, depuis l’espace « Offre et facturation ».',
+      'Le paiement se fait en ligne par carte bancaire, par l’intermédiaire du prestataire de paiement Stripe. Foundeel n’a jamais accès aux numéros de carte. La commande est ferme dès la confirmation du paiement, qui ouvre aussitôt l’accès acheté. Les factures sont disponibles sur demande et, pour les abonnements, depuis l’espace « Offre et facturation ».',
     ],
   },
   {
@@ -157,8 +157,8 @@ const CGV: readonly LegalSection[] = [
     blocks: [
       'Le cédant choisit pour chaque annonce un dossier standard ou un dossier renforcé. Pour un dossier renforcé, le repreneur envoie d’abord gratuitement une demande d’accès (nom, ville, présentation, budget et projet de reprise, partagés avec le cédant avec son accord). Le cédant l’accepte ou la refuse ; il reçoit une relance après 24 heures et la demande expire sans réponse après 72 heures. Un accord n’est plus valable si l’annonce est modifiée et relue de nouveau.',
       'Après acceptation de l’engagement de confidentialité et paiement (et, pour un dossier renforcé, après l’accord du cédant), le repreneur accède aussitôt au dossier complet de l’entreprise choisie, aux coordonnées que le cédant a choisi de communiquer et à la messagerie avec lui. Le cédant est informé de cette ouverture. L’accès reste disponible si l’annonce est ensuite retirée ou déclarée vendue. Si le cédant supprime son compte, le dossier reste consultable mais la messagerie avec lui est fermée.',
-      'Le cédant s’engage à répondre au premier message d’un repreneur ayant payé dans un délai de 7 jours et à confirmer la disponibilité de son entreprise tous les 30 jours ; sans confirmation, l’annonce est suspendue jusqu’à ce qu’il la confirme. Si le cédant ne répond pas au premier message dans les 7 jours, le repreneur peut recevoir, après vérification par GoFounders, un crédit du montant payé, utilisable pour ouvrir le dossier d’une autre entreprise. Ce crédit n’est ni remboursable ni convertible en argent et n’est pas accordé lorsque les échanges se sont poursuivis hors de la plateforme.',
-      'Le contenu du dossier relève des déclarations du cédant. GoFounders ne garantit ni la réponse du cédant, ni la disponibilité de l’entreprise, ni la conclusion d’une vente. Si l’annonce se révèle frauduleuse et est retirée par GoFounders, le repreneur peut en demander le remboursement.',
+      'Le cédant s’engage à répondre au premier message d’un repreneur ayant payé dans un délai de 7 jours et à confirmer la disponibilité de son entreprise tous les 30 jours ; sans confirmation, l’annonce est suspendue jusqu’à ce qu’il la confirme. Si le cédant ne répond pas au premier message dans les 7 jours, le repreneur peut recevoir, après vérification par Foundeel, un crédit du montant payé, utilisable pour ouvrir le dossier d’une autre entreprise. Ce crédit n’est ni remboursable ni convertible en argent et n’est pas accordé lorsque les échanges se sont poursuivis hors de la plateforme.',
+      'Le contenu du dossier relève des déclarations du cédant. Foundeel ne garantit ni la réponse du cédant, ni la disponibilité de l’entreprise, ni la conclusion d’une vente. Si l’annonce se révèle frauduleuse et est retirée par Foundeel, le repreneur peut en demander le remboursement.',
     ],
   },
   {
@@ -178,7 +178,7 @@ const CGV: readonly LegalSection[] = [
   {
     title: '19. Réclamations',
     blocks: [
-      'Toute réclamation peut être adressée par e-mail ou par le formulaire de contact. GoFounders y répond dans un délai de 15 jours et recherche en priorité une solution amiable.',
+      'Toute réclamation peut être adressée par e-mail ou par le formulaire de contact. Foundeel y répond dans un délai de 15 jours et recherche en priorité une solution amiable.',
     ],
   },
   {
@@ -250,7 +250,7 @@ const CGV: readonly LegalSection[] = [
           <section class="mt-12 rounded-[10px] bg-secondary p-5 text-sm leading-relaxed text-muted-foreground sm:p-6">
             <h2 class="mb-2 text-base font-semibold text-primary">Contact</h2>
             <p>
-              Oasis Web Agency (GoFounders), 15 rue des Halles, 75001 Paris ·
+              Oasis Web Agency (Foundeel), 15 rue des Halles, 75001 Paris ·
               <a class="font-semibold text-accent hover:underline" [href]="'mailto:' + supportEmail">{{ supportEmail }}</a> ·
               <a routerLink="/mentions-legales" class="font-semibold text-accent hover:underline">mentions légales</a> ·
               <a routerLink="/confidentialite" class="font-semibold text-accent hover:underline">politique de confidentialité</a>

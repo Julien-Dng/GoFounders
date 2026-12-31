@@ -114,7 +114,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
               <div class="rounded-[1.125rem] bg-primary p-6 text-white">
                 <h2 class="text-lg font-bold">Par email</h2>
                 <a [href]="'mailto:' + supportEmail" class="mt-2 inline-block break-all text-lg font-semibold underline decoration-white/40 underline-offset-4 hover:decoration-white">{{ supportEmail }}</a>
-                <p class="mt-3 text-sm text-white/65">GoFounders met en relation et n'assure pas de conseil juridique ou financier</p>
+                <p class="mt-3 text-sm text-white/65">Foundeel met en relation et n'assure pas de conseil juridique ou financier</p>
               </div>
             </aside>
           </div>

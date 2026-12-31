@@ -17,5 +17,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class VerifiedBadgeComponent {
   readonly size = input<number>(22);
-  readonly label = input<string>('Dossier vérifié par GoFounders');
+  readonly label = input<string>('Dossier vérifié par Foundeel');
 }

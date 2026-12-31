@@ -35,7 +35,7 @@ import { VerifiedBadgeComponent } from '../verified-badge/verified-badge.compone
         </p>
         <h3 [id]="'listing-' + listing().id" class="mt-1.5 text-lg font-bold leading-snug text-primary group-hover:text-accent">
           <a [routerLink]="['/ma/annonce', listing().id]" class="after:absolute after:inset-0 after:rounded-[1.125rem] focus:outline-none focus-visible:underline">{{ listing().title || listing().sector }}</a>
-          @if (listing().verified) { <app-verified-badge [size]="18" class="ml-1" label="Justificatifs contrôlés par GoFounders" /> }
+          @if (listing().verified) { <app-verified-badge [size]="18" class="ml-1" label="Justificatifs contrôlés par Foundeel" /> }
         </h3>
         <p class="mt-0.5 text-sm text-muted-foreground">{{ listing().sector }}</p>
         <div class="tabular mt-auto border-t border-border pt-3">

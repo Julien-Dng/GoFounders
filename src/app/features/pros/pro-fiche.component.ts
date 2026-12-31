@@ -163,7 +163,7 @@ import { StatsService } from '../../core/services/stats.service';
 
           <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <p class="text-sm text-muted-foreground">
-              GoFounders facilite la mise en relation. Les prestations sont convenues directement avec le professionnel, et GoFounders n'assure pas de conseil juridique
+              Foundeel facilite la mise en relation. Les prestations sont convenues directement avec le professionnel, et Foundeel n'assure pas de conseil juridique
             </p>
             @if (!isOwn()) {
               <a routerLink="/contact" [queryParams]="{ sujet: 'probleme' }" class="inline-flex flex-shrink-0 items-center gap-2 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline">

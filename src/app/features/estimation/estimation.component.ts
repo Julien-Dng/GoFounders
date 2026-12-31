@@ -147,7 +147,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
               Les petites entreprises se vendent le plus souvent sur la base d'un multiple de leur bénéfice annuel. Nous partons d'une fourchette
               courante pour votre type d'activité, puis nous l'ajustons selon la croissance, la part de revenus récurrents, l'ancienneté et votre place
               dans l'entreprise. Le résultat est un ordre de grandeur pour préparer une discussion, pas une évaluation : seul un expert-comptable ou
-              un conseil en cession, à partir de vos comptes, peut fixer un prix. GoFounders n'assure pas de conseil financier.
+              un conseil en cession, à partir de vos comptes, peut fixer un prix. Foundeel n'assure pas de conseil financier.
             </p>
           </section>
         </div>

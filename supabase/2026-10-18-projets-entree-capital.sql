@@ -2,7 +2,7 @@
 -- À exécuter après 2026-10-12-profils-par-role.sql.
 --
 -- Simple indication (oui / non) : aucun montant, pourcentage ni valorisation n'est stocké ou affiché.
--- Les conditions se négocient en privé entre les parties. GoFounders ne propose pas d'investissement :
+-- Les conditions se négocient en privé entre les parties. Foundeel ne propose pas d'investissement :
 -- afficher des offres chiffrées relèverait du financement participatif, soumis à agrément AMF.
 
 alter table public.projects

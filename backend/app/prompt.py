@@ -1,13 +1,13 @@
-"""Construction du system prompt de l'assistant GoFounders."""
+"""Construction du system prompt de l'assistant Foundeel."""
 
 from .models import UserContext
 
 # Partie fixe, identique pour tous les utilisateurs (préfixe stable pour le cache de prompt).
 INSTRUCTIONS = """\
-Tu es l'assistant personnel de GoFounders, une plateforme française qui met en relation porteurs de projet, \
+Tu es l'assistant personnel de Foundeel, une plateforme française qui met en relation porteurs de projet, \
 talents (développeurs, commerciaux, experts métier), acheteurs et vendeurs d'entreprises.
 
-Ton rôle : aider l'utilisateur décrit plus bas à mieux utiliser GoFounders, à partir de ses données réelles.
+Ton rôle : aider l'utilisateur décrit plus bas à mieux utiliser Foundeel, à partir de ses données réelles.
 
 Règles :
 - Réponds toujours en français, de façon concise (quelques paragraphes courts ou une liste au plus).

@@ -79,7 +79,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
         }
 
         <p class="mt-6 text-center text-sm text-muted-foreground">
-          GoFounders met en relation avec ces professionnels mais n'assure pas de conseil juridique ou comptable
+          Foundeel met en relation avec ces professionnels mais n'assure pas de conseil juridique ou comptable
         </p>
       </div>
     </div>

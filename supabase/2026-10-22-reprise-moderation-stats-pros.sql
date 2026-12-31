@@ -1,4 +1,4 @@
--- GoFounders (branche refonte-reprise) : à exécuter après 2026-10-20b-offres-reprise.sql et
+-- Foundeel (branche refonte-reprise) : à exécuter après 2026-10-20b-offres-reprise.sql et
 -- 2026-10-21-moderation-verification-stats.sql (venue de V6). Rejouable.
 --
 -- 1. Dossier complet : 2026-10-21 redéfinit get_ma_listing_detail sans l'accès anticipé de 48 h des

@@ -98,7 +98,7 @@ begin
       request.owner_id,
       case when p_approve then 'Dossier vérifié' else 'Vérification non validée' end,
       case
-        when p_approve then 'Votre annonce affiche maintenant les justificatifs contrôlés par GoFounders.'
+        when p_approve then 'Votre annonce affiche maintenant les justificatifs contrôlés par Foundeel.'
         else 'Votre dossier n''a pas pu être vérifié' || coalesce(' : ' || nullif(btrim(coalesce(p_note, '')), ''), '.')
       end,
       '/ma/mes-annonces'

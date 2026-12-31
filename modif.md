@@ -1,4 +1,4 @@
-# MODIF.md — Historique des modifications GoFounders
+# MODIF.md — Historique des modifications Foundeel
 
 > Trace des changements apportés à la configuration du projet.
 
@@ -427,7 +427,7 @@ npm install @stripe/stripe-js
 
 ---
 
-## Session du 30 mai 2026 - Logo GoFounders intégré
+## Session du 30 mai 2026 - Logo Foundeel intégré
 
 ### Correctifs appliqués
 
@@ -880,7 +880,7 @@ npm install @stripe/stripe-js
 - **Base** : migration `supabase/2026-10-18-projets-entree-capital.sql` (colonne `projects.open_to_equity`, oui / non)
 - **Porteur de projet** (`/profil/modifier`) : case « Ouvert à un associé avec apport financier », avec rappel de ne mettre ni montant ni pourcentage
 - **Talent** (`/recherche`) : filtre « Ouvert à un associé avec apport » et badge sur les cartes projet
-- **Page projet** : encadré « Ouvert à un associé avec apport » + mention « GoFounders ne propose pas d'investissement »
+- **Page projet** : encadré « Ouvert à un associé avec apport » + mention « Foundeel ne propose pas d'investissement »
 - **Cadre légal** : simple indication, aucune condition chiffrée stockée ni affichée. Afficher des offres d'investissement chiffrées relèverait du financement participatif (agrément AMF). À faire valider par un avocat avant lancement
 
 ### Vérification
@@ -905,7 +905,7 @@ npm install @stripe/stripe-js
 - **Associé** (`/profil/:id` d'un projet) : carte « Partie confidentielle », bouton « Demander l'accès », fenêtre du NDA (`<dialog>` natif) avec case d'acceptation, téléchargement de son engagement
 - **Recherche** : badge « NDA » sur les projets qui l'exigent
 - **Landing** : section « Votre idée reste protégée » (NDA mis en avant) et badge « Projets protégés par NDA »
-- **Texte du NDA** : `core/legal/nda.ts`, version `v0-provisoire-2026-10-19`, repris du document « Engagement de confidentialité GoFounders (NDA type) ». À faire valider par un avocat, et compléter `NDA_PUBLISHER`
+- **Texte du NDA** : `core/legal/nda.ts`, version `v0-provisoire-2026-10-19`, repris du document « Engagement de confidentialité Foundeel (NDA type) ». À faire valider par un avocat, et compléter `NDA_PUBLISHER`
 
 ### Vérification
 

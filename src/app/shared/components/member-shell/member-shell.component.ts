@@ -30,11 +30,11 @@ import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.compo
       </button>
       <a routerLink="/dashboard" class="flex items-center gap-2 lg:hidden">
         <span class="brand-logo-mark h-8 w-8"><img src="/assets/images/gofounders-logo-256.png" alt="" class="h-full w-full object-contain"></span>
-        <span class="font-display text-lg font-bold text-primary">GoFounders</span>
+        <span class="font-display text-lg font-bold text-primary">Foundeel</span>
       </a>
       <!-- Recherche globale : entreprises, noms des projets et des associés, pages de l'espace membre. -->
       <div class="relative ml-2 hidden max-w-md flex-1 md:block" (focusin)="openSearch()">
-        <label for="global-search" class="sr-only">Rechercher sur GoFounders</label>
+        <label for="global-search" class="sr-only">Rechercher sur Foundeel</label>
         <svg class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="global-search" type="search" autocomplete="off" [value]="query()" (input)="query.set($any($event.target).value); openSearch()" (keydown.enter)="goFirst()"
                placeholder="Rechercher une entreprise, un projet, une page…" role="combobox" [attr.aria-expanded]="searchOpen() && !!query().trim()" aria-controls="global-search-results"
@@ -75,8 +75,8 @@ import { MemberNavIconComponent } from '../member-nav-icon/member-nav-icon.compo
            [attr.inert]="drawerOpen() || isDesktop() ? null : ''">
       <div class="flex h-16 items-center justify-between border-b border-white/10 px-5">
         <a routerLink="/dashboard" class="flex items-center gap-2.5">
-          <span class="brand-logo-mark h-9 w-9"><img src="/assets/images/gofounders-logo-256.png" alt="Logo GoFounders" class="h-full w-full object-contain"></span>
-          <span class="font-display text-xl font-extrabold">GoFounders</span>
+          <span class="brand-logo-mark h-9 w-9"><img src="/assets/images/gofounders-logo-256.png" alt="Logo Foundeel" class="h-full w-full object-contain"></span>
+          <span class="font-display text-xl font-extrabold">Foundeel</span>
         </a>
         <button type="button" (click)="drawerOpen.set(false)" class="-mr-2 rounded-lg p-2 text-white/70 hover:text-white lg:hidden" aria-label="Fermer le menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>

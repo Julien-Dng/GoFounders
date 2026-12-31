@@ -260,7 +260,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                   rows="6"
                   maxlength="700"
                   class="w-full resize-none rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                  [placeholder]="isPro() ? 'Votre parcours, votre cabinet et la façon dont vous accompagnez cessions et reprises...' : showTeamFields() ? 'Présentez votre parcours, ce que vous construisez ou ce que vous pouvez apporter à un projet...' : 'Présentez votre parcours et ce qui vous amène sur GoFounders...'"
+                  [placeholder]="isPro() ? 'Votre parcours, votre cabinet et la façon dont vous accompagnez cessions et reprises...' : showTeamFields() ? 'Présentez votre parcours, ce que vous construisez ou ce que vous pouvez apporter à un projet...' : 'Présentez votre parcours et ce qui vous amène sur Foundeel...'"
                 ></textarea>
                 <div class="mt-2 flex items-center justify-between text-sm text-muted-foreground">
                   <span>Un texte court, concret et humain fonctionne mieux qu'un CV complet</span>
@@ -752,7 +752,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                                   @for (option of projectContributions; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
                                 </select>
                                 <p [id]="'role-contrib-help-' + i" class="mt-2 text-sm leading-relaxed text-muted-foreground">
-                                  Sans montant : les conditions se discutent en privé, avec l'aide d'un professionnel. GoFounders ne propose pas d'investissement
+                                  Sans montant : les conditions se discutent en privé, avec l'aide d'un professionnel. Foundeel ne propose pas d'investissement
                                 </p>
                               </div>
                             </div>
@@ -857,8 +857,8 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                               <span class="rounded-full bg-primary px-2 py-0.5 text-sm font-semibold text-white">Recommandé</span>
                             </span>
                             <span id="project-nda-required-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                              Avant de vous envoyer sa demande, l'associé doit accepter un engagement de confidentialité type. GoFounders conserve la preuve
-                              (nom, date, version du texte) et vous pouvez la télécharger. GoFounders n'assure pas de conseil juridique : pour un accord sur mesure,
+                              Avant de vous envoyer sa demande, l'associé doit accepter un engagement de confidentialité type. Foundeel conserve la preuve
+                              (nom, date, version du texte) et vous pouvez la télécharger. Foundeel n'assure pas de conseil juridique : pour un accord sur mesure,
                               faites appel à nos experts juridiques partenaires.
                             </span>
                           </span>

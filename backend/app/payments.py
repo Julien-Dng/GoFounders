@@ -34,7 +34,7 @@ class Offer:
 MEMBERS = frozenset({"entrepreneur", "talent", "buyer", "seller"})
 
 OFFERS: dict[str, Offer] = {
-    "PRO": Offer("GoFounders PRO", 2900, "subscription", MEMBERS),
+    "PRO": Offer("Foundeel PRO", 2900, "subscription", MEMBERS),
     # Mise en relation : dossier complet et contact du cédant, pour tout membre (un cédant ou un porteur de projet paie aussi).
     "INTRO": Offer("Mise en relation avec le cédant", 5000, "payment", MEMBERS, True, True),
     # Anciennes offres repreneur (avant la mise en relation à l'unité) : plus proposées sur le site.

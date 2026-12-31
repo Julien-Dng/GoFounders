@@ -38,7 +38,7 @@ Deno.serve(async request => {
       supabaseUrl,
       serviceKey,
       resendKey,
-      from: Deno.env.get('RESEND_FROM') ?? 'GoFounders <notifications@example.com>',
+      from: Deno.env.get('RESEND_FROM') ?? 'Foundeel <notifications@example.com>',
       siteUrl: Deno.env.get('SITE_URL') ?? 'http://localhost:4200',
     });
     return json({ ...report });

@@ -42,7 +42,7 @@ const ACTION_LINKS: Record<AiAction, ChatAction> = {
                 <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3z"/>
                 </svg>
-                Mon Assistant GoFounders
+                Mon Assistant Foundeel
               </h1>
               <p class="text-base text-muted-foreground sm:text-lg">Votre assistant personnel connaît votre profil, vos matches et vos signaux d'activité</p>
             </div>
@@ -123,7 +123,7 @@ const ACTION_LINKS: Record<AiAction, ChatAction> = {
                 <div class="space-y-6">
                   @if (chatHistory().length === 0) {
                     <div class="rounded-2xl bg-secondary p-4 leading-relaxed text-foreground">
-                      Bonjour {{ firstName() }}, je connais votre profil et votre activité sur GoFounders. Posez-moi une question ou choisissez une question suggérée
+                      Bonjour {{ firstName() }}, je connais votre profil et votre activité sur Foundeel. Posez-moi une question ou choisissez une question suggérée
                     </div>
                   }
                   @for (msg of chatHistory(); track $index) {

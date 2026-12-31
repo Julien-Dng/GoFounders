@@ -26,7 +26,7 @@ const PRODUCT_MESSAGES: Record<PaymentProduct, string> = {
 const LISTING_MESSAGES: Record<ListingProduct, string> = {
   FEATURE_7D: 'Annonce mise en avant pendant 7 jours',
   FEATURE_30D: 'Annonce mise en avant pendant 30 jours',
-  VERIFICATION: 'Demande de vérification envoyée : un membre de l’équipe GoFounders examine vos justificatifs',
+  VERIFICATION: 'Demande de vérification envoyée : un membre de l’équipe Foundeel examine vos justificatifs',
   INTRO: 'Mise en relation débloquée : le dossier complet et le contact du cédant sont ouverts',
 };
 

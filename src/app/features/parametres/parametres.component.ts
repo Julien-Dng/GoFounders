@@ -180,11 +180,11 @@ const DELETE_CONFIRMATION = 'SUPPRIMER';
             <details class="group rounded-[1.125rem] bg-white ring-1 ring-border">
               <summary class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-semibold text-primary [&::-webkit-details-marker]:hidden">
               <svg class="flex-shrink-0 text-primary" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
-              <span class="min-w-0 flex-1"><span class="block">Mes objectifs</span><span class="block text-sm font-normal text-muted-foreground">Ce que vous venez faire sur GoFounders</span></span>
+              <span class="min-w-0 flex-1"><span class="block">Mes objectifs</span><span class="block text-sm font-normal text-muted-foreground">Ce que vous venez faire sur Foundeel</span></span>
               <svg class="text-muted-foreground transition-transform group-open:rotate-180" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
               <section class="border-t border-border px-5 py-4" aria-label="Mes objectifs">
-                <p class="text-sm text-muted-foreground">Indiquez vos objectifs sur GoFounders</p>
+                <p class="text-sm text-muted-foreground">Indiquez vos objectifs sur Foundeel</p>
                 <ul class="mt-3 grid gap-2 sm:grid-cols-2">
                   @for (option of usageOptions; track option.value) {
                     <li>

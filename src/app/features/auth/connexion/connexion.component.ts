@@ -15,16 +15,16 @@ import { AuthAsideComponent } from '../../../shared/components/auth-aside/auth-a
       <div class="flex justify-center px-5 py-10 sm:px-10 lg:items-center lg:px-16">
       <div class="w-full max-w-[36rem]">
         <div class="flex items-center justify-between gap-4 lg:block">
-          <a routerLink="/" class="flex items-center gap-2 lg:hidden" aria-label="GoFounders, accueil">
+          <a routerLink="/" class="flex items-center gap-2 lg:hidden" aria-label="Foundeel, accueil">
             <img src="/assets/images/gofounders-logo-256.png" alt="" class="h-7 w-7 object-contain">
-            <span class="text-lg font-bold text-primary">GoFounders</span>
+            <span class="text-lg font-bold text-primary">Foundeel</span>
           </a>
           <a routerLink="/" class="text-sm font-medium text-accent hover:underline">Retour au site</a>
         </div>
 
         <div class="mb-8 mt-6">
           <h1 class="text-[length:calc(2.4rem*var(--text-scale,1)*var(--title-scale,1))] text-primary sm:text-[length:calc(2.8rem*var(--text-scale,1)*var(--title-scale,1))]">Heureux de vous retrouver</h1>
-          <p class="mt-3 text-muted-foreground">Connectez-vous à votre compte GoFounders</p>
+          <p class="mt-3 text-muted-foreground">Connectez-vous à votre compte Foundeel</p>
         </div>
 
         <div>

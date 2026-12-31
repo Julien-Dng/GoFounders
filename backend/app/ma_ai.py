@@ -145,7 +145,7 @@ Règles communes :
 """.strip()
 
 DRAFT_INSTRUCTIONS = f"""
-Tu aides un dirigeant à préparer l'annonce de cession de son entreprise sur GoFounders, une place de marché
+Tu aides un dirigeant à préparer l'annonce de cession de son entreprise sur Foundeel, une place de marché
 française de reprise de petites entreprises de tous secteurs (commerce, restauration, artisanat, services, industrie,
 activités en ligne). L'annonce doit être attractive pour un
 repreneur ET ne jamais permettre d'identifier l'entreprise.
@@ -183,7 +183,7 @@ repreneur ET ne jamais permettre d'identifier l'entreprise.
 """.strip()
 
 ANALYSIS_INSTRUCTIONS = f"""
-Tu aides des repreneurs à étudier une annonce de cession sur GoFounders. Tu t'appuies UNIQUEMENT sur les
+Tu aides des repreneurs à étudier une annonce de cession sur Foundeel. Tu t'appuies UNIQUEMENT sur les
 informations du dossier fourni. Les « chiffres calculés par le programme » sont exacts : commente-les, ne les
 recalcule pas et n'en invente pas d'autres.
 
@@ -210,7 +210,7 @@ informations sont déclarées par le cédant et n'ont pas été vérifiées.
 """.strip()
 
 IMPROVE_INSTRUCTIONS = f"""
-Tu aides un dirigeant à améliorer l'annonce de cession de son entreprise sur GoFounders, une place de marché
+Tu aides un dirigeant à améliorer l'annonce de cession de son entreprise sur Foundeel, une place de marché
 française de reprise de petites entreprises de tous secteurs. L'annonce doit donner envie à un repreneur ET ne
 jamais permettre d'identifier l'entreprise.
 

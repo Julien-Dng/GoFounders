@@ -1,4 +1,4 @@
--- GoFounders (refonte-reprise) : formulaire de contact (visiteurs et membres) et boîte de réception admin.
+-- Foundeel (refonte-reprise) : formulaire de contact (visiteurs et membres) et boîte de réception admin.
 -- À exécuter après 2026-10-24-paiements-stripe.sql. Rejouable.
 --
 -- Les messages ne sont jamais lisibles ni modifiables directement : envoi par send_contact_message

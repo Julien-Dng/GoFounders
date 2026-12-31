@@ -1,4 +1,4 @@
--- GoFounders (refonte-reprise) : règles du premier lancement.
+-- Foundeel (refonte-reprise) : règles du premier lancement.
 -- À exécuter après 2026-10-27-vitrine-associes.sql. Rejouable.
 --
 -- 1. Accès anticipé de 48 h désactivé : une annonce relue est visible de tous tout de suite.
@@ -128,7 +128,7 @@ begin
   new.withdrawn_by_admin := old.withdrawn_by_admin;
 
   if old.withdrawn_by_admin and new.status = 'active' then
-    raise exception 'Annonce retirée par la modération : contactez l''équipe GoFounders pour la remettre en ligne';
+    raise exception 'Annonce retirée par la modération : contactez l''équipe Foundeel pour la remettre en ligne';
   end if;
 
   if (new.sector, new.region, new.type, new.revenue, new.margin, new.age, new.price_min, new.price_max,

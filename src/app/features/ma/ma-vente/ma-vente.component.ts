@@ -127,7 +127,7 @@ const RANGES: Array<[number, string]> = [
 
               <label class="mt-5 flex cursor-pointer items-start gap-3 text-sm">
                 <input type="checkbox" class="mt-0.5 h-4 w-4 flex-shrink-0 accent-[#2450E8]" [checked]="consent()" (change)="consent.set(!consent())">
-                <span>J'accepte que GoFounders publie ce témoignage, avec le prix selon mon choix, le secteur et la région de l'annonce. Je peux le retirer à tout moment</span>
+                <span>J'accepte que Foundeel publie ce témoignage, avec le prix selon mon choix, le secteur et la région de l'annonce. Je peux le retirer à tout moment</span>
               </label>
 
               @if (message() && !done()) {

@@ -1,7 +1,11 @@
-# CLAUDE.md — GoFounders
+# CLAUDE.md — Foundeel
 
-> Ce fichier est la référence complète du projet GoFounders.
+> Ce fichier est la référence complète du projet Foundeel.
 > Lis-le entièrement avant d'écrire la moindre ligne de code. À tenir à jour à chaque changement de règle produit.
+> **Nom** : la plateforme s'appelle **Foundeel** (anciennement GoFounders, `2026-12-31-nom-foundeel.sql`). Seuls les
+> identifiants techniques gardent l'ancien nom : dépôt, Workers Cloudflare `gofounders` / `gofounders-api`, projet Angular et
+> `dist/gofounders`, tâches pg_cron `gofounders-*`, secrets du coffre `gofounders_*`, clés du navigateur `gofounders.*`,
+> fichiers du logo, comptes de test `@gofounders.test`. Tout texte affiché dit Foundeel.
 
 ---
 
@@ -18,7 +22,7 @@
 
 ## 🎯 Vision du produit
 
-**GoFounders** est une plateforme française qui met en relation :
+**Foundeel** est une plateforme française qui met en relation :
 - Des **porteurs de projet / entrepreneurs** qui cherchent des associés, co-fondateurs
 - Des **associés / experts** (développeurs, commerciaux, experts métier) qui proposent leurs compétences
 - Des **acheteurs / repreneurs** d'entreprises existantes
@@ -236,7 +240,7 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   « Photo illustrative » ; `2026-12-20b-photo-annonce.sql`), titre, secteur · région, « CA <année> », prix et l'indicateur
   du type d'activité le plus parlant (bail, couverts, MRR…)
 - Fiche : chiffres publics et graphiques calculés à partir des chiffres déclarés ; « Disponibilité confirmée par le cédant le … » (`availability_confirmed_at`, lisible de tous, masquée au-delà de 31 jours) ; « Mon suivi privé » pour une entreprise enregistrée ou débloquée (étape À étudier → Conclu, notes, date de relance ; `listing_notes`, visible de son auteur seulement, `ListingNotesService`, `2026-12-21-suivi-prive-disponibilite.sql`) ; dossier vérifié rendu explicite
-  (« Justificatifs contrôlés par GoFounders le <date> » et les points cochés par l'admin, `ma_listings.verified_checks`,
+  (« Justificatifs contrôlés par Foundeel le <date> » et les points cochés par l'admin, `ma_listings.verified_checks`,
   liste fermée `VERIFIED_CHECKS`, `2026-12-15d-verification-explicite.sql`) ; dossier complet, coordonnées
   choisies par le cédant et messagerie après engagement de confidentialité et paiement de 50 €
 - « Analyse assistée par IA » après déblocage (synthèse, chiffre d'affaires, rentabilité, vigilance, clients, questions, manques)
@@ -421,7 +425,7 @@ Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 �
   (`2026-12-09b-options-nda.sql`, composant `nda-options`) : durée 2, 3 ou 5 ans, non-sollicitation, réciprocité ;
   choisies par le porteur seulement s'il exige le NDA, par le cédant à l'étape « Confidentialité » du dépôt ; figées
   dans la preuve (`snapshot.nda_options`) à l'acceptation, preuves gardées jusqu'à 10 ans après. Preuve enregistrée (version, date, IP, navigateur, noms figés), conservée
-  même si un compte est supprimé. Toujours rappeler que GoFounders n'est pas partie à l'engagement et n'assure pas de
+  même si un compte est supprimé. Toujours rappeler que Foundeel n'est pas partie à l'engagement et n'assure pas de
   conseil juridique
 - **Relecture des annonces** : une annonce n'est publique que si `status = 'active'` ET `reviewed_at` renseigné
   (`moderate_ma_listing` : approve / reject / withdraw / restore, demande de corrections avec motif). Une modification

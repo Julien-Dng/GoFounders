@@ -9,7 +9,7 @@ const CONFIG: SendConfig = {
   supabaseUrl: 'https://projet.supabase.co',
   serviceKey: 'cle-service',
   resendKey: 'cle-resend',
-  from: 'GoFounders <notifications@site.fr>',
+  from: 'Foundeel <notifications@site.fr>',
   siteUrl: 'https://site.fr/',
 };
 
@@ -75,7 +75,7 @@ test('un lot : envoyé, échec retenté, adresse ou modèle introuvable définit
   assert.deepEqual(report, { sent: 1, failed: 3 });
   assert.equal(sent.length, 1);
   assert.ok(String(sent[0]['text']).startsWith('Bonjour Claire,'));
-  assert.equal(sent[0]['from'], 'GoFounders <notifications@site.fr>');
+  assert.equal(sent[0]['from'], 'Foundeel <notifications@site.fr>');
   const byId = Object.fromEntries(finished.map(item => [item['p_id'], item]));
   assert.equal(byId['1']['p_sent'], true);
   assert.equal(byId['2']['p_sent'], false);

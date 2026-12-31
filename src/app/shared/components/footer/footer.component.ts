@@ -17,7 +17,7 @@ import { SUPPORT_EMAIL } from '../../../core/config/offers';
               <div class="brand-logo-mark h-8 w-8">
                 <img src="/assets/images/gofounders-logo-256.png" alt="" class="h-full w-full object-contain">
               </div>
-              <span class="font-display text-xl font-extrabold">GoFounders</span>
+              <span class="font-display text-xl font-extrabold">Foundeel</span>
             </div>
             <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
               Des entreprises à transmettre.<br>Des rencontres pour entreprendre
@@ -64,7 +64,7 @@ import { SUPPORT_EMAIL } from '../../../core/config/offers';
         </div>
 
         <div class="mt-6 text-sm text-muted-foreground sm:mt-10 sm:border-t sm:border-border sm:pt-6">
-          <p>© {{ year }} GoFounders. GoFounders met en relation et n'assure pas de conseil juridique ou financier</p>
+          <p>© {{ year }} Foundeel. Foundeel met en relation et n'assure pas de conseil juridique ou financier</p>
         </div>
       </div>
     </footer>

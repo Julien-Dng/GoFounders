@@ -74,7 +74,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                     <span class="flex h-full w-full items-center justify-center rounded-2xl bg-primary text-4xl font-semibold text-white" aria-hidden="true">{{ associate.initials }}</span>
                   }
                   @if (isVerified()) {
-                    <span class="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary" title="Profil vérifié par GoFounders">
+                    <span class="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary" title="Profil vérifié par Foundeel">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     </span>
                   }
@@ -121,7 +121,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                   <h1 class="flex items-center gap-2 text-2xl font-bold text-primary sm:text-4xl">
                     {{ project.displayName }}
                     @if (isVerified()) {
-                      <svg class="flex-shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Porteur de projet vérifié"><title>Porteur de projet vérifié par GoFounders</title><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
+                      <svg class="flex-shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Porteur de projet vérifié"><title>Porteur de projet vérifié par Foundeel</title><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
                     }
                   </h1>
                   @if (projectDetails()?.tagline) {
@@ -393,7 +393,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                   <div class="rounded-2xl border border-accent/20 bg-accent/[0.04] p-5">
                     <h3 class="mb-1 font-semibold">Apport financier</h3>
                     <p class="text-sm leading-relaxed text-muted-foreground">
-                      GoFounders ne propose pas d'investissement. Les conditions d'entrée au capital se négocient directement entre les parties,
+                      Foundeel ne propose pas d'investissement. Les conditions d'entrée au capital se négocient directement entre les parties,
                       avec l'aide d'un professionnel (avocat, expert-comptable)
                     </p>
                   </div>
@@ -421,7 +421,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                     <span class="flex h-full w-full items-center justify-center rounded-2xl bg-[#EAF0FF] text-3xl font-semibold text-accent" aria-hidden="true">{{ member.initials }}</span>
                   }
                   @if (isVerified()) {
-                    <span class="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary" title="Profil vérifié par GoFounders">
+                    <span class="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary" title="Profil vérifié par Foundeel">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     </span>
                   }
@@ -468,7 +468,7 @@ import { MessagingService } from '../../core/services/messaging.service';
                       <span class="flex h-full w-full items-center justify-center rounded-full bg-accent/10 text-xl font-bold text-primary sm:text-2xl" aria-hidden="true">{{ profileInitials() }}</span>
                     }
                     @if (isVerified()) {
-                      <span class="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-primary" title="Profil vérifié par GoFounders">
+                      <span class="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-primary" title="Profil vérifié par Foundeel">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                       </span>
                     }
@@ -797,7 +797,7 @@ import { MessagingService } from '../../core/services/messaging.service';
               <span>J'ai lu et j'accepte cet engagement de confidentialité (version {{ ndaVersion }})</span>
             </label>
             <p class="mt-2 text-sm text-muted-foreground">
-              Votre acceptation est enregistrée comme preuve (nom, date, version du texte, adresse IP). GoFounders n'est pas partie à cet engagement et n'assure pas de conseil juridique
+              Votre acceptation est enregistrée comme preuve (nom, date, version du texte, adresse IP). Foundeel n'est pas partie à cet engagement et n'assure pas de conseil juridique
             </p>
             <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button type="button" (click)="closeNdaModal()" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-accent">

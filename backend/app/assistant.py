@@ -22,7 +22,7 @@ RESPONSE_SCHEMA = {
 
 REFUSAL_REPLY = (
     "Je ne peux pas répondre à cette demande. "
-    "Posez-moi une question sur votre profil, vos contacts ou votre utilisation de GoFounders."
+    "Posez-moi une question sur votre profil, vos contacts ou votre utilisation de Foundeel."
 )
 FALLBACK_REPLY = "Je n'ai pas pu formuler de réponse. Pouvez-vous reformuler votre question ?"
 

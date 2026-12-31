@@ -210,7 +210,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                             <span class="inline-block rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white">En vedette</span>
                             <h3 [id]="'featured-' + item.listing.id" class="mt-2 text-lg font-bold leading-snug text-primary group-hover:text-accent sm:text-xl">
                               <a [routerLink]="['/ma/annonce', item.listing.id]" class="after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:underline">{{ item.listing.title || item.listing.sector }}</a>
-                              @if (item.listing.verified) { <app-verified-badge [size]="18" class="ml-1" label="Justificatifs contrôlés par GoFounders" /> }
+                              @if (item.listing.verified) { <app-verified-badge [size]="18" class="ml-1" label="Justificatifs contrôlés par Foundeel" /> }
                             </h3>
                             <p class="mt-1 text-sm text-muted-foreground">{{ item.listing.sector }} · {{ item.listing.region }}</p>
                           </div>

@@ -115,7 +115,7 @@ type SearchProfileType = ProfileType;
               <svg class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </div>
             <button type="button" (click)="investorsOnly.set(!investorsOnly())" [attr.aria-pressed]="investorsOnly()"
-                    title="Associés prêts à entrer au capital avec un apport, ou à en discuter. Les montants se discutent en privé ; GoFounders ne propose pas d'investissement"
+                    title="Associés prêts à entrer au capital avec un apport, ou à en discuter. Les montants se discutent en privé ; Foundeel ne propose pas d'investissement"
                     class="flex-shrink-0 whitespace-nowrap rounded-full border bg-white px-4 py-2.5 text-[16px] leading-tight transition-colors sm:text-base sm:leading-normal"
                     [ngClass]="investorsOnly() ? 'border-primary font-semibold text-primary' : 'border-input text-foreground/75 hover:border-primary'">Prêt à investir</button>
             }
@@ -151,7 +151,7 @@ type SearchProfileType = ProfileType;
                   <input type="checkbox" [checked]="openToEquityOnly()" (change)="openToEquityOnly.set(!openToEquityOnly())" class="mt-1 h-4 w-4 flex-shrink-0 rounded border-input accent-[#2450E8]" aria-describedby="equity-filter-help">
                   <span>
                     Ouvert à un associé avec apport
-                    <span id="equity-filter-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">Les conditions se négocient en privé ; GoFounders ne propose pas d'investissement</span>
+                    <span id="equity-filter-help" class="mt-1 block text-sm leading-relaxed text-muted-foreground">Les conditions se négocient en privé ; Foundeel ne propose pas d'investissement</span>
                   </span>
                 </label>
               </div>
@@ -287,7 +287,7 @@ type SearchProfileType = ProfileType;
                     <span class="truncate">{{ shortName(profile.displayName) }}{{ profile.location ? ' · ' + profile.location : '' }}</span>
                     @if (profile.verified) {
                       <svg class="flex-shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profil vérifié">
-                        <title>Profil vérifié par GoFounders</title>
+                        <title>Profil vérifié par Foundeel</title>
                         <circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>
                       </svg>
                     }
@@ -326,7 +326,7 @@ type SearchProfileType = ProfileType;
               <a [routerLink]="['/profil', profile.id]" class="line-clamp-1 outline-none after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:underline">{{ profile.displayName }}</a>
               @if (profile.verified) {
                 <svg class="flex-shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="#2563EB" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Porteur de projet vérifié">
-                  <title>Porteur de projet vérifié par GoFounders</title>
+                  <title>Porteur de projet vérifié par Foundeel</title>
                   <circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>
                 </svg>
               }

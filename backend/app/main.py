@@ -1,4 +1,4 @@
-"""API GoFounders : assistant IA contextuel (/coaching-ia), avec OpenAI ou Claude.
+"""API Foundeel : assistant IA contextuel (/coaching-ia), avec OpenAI ou Claude.
 
 Lancement local : uvicorn app.main:app --reload --port 8000
 """
@@ -69,7 +69,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
 
 
-app = FastAPI(title="GoFounders API", lifespan=lifespan)
+app = FastAPI(title="Foundeel API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().origins,

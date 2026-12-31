@@ -18,9 +18,9 @@ export interface RenderedEmail {
 
 export const TEMPLATES: Readonly<Record<string, Template>> = {
   new_message: {
-    subject: "Vous avez un nouveau message sur GoFounders",
+    subject: "Vous avez un nouveau message sur Foundeel",
     paragraphs: [
-      "Vous avez reçu un nouveau message dans votre messagerie GoFounders.",
+      "Vous avez reçu un nouveau message dans votre messagerie Foundeel.",
       "Pour préserver la confidentialité de vos échanges, son contenu n'est pas reproduit dans cet e-mail.",
     ],
     cta: "Lire le message",
@@ -66,7 +66,7 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     subject: "Votre demande d'accès n'a pas été retenue",
     paragraphs: [
       "Le cédant de l'annonce « {listing_label} » n'a pas donné suite à votre demande d'accès.",
-      "D'autres entreprises sont à reprendre sur GoFounders.",
+      "D'autres entreprises sont à reprendre sur Foundeel.",
     ],
     cta: "Voir les annonces",
     path: "/ma",
@@ -141,7 +141,7 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     subject: "Votre demande d'accès n'a pas été retenue",
     paragraphs: [
       "Le cédant de l'annonce « {listing_label} » n'a pas donné suite à votre demande d'accès. Aucun montant n'a été débité.",
-      "D'autres entreprises sont à reprendre sur GoFounders.",
+      "D'autres entreprises sont à reprendre sur Foundeel.",
     ],
     cta: "Voir les annonces",
     path: "/ma",
@@ -202,7 +202,7 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
   },
 };
 
-const FOOTER = 'GoFounders · Vous recevez cet e-mail car vous avez un compte sur GoFounders. Réglez vos e-mails dans Paramètres.';
+const FOOTER = 'Foundeel · Vous recevez cet e-mail car vous avez un compte sur Foundeel. Réglez vos e-mails dans Paramètres.';
 
 function escapeHtml(value: string): string {
   return value

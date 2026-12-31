@@ -23,8 +23,8 @@ Fichiers : `index.ts` (point d'entrée, vérifie le secret), `send.ts` (envoi du
    `templates.ts`, puis décocher « Verify JWT » dans ses réglages).
 4. **Secrets de la fonction** (Edge Functions > Secrets) :
    - `RESEND_API_KEY` : la clé Resend ;
-   - `RESEND_FROM` : `GoFounders <notifications@votre-domaine.fr>` (adresse du domaine vérifié) ;
-   - `SITE_URL` : l'adresse du site, par exemple `https://gofounders.fr` (liens des e-mails) ;
+   - `RESEND_FROM` : `Foundeel <notifications@votre-domaine.fr>` (adresse du domaine vérifié) ;
+   - `SITE_URL` : l'adresse du site, par exemple `https://foundeel.fr` (liens des e-mails) ;
    - `CRON_SECRET` : la valeur de l'étape 2.
    `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` sont fournis par Supabase, rien à faire.
 5. **Coffre (Vault)**, dans SQL Editor, en remplaçant les deux valeurs :

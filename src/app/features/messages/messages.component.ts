@@ -281,7 +281,7 @@ interface ConversationPreview {
                 [name]="selectedProfile()?.displayName ?? selectedConv()!.name"
               />
               <h3 class="text-base font-semibold">{{ selectedProfile()?.displayName ?? selectedConv()!.name }}</h3>
-              <p class="mt-1 text-sm font-medium text-muted-foreground">{{ selectedProfile()?.title ?? 'Profil GoFounders' }}</p>
+              <p class="mt-1 text-sm font-medium text-muted-foreground">{{ selectedProfile()?.title ?? 'Profil Foundeel' }}</p>
 
               <div class="mt-4 grid gap-2 text-left" [class.grid-cols-2]="selectedCompatibility() !== null">
                 @if (selectedCompatibility(); as compatibility) {
@@ -508,7 +508,7 @@ interface ConversationPreview {
               <span>J'ai lu et j'accepte cet engagement de confidentialité (version {{ ndaVersion }})</span>
             </label>
             <p class="mt-2 text-sm text-muted-foreground">
-              Votre acceptation est enregistrée comme preuve (nom, date, version du texte, adresse IP). GoFounders n'est pas partie à cet engagement et n'assure pas de conseil juridique
+              Votre acceptation est enregistrée comme preuve (nom, date, version du texte, adresse IP). Foundeel n'est pas partie à cet engagement et n'assure pas de conseil juridique
             </p>
             @if (accessError()) {
               <p class="mt-2 text-sm text-destructive" role="alert">{{ accessError() }}</p>

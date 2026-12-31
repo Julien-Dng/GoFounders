@@ -14,13 +14,13 @@ interface LegalSection {
 // Politique de confidentialité. PROJET à faire valider par un avocat avant la mise en ligne. Elle doit décrire ce que
 // le site fait réellement : toute nouvelle donnée collectée, tout nouveau prestataire ou toute nouvelle durée de
 // conservation = mise à jour de cette page et nouvelle PRIVACY_VERSION.
-const PRIVACY_VERSION = '22 décembre 2026';
+const PRIVACY_VERSION = '31 décembre 2026';
 
 const SECTIONS: readonly LegalSection[] = [
   {
     title: '1. Responsable du traitement',
     blocks: [
-      'Le responsable du traitement des données personnelles collectées sur GoFounders est Oasis Web Agency, SAS au capital de 1 000 €, 15 rue des Halles, 75001 Paris, RCS Paris 912 877 099, qui édite GoFounders. Pour toute question relative à vos données, écrivez à l’adresse indiquée en bas de cette page.',
+      'Le responsable du traitement des données personnelles collectées sur Foundeel est Oasis Web Agency, SAS au capital de 1 000 €, 15 rue des Halles, 75001 Paris, RCS Paris 912 877 099, qui édite Foundeel. Pour toute question relative à vos données, écrivez à l’adresse indiquée en bas de cette page.',
     ],
   },
   {
@@ -28,7 +28,7 @@ const SECTIONS: readonly LegalSection[] = [
     blocks: [
       'Nous ne collectons que les données utiles au service :',
       [
-        'Compte : nom, adresse e-mail, mot de passe (enregistré sous forme chiffrée, nous ne le connaissons pas), localisation, objectifs choisis sur GoFounders',
+        'Compte : nom, adresse e-mail, mot de passe (enregistré sous forme chiffrée, nous ne le connaissons pas), localisation, objectifs choisis sur Foundeel',
         'Profil : photo, présentation, intitulé, compétences, disponibilité, disposition à investir (sans montant), liens LinkedIn, site et GitHub, recherche de reprise (type d’entreprise, budget, région), selon ce que vous renseignez. La photo est obligatoire pour apparaître comme associé dans la recherche ; sur les cartes de résultats, seuls le prénom et l’initiale du nom sont affichés',
         'Projet : description, secteur, stade, profils recherchés, partie confidentielle éventuelle',
         'Annonce de cession : informations et chiffres de l’entreprise, prix, photo publique facultative (réencodée avant l’envoi, sans le lieu ni l’appareil enregistrés dans le fichier d’origine), partie confidentielle du dossier, coordonnées que vous choisissez de communiquer aux repreneurs, justificatifs indiqués pour le dossier vérifié',
@@ -50,9 +50,9 @@ const SECTIONS: readonly LegalSection[] = [
     title: '3. Finalités et bases légales',
     blocks: [
       [
-        'Fournir le service (compte, profils, annonces, recherche, messagerie, mise en relation, e-mails liés à votre activité) : exécution du contrat qui vous lie à GoFounders',
+        'Fournir le service (compte, profils, annonces, recherche, messagerie, mise en relation, e-mails liés à votre activité) : exécution du contrat qui vous lie à Foundeel',
         'Encaisser les paiements, gérer les abonnements et tenir la comptabilité : exécution du contrat et obligations légales',
-        'Conserver la preuve des engagements de confidentialité : intérêt légitime des parties et de GoFounders à pouvoir prouver l’engagement',
+        'Conserver la preuve des engagements de confidentialité : intérêt légitime des parties et de Foundeel à pouvoir prouver l’engagement',
         'Relire les annonces, traiter les signalements, prévenir la fraude et les abus (limites de contacts, essai gratuit unique, limites du formulaire de contact) : intérêt légitime à assurer la sécurité et la qualité du service',
         'Fournir aux cédants les statistiques de leurs annonces : intérêt légitime',
         'Afficher votre profil ou votre projet de façon anonyme sur la page publique « Trouver un associé » : votre consentement, retirable à tout moment',
@@ -71,7 +71,7 @@ const SECTIONS: readonly LegalSection[] = [
         'Les profils et projets sont visibles par les membres connectés selon vos réglages de visibilité ; un profil masqué n’apparaît pas dans la recherche. La partie confidentielle d’un projet n’est ouverte qu’aux personnes que son porteur autorise',
         'Une demande d’accès à un dossier renforcé (nom, ville, présentation, budget et projet) n’est transmise qu’au cédant de l’annonce, avec votre accord',
         'Votre adresse e-mail n’est jamais affichée aux autres membres',
-        'L’équipe GoFounders accède aux données nécessaires à la relecture des annonces, au traitement des signalements et à l’assistance',
+        'L’équipe Foundeel accède aux données nécessaires à la relecture des annonces, au traitement des signalements et à l’assistance',
         'Nos prestataires techniques, uniquement pour ce qui est nécessaire à leur mission (article 6)',
       ],
     ],
@@ -115,13 +115,13 @@ const SECTIONS: readonly LegalSection[] = [
   {
     title: '8. Cookies et stockage dans le navigateur',
     blocks: [
-      'GoFounders n’utilise ni cookie publicitaire ni outil de mesure d’audience. Le site enregistre seulement dans votre navigateur ce qui est nécessaire à son fonctionnement : votre session de connexion et quelques préférences d’affichage (par exemple les étapes que vous avez choisi de ne plus voir sur votre tableau de bord). Ces éléments ne nécessitent pas votre consentement ; vous pouvez les effacer depuis les réglages de votre navigateur, ce qui vous déconnecte.',
+      'Foundeel n’utilise ni cookie publicitaire ni outil de mesure d’audience. Le site enregistre seulement dans votre navigateur ce qui est nécessaire à son fonctionnement : votre session de connexion et quelques préférences d’affichage (par exemple les étapes que vous avez choisi de ne plus voir sur votre tableau de bord). Ces éléments ne nécessitent pas votre consentement ; vous pouvez les effacer depuis les réglages de votre navigateur, ce qui vous déconnecte.',
     ],
   },
   {
     title: '9. Sécurité',
     blocks: [
-      'Les échanges avec le site sont chiffrés. L’accès aux données est limité par des règles appliquées directement dans la base de données : par exemple, la partie confidentielle d’une annonce ou d’un projet ne peut être lue que par les personnes autorisées. Les accès de l’équipe GoFounders sont réservés aux personnes qui en ont besoin.',
+      'Les échanges avec le site sont chiffrés. L’accès aux données est limité par des règles appliquées directement dans la base de données : par exemple, la partie confidentielle d’une annonce ou d’un projet ne peut être lue que par les personnes autorisées. Les accès de l’équipe Foundeel sont réservés aux personnes qui en ont besoin.',
     ],
   },
   {
@@ -177,7 +177,7 @@ const SECTIONS: readonly LegalSection[] = [
           <section class="mt-12 rounded-[10px] bg-secondary p-5 text-sm leading-relaxed text-muted-foreground sm:p-6">
             <h2 class="mb-2 text-base font-semibold text-primary">Contact</h2>
             <p>
-              Oasis Web Agency (GoFounders), 15 rue des Halles, 75001 Paris ·
+              Oasis Web Agency (Foundeel), 15 rue des Halles, 75001 Paris ·
               <a class="font-semibold text-accent hover:underline" [href]="'mailto:' + supportEmail">{{ supportEmail }}</a> ·
               <a routerLink="/mentions-legales" class="font-semibold text-accent hover:underline">mentions légales</a> ·
               <a routerLink="/conditions-generales" class="font-semibold text-accent hover:underline">conditions générales</a>

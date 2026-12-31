@@ -1,4 +1,4 @@
--- GoFounders (refonte-reprise) : annonces plus complètes.
+-- Foundeel (refonte-reprise) : annonces plus complètes.
 -- À exécuter après 2026-10-25-contact.sql. Rejouable.
 --
 -- Nouvelles informations, toutes facultatives :

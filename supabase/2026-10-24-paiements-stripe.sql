@@ -1,4 +1,4 @@
--- GoFounders (refonte-reprise) : paiements réels par Stripe.
+-- Foundeel (refonte-reprise) : paiements réels par Stripe.
 -- À exécuter après 2026-10-23-ventes-reussies.sql. Rejouable.
 --
 -- Le back Python crée la session Stripe Checkout, Stripe confirme le paiement par webhook, et le back

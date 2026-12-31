@@ -86,7 +86,7 @@ begin
 
   -- Refusée : plus rien ne se modifie sans la modération.
   if old.status = 'refused' then
-    raise exception 'ANNONCE_REFUSEE' using detail = 'Annonce refusée par la modération : contactez l''équipe GoFounders si vous pensez qu''il s''agit d''une erreur';
+    raise exception 'ANNONCE_REFUSEE' using detail = 'Annonce refusée par la modération : contactez l''équipe Foundeel si vous pensez qu''il s''agit d''une erreur';
   end if;
 
   if new.status is distinct from old.status then
@@ -100,7 +100,7 @@ begin
       raise exception 'STATUT_INVALIDE' using detail = 'Un brouillon s''envoie en relecture ou se supprime';
     end if;
     if old.withdrawn_by_admin and new.status = 'active' then
-      raise exception 'Annonce retirée par la modération : contactez l''équipe GoFounders pour la remettre en ligne';
+      raise exception 'Annonce retirée par la modération : contactez l''équipe Foundeel pour la remettre en ligne';
     end if;
     -- Envoi d'un brouillon ou renvoi après corrections : nouvelle relecture.
     if new.status = 'active' and old.status in ('draft', 'changes_requested') then

@@ -135,7 +135,7 @@ const STAGE_LABELS: Record<string, string> = {
             <div class="mt-8 rounded-[1.125rem] bg-white p-10 text-center ring-1 ring-border">
               <h3 class="text-2xl text-primary">{{ tab() === 'talent' ? 'Les premiers associés arrivent' : 'Les premiers projets arrivent' }}</h3>
               <p class="mx-auto mt-3 max-w-[52ch] text-base leading-relaxed text-muted-foreground">
-                La communauté démarre. Inscrivez-vous pour être parmi les premiers visibles : vous serez prévenu dès qu'un profil compatible rejoint GoFounders
+                La communauté démarre. Inscrivez-vous pour être parmi les premiers visibles : vous serez prévenu dès qu'un profil compatible rejoint Foundeel
               </p>
               <a routerLink="/inscription" [queryParams]="{ profil: tab() === 'talent' ? 'talent' : 'entrepreneur' }" class="mt-6 inline-block rounded-[10px] bg-accent px-4 py-2 font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">
                 {{ tab() === 'talent' ? 'Rejoindre la liste des associés' : 'Présenter mon projet' }}

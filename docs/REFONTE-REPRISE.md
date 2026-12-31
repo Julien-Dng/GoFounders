@@ -137,7 +137,7 @@ On fixe ces seuils **avant** de commencer et on ne les modifie pas après coup.
 - **Semaine 4 : mesurer et décider.** On remplit le tableau et on rappelle 5 repreneurs qui n'ont pas payé pour savoir pourquoi.
 
 **Message type pour les cédants :**
-> « Salut [prénom], je lance GoFounders, une place discrète pour céder des petites entreprises numériques en France. Si un jour tu envisages de passer la main sur [produit], je peux te présenter des repreneurs qualifiés. C'est gratuit et anonyme : ton nom n'apparaît qu'avec ton accord. Ça t'intéresse d'en parler 10 min ? »
+> « Salut [prénom], je lance Foundeel, une place discrète pour céder des petites entreprises numériques en France. Si un jour tu envisages de passer la main sur [produit], je peux te présenter des repreneurs qualifiés. C'est gratuit et anonyme : ton nom n'apparaît qu'avec ton accord. Ça t'intéresse d'en parler 10 min ? »
 
 ## 5. Après le test
 
@@ -157,5 +157,5 @@ On fixe ces seuils **avant** de commencer et on ne les modifie pas après coup.
 ## 6. Points à trancher entre nous
 - On part sur la niche numérique, ou les TPE classiques dès le départ ?
 - Qui s'occupe du sourcing des vendeurs, et qui des repreneurs ?
-- On garde le nom GoFounders, ou on prend un nom plus orienté reprise ?
+- On garde le nom Foundeel, ou on prend un nom plus orienté reprise ?
 - La page `/tarifs` affiche encore FREE/PRO/PREMIUM : on la simplifie maintenant ou après le test ?

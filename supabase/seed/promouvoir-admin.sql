@@ -1,4 +1,4 @@
--- Donne les droits d'administrateur à un compte GoFounders existant.
+-- Donne les droits d'administrateur à un compte Foundeel existant.
 -- 1. Créez d'abord le compte normalement sur le site (/inscription), avec votre propre mot de passe.
 -- 2. Remplacez l'email ci-dessous, puis exécutez ce script dans le SQL Editor de Supabase.
 -- 3. Déconnectez-vous puis reconnectez-vous sur le site : les menus admin apparaissent

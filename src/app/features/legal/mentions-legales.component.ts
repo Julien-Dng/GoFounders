@@ -19,7 +19,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
           <p class="eyebrow">Informations légales</p>
           <h1 class="mt-3 mb-6 text-3xl font-semibold text-primary sm:text-5xl">Mentions légales</h1>
           <p class="mb-10 text-lg leading-relaxed text-muted-foreground">
-            GoFounders est un service édité par la société Oasis Web Agency.
+            Foundeel est un service édité par la société Oasis Web Agency.
           </p>
 
           <div class="space-y-8 text-muted-foreground">
@@ -31,7 +31,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
                 <li>Immatriculée au RCS de Paris sous le numéro 912 877 099</li>
                 <li>SIRET du siège&nbsp;: 912 877 099 00016</li>
                 <li>Numéro de TVA intracommunautaire&nbsp;: FR45912877099</li>
-                <li>GoFounders est un nom commercial d'Oasis Web Agency</li>
+                <li>Foundeel est un nom commercial d'Oasis Web Agency</li>
               </ul>
             </section>
 
@@ -60,7 +60,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
             <section>
               <h2 class="mb-3 text-xl font-semibold text-primary">Propriété intellectuelle</h2>
               <p class="leading-relaxed">
-                Le nom GoFounders, les textes, interfaces et éléments graphiques du site appartiennent à Oasis Web Agency, sauf mention contraire.
+                Le nom Foundeel, les textes, interfaces et éléments graphiques du site appartiennent à Oasis Web Agency, sauf mention contraire.
                 Toute reproduction sans autorisation écrite est interdite. Les annonces et profils restent la propriété de leurs auteurs, qui en
                 sont responsables.
               </p>

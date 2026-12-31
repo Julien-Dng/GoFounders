@@ -19,7 +19,7 @@ import { PasswordCriteriaComponent } from '../../../shared/components/password-c
         <div class="mb-8 text-center">
           <p class="eyebrow">Mon compte</p>
           <h1 class="mb-2 mt-3 text-3xl font-semibold text-primary sm:text-4xl">Nouveau mot de passe</h1>
-          <p class="text-muted-foreground">Choisissez le mot de passe de votre compte GoFounders</p>
+          <p class="text-muted-foreground">Choisissez le mot de passe de votre compte Foundeel</p>
         </div>
 
         <div class="rounded-[1.125rem] bg-white p-6 ring-1 ring-border sm:p-10">

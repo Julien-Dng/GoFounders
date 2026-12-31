@@ -1,4 +1,4 @@
--- GoFounders (refonte-reprise) : vitrine publique « Trouver un associé » (/associes).
+-- Foundeel (refonte-reprise) : vitrine publique « Trouver un associé » (/associes).
 -- À exécuter après 2026-10-26-annonces-enrichies.sql. Rejouable.
 --
 -- Les profils restent illisibles par les visiteurs (2026-10-12-profils-par-role.sql). Cette vitrine passe par une

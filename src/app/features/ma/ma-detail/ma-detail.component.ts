@@ -54,7 +54,7 @@ import { LISTING_NOTE_MAX, LISTING_NOTE_STEPS, ListingNote, ListingNoteStep, Lis
             <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-8">
             <div class="min-w-0 flex-1">
               <p class="eyebrow">{{ item.sector }}</p>
-              <h1 class="mt-1.5 text-[length:calc(1.9rem*var(--text-scale,1)*var(--title-scale,1))] leading-tight text-primary sm:text-[length:calc(2.6rem*var(--text-scale,1)*var(--title-scale,1))]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="28" class="ml-2" label="Justificatifs contrôlés par GoFounders" /> }</h1>
+              <h1 class="mt-1.5 text-[length:calc(1.9rem*var(--text-scale,1)*var(--title-scale,1))] leading-tight text-primary sm:text-[length:calc(2.6rem*var(--text-scale,1)*var(--title-scale,1))]">{{ item.title || item.sector + ', ' + item.region }}@if (item.verified) { <app-verified-badge [size]="28" class="ml-2" label="Justificatifs contrôlés par Foundeel" /> }</h1>
               <p class="mt-2 text-base text-muted-foreground">{{ headerLine() }}</p>
               @if (availabilityDate()) {
                 <p class="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -65,7 +65,7 @@ import { LISTING_NOTE_MAX, LISTING_NOTE_STEPS, ListingNote, ListingNoteStep, Lis
               @if (item.verified || item.featured || item.confidentialityMode === 'reinforced') {
                 <div class="mt-3 flex flex-wrap items-center gap-2">
                   @if (item.verified) {
-                    <a href="#justificatifs" class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-sm font-semibold text-sky-700 hover:underline"><app-verified-badge [size]="16" label="Justificatifs contrôlés par GoFounders" />Justificatifs contrôlés</a>
+                    <a href="#justificatifs" class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-sm font-semibold text-sky-700 hover:underline"><app-verified-badge [size]="16" label="Justificatifs contrôlés par Foundeel" />Justificatifs contrôlés</a>
                   }
                   @if (item.featured) {
                     <span class="rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white">En vedette</span>
@@ -111,8 +111,8 @@ import { LISTING_NOTE_MAX, LISTING_NOTE_STEPS, ListingNote, ListingNoteStep, Lis
           @if (item.verified) {
             <section id="justificatifs" class="scroll-mt-32 rounded-[1.125rem] border border-sky-200 bg-sky-50/60 p-6" aria-labelledby="justificatifs-title">
               <h2 id="justificatifs-title" class="flex items-center gap-2 text-lg font-bold text-primary">
-                <app-verified-badge [size]="20" label="Justificatifs contrôlés par GoFounders" />
-                <span>Justificatifs contrôlés par GoFounders@if (verifiedDate()) { <span class="font-semibold"> le {{ verifiedDate() }}</span> }</span>
+                <app-verified-badge [size]="20" label="Justificatifs contrôlés par Foundeel" />
+                <span>Justificatifs contrôlés par Foundeel@if (verifiedDate()) { <span class="font-semibold"> le {{ verifiedDate() }}</span> }</span>
               </h2>
               @if (verifiedChecks().length > 0) {
                 <ul class="mt-3 grid gap-2 text-base text-foreground/80 sm:grid-cols-2">
@@ -313,7 +313,7 @@ import { LISTING_NOTE_MAX, LISTING_NOTE_STEPS, ListingNote, ListingNoteStep, Lis
                             }
                           </div>
                         }
-                        <p class="text-muted-foreground">Version {{ ndaVersion }}. GoFounders n'est pas partie à cet engagement et n'assure pas de conseil juridique</p>
+                        <p class="text-muted-foreground">Version {{ ndaVersion }}. Foundeel n'est pas partie à cet engagement et n'assure pas de conseil juridique</p>
                       </div>
                     </details>
                     <label class="mt-4 flex cursor-pointer items-start gap-3">
@@ -482,7 +482,7 @@ import { LISTING_NOTE_MAX, LISTING_NOTE_STEPS, ListingNote, ListingNoteStep, Lis
 
                     @if (analysisFigures().length > 0) {
                       <div class="mt-6 rounded-xl bg-secondary/60 p-4 sm:p-5">
-                        <h3 class="font-semibold text-primary">Chiffres calculés par GoFounders</h3>
+                        <h3 class="font-semibold text-primary">Chiffres calculés par Foundeel</h3>
                         <dl class="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
                           @for (figure of analysisFigures(); track figure.label) {
                             <div>
@@ -945,7 +945,7 @@ export class MaDetailComponent implements OnInit {
       ? { title: 'Demandez l’accès, puis débloquez', text: "Demande gratuite d'abord : le cédant répond sous 72 heures. S'il accepte, acceptez l'engagement de confidentialité et payez 50 € : le dossier complet, ses coordonnées et la messagerie s'ouvrent aussitôt" }
       : { title: 'Débloquez le dossier', text: "Acceptez l'engagement de confidentialité et payez 50 € : le dossier complet, les coordonnées du cédant et la messagerie s'ouvrent aussitôt, sans attendre son accord" },
     { title: 'Demandez les justificatifs', text: "Bilans des trois derniers exercices, relevés de chiffre d'affaires, accès en lecture aux outils (analytics, paiements, comptabilité)" },
-    { title: 'Faites-vous accompagner', text: "Un expert-comptable et un avocat vérifient le dossier avant toute lettre d'intention. GoFounders n'intervient pas dans la négociation" },
+    { title: 'Faites-vous accompagner', text: "Un expert-comptable et un avocat vérifient le dossier avant toute lettre d'intention. Foundeel n'intervient pas dans la négociation" },
   ]);
 
   // Tout membre (hors compte pro) peut débloquer un dossier : un cédant ou un porteur de projet paie aussi les 50 €.

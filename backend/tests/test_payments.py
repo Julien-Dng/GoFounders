@@ -99,7 +99,7 @@ def client_for():
             supabase_url="https://test.supabase.co",
             supabase_service_role_key="service-key",
             stripe_webhook_secret=SECRET,
-            site_url="https://gofounders.fr",
+            site_url="https://foundeel.fr",
         )
         app.state.request_log = defaultdict(deque)
         return TestClient(app)

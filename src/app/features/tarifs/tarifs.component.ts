@@ -359,7 +359,7 @@ interface PricingFeature {
               <li>Premier échange gratuit, devis sous 48 h ouvrées</li>
               <li>{{ tab() === 'associes' ? 'Un interlocuteur dédié tout au long de la recherche' : "Un interlocuteur dédié jusqu'à la signature" }}</li>
             </ul>
-            <p class="mt-4 text-sm leading-relaxed text-muted-foreground">GoFounders n'assure pas de conseil juridique : les actes sont réalisés par nos experts partenaires</p>
+            <p class="mt-4 text-sm leading-relaxed text-muted-foreground">Foundeel n'assure pas de conseil juridique : les actes sont réalisés par nos experts partenaires</p>
             <img src="/assets/images/tarifs/accompagnement.webp" alt="Une conseillère présente des graphiques à un dirigeant, à une table de travail" width="1200" height="800" loading="lazy" class="mt-6 hidden aspect-[3/2] w-full rounded-2xl object-cover lg:block">
           </div>
           <div class="flex flex-col rounded-2xl bg-secondary p-6 lg:col-span-8">
@@ -582,14 +582,14 @@ export class TarifsComponent {
         {
           title: 'Annuaire des professionnels',
           price: OFFER_PRICES.PRO_DIRECTORY.label,
-          description: `Votre fiche dans l’annuaire GoFounders. ${PRO_TRIAL_LABEL}`,
+          description: `Votre fiche dans l’annuaire Foundeel. ${PRO_TRIAL_LABEL}`,
           features: ['Fiche avec votre métier, votre zone et votre site', 'Contactable par tous les membres', `${PRO_TRIAL_LABEL}, puis ${OFFER_PRICES.PRO_DIRECTORY.label}`, 'Sans engagement : résiliable à tout moment, même pendant l’essai'],
           ...(this.isPro() ? { product: 'PRO_DIRECTORY' as const, cta: 'Essayer gratuitement 1 mois' } : { link: { href: '/inscription', label: 'Créer un compte professionnel' } }),
         },
         {
           title: 'Compte pro',
           price: OFFER_PRICES.PRO_ACCOUNT.label,
-          description: `Pour les cabinets qui accompagnent plusieurs cessions sur GoFounders. ${PRO_TRIAL_LABEL}`,
+          description: `Pour les cabinets qui accompagnent plusieurs cessions sur Foundeel. ${PRO_TRIAL_LABEL}`,
           features: ["Fiche dans l'annuaire, mise en avant", 'Publication de plusieurs annonces pour vos clients', 'Contact direct des repreneurs', `${PRO_TRIAL_LABEL}, puis ${OFFER_PRICES.PRO_ACCOUNT.label}, sans engagement`],
           ...(this.isPro() ? { product: 'PRO_ACCOUNT' as const, cta: 'Essayer gratuitement 1 mois' } : { link: { href: '/inscription', label: 'Créer un compte professionnel' } }),
         },
