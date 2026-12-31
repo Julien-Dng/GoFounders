@@ -23,6 +23,8 @@ const FORWARDED = [
   'AI_DAILY_LISTING_CALLS',
 ] as const;
 
+const REQUIRED = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'] as const;
+
 type ForwardedName = (typeof FORWARDED)[number];
 
 export interface Env extends Partial<Record<ForwardedName, string>> {
@@ -48,6 +50,11 @@ export class ApiContainer extends Container<Env> {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    // Sans ces valeurs, le back Python s'arrête au démarrage : on dit laquelle manque plutôt que d'échouer sans raison.
+    const missing = REQUIRED.filter(name => !env[name]);
+    if (missing.length) {
+      return Response.json({ detail: `Configuration incomplète : ${missing.join(', ')}` }, { status: 503 });
+    }
     return getContainer(env.API_CONTAINER).fetch(request);
   },
 } satisfies ExportedHandler<Env>;
