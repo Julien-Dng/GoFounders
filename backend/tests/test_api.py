@@ -235,7 +235,7 @@ def test_starts_without_ai_key(monkeypatch):
     app.dependency_overrides[get_supabase] = lambda: FakeSupabase(make_context())
     try:
         with TestClient(app) as client:
-            assert client.get("/health").status_code == 200
+            assert client.get("/health").json() == {"status": "ok", "ia": False, "paiements": False}
             response = client.post("/api/coaching-ia/messages", headers=AUTH, json={"messages": [{"role": "user", "content": "Bonjour"}]})
             assert response.status_code == 503
             assert "pas encore activé" in response.json()["detail"]

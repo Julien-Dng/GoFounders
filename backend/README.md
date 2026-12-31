@@ -46,7 +46,7 @@ Les tests n'appellent ni Supabase ni OpenAI / Anthropic (clients simulés).
 
 | Méthode | Route | Rôle |
 |---|---|---|
-| `GET` | `/health` | Vérification que le service tourne |
+| `GET` | `/health` | Le service tourne ; `ia` et `paiements` disent si leur clé est présente |
 | `GET` | `/api/coaching-ia/contexte` | Données affichées dans le panneau « Ce que je sais sur vous » |
 | `POST` | `/api/coaching-ia/messages` | `{ "messages": [{ "role": "user", "content": "..." }] }` → `{ "reply", "actions" }` |
 | `POST` | `/api/ma/annonces/{id}/brouillon` | Cédant, sur son annonce enregistrée : `{ "description": "..." }` → titre, accroche, description anonymisée, champs du formulaire, `identifying_details`, `uses_left` |
@@ -131,7 +131,7 @@ Docker n'est pas nécessaire sur votre ordinateur : GitHub construit l'image et 
    Sans `SUPABASE_SERVICE_ROLE_KEY`, le conteneur ne démarre pas.
    Seules les variables listées dans `worker/index.ts` (`FORWARDED`) entrent dans le conteneur ; une nouvelle valeur
    est prise au prochain démarrage du conteneur (après 15 minutes sans requête, ou après un nouveau déploiement).
-4. Vérifier : `https://api.foundeel.com/health` répond `{"status":"ok"}` (adresse créée par `routes`, `wrangler.jsonc`).
+4. Vérifier : `https://api.foundeel.com/health` répond `{"status":"ok","ia":true,"paiements":true}` (adresse créée par `routes`, `wrangler.jsonc`).
 5. Brancher le reste : le site en ligne appelle déjà `https://api.foundeel.com` (`scripts/write-environment.mjs`, à
    remplacer par la variable de build `AI_API_URL` si l'adresse change) ; mettre le webhook Stripe sur
    `https://api.foundeel.com/api/stripe/webhook`.
