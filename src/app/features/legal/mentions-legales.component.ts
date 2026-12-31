@@ -52,7 +52,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
             <section>
               <h2 class="mb-3 text-xl font-semibold text-primary">Hébergement</h2>
               <ul class="space-y-1 leading-relaxed">
-                <li>Site et services applicatifs&nbsp;: Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis (vercel.com)</li>
+                <li>Site et services applicatifs&nbsp;: Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis (cloudflare.com)</li>
                 <li>Base de données, comptes et fichiers&nbsp;: Supabase Inc. (supabase.com)</li>
               </ul>
             </section>
