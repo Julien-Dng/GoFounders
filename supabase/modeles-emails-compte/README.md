@@ -29,3 +29,12 @@ heure) : à régler avant d'ouvrir les inscriptions.
 5. **Supabase > Authentication > Rate Limits** : 30 e-mails par heure au départ ; à augmenter avant une campagne.
 
 `{{ .Token }}` est le code, `{{ .ConfirmationURL }}` le lien : ne pas les modifier.
+
+## Éviter les courriers indésirables
+
+- DNS de `foundeel.com` (Cloudflare) : `TXT`, nom `_dmarc`, contenu `v=DMARC1; p=none;`. À durcir (`p=quarantine`) après
+  quelques semaines sans problème.
+- Cloudflare Email Routing activé : le domaine peut recevoir (`support@`), ce qui rassure les messageries.
+- Suivi des ouvertures et des clics désactivé dans Resend.
+- Domaine neuf : la réputation se construit en quelques semaines. Si cela dure, remplacer `noreply@` par une adresse qui
+  reçoit les réponses (`support@`), et retirer « merci de ne pas y répondre » des modèles.
