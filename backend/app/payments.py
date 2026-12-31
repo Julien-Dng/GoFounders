@@ -64,6 +64,24 @@ class StripeError(Exception):
     pass
 
 
+class StripeCustomerMissing(StripeError):
+    """Client Stripe enregistré mais inconnu de ce compte Stripe (autre compte, espace de test, client supprimé)."""
+
+
+def stripe_error(path: str, response: httpx.Response) -> StripeError:
+    """Erreur lisible dans les journaux, à partir de la réponse de Stripe."""
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    error = body.get("error") if isinstance(body, dict) else None
+    error = error if isinstance(error, dict) else {}
+    message = f"Stripe {path} ({response.status_code}) : {error.get('message') or response.text[:200]}"
+    if error.get("code") == "resource_missing" and error.get("param") == "customer":
+        return StripeCustomerMissing(message)
+    return StripeError(message)
+
+
 class WebhookSignatureError(Exception):
     pass
 
@@ -186,19 +204,15 @@ class StripeClient:
             data=dict(encode_form(data)),
             headers={"Authorization": f"Bearer {self._key}"},
         )
-        body = response.json() if response.content else {}
         if response.status_code >= 400:
-            message = body.get("error", {}).get("message", response.text[:200]) if isinstance(body, dict) else response.text[:200]
-            raise StripeError(f"Stripe {path} ({response.status_code}) : {message}")
-        return body
+            raise stripe_error(path, response)
+        return response.json() if response.content else {}
 
     async def _get(self, path: str, params: dict[str, str]) -> dict[str, Any]:
         response = await self._http.get(f"{STRIPE_API}/{path}", params=params, headers={"Authorization": f"Bearer {self._key}"})
-        body = response.json() if response.content else {}
         if response.status_code >= 400:
-            message = body.get("error", {}).get("message", response.text[:200]) if isinstance(body, dict) else response.text[:200]
-            raise StripeError(f"Stripe {path} ({response.status_code}) : {message}")
-        return body
+            raise stripe_error(path, response)
+        return response.json() if response.content else {}
 
     async def trial_card_fingerprint(self, subscription_id: str) -> tuple[str | None, bool]:
         """Empreinte de la carte d'un abonnement et indication « en période d'essai »."""

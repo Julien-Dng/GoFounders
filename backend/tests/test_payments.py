@@ -17,7 +17,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app.config import Settings, get_settings  # noqa: E402
 from app.main import app, get_stripe, get_supabase  # noqa: E402
-from app.payments import StripeClient, WebhookSignatureError, checkout_params, encode_form, verify_webhook  # noqa: E402
+from app.payments import StripeClient, StripeCustomerMissing, StripeError, WebhookSignatureError, checkout_params, encode_form, verify_webhook  # noqa: E402
 
 AUTH = {"Authorization": "Bearer valid"}
 LISTING_ID = "22222222-2222-2222-2222-222222222222"
@@ -182,6 +182,54 @@ def test_existing_customer_is_reused(client_for):
     client_for(FakeSupabase("buyer", customer="cus_old"), stripe).post("/api/paiements/session", json={"product": "MA_PLUS"}, headers=AUTH)
     assert stripe.customers == 0
     assert stripe.sessions[0]["customer"] == "cus_old"
+
+
+class StripeWithoutCustomer(FakeStripe):
+    """Compte Stripe qui ne connaît pas le client enregistré (« cus_old », venu d'un autre compte)."""
+
+    async def create_checkout_session(self, params: dict) -> str:
+        if params["customer"] == "cus_old":
+            raise StripeCustomerMissing("No such customer: 'cus_old'")
+        return await super().create_checkout_session(params)
+
+    async def create_portal_session(self, customer_id: str, return_url: str) -> str:
+        raise StripeCustomerMissing("No such customer: 'cus_old'")
+
+
+def test_unknown_customer_is_recreated_once(client_for):
+    supabase, stripe = FakeSupabase("buyer", customer="cus_old"), StripeWithoutCustomer()
+    response = client_for(supabase, stripe).post("/api/paiements/session", json={"product": "PRO"}, headers=AUTH)
+    assert response.status_code == 200
+    assert stripe.customers == 1
+    assert supabase.customer == "cus_new"
+    assert [session["customer"] for session in stripe.sessions] == ["cus_new"]
+
+
+def test_portal_with_unknown_customer_is_404(client_for):
+    response = client_for(FakeSupabase("buyer", customer="cus_old"), StripeWithoutCustomer()).post("/api/paiements/portail", headers=AUTH)
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("status_code", "body", "expected"),
+    [
+        (400, {"error": {"code": "resource_missing", "param": "customer", "message": "No such customer: 'cus_old'"}}, StripeCustomerMissing),
+        (400, {"error": {"code": "resource_missing", "param": "price", "message": "No such price"}}, StripeError),
+        (403, {"error": {"message": "permissions"}}, StripeError),
+        (502, None, StripeError),
+    ],
+)
+def test_stripe_errors_are_told_apart(status_code, body, expected):
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(status_code, json=body) if body else httpx.Response(status_code, text="<html>Bad gateway</html>")
+
+    async def run() -> None:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+            await StripeClient("rk_test_x", http).create_portal_session("cus_old", "https://site.test")
+
+    with pytest.raises(StripeError) as caught:
+        asyncio.run(run())
+    assert type(caught.value) is expected
 
 
 def test_wrong_role_is_refused(client_for):

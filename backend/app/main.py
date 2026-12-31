@@ -39,7 +39,7 @@ from .ma_ai import (
     unsafe_analysis,
 )
 from .models import ChatRequest, ChatResponse, ContextItem, ContextResponse, UserContext
-from .payments import OFFERS, PRO_TRIAL_DAYS, PRO_TRIAL_PRODUCTS, email_fingerprint, StripeClient, StripeError, WebhookSignatureError, checkout_params, verify_webhook
+from .payments import OFFERS, PRO_TRIAL_DAYS, PRO_TRIAL_PRODUCTS, email_fingerprint, StripeClient, StripeCustomerMissing, StripeError, WebhookSignatureError, checkout_params, verify_webhook
 from .supabase import SupabaseClient, SupabaseError
 
 logger = logging.getLogger(__name__)
@@ -415,6 +415,10 @@ async def ensure_customer(supabase: SupabaseClient, stripe: StripeClient, user_i
     customer_id = profile.get("stripe_customer_id")
     if isinstance(customer_id, str) and customer_id:
         return customer_id
+    return await new_customer(supabase, stripe, user_id, profile)
+
+
+async def new_customer(supabase: SupabaseClient, stripe: StripeClient, user_id: str, profile: dict) -> str:
     customer_id = await stripe.create_customer(user_id, profile.get("email"))
     await supabase.set_stripe_customer(user_id, customer_id)
     return customer_id
@@ -462,17 +466,24 @@ async def create_checkout(
             trial_days = PRO_TRIAL_DAYS
 
         customer_id = await ensure_customer(supabase, stripe, user_id, profile)
-        url = await stripe.create_checkout_session(
-            checkout_params(
+
+        def params_for(customer: str) -> dict:
+            return checkout_params(
                 payload.product,
                 user_id=user_id,
-                customer_id=customer_id,
+                customer_id=customer,
                 site_url=settings.site_url.rstrip("/"),
                 listing_id=listing_id if offer.needs_listing else None,
                 evidence=payload.evidence,
                 trial_days=trial_days,
             )
-        )
+
+        try:
+            url = await stripe.create_checkout_session(params_for(customer_id))
+        except StripeCustomerMissing as error:
+            # Client d'un autre compte Stripe (ou des essais) : on en recrée un dans celui-ci, une seule fois.
+            logger.warning("Client Stripe recréé : %s", error)
+            url = await stripe.create_checkout_session(params_for(await new_customer(supabase, stripe, user_id, profile)))
     except SupabaseError as error:
         logger.error("Profil illisible pour le paiement : %s", error)
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Données du profil indisponibles") from error
@@ -498,6 +509,9 @@ async def billing_portal(
         url = await stripe.create_portal_session(customer_id, f"{settings.site_url.rstrip('/')}/abonnement")
     except SupabaseError as error:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Données du profil indisponibles") from error
+    except StripeCustomerMissing as error:
+        logger.warning("Portail demandé pour un client inconnu de ce compte Stripe : %s", error)
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Aucun paiement enregistré pour ce compte") from error
     except StripeError as error:
         logger.error("Portail Stripe impossible : %s", error)
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Le portail de facturation est momentanément indisponible") from error
