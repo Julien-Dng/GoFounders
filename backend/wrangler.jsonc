@@ -1,5 +1,7 @@
 // Cloudflare Containers : le Worker worker/index.ts devant le conteneur construit depuis ./Dockerfile.
-// Déploiement : npm install puis npx wrangler deploy, Docker lancé sur l'ordinateur (voir README.md, « Déploiement »).
+// Déploiement : par GitHub à chaque push sur astra-design qui touche backend/ (.github/workflows/deploy-api.yml).
+// Wrangler signale que ce mode de planification des conteneurs est remplacé par « durable_object », encore en bêta et sans
+// la classe Container : on garde le mode actuel, sans date de fin annoncée (voir README.md, « Déploiement »).
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "gofounders-api",
