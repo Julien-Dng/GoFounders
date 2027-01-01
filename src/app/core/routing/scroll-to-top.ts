@@ -10,6 +10,8 @@ import { filter } from 'rxjs';
 export function scrollToTopOnPageChange(): void {
   const router = inject(Router);
   const scroller = inject(ViewportScroller);
+  // Ancres : la barre du haut, fixe, ne doit pas couvrir le titre visé.
+  scroller.setOffset([0, 88]);
   let previousPath: string | null = null;
 
   router.events

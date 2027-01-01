@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { OFFER_PRICES, PRO_TRIAL_LABEL } from '../../core/config/offers';
 import { PRO_CATEGORY_LABELS, ProCategory, isActiveUntil } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MaService, ProDirectoryEntry } from '../../core/services/ma.service';
@@ -22,16 +23,41 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
           </p>
         </div>
 
-        <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filtrer par métier">
-          <button type="button" (click)="filter(null)" [class]="chipClass(category() === null)">Tous</button>
-          @for (option of categories; track option.value) {
-            <button type="button" (click)="filter(option.value)" [class]="chipClass(category() === option.value)">{{ option.label }}</button>
-          }
-        </div>
-
-        @if (entries().length === 0) {
-          <div class="rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Aucun professionnel dans cette catégorie pour l'instant.</div>
+        <!-- Annuaire encore vide : ni filtres ni faux professionnels, une invitation à s'inscrire. -->
+        @if (launch()) {
+          <div class="flex flex-col gap-4 rounded-[1.125rem] bg-primary px-5 py-6 text-white sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div>
+              <p class="text-xl font-bold">Foundeel vient d’ouvrir</p>
+              <p class="mt-1 text-white/75">Professionnel de la cession ou de la reprise ? Soyez parmi les premiers de l’annuaire</p>
+              <p class="mt-1 text-sm text-white/75">{{ offer }}</p>
+            </div>
+            <a routerLink="/tarifs" fragment="pros" class="flex-shrink-0 rounded-[10px] bg-white px-4 py-2 text-center text-sm font-semibold text-primary transition-colors hover:bg-white/90">{{ isPro() ? 'Activer ma fiche' : 'Apparaître dans l’annuaire' }}</a>
+          </div>
+          <div class="mt-6 rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center">
+            <p class="font-semibold text-primary">Les premiers professionnels inscrits apparaîtront ici</p>
+            <p class="mt-2 text-muted-foreground">En attendant, avancez sur votre projet de cession ou de reprise</p>
+            <div class="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 font-semibold text-accent">
+              <a routerLink="/ma" class="hover:underline">Voir les entreprises</a>
+              <a routerLink="/estimation" class="hover:underline">Estimer mon entreprise</a>
+            </div>
+          </div>
         } @else {
+          <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filtrer par métier">
+            <button type="button" (click)="filter(null)" [class]="chipClass(category() === null)">Tous</button>
+            @for (option of categories; track option.value) {
+              <button type="button" (click)="filter(option.value)" [class]="chipClass(category() === option.value)">{{ option.label }}</button>
+            }
+          </div>
+        }
+
+        @if (failed()) {
+          <div class="rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground" role="alert">
+            <p>L'annuaire ne s'affiche pas pour le moment</p>
+            <button type="button" (click)="filter(category())" class="mt-3 font-semibold text-accent hover:underline">Réessayer</button>
+          </div>
+        } @else if (loaded() && !launch() && entries().length === 0) {
+          <div class="rounded-[1.125rem] border border-dashed border-input bg-white p-10 text-center text-muted-foreground">Aucun professionnel dans cette catégorie pour l'instant</div>
+        } @else if (entries().length > 0) {
           <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             @for (entry of entries(); track entry.id) {
               <article class="group relative flex flex-col rounded-[1.125rem] bg-white p-6 ring-1 transition-shadow hover:shadow-lg" [class]="entry.has_pro_account ? 'ring-accent/40' : 'ring-border'">
@@ -71,7 +97,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
         }
 
         <!-- Compte pro : invitation seulement tant que sa fiche n'est pas activée. -->
-        @if (!ownListed()) {
+        @if (!ownListed() && !launch()) {
           <div class="mt-12 rounded-[1.125rem] bg-white ring-1 ring-border p-6 text-center">
             <p class="font-semibold">{{ isPro() ? 'Votre fiche n’apparaît pas encore dans l’annuaire' : 'Vous êtes un professionnel de la transmission ?' }}</p>
             <a routerLink="/tarifs" fragment="pros" class="mt-2 inline-block text-sm font-semibold text-accent hover:underline">{{ isPro() ? 'Activer ma fiche' : 'Apparaître dans l’annuaire' }}</a>
@@ -97,6 +123,11 @@ export class ProsComponent implements OnInit {
   readonly categories = (Object.keys(PRO_CATEGORY_LABELS) as ProCategory[]).map(value => ({ value, label: PRO_CATEGORY_LABELS[value] }));
   readonly category = signal<ProCategory | null>(null);
   readonly entries = signal<ProDirectoryEntry[]>([]);
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  // Aucun professionnel, tous métiers confondus.
+  readonly launch = computed(() => this.loaded() && !this.failed() && this.category() === null && this.entries().length === 0);
+  readonly offer = `${PRO_TRIAL_LABEL}, puis ${OFFER_PRICES.PRO_DIRECTORY.label}, sans engagement`;
   readonly isAuthenticated = this.auth.isAuthenticated;
 
   ngOnInit(): void {
@@ -128,6 +159,14 @@ export class ProsComponent implements OnInit {
   }
 
   private async load(): Promise<void> {
-    this.entries.set(await this.maService.listProDirectory(this.category() ?? undefined));
+    const category = this.category();
+    const entries = await this.maService.listProDirectory(category ?? undefined);
+    // Filtre changé entre-temps : seule la dernière demande compte.
+    if (category !== this.category()) {
+      return;
+    }
+    this.failed.set(entries === null);
+    this.entries.set(entries ?? []);
+    this.loaded.set(true);
   }
 }

@@ -215,19 +215,20 @@ export class MaService {
     return !error;
   }
 
-  async listProDirectory(category?: ProCategory): Promise<ProDirectoryEntry[]> {
+  // null : annuaire illisible (erreur), à ne pas confondre avec un annuaire vide.
+  async listProDirectory(category?: ProCategory): Promise<ProDirectoryEntry[] | null> {
     if (!this.supabase.isConfigured) {
       return DEMO_PRO_DIRECTORY.filter(entry => !category || entry.pro_category === category);
     }
 
     const { data, error } = await this.supabase.client.rpc('list_pro_directory', { p_category: category ?? null });
-    return error ? [] : ((data ?? []) as ProDirectoryEntry[]);
+    return error ? null : ((data ?? []) as ProDirectoryEntry[]);
   }
 
   // Fiche d'un professionnel de l'annuaire (/pros/:id) : seulement les pros listés, comme l'annuaire.
   async getProDirectoryEntry(proId: string): Promise<ProDirectoryEntry | null> {
     const entries = await this.listProDirectory();
-    return entries.find(entry => entry.id === proId) ?? null;
+    return entries?.find(entry => entry.id === proId) ?? null;
   }
 
   // Annonces du vendeur connecté, y compris les champs confidentiels.

@@ -111,6 +111,7 @@ Publiques
 /estimation                Estimation indicative de la valeur d'une entreprise (calcul par règles)
 /associes                  Vitrine « Trouver un associé » (profils anonymisés, avec accord) — module associates
 /pros                      Annuaire des professionnels — module pros
+                           (vide : encart « Foundeel vient d'ouvrir » et offre pro, jamais de faux professionnels, même « Exemple »)
 /faq  /contact             Questions fréquentes ; formulaire de contact (visiteurs compris)
 /conditions-generales  /confidentialite  /mentions-legales
 /inscription  /connexion  /reinitialiser-mot-de-passe
