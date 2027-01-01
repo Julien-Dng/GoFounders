@@ -17,12 +17,17 @@ import { ShowcaseTalentComponent } from '../showcase-talent/showcase-talent.comp
   template: `
     <span class="absolute right-4 top-4 rounded-md bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">Exemple</span>
     @if (entry().kind === 'project') {
-      <app-sector-icon class="!h-11 !w-11 !rounded-xl" [sector]="entry().sector" />
+      @if (entry().photo_url; as logo) {
+        <img [src]="logo" alt="" class="h-14 w-14 rounded-xl object-cover ring-1 ring-border" />
+      } @else {
+        <app-sector-icon class="!h-14 !w-14 !rounded-xl" [sector]="entry().sector" />
+      }
       <div class="mb-3 mt-3">
         <h3 class="text-lg font-bold leading-snug text-primary transition-colors group-hover:text-accent">{{ entry().title }}</h3>
         <p class="mt-1 text-sm text-muted-foreground">{{ meta() }}</p>
       </div>
-      <p class="mb-4 line-clamp-2 text-foreground/80">{{ entry().tagline }}</p>
+      <p class="font-medium text-foreground/85">{{ entry().tagline }}</p>
+      @if (about()) { <p class="mb-4 mt-2 line-clamp-4 text-sm leading-relaxed text-muted-foreground">{{ about() }}</p> }
       <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
         <p class="min-w-0 truncate font-semibold text-accent"><span class="sr-only">Recherche : </span>{{ need() }}</p>
         <a [routerLink]="path()" [attr.aria-label]="'Voir l’exemple de projet : ' + entry().title"
@@ -41,7 +46,8 @@ import { ShowcaseTalentComponent } from '../showcase-talent/showcase-talent.comp
   `,
 })
 export class ExampleMemberCardComponent {
-  readonly entry = input.required<ShowcaseEntry>();
+  readonly entry = input.required<ShowcaseEntry & { about?: string }>();
+  protected readonly about = computed(() => this.entry().about ?? '');
   protected readonly path = computed(() => exampleEntryPath(this.entry()));
   protected readonly meta = computed(() => {
     const stage = PROJECT_STAGES.find(option => option.value === this.entry().stage)?.label ?? '';

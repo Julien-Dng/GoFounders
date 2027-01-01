@@ -29,7 +29,9 @@ import { SectorIconComponent } from '../../shared/components/sector-icon/sector-
           </p>
 
           <header [class]="card + ' mt-5 flex items-start gap-4 sm:items-center sm:gap-6'">
-            @if (project()) {
+            @if (project() && item.photo_url) {
+              <img [src]="item.photo_url" alt="" class="h-16 w-16 flex-shrink-0 rounded-2xl object-cover ring-1 ring-border sm:h-20 sm:w-20" />
+            } @else if (project()) {
               <app-sector-icon [sector]="item.sector" />
             } @else {
               <span class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent" aria-hidden="true">

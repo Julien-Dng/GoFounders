@@ -247,7 +247,19 @@ export interface ExampleAssociate extends ExampleMember {
   wanted: string;
 }
 
-const project = (data: Pick<ExampleProject, 'profile_id' | 'title' | 'sector' | 'stage' | 'tagline' | 'about' | 'progress' | 'roles' | 'aside'>): ExampleProject => ({
+// Logos inventés des projets d'exemple (SVG simples), sans ressemblance avec une marque existante.
+const exampleLogo = (background: string, mark: string): string =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${background}"/>${mark}</svg>`)}`;
+const EXAMPLE_LOGOS = {
+  repas: exampleLogo('#E4572E', '<path d="M21 13h22v7H21z" fill="#FFD9A8"/><path d="M19 23h26a3 3 0 0 1 3 3v19a7 7 0 0 1-7 7H23a7 7 0 0 1-7-7V26a3 3 0 0 1 3-3z" fill="#fff"/><path d="M32 46c-7-3-8-10-7-15 6 0 9 4 7 15zm0 0c0-7 3-10 8-10 0 6-3 9-8 10z" fill="#E4572E"/>'),
+  carnet: exampleLogo('#0F766E', '<ellipse cx="17.5" cy="29" rx="5" ry="6.5" fill="#CCFBF1"/><ellipse cx="27" cy="19" rx="5" ry="7" fill="#CCFBF1"/><ellipse cx="38" cy="19" rx="5" ry="7" fill="#CCFBF1"/><ellipse cx="47" cy="29" rx="5" ry="6.5" fill="#CCFBF1"/><path d="M32 30c8 0 14 8 14 14 0 5-4 7-7 7-3 0-4-1-7-1s-4 1-7 1c-3 0-7-2-7-7 0-6 6-14 14-14z" fill="#fff"/><path d="M32 36v10M27 41h10" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round"/>'),
+  chantier: exampleLogo('#FACC15', '<path d="M12 38h18v11H12zM34 38h18v11H34zM23 24h18v11H23z" fill="#1F2937"/><path d="M14 27a19 19 0 0 1 30-9" fill="none" stroke="#1F2937" stroke-width="4" stroke-linecap="round"/><path d="M46 9v11H35z" fill="#1F2937"/>'),
+  atelier: exampleLogo('#1E3A8A', '<path d="M10 22h27v23H10zM39 29h8l7 8v8H39z" fill="#fff"/><circle cx="21" cy="46" r="6" fill="#1E3A8A" stroke="#F9A8D4" stroke-width="4"/><circle cx="45" cy="46" r="6" fill="#1E3A8A" stroke="#F9A8D4" stroke-width="4"/><path d="M26 25l-7 9h6l-3 7 8-10h-6z" fill="#DB2777"/>'),
+  formation: exampleLogo('#6D28D9', '<rect x="11" y="16" width="42" height="28" rx="6" fill="#fff"/><path d="M28 23v14l12-7z" fill="#6D28D9"/><path d="M15 51h34" stroke="#C4B5FD" stroke-width="4" stroke-linecap="round"/><path d="M15 51h15" stroke="#FDE68A" stroke-width="4" stroke-linecap="round"/>'),
+  facture: exampleLogo('#ECFDF5', '<path d="M17 11h24a4 4 0 0 1 4 4v38l-6-4-5 4-5-4-5 4-5-4-6 4V15a4 4 0 0 1 4-4z" fill="#047857"/><path d="M21 22h16M21 30h9" stroke="#A7F3D0" stroke-width="3.5" stroke-linecap="round"/><circle cx="45" cy="38" r="11" fill="#F59E0B" stroke="#ECFDF5" stroke-width="3"/><path d="M40 38l4 4 7-8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'),
+} as const;
+
+const project = (data: Pick<ExampleProject, 'profile_id' | 'photo_url' | 'title' | 'sector' | 'stage' | 'tagline' | 'about' | 'progress' | 'roles' | 'aside'>): ExampleProject => ({
   kind: 'project',
   example: true,
   availability: null,
@@ -275,11 +287,12 @@ const associate = (data: Pick<ExampleAssociate, 'profile_id' | 'title' | 'skills
 export const EXAMPLE_PROJECTS: ReadonlyArray<ExampleProject> = [
   project({
     profile_id: 'exemple-projet-repas',
+    photo_url: EXAMPLE_LOGOS.repas,
     title: 'Repas partagés au bureau',
     sector: 'Restauration et hôtellerie',
     stage: 'mvp',
     tagline: 'Des repas de saison livrés en bocaux consignés aux petites entreprises',
-    about: 'Les entreprises de moins de cinquante salariés n’ont pas de cantine. Le projet leur livre chaque matin des repas préparés par des cuisines locales, dans des bocaux repris le lendemain.',
+    about: 'Les entreprises de moins de cinquante salariés n’ont pas de cantine, et leurs équipes déjeunent souvent d’un plat emballé. Le projet leur livre chaque matin des repas préparés par des cuisines locales, dans des bocaux repris le lendemain. L’entreprise paie un abonnement par salarié, les cuisines gagnent un revenu régulier et rien ne part à la poubelle.',
     progress: 'Un pilote tourne avec quatre entreprises et une cuisine partenaire. La prochaine étape : ouvrir une deuxième ville.',
     roles: [
       { role: 'Associé opérations', skills: ['Logistique', 'Gestion de production', 'Hygiène alimentaire'], mission: 'Organiser les tournées et choisir les cuisines partenaires' },
@@ -289,11 +302,12 @@ export const EXAMPLE_PROJECTS: ReadonlyArray<ExampleProject> = [
   }),
   project({
     profile_id: 'exemple-projet-carnet',
+    photo_url: EXAMPLE_LOGOS.carnet,
     title: 'Carnet de santé animal',
     sector: 'Santé et bien-être',
     stage: 'idea',
     tagline: 'Le suivi des vaccins et des soins, partagé entre le vétérinaire et la famille',
-    about: 'Une application qui rassemble les vaccins, les ordonnances et les rendez-vous d’un animal, lisible par toute la famille et par la clinique.',
+    about: 'Le carnet papier se perd et les rappels de vaccins passent à la trappe. L’application rassemble les vaccins, les ordonnances et les rendez-vous d’un animal, lisibles par toute la famille et par la clinique. Elle serait gratuite pour les propriétaires et vendue sur abonnement aux vétérinaires, qui gagneraient du temps sur les rappels.',
     progress: 'Douze entretiens menés avec des cliniques et une première maquette. La prochaine étape : un prototype testé par trois cliniques.',
     roles: [
       { role: 'Associé technique', skills: ['Développement mobile', 'API', 'Sécurité des données'], mission: 'Construire le prototype et choisir les outils' },
@@ -302,11 +316,12 @@ export const EXAMPLE_PROJECTS: ReadonlyArray<ExampleProject> = [
   }),
   project({
     profile_id: 'exemple-projet-chantier',
+    photo_url: EXAMPLE_LOGOS.chantier,
     title: 'Matériaux de chantier réemployés',
     sector: 'Environnement et impact',
     stage: 'growth',
     tagline: 'Une place de marché locale pour les matériaux neufs restés sur les chantiers',
-    about: 'Chaque chantier laisse des carreaux, des portes ou de l’isolant jamais posés. Le projet les récupère et les revend aux artisans du coin à prix réduit.',
+    about: 'Chaque chantier laisse des carreaux, des portes ou de l’isolant jamais posés, qui finissent souvent à la benne. Le projet les récupère, les trie dans un dépôt et les revend aux artisans du coin à prix réduit. Les entreprises du bâtiment économisent le coût de la benne, et le projet se rémunère sur chaque vente.',
     progress: 'Un dépôt ouvert et soixante artisans clients. La prochaine étape : signer avec des entreprises générales du bâtiment.',
     roles: [
       { role: 'Associé commercial', skills: ['Vente B2B', 'Réseau bâtiment', 'Négociation'], mission: 'Développer les partenariats avec les entreprises du bâtiment' },
@@ -316,11 +331,12 @@ export const EXAMPLE_PROJECTS: ReadonlyArray<ExampleProject> = [
   }),
   project({
     profile_id: 'exemple-projet-atelier',
+    photo_url: EXAMPLE_LOGOS.atelier,
     title: 'Ateliers de réparation mobiles',
     sector: 'Commerce et distribution',
     stage: 'mvp',
     tagline: 'Un camion-atelier qui répare le petit électroménager sur les marchés',
-    about: 'Le camion s’installe chaque jour dans une commune différente et répare sur place grille-pain, aspirateurs et machines à café.',
+    about: 'Faute de réparateur à proximité, un petit appareil en panne est presque toujours jeté. Le camion s’installe chaque jour dans une commune différente et répare sur place grille-pain, aspirateurs et machines à café. Le client paie un forfait annoncé à l’avance et repart avec son appareil dans la matinée.',
     progress: 'Trois mois de test sur deux marchés, environ quinze réparations par jour. La prochaine étape : un second camion.',
     roles: [
       { role: 'Associé opérations', skills: ['Gestion d’équipe', 'Achats', 'Planification'], mission: 'Recruter les réparateurs et organiser les tournées' },
@@ -330,11 +346,12 @@ export const EXAMPLE_PROJECTS: ReadonlyArray<ExampleProject> = [
   }),
   project({
     profile_id: 'exemple-projet-formation',
+    photo_url: EXAMPLE_LOGOS.formation,
     title: 'Gestes métiers en vidéo',
     sector: 'Éducation et formation',
     stage: 'idea',
     tagline: 'Des vidéos courtes pour transmettre les gestes des artisans qui partent à la retraite',
-    about: 'Des vidéos de cinq minutes filment un geste précis, expliqué par l’artisan. Elles sont destinées aux apprentis et aux centres de formation.',
+    about: 'Beaucoup d’artisans partent à la retraite sans avoir pu transmettre leur savoir-faire. Chaque vidéo de cinq minutes montre un geste précis, filmé de près et expliqué par l’artisan lui-même. Les centres de formation s’abonneraient au catalogue, les apprentis le consulteraient sur leur téléphone et chaque artisan filmé toucherait une part des revenus.',
     progress: 'Six vidéos tournées et un centre de formation intéressé. La prochaine étape : un catalogue de trente gestes.',
     roles: [
       { role: 'Associé produit', skills: ['Pédagogie', 'Conception produit', 'Vidéo'], mission: 'Définir le catalogue et le format des leçons' },
@@ -344,11 +361,12 @@ export const EXAMPLE_PROJECTS: ReadonlyArray<ExampleProject> = [
   }),
   project({
     profile_id: 'exemple-projet-facture',
+    photo_url: EXAMPLE_LOGOS.facture,
     title: 'Relances de factures pour artisans',
     sector: 'SaaS et logiciel',
     stage: 'established',
     tagline: 'Un outil simple qui relance les factures impayées à la place de l’artisan',
-    about: 'L’artisan importe ses factures, l’outil envoie les relances au bon moment et signale celles qui demandent un appel.',
+    about: 'Un artisan passe ses soirées à courir après ses factures, ou renonce à les réclamer. Il importe ses factures, l’outil envoie les relances au bon moment, avec un ton adapté, et signale celles qui demandent un appel. L’abonnement mensuel est sans engagement et s’adresse aux entreprises de un à dix salariés.',
     progress: 'Environ cent abonnés payants et une croissance régulière. La prochaine étape : se connecter aux logiciels de comptabilité.',
     roles: [
       { role: 'Associé technique', skills: ['Développement web', 'API', 'Architecture'], mission: 'Prendre en main la partie technique et les connexions' },
