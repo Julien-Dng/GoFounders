@@ -46,7 +46,7 @@ Les tests n'appellent ni Supabase ni OpenAI / Anthropic (clients simulés).
 
 | Méthode | Route | Rôle |
 |---|---|---|
-| `GET` | `/health` | Le service tourne ; `ia` et `paiements` disent si leur clé est présente |
+| `GET` | `/health` | Le service tourne ; `ia` et `paiements` disent si leur clé est présente, `mode_paiements` (`reel` ou `test`) de quel compte Stripe |
 | `GET` | `/api/coaching-ia/contexte` | Données affichées dans le panneau « Ce que je sais sur vous » |
 | `POST` | `/api/coaching-ia/messages` | `{ "messages": [{ "role": "user", "content": "..." }] }` → `{ "reply", "actions" }` |
 | `POST` | `/api/ma/annonces/{id}/brouillon` | Cédant, sur son annonce enregistrée : `{ "description": "..." }` → titre, accroche, description anonymisée, champs du formulaire, `identifying_details`, `uses_left` |
@@ -82,7 +82,8 @@ Agency). Mise en route, d'abord dans un sandbox (espace de test), puis à l'iden
    `checkout.session.async_payment_succeeded` (paiements différés, ex. SEPA), `invoice.paid`,
    `customer.subscription.deleted`. Clé de signature `whsec_…` dans Cloudflare, secret `STRIPE_WEBHOOK_SECRET`.
 4. **Portail client** : Paramètres > Facturation > Portail client, à activer (résiliation, factures, moyens de paiement).
-5. **Redémarrer le back** (nouveau déploiement, ou 15 minutes sans requête) : `/health` doit répondre `"paiements":true`.
+5. **Redémarrer le back** (nouveau déploiement, ou 15 minutes sans requête) : `/health` doit répondre `"paiements":true`
+   et le bon `mode_paiements`.
 6. **Site** : `paymentMode: 'stripe'` (`scripts/write-environment.mjs` pour le site en ligne,
    `src/environments/environment.ts` en local).
 7. **Tester** dans le sandbox avec la carte `4242 4242 4242 4242` (date future, n'importe quel CVC). En local, la CLI Stripe

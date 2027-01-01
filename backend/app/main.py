@@ -159,7 +159,10 @@ CurrentContext = Annotated[tuple[str, UserContext], Depends(get_current_context)
 async def health(request: Request) -> dict[str, str | bool]:
     """Le service tourne ; dit aussi si l'IA et les paiements ont leur clé (jamais la clé elle-même)."""
     state = request.app.state
-    return {"status": "ok", "ia": state.ma_ai is not None, "paiements": state.stripe is not None}
+    answer: dict[str, str | bool] = {"status": "ok", "ia": state.ma_ai is not None, "paiements": state.stripe is not None}
+    if state.stripe is not None:
+        answer["mode_paiements"] = "reel" if state.stripe.live else "test"
+    return answer
 
 
 @app.get("/api/coaching-ia/contexte", response_model=ContextResponse)

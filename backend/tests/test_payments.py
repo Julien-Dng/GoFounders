@@ -544,3 +544,12 @@ def test_no_payment_without_vat_rate(client_for):
     response = client_for(FakeSupabase("buyer"), stripe).post("/api/paiements/session", json={"product": "PRO"}, headers=AUTH)
     assert response.status_code == 502
     assert stripe.sessions == []
+
+
+@pytest.mark.parametrize(("key", "mode"), [("rk_live_x", "reel"), ("rk_test_x", "test")])
+def test_health_tells_live_from_test_without_the_key(monkeypatch, key, mode):
+    monkeypatch.setattr(app.state, "ma_ai", None, raising=False)
+    monkeypatch.setattr(app.state, "stripe", StripeClient(key, None), raising=False)
+    answer = TestClient(app).get("/health")
+    assert answer.json() == {"status": "ok", "ia": False, "paiements": True, "mode_paiements": mode}
+    assert key not in answer.text

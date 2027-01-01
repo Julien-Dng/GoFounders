@@ -209,6 +209,8 @@ class StripeClient:
         self._key = secret_key
         self._http = http
         self._vat_rate_id: str | None = None
+        # Clé du compte réel (rk_live_, sk_live_) ou d'un espace de test.
+        self.live = secret_key.startswith(("rk_live_", "sk_live_"))
 
     async def _post(self, path: str, data: dict[str, Any]) -> dict[str, Any]:
         response = await self._http.post(
