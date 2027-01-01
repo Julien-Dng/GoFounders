@@ -17,6 +17,8 @@ STRIPE_API = "https://api.stripe.com/v1"
 WEBHOOK_TOLERANCE_SECONDS = 300
 # Stripe limite chaque valeur de métadonnée à 500 caractères.
 METADATA_MAX = 500
+# Oasis Web Agency est redevable de la TVA : les prix du site sont TTC, la TVA française est comprise dedans.
+VAT_PERCENTAGE = 20
 
 
 @dataclass(frozen=True)
@@ -143,6 +145,7 @@ def checkout_params(
     *,
     user_id: str,
     customer_id: str,
+    vat_rate_id: str,
     site_url: str,
     listing_id: str | None,
     evidence: str | None,
@@ -170,6 +173,11 @@ def checkout_params(
         "client_reference_id": user_id,
         "line_items": [{"quantity": 1, "price_data": price_data}],
         "metadata": metadata,
+        # Mentions obligatoires de la facture : nom et adresse du client, enregistrés sur son compte Stripe.
+        # Le numéro de TVA de l'acheteur est facultatif.
+        "billing_address_collection": "required",
+        "customer_update": {"name": "auto", "address": "auto"},
+        "tax_id_collection": {"enabled": True},
         "locale": "fr",
         "allow_promotion_codes": True,
         "success_url": (
@@ -183,11 +191,15 @@ def checkout_params(
     }
     if offer.mode == "subscription":
         # Retrouvé dans les événements de renouvellement et de résiliation.
-        params["subscription_data"] = {"metadata": {"user_id": user_id, "product": offer_code}}
+        params["subscription_data"] = {
+            "metadata": {"user_id": user_id, "product": offer_code},
+            "default_tax_rates": [vat_rate_id],  # repris sur la facture de chaque mois
+        }
         if trial_days > 0:
             # Essai gratuit : rien n'est prélevé avant la fin de l'essai ; la carte est demandée dès l'inscription.
             params["subscription_data"]["trial_period_days"] = trial_days
     else:
+        params["line_items"][0]["tax_rates"] = [vat_rate_id]
         params["invoice_creation"] = {"enabled": True}
     return params
 
@@ -196,6 +208,7 @@ class StripeClient:
     def __init__(self, secret_key: str, http: httpx.AsyncClient) -> None:
         self._key = secret_key
         self._http = http
+        self._vat_rate_id: str | None = None
 
     async def _post(self, path: str, data: dict[str, Any]) -> dict[str, Any]:
         response = await self._http.post(
@@ -224,6 +237,22 @@ class StripeClient:
     async def end_trial_now(self, subscription_id: str) -> None:
         """Supprime l'essai gratuit : le premier mois est facturé tout de suite."""
         await self._post(f"subscriptions/{subscription_id}", {"trial_end": "now", "proration_behavior": "none"})
+
+    async def vat_rate_id(self) -> str:
+        """Taux de TVA français compris dans le prix : celui du compte Stripe, créé au premier paiement s'il manque."""
+        if self._vat_rate_id is None:
+            rates = await self._get("tax_rates", {"active": "true", "inclusive": "true", "limit": "100"})
+            for rate in rates.get("data") or []:
+                if rate.get("percentage") == VAT_PERCENTAGE and rate.get("country") == "FR" and rate.get("tax_type") == "vat":
+                    self._vat_rate_id = str(rate["id"])
+                    break
+            else:
+                rate = await self._post(
+                    "tax_rates",
+                    {"display_name": "TVA", "percentage": VAT_PERCENTAGE, "inclusive": True, "country": "FR", "tax_type": "vat"},
+                )
+                self._vat_rate_id = str(rate["id"])
+        return self._vat_rate_id
 
     async def create_customer(self, user_id: str, email: str | None) -> str:
         customer = await self._post("customers", {"email": email, "metadata": {"user_id": user_id}})

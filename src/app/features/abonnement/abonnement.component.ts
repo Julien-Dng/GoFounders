@@ -4,7 +4,7 @@ import { FEATURES } from '../../core/config/features';
 import { AuthService } from '../../core/services/auth.service';
 import { Plan, hasUsage, isActiveUntil, usesTeamMarketplace } from '../../core/models/user.model';
 import { PaymentService } from '../../core/services/payment.service';
-import { AccountProduct, FREE_CONTACTS_PER_MONTH, OFFER_PRICES, PRO_TRIAL_LABEL } from '../../core/config/offers';
+import { AccountProduct, FREE_CONTACTS_PER_MONTH, OFFER_PRICES, PRICES_TAX_NOTE, PRO_TRIAL_LABEL } from '../../core/config/offers';
 import { ListingAccessService } from '../../core/services/listing-access.service';
 import { SupabaseService } from '../../core/services/supabase.service';
 
@@ -27,7 +27,7 @@ interface PaymentRow {
       <div class="mx-auto max-w-6xl">
         <div class="mb-6 sm:mb-8">
           <h1 class="mb-2 text-2xl font-semibold text-primary sm:text-4xl">Offre et facturation</h1>
-          <p class="text-muted-foreground">Choisissez l’offre adaptée à vos besoins et gérez vos achats et factures</p>
+          <p class="text-muted-foreground">Choisissez l’offre adaptée à vos besoins et gérez vos achats et factures. {{ taxNote }}</p>
         </div>
 
         @if (statusMessage()) {
@@ -239,6 +239,7 @@ interface PaymentRow {
 })
 export class AbonnementComponent {
   readonly proPrice = OFFER_PRICES.PRO.label;
+  readonly taxNote = PRICES_TAX_NOTE;
   readonly introPrice = OFFER_PRICES.INTRO.label;
   readonly freeContacts = FREE_CONTACTS_PER_MONTH;
   readonly features = FEATURES;

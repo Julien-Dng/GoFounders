@@ -544,7 +544,7 @@ import { LISTING_NOTE_MAX, LISTING_NOTE_STEPS, ListingNote, ListingNoteStep, Lis
                   <p class="eyebrow">Pour aller plus loin</p>
                   <h2 class="mt-2 text-2xl text-primary">Découvrez le dossier complet</h2>
                   <p class="mt-3 text-base leading-relaxed text-muted-foreground">Les informations détaillées et le contact du cédant, après engagement de confidentialité</p>
-                  <p class="tabular mt-6 flex items-baseline gap-2"><span class="text-[length:calc(2.6rem*var(--text-scale,1)*var(--title-scale,1))] font-extrabold leading-none tracking-[-0.04em] text-primary">{{ introPrice }}</span><span class="text-muted-foreground">paiement unique</span></p>
+                  <p class="tabular mt-6 flex items-baseline gap-2"><span class="text-[length:calc(2.6rem*var(--text-scale,1)*var(--title-scale,1))] font-extrabold leading-none tracking-[-0.04em] text-primary">{{ introPrice }}</span><span class="text-muted-foreground">TTC, paiement unique</span></p>
                 } @else {
                   @if (unlockedForMe()) {
                     <p class="mb-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Dossier débloqué</p>
@@ -919,7 +919,7 @@ export class MaDetailComponent implements OnInit {
   // Mise en relation à l'unité : engagement de confidentialité puis paiement, sans accord du cédant.
   readonly introPrice = OFFER_PRICES.INTRO.label.replace(/ /g, '\u00a0');
   readonly unlockLabel = "Débloquer le dossier";
-  readonly pricingNote = `Paiement unique de ${this.introPrice} pour cette entreprise, sans abonnement.`;
+  readonly pricingNote = `Paiement unique de ${this.introPrice} TTC pour cette entreprise, sans abonnement.`;
   readonly lockedMessage = computed(() => {
     if (!this.isAuthenticated()) {
       return `Créez votre compte (gratuit), puis débloquez le dossier complet et le contact du cédant pour ${this.introPrice}.`;

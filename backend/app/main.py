@@ -465,6 +465,8 @@ async def create_checkout(
         ):
             trial_days = PRO_TRIAL_DAYS
 
+        # Sans taux de TVA, pas de paiement : la facture serait fausse.
+        vat_rate_id = await stripe.vat_rate_id()
         customer_id = await ensure_customer(supabase, stripe, user_id, profile)
 
         def params_for(customer: str) -> dict:
@@ -472,6 +474,7 @@ async def create_checkout(
                 payload.product,
                 user_id=user_id,
                 customer_id=customer,
+                vat_rate_id=vat_rate_id,
                 site_url=settings.site_url.rstrip("/"),
                 listing_id=listing_id if offer.needs_listing else None,
                 evidence=payload.evidence,

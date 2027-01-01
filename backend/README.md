@@ -75,7 +75,7 @@ Agency). Mise en route, d'abord dans un sandbox (espace de test), puis à l'iden
 
 1. **Supabase** : `supabase/2026-10-24-paiements-stripe.sql` et les migrations suivantes sont passées.
 2. **Clé API** : clé limitée (`rk_…`) nommée « Foundeel back », autorisations personnalisées, tout sur « Aucune » sauf :
-   Checkout Sessions, Customers, Subscriptions et Customer Portal en écriture, Payment Methods en lecture. La mettre dans
+   Checkout Sessions, Customers, Subscriptions, Customer Portal et Tax Rates en écriture, Payment Methods en lecture. La mettre dans
    Cloudflare, secret `STRIPE_SECRET_KEY`.
 3. **Webhook** (Workbench > Webhooks) : événements de « Votre compte », format instantané (Snapshot),
    `https://api.foundeel.com/api/stripe/webhook`, événements `checkout.session.completed`,
@@ -92,6 +92,10 @@ Agency). Mise en route, d'abord dans un sandbox (espace de test), puis à l'iden
    efface les clients Stripe de test).
 
 Les prix sont définis dans `app/payments.py` (`OFFERS`), à garder alignés sur `src/app/core/config/offers.ts`.
+Ils sont **TTC** : Oasis Web Agency est redevable de la TVA. Le taux de 20 % compris dans le prix est retrouvé, ou créé au
+premier paiement (`vat_rate_id`), et figure sur chaque facture ; sans lui, aucun paiement n'est ouvert. Le numéro de TVA
+d'Oasis s'ajoute dans Paramètres > Facturation > Factures (numéro fiscal par défaut). Nom et adresse du client sont
+demandés au paiement. Même taux pour tous les acheteurs : à revoir en cas de ventes à des entreprises étrangères.
 Aucun produit n'est à créer dans Stripe. PREMIUM reste sur devis (non achetable en ligne).
 
 ## Organisation

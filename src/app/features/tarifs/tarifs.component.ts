@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AccountProduct, INTRO_SUMMARY, FREE_CONTACTS_PER_MONTH, LISTING_AI_LIMIT, OFFER_PRICES, PRO_TRIAL_LABEL } from '../../core/config/offers';
+import { AccountProduct, INTRO_SUMMARY, FREE_CONTACTS_PER_MONTH, LISTING_AI_LIMIT, OFFER_PRICES, PRICES_TAX_NOTE, PRO_TRIAL_LABEL } from '../../core/config/offers';
 import { FEATURES } from '../../core/config/features';
 import { hasBuyerPlus, isActiveUntil } from '../../core/models/user.model';
 import { PaymentService, PremiumTopic } from '../../core/services/payment.service';
@@ -84,7 +84,7 @@ interface PricingFeature {
         <div class="sm:hidden">
           <p class="eyebrow">Simple et sans surprise</p>
           <h1 class="mt-2 text-3xl text-primary">À chaque projet, son rythme</h1>
-          <p class="mt-1 text-base text-muted-foreground">Un seul compte, selon vos besoins</p>
+          <p class="mt-1 text-base text-muted-foreground">Un seul compte, selon vos besoins. {{ taxNote }}</p>
 
           <h2 class="mt-6 text-xl text-primary">Reprendre ou céder</h2>
           <div class="mt-3 space-y-3">
@@ -433,6 +433,8 @@ interface PricingFeature {
             </div>
           </section>
         }
+
+        <p class="mt-12 hidden text-center text-sm text-muted-foreground sm:block">{{ taxNote }}</p>
       </div>
     </div>
     <app-footer />
@@ -445,6 +447,7 @@ export class TarifsComponent {
   private readonly route = inject(ActivatedRoute);
 
   readonly features = FEATURES;
+  readonly taxNote = PRICES_TAX_NOTE;
   readonly introSummary = INTRO_SUMMARY.replace(/\.$/, '');
   // Deux univers d'offres, un seul compte : l'onglet ne fait que filtrer ce qui est présenté.
   readonly tabs = [

@@ -412,6 +412,10 @@ paie avec Stripe (`paymentMode: 'stripe'`, défaut de `scripts/write-environment
 3. Seul le webhook signé (`POST /api/stripe/webhook`) accorde les droits (`apply_purchase`, idempotent)
 4. Gestion de l'abonnement : portail client (`POST /api/paiements/portail`) depuis `/abonnement`
 
+**TVA** : Oasis Web Agency est redevable de la TVA (régime réel). Tous les prix sont **TTC**, TVA de 20 % comprise
+(`PRICES_TAX_NOTE` dans `offers.ts`, `VAT_PERCENTAGE` et `vat_rate_id()` dans `payments.py`) ; elle figure sur chaque
+facture, nom et adresse du client demandés au paiement ; sans taux de TVA dans Stripe, aucun paiement n'est ouvert.
+
 Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 € par entreprise, `FEATURE_7D` 14 €,
 `FEATURE_30D` 49 €, `VERIFICATION` 79 €, `PRO_DIRECTORY` 19 €/mois et `PRO_ACCOUNT` 199 €/mois (1 mois d'essai gratuit).
 `MA_ACCESS` (149 €/an) et `MA_PLUS` (390 €/an) ne sont plus vendus ; les accès déjà payés restent valables jusqu'à échéance.

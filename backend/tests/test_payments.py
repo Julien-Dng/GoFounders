@@ -78,6 +78,9 @@ class FakeStripe:
         self.sessions: list[dict] = []
         self.customers = 0
 
+    async def vat_rate_id(self) -> str:
+        return "txr_20"
+
     async def create_customer(self, user_id: str, email: str | None) -> str:
         self.customers += 1
         return "cus_new"
@@ -146,7 +149,7 @@ def test_verify_webhook_rejects_bad_signatures(header_builder):
 
 
 def test_checkout_params_subscription_carries_metadata():
-    params = checkout_params("PRO_ACCOUNT", user_id="u", customer_id="cus", site_url="https://x.fr", listing_id=None, evidence=None)
+    params = checkout_params("PRO_ACCOUNT", user_id="u", customer_id="cus", vat_rate_id="txr_20", site_url="https://x.fr", listing_id=None, evidence=None)
     assert params["mode"] == "subscription"
     assert params["line_items"][0]["price_data"]["recurring"] == {"interval": "month"}
     assert params["subscription_data"]["metadata"] == {"user_id": "u", "product": "PRO_ACCOUNT"}
@@ -155,7 +158,7 @@ def test_checkout_params_subscription_carries_metadata():
 
 
 def test_checkout_params_seller_offer_names_listing():
-    params = checkout_params("FEATURE_7D", user_id="u", customer_id="cus", site_url="https://x.fr", listing_id="abc", evidence=None)
+    params = checkout_params("FEATURE_7D", user_id="u", customer_id="cus", vat_rate_id="txr_20", site_url="https://x.fr", listing_id="abc", evidence=None)
     assert params["success_url"].endswith("&produit=FEATURE_7D&annonce=abc")
 
 
@@ -469,7 +472,7 @@ def test_stripe_client_sends_a_form_with_the_real_http_client():
     async def run() -> str:
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
             params = checkout_params(
-                "MA_ACCESS", user_id="u1", customer_id="cus_1", site_url="https://site.test", listing_id=None, evidence=None
+                "MA_ACCESS", user_id="u1", customer_id="cus_1", vat_rate_id="txr_20", site_url="https://site.test", listing_id=None, evidence=None
             )
             return await StripeClient("sk_test_x", http).create_checkout_session(params)
 
@@ -478,3 +481,66 @@ def test_stripe_client_sends_a_form_with_the_real_http_client():
     assert seen["authorization"] == "Bearer sk_test_x"
     assert seen["form"]["line_items[0][price_data][unit_amount]"] == ["14900"]
     assert seen["form"]["metadata[product]"] == ["MA_ACCESS"]
+    assert seen["form"]["line_items[0][tax_rates][0]"] == ["txr_20"]
+    assert seen["form"]["customer_update[address]"] == ["auto"]
+
+
+# --- TVA ---------------------------------------------------------------------------------------
+
+
+def test_vat_is_included_in_one_time_and_monthly_prices():
+    common = {"user_id": "u", "customer_id": "cus", "vat_rate_id": "txr_20", "site_url": "https://x.fr", "evidence": None}
+    once = checkout_params("INTRO", listing_id="abc", **common)
+    assert once["line_items"][0]["tax_rates"] == ["txr_20"]
+    assert once["line_items"][0]["price_data"]["unit_amount"] == 5000
+    monthly = checkout_params("PRO", listing_id=None, **common)
+    assert monthly["subscription_data"]["default_tax_rates"] == ["txr_20"]
+    assert "tax_rates" not in monthly["line_items"][0]
+    for params in (once, monthly):
+        assert params["billing_address_collection"] == "required"
+        assert params["customer_update"] == {"name": "auto", "address": "auto"}
+
+
+FRENCH_VAT = {"id": "txr_fr", "percentage": 20.0, "inclusive": True, "country": "FR", "tax_type": "vat"}
+
+
+@pytest.mark.parametrize(
+    ("existing", "expected", "created"),
+    [
+        ([{**FRENCH_VAT, "id": "txr_10", "percentage": 10.0}, FRENCH_VAT], "txr_fr", 0),
+        ([{**FRENCH_VAT, "id": "txr_be", "country": "BE"}], "txr_new", 1),
+        ([], "txr_new", 1),
+    ],
+)
+def test_vat_rate_is_reused_or_created_once(existing, expected, created):
+    posts: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            assert request.url.params["inclusive"] == "true"
+            return httpx.Response(200, json={"data": existing})
+        posts.append(parse_qs(request.content.decode()))
+        return httpx.Response(200, json={"id": "txr_new"})
+
+    async def run() -> list[str]:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+            client = StripeClient("rk_test_x", http)
+            return [await client.vat_rate_id(), await client.vat_rate_id()]
+
+    assert asyncio.run(run()) == [expected, expected]
+    assert len(posts) == created
+    if created:
+        assert posts[0]["percentage"] == ["20"]
+        assert posts[0]["inclusive"] == ["true"]
+        assert posts[0]["country"] == ["FR"]
+
+
+def test_no_payment_without_vat_rate(client_for):
+    class StripeWithoutVat(FakeStripe):
+        async def vat_rate_id(self) -> str:
+            raise StripeError("Stripe tax_rates (403) : permissions")
+
+    stripe = StripeWithoutVat()
+    response = client_for(FakeSupabase("buyer"), stripe).post("/api/paiements/session", json={"product": "PRO"}, headers=AUTH)
+    assert response.status_code == 502
+    assert stripe.sessions == []

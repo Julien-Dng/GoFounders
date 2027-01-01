@@ -14,7 +14,7 @@ interface LegalSection {
 // Politique de confidentialité. PROJET à faire valider par un avocat avant la mise en ligne. Elle doit décrire ce que
 // le site fait réellement : toute nouvelle donnée collectée, tout nouveau prestataire ou toute nouvelle durée de
 // conservation = mise à jour de cette page et nouvelle PRIVACY_VERSION.
-const PRIVACY_VERSION = '31 décembre 2026';
+const PRIVACY_VERSION = '1er janvier 2027';
 
 const SECTIONS: readonly LegalSection[] = [
   {
@@ -37,7 +37,7 @@ const SECTIONS: readonly LegalSection[] = [
         'Demandes d’accès à un dossier renforcé : votre nom, votre ville et votre présentation au moment de la demande, le budget et le projet de reprise que vous indiquez, la date de votre accord pour les partager avec le cédant et la réponse de celui-ci',
         'Délais de réponse : date du premier message envoyé au cédant après l’ouverture d’un dossier et, le cas échéant, examen du crédit (décision et motif)',
         'Engagements de confidentialité : version du texte accepté, date et heure, adresse IP, navigateur et noms des parties au moment de l’acceptation',
-        'Paiements : produit acheté, montant, date, identifiant client chez Stripe ; nous n’avons jamais accès au numéro de carte',
+        'Paiements : produit acheté, montant, date, identifiant client chez Stripe, nom, adresse de facturation et, si vous l’indiquez, numéro de TVA ; nous n’avons jamais accès au numéro de carte',
         'Essai gratuit des offres professionnelles : une empreinte chiffrée de l’adresse e-mail et l’empreinte de la carte fournie par Stripe, pour n’accorder l’essai qu’une fois',
         'Vérification de profil : liens professionnels et numéro SIREN que vous transmettez ; jamais de pièce d’identité',
         'Statistiques des annonces : une vue est enregistrée par membre, par annonce et par jour',

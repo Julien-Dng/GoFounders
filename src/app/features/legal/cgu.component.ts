@@ -15,7 +15,7 @@ interface LegalSection {
 // Conditions générales d'utilisation et de vente. PROJET à faire valider par un avocat avant la mise en ligne
 // (avec le NDA de core/legal/nda.ts). Les prix viennent de OFFER_PRICES : ne jamais écrire un montant en dur ici.
 // Toute modification de fond = nouvelle LEGAL_VERSION et information des membres.
-const LEGAL_VERSION = '31 décembre 2026';
+const LEGAL_VERSION = '1er janvier 2027';
 const P = OFFER_PRICES;
 
 const CGU: readonly LegalSection[] = [
@@ -144,13 +144,13 @@ const CGV: readonly LegalSection[] = [
     blocks: [
       'Les offres proposées sont :',
       offersList(),
-      'Les prix sont indiqués en euros toutes taxes comprises. Le prix applicable est celui affiché au moment de la commande. Une modification du prix d’un abonnement est annoncée au moins 30 jours avant de s’appliquer ; l’abonné peut résilier avant cette date.',
+      'Les prix sont indiqués en euros toutes taxes comprises (TTC), TVA française au taux de 20 % incluse. Le prix applicable est celui affiché au moment de la commande. Une modification du prix d’un abonnement est annoncée au moins 30 jours avant de s’appliquer ; l’abonné peut résilier avant cette date.',
     ],
   },
   {
     title: '15. Commande et paiement',
     blocks: [
-      'Le paiement se fait en ligne par carte bancaire, par l’intermédiaire du prestataire de paiement Stripe. Foundeel n’a jamais accès aux numéros de carte. La commande est ferme dès la confirmation du paiement, qui ouvre aussitôt l’accès acheté. Les factures sont disponibles sur demande et, pour les abonnements, depuis l’espace « Offre et facturation ».',
+      'Le paiement se fait en ligne par carte bancaire, par l’intermédiaire du prestataire de paiement Stripe. Foundeel n’a jamais accès aux numéros de carte. La commande est ferme dès la confirmation du paiement, qui ouvre aussitôt l’accès acheté. Une facture qui indique le montant de la TVA est établie pour chaque paiement et reste disponible depuis l’espace « Offre et facturation ».',
     ],
   },
   {

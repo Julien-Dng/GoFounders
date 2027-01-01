@@ -26,6 +26,9 @@ export const OFFER_PRICES: Record<AccountProduct | ListingProduct, OfferPrice> =
   PRO_ACCOUNT: { amount: 199, label: '199 € / mois' },
 };
 
+// Oasis Web Agency est redevable de la TVA : tous les prix affichés sont TTC (taux dans backend/app/payments.py).
+export const PRICES_TAX_NOTE = 'Prix TTC, TVA de 20 % comprise';
+
 // Générations de l'IA offertes au cédant par annonce (préparation et améliorations), comme LISTING_AI_LIMIT du back Python.
 export const LISTING_AI_LIMIT = 5;
 

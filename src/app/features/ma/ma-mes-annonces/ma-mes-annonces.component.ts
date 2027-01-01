@@ -191,7 +191,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                 <div class="mt-5 grid gap-4 border-t border-border pt-5 md:grid-cols-2 md:items-start">
                   <div class="rounded-[14px] border border-border p-4 sm:p-5">
                     <h3 class="font-semibold text-primary">Mise en avant</h3>
-                    <p class="mt-1 text-sm text-muted-foreground">Votre annonce en tête de liste avec le badge « En vedette »</p>
+                    <p class="mt-1 text-sm text-muted-foreground">Votre annonce en tête de liste avec le badge « En vedette ». Prix TTC</p>
                     <div class="mt-3 flex flex-wrap gap-2">
                       <button type="button" (click)="buy('FEATURE_7D', listing)" [disabled]="busy()" class="rounded-[10px] border border-input bg-white px-3.5 py-2 text-sm font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-50">7 jours · {{ prices.FEATURE_7D.amount }} €</button>
                       <button type="button" (click)="buy('FEATURE_30D', listing)" [disabled]="busy()" class="rounded-[10px] border border-input bg-white px-3.5 py-2 text-sm font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-50">30 jours · {{ prices.FEATURE_30D.amount }} €</button>
@@ -213,7 +213,7 @@ import { VerifiedBadgeComponent } from '../../../shared/components/verified-badg
                       }
                       <p class="mt-1 text-sm text-muted-foreground">
                         Indiquez où trouver vos justificatifs : captures de votre tableau de bord Stripe ou Shopify sur 12 mois, derniers bilans
-                        (par exemple un lien de partage Drive). Un membre de l'équipe les contrôle sous 3 jours ouvrés. Paiement unique de {{ prices.VERIFICATION.amount }} €
+                        (par exemple un lien de partage Drive). Un membre de l'équipe les contrôle sous 3 jours ouvrés. Paiement unique de {{ prices.VERIFICATION.amount }} € TTC
                       </p>
                       <label class="sr-only" [attr.for]="'evidence-' + listing.id">Justificatifs</label>
                       <textarea [id]="'evidence-' + listing.id" rows="3" maxlength="3000" [value]="evidence()[listing.id] ?? ''" (input)="setEvidence(listing.id, $any($event.target).value)" class="mt-3 w-full resize-y rounded-[10px] border border-input bg-white px-3 py-2 text-sm outline-none focus:border-accent" placeholder="Lien vers vos justificatifs et précisions utiles"></textarea>
