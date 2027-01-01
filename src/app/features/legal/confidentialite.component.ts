@@ -41,6 +41,7 @@ const SECTIONS: readonly LegalSection[] = [
         'Essai gratuit des offres professionnelles : une empreinte chiffrée de l’adresse e-mail et l’empreinte de la carte fournie par Stripe, pour n’accorder l’essai qu’une fois',
         'Vérification de profil : liens professionnels et numéro SIREN que vous transmettez ; jamais de pièce d’identité',
         'Statistiques des annonces : une vue est enregistrée par membre, par annonce et par jour',
+        'Mesure d’audience du site, y compris pour les visiteurs sans compte : adresse de la page consultée, site de provenance, pays, type d’appareil, navigateur, système et temps de chargement, sans cookie ni identifiant permettant de vous suivre',
         'Formulaire de contact, y compris pour les visiteurs sans compte : nom, adresse e-mail, sujet et message',
         'Données techniques : journaux de connexion et de sécurité tenus par nos hébergeurs',
       ],
@@ -55,6 +56,7 @@ const SECTIONS: readonly LegalSection[] = [
         'Conserver la preuve des engagements de confidentialité : intérêt légitime des parties et de Foundeel à pouvoir prouver l’engagement',
         'Relire les annonces, traiter les signalements, prévenir la fraude et les abus (limites de contacts, essai gratuit unique, limites du formulaire de contact) : intérêt légitime à assurer la sécurité et la qualité du service',
         'Fournir aux cédants les statistiques de leurs annonces : intérêt légitime',
+        'Mesurer la fréquentation du site (nombre de visites, pages les plus vues, provenance) pour l’améliorer : intérêt légitime',
         'Afficher votre profil ou votre projet de façon anonyme sur la page publique « Trouver un associé » : votre consentement, retirable à tout moment',
         'Préparer ou améliorer votre annonce avec l’intelligence artificielle : exécution du service que vous demandez',
         'Analyser le dossier d’une annonce avec l’intelligence artificielle pour les repreneurs qui l’ont débloqué : intérêt légitime à fournir ce service inclus dans le déblocage. L’analyse est faite une fois par annonce, à partir des informations du dossier, sans l’identité ni les coordonnées du cédant',
@@ -87,7 +89,7 @@ const SECTIONS: readonly LegalSection[] = [
     blocks: [
       [
         'Supabase : base de données, comptes et stockage des photos, des logos de projet et des photos d’annonces',
-        'Cloudflare : hébergement du site et des services applicatifs',
+        'Cloudflare : hébergement du site et des services applicatifs, mesure d’audience sans cookie',
         'Stripe : paiements (Stripe traite également certaines données pour son propre compte, notamment pour lutter contre la fraude)',
         'Resend : envoi des e-mails',
         'OpenAI ou Anthropic : fonctions d’intelligence artificielle, uniquement pour les contenus que vous soumettez à ces fonctions et, lorsqu’un repreneur qui l’a débloqué demande son analyse, pour le dossier d’une annonce (sans l’identité ni les coordonnées du cédant)',
@@ -107,15 +109,18 @@ const SECTIONS: readonly LegalSection[] = [
         'Empreintes servant à n’accorder l’essai gratuit qu’une fois : 3 ans',
         'Messages envoyés par le formulaire de contact : 3 ans à compter de leur réception',
         'E-mails envoyés par le service : effacés de notre file d’envoi 90 jours après leur envoi',
+        'Mesure d’audience : statistiques consultables pendant 6 mois chez Cloudflare',
         'Journaux techniques : selon les durées de nos hébergeurs, en général quelques semaines',
       ],
-      'Ces durées sont appliquées automatiquement chaque nuit.',
+      'Les durées qui dépendent de Foundeel sont appliquées automatiquement chaque nuit.',
     ],
   },
   {
     title: '8. Cookies et stockage dans le navigateur',
     blocks: [
-      'Foundeel n’utilise ni cookie publicitaire ni outil de mesure d’audience. Le site enregistre seulement dans votre navigateur ce qui est nécessaire à son fonctionnement : votre session de connexion et quelques préférences d’affichage (par exemple les étapes que vous avez choisi de ne plus voir sur votre tableau de bord). Ces éléments ne nécessitent pas votre consentement ; vous pouvez les effacer depuis les réglages de votre navigateur, ce qui vous déconnecte.',
+      'Foundeel n’utilise aucun cookie publicitaire.',
+      'Pour connaître la fréquentation du site, nous utilisons Cloudflare Web Analytics. Selon Cloudflare, cet outil ne dépose aucun cookie, n’enregistre rien dans votre navigateur et ne vous suit pas dans le temps. Nous ne voyons que des statistiques globales, jamais la liste des visiteurs, et nous ne les relions pas à votre compte.',
+      'Le site enregistre seulement dans votre navigateur ce qui est nécessaire à son fonctionnement : votre session de connexion et quelques préférences d’affichage (par exemple les étapes que vous avez choisi de ne plus voir sur votre tableau de bord). Ces éléments ne nécessitent pas votre consentement ; vous pouvez les effacer depuis les réglages de votre navigateur, ce qui vous déconnecte.',
     ],
   },
   {
