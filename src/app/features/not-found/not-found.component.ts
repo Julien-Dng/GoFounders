@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, inject } from '@angular/core';
-import { Title } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, Component, afterNextRender, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { PageSeoService } from '../../core/seo/page-seo';
 import { AuthService } from '../../core/services/auth.service';
 
 // Adresse inconnue : on le dit clairement au lieu de renvoyer en silence vers l'accueil.
@@ -17,7 +17,7 @@ import { AuthService } from '../../core/services/auth.service';
         <p class="mt-5 max-w-[52ch] text-lg leading-relaxed text-white/70">
           L'adresse <span class="break-all font-semibold text-white">{{ path }}</span> ne mène nulle part. Si vous cherchiez une annonce, elle a peut-être été vendue ou retirée
         </p>
-        <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+        <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
           <a routerLink="/ma" class="rounded-[10px] bg-accent px-4 py-2 text-center font-semibold text-white transition-colors hover:bg-[#173bc3] text-sm">Voir les annonces</a>
           @if (auth.isAuthenticated()) {
             <a routerLink="/dashboard" class="rounded-[10px] border border-white/30 px-4 py-2 text-center font-semibold text-white transition-colors hover:border-white/70 text-sm">Mon tableau de bord</a>
@@ -30,18 +30,13 @@ import { AuthService } from '../../core/services/auth.service';
     </div>
   `,
 })
-export class NotFoundComponent implements OnDestroy {
+export class NotFoundComponent {
   readonly auth = inject(AuthService);
   readonly path = inject(Router).url.split(/[?#]/)[0];
-  // Titre de l'onglet le temps de la page, rendu ensuite (les autres pages ne le changent pas).
-  private readonly title = inject(Title);
-  private readonly previousTitle = this.title.getTitle();
 
   constructor() {
-    this.title.setTitle('Page introuvable · Foundeel');
-  }
-
-  ngOnDestroy(): void {
-    this.title.setTitle(this.previousTitle);
+    const seo = inject(PageSeoService);
+    // Après les réglages communs de changement de page (core/seo/page-seo.ts).
+    afterNextRender(() => seo.setHidden('Page introuvable · Foundeel'));
   }
 }

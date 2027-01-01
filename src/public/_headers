@@ -1,0 +1,3 @@
+# Réglages Cloudflare : l'adresse technique workers.dev est une copie du site, à garder hors des moteurs de recherche.
+https://:worker.:compte.workers.dev/*
+  X-Robots-Tag: noindex

@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { PROJECT_STAGES } from '../../core/config/project-details';
@@ -139,10 +138,4 @@ export class ExempleMembreComponent {
       ? { path: project ? '/mon-projet' : '/profil/associe', params: null }
       : { path: '/inscription', params: { profil: project ? 'entrepreneur' : 'talent' } };
   });
-
-  constructor() {
-    const meta = inject(Meta);
-    meta.updateTag({ name: 'robots', content: 'noindex' });
-    inject(DestroyRef).onDestroy(() => meta.removeTag('name="robots"'));
-  }
 }

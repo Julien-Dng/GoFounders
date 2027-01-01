@@ -6,6 +6,7 @@ import { MaListingData } from '../../../core/data/mock-platform.data';
 import { DEMO_DOSSIER_PATH } from '../../../core/data/examples.data';
 import { MaService } from '../../../core/services/ma.service';
 import { AiService, MaAnalysisResult } from '../../../core/services/ai.service';
+import { PageSeoService } from '../../../core/seo/page-seo';
 import { AuthService } from '../../../core/services/auth.service';
 import { NavStateService } from '../../../core/services/nav-state.service';
 import { PaymentService } from '../../../core/services/payment.service';
@@ -1214,6 +1215,8 @@ export class MaDetailComponent implements OnInit {
     this.paymentNotice.set('Paiement reçu. Le dossier s’ouvre dès que la confirmation de Stripe arrive : rechargez la page dans une minute.');
   }
 
+  private readonly seo = inject(PageSeoService);
+
   private async loadListing(): Promise<void> {
     await this.auth.ensureSessionReady();
     const id = this.listingId();
@@ -1229,6 +1232,7 @@ export class MaDetailComponent implements OnInit {
     this.hasDossier.set(!!dossier);
     this.loadedListing.set(listing);
     this.loaded.set(true);
+    this.seo.setListing(id, listing);
     if (listing) {
       void this.loadNote(listing.id);
     }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pages publiques, mêmes adresses que PUBLIC_PAGES (src/app/core/seo/page-seo.ts). Les annonces sont trouvées par les liens de /ma. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://foundeel.com/</loc></url>
+  <url><loc>https://foundeel.com/ma</loc></url>
+  <url><loc>https://foundeel.com/associes</loc></url>
+  <url><loc>https://foundeel.com/pros</loc></url>
+  <url><loc>https://foundeel.com/tarifs</loc></url>
+  <url><loc>https://foundeel.com/estimation</loc></url>
+  <url><loc>https://foundeel.com/faq</loc></url>
+  <url><loc>https://foundeel.com/contact</loc></url>
+  <url><loc>https://foundeel.com/inscription</loc></url>
+  <url><loc>https://foundeel.com/conditions-generales</loc></url>
+  <url><loc>https://foundeel.com/confidentialite</loc></url>
+  <url><loc>https://foundeel.com/mentions-legales</loc></url>
+</urlset>

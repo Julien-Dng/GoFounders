@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { scrollToTopOnPageChange } from './core/routing/scroll-to-top';
+import { applySeoOnPageChange } from './core/seo/page-seo';
 import { installDropdownEnhancer } from './core/ui/dropdown-enhancer';
 
 @Component({
@@ -17,6 +18,7 @@ import { installDropdownEnhancer } from './core/ui/dropdown-enhancer';
 export class AppComponent {
   constructor() {
     scrollToTopOnPageChange();
+    applySeoOnPageChange();
     installDropdownEnhancer();
   }
 }

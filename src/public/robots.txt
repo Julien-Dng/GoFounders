@@ -1,0 +1,6 @@
+# Les pages privées portent une balise « noindex » (src/app/core/seo/page-seo.ts) : ne pas les bloquer ici,
+# sinon les moteurs ne pourraient pas lire cette balise.
+User-agent: *
+Allow: /
+
+Sitemap: https://foundeel.com/sitemap.xml

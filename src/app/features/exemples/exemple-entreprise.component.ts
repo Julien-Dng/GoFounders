@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { OFFER_PRICES } from '../../core/config/offers';
@@ -245,13 +244,6 @@ export class ExempleEntrepriseComponent {
     { title: 'Questions à poser au cédant', items: DEMO_ANALYSIS.questions },
     { title: 'Informations manquantes', items: DEMO_ANALYSIS.missing_info },
   ];
-
-  constructor() {
-    // Une fiche fictive n'a rien à faire dans les moteurs de recherche.
-    const meta = inject(Meta);
-    meta.updateTag({ name: 'robots', content: 'noindex' });
-    inject(DestroyRef).onDestroy(() => meta.removeTag('name="robots"'));
-  }
 
   protected barHeight(revenue: number): number {
     return (revenue / Math.max(...this.series().map(point => point.revenue), 1)) * 85;

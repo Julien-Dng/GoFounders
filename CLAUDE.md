@@ -505,4 +505,9 @@ Produits (`OFFER_PRICES`) : `PRO` 29 €/mois, `PREMIUM` sur devis, `INTRO` 50 �
 - Conservation (`2026-12-09-conservation-donnees.sql`) : `purge_expired_data()` chaque nuit (pg_cron, à activer dans
   Supabase) ; un cédant qui supprime son compte garde pour les repreneurs ayant payé ses annonces débloquées (retirées,
   `owner_id` à null, messagerie fermée), le reste est effacé
+- Référencement (`core/seo/page-seo.ts`) : titre, description et adresse officielle (`https://foundeel.com/…`) de chaque page
+  publique dans `PUBLIC_PAGES` ; fiche d'annonce publiée : son titre et son résumé anonymisés ; toute autre page (espace membre,
+  exemples, 404) est en « noindex ». Page publique ajoutée = `PUBLIC_PAGES` et `src/public/sitemap.xml`. `src/public/` est copié
+  à la racine du site (`robots.txt`, `sitemap.xml`, `_headers` : adresse `workers.dev` hors des moteurs). Aperçu des liens
+  partagés : balises `og:` de `src/index.html` et `src/assets/images/partage.png`
 - Mode démo (`environment`) : données locales de `core/data/` ; tout nouveau flux doit y fonctionner aussi
