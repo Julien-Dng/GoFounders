@@ -8,6 +8,8 @@ import { SectorIconComponent } from '../../shared/components/sector-icon/sector-
 import { ShowcaseTalentComponent } from '../../shared/components/showcase-talent/showcase-talent.component';
 import { FavoriteButtonComponent } from '../../shared/components/favorite-button/favorite-button.component';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
+import { ExamplesSectionComponent } from '../../shared/components/examples-section/examples-section.component';
+import { EXAMPLE_ENTRIES, showExamples } from '../../core/data/examples.data';
 import { FREE_CONTACTS_PER_MONTH } from '../../core/config/offers';
 
 type ShowcaseTab = 'talent' | 'project';
@@ -33,7 +35,7 @@ const STAGE_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-associes',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, StickyBarDirective, FavoriteButtonComponent, FooterComponent, SectorIconComponent, ShowcaseTalentComponent],
+  imports: [NgTemplateOutlet, RouterLink, StickyBarDirective, FavoriteButtonComponent, FooterComponent, SectorIconComponent, ShowcaseTalentComponent, ExamplesSectionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary">
@@ -119,11 +121,11 @@ const STAGE_LABELS: Record<string, string> = {
                   Réinitialiser
                 </button>
               }
-              @if (loaded() && visible().length > 0) {
+              @if (loaded() && realCount() > 0) {
                 <p class="tabular ml-auto hidden whitespace-nowrap text-muted-foreground sm:block" aria-live="polite">{{ resultCountLabel() }}</p>
               }
             </div>
-            @if (loaded() && visible().length > 0) {
+            @if (loaded() && realCount() > 0) {
               <!-- Sur mobile, le compte passe sous la rangée de filtres, qui défile seule. -->
               <p class="tabular mt-2 text-sm text-muted-foreground sm:hidden">{{ resultCountLabel() }}</p>
             }
@@ -178,6 +180,7 @@ const STAGE_LABELS: Record<string, string> = {
             @if (featuredProjects().length > 0 && otherResults().length > 0) {
               <h3 class="mt-10 text-2xl font-semibold text-primary sm:text-3xl">Les autres projets</h3>
             }
+            @if (otherResults().length > 0) {
             <ul class="mt-6 grid gap-5 md:auto-rows-fr md:grid-cols-2 xl:grid-cols-3">
               @for (entry of otherResults(); track entry.profile_id + entry.kind) {
                 <!-- Toute la carte est cliquable : le lien « Voir le profil ↗ » s'étend sur la carte (clavier compris). -->
@@ -197,6 +200,11 @@ const STAGE_LABELS: Record<string, string> = {
                 </li>
               }
             </ul>
+            }
+
+            @if (exampleResults().length > 0) {
+              <app-examples-section [kind]="tab() === 'talent' ? 'associes' : 'projets'" [entries]="exampleResults()" [launch]="realCount() === 0" />
+            }
 
             <!-- Carte de projet, la même que dans /recherche : logo ou pictogramme du secteur, nom, « secteur · stade », accroche,
                  en pied le rôle recherché « +n ». Jamais la présentation détaillée, le lieu ni le nom du porteur. -->
@@ -247,7 +255,12 @@ export class AssociesComponent implements OnInit {
 
   readonly talents = computed(() => this.entries().filter(entry => entry.kind === 'talent'));
   readonly projects = computed(() => this.entries().filter(entry => entry.kind === 'project'));
-  readonly visible = computed(() => (this.tab() === 'talent' ? this.talents() : this.projects()));
+  // Fiches de l'onglet : les vraies, puis les exemples du lancement tant qu'il y en a peu (mêmes filtres, affichage à part).
+  readonly realCount = computed(() => (this.tab() === 'talent' ? this.talents() : this.projects()).length);
+  readonly visible = computed<ShowcaseEntry[]>(() => {
+    const real = this.tab() === 'talent' ? this.talents() : this.projects();
+    return showExamples(real.length) ? [...real, ...EXAMPLE_ENTRIES.filter(entry => entry.kind === this.tab())] : real;
+  });
   // Recherche dans la vitrine, sans accents ni majuscules, sur les seuls champs publics affichés.
   readonly query = signal('');
   readonly filters = signal<Record<FilterKey, string[]>>(NO_FILTERS);
@@ -272,7 +285,7 @@ export class AssociesComponent implements OnInit {
     Object.values(this.filters()).reduce((total, values) => total + values.length, 0) + (this.equityOnly() ? 1 : 0));
 
   readonly resultCountLabel = computed(() => {
-    const count = this.results().length;
+    const count = this.results().filter(entry => !entry.example).length;
     return `${count} ${this.tab() === 'talent' ? 'associé' : 'projet'}${count > 1 ? 's' : ''}`;
   });
 
@@ -299,7 +312,8 @@ export class AssociesComponent implements OnInit {
 
   // Projets : « À la une » (porteur PRO, featured), 2 à la fois sur ordinateur, 1 sur mobile ; les autres en grille.
   readonly featuredProjects = computed(() => (this.tab() === 'project' ? this.results().filter(entry => entry.featured) : []));
-  readonly otherResults = computed(() => this.results().filter(entry => !(this.tab() === 'project' && entry.featured)));
+  readonly otherResults = computed(() => this.results().filter(entry => !entry.example && !(this.tab() === 'project' && entry.featured)));
+  readonly exampleResults = computed(() => this.results().filter(entry => entry.example));
   private readonly wideQuery = window.matchMedia('(min-width: 1024px)');
   private readonly wide = signal(this.wideQuery.matches);
   private readonly onWideChange = (event: MediaQueryListEvent) => this.wide.set(event.matches);

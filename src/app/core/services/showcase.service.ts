@@ -24,6 +24,8 @@ export interface ShowcaseEntry {
   tagline?: string | null;
   // Projet en vedette (porteur PRO ou PREMIUM), « À la une » ; absent avant 2026-12-16e-vitrine-projets.sql.
   featured?: boolean | null;
+  // Fiche fictive, signalée « Exemple » (core/data/examples.data.ts) : jamais dans Supabase.
+  example?: boolean;
   updated_at: string;
 }
 

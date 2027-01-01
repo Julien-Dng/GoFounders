@@ -20,6 +20,8 @@ import { SectorIconComponent } from '../../shared/components/sector-icon/sector-
 import { associateRoleLabel } from '../../core/config/associate-details';
 import { PROJECT_STAGES } from '../../core/config/project-details';
 import { Subscription } from 'rxjs';
+import { ExamplesSectionComponent } from '../../shared/components/examples-section/examples-section.component';
+import { EXAMPLE_ENTRIES, showExamples } from '../../core/data/examples.data';
 import { MarketplaceProfile } from '../../core/data/mock-platform.data';
 import { ProfileType, MATCH_REASONS_UPSELL, canSeeMatchReasons, canUseAdvancedSearch, hasUsage, associateHighlights, profileTabsFor, shortDisplayName } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
@@ -31,7 +33,7 @@ type SearchProfileType = ProfileType;
 @Component({
   selector: 'app-recherche',
   standalone: true,
-  imports: [NgClass, NgTemplateOutlet, RouterLink, FavoriteButtonComponent, SectorIconComponent, StickyBarDirective],
+  imports: [NgClass, NgTemplateOutlet, RouterLink, FavoriteButtonComponent, SectorIconComponent, StickyBarDirective, ExamplesSectionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-white pb-16 pt-16 sm:pt-20">
@@ -202,7 +204,9 @@ type SearchProfileType = ProfileType;
 
       <div class="px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-[78rem]">
-          @if (filteredProfiles().length === 0) {
+          @if (!loaded()) {
+            <p class="py-16 text-center text-muted-foreground" role="status">Chargement…</p>
+          } @else if (filteredProfiles().length === 0 && examples().length === 0) {
             <div class="py-16 text-center">
               <p class="text-base text-muted-foreground">{{ emptyDescription() }}</p>
               @if (hasActiveFilters()) {
@@ -256,7 +260,7 @@ type SearchProfileType = ProfileType;
                 </ul>
               </section>
             }
-          } @else {
+          } @else if (filteredProfiles().length > 0) {
             <div class="mb-6 mt-8 flex items-end justify-between gap-4">
               <h2 class="text-2xl text-primary sm:text-3xl">Les associés</h2>
               <p class="tabular text-muted-foreground" aria-live="polite">{{ filteredProfiles().length }} associé{{ filteredProfiles().length > 1 ? 's' : '' }}@if (hasScores()) { · triés par compatibilité }</p>
@@ -310,6 +314,9 @@ type SearchProfileType = ProfileType;
                 </li>
               }
             </ul>
+          }
+          @if (examples().length > 0) {
+            <app-examples-section [kind]="visibleProfileType() === 'talent' ? 'associes' : 'projets'" [entries]="examples()" [launch]="realCount() === 0" />
           }
         </div>
       </div>
@@ -394,6 +401,13 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly sectors = ['Tous', ...SECTORS];
   readonly projectStages = PROJECT_STAGES.map(stage => stage.label);
   readonly allProfiles = signal<MarketplaceProfile[]>([]);
+  readonly loaded = signal(false);
+  readonly realCount = computed(() => this.allProfiles().filter(profile => profile.profileType === this.visibleProfileType()).length);
+  // Exemples du lancement, sous les vraies fiches : seulement sans filtre (ils n'ont ni lieu précis ni compatibilité).
+  readonly examples = computed(() =>
+    this.loaded() && !this.hasActiveFilters() && showExamples(this.realCount())
+      ? EXAMPLE_ENTRIES.filter(entry => (entry.kind === 'project') === (this.visibleProfileType() === 'entrepreneur'))
+      : []);
 
   // Onglet affiché : associés (pour un projet) ou projets (pour les rejoindre). Par défaut selon les usages du membre.
   readonly visibleProfileType = signal<SearchProfileType>('talent');
@@ -677,6 +691,7 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
     this.visibleProfileType.set(await this.defaultSide());
     const profiles = await this.matchingService.getMarketplaceProfilesForSearch();
     this.allProfiles.set(profiles);
+    this.loaded.set(true);
   }
 
   // Onglet ouvert d'abord : un associé voit les projets, un porteur qui a un projet voit les associés. Avec les deux

@@ -215,6 +215,21 @@ export const routes: Routes = [
         path: 'ma/annonce/:id',
         loadComponent: () => import('./features/ma/ma-detail/ma-detail.component').then(m => m.MaDetailComponent)
       },
+      // Exemples du lancement (core/data/examples.data.ts) : fiches fictives, sans compte, paiement ni messagerie.
+      {
+        path: 'exemples/entreprise/:id',
+        loadComponent: () => import('./features/exemples/exemple-entreprise.component').then(m => m.ExempleEntrepriseComponent)
+      },
+      {
+        path: 'exemples/projet/:id',
+        canActivate: [featureGuard('associates')],
+        loadComponent: () => import('./features/exemples/exemple-membre.component').then(m => m.ExempleMembreComponent)
+      },
+      {
+        path: 'exemples/associe/:id',
+        canActivate: [featureGuard('associates')],
+        loadComponent: () => import('./features/exemples/exemple-membre.component').then(m => m.ExempleMembreComponent)
+      },
       {
         path: 'abonnement',
         canActivate: [authGuard],

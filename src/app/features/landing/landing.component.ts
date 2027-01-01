@@ -11,10 +11,12 @@ import { usesTeamMarketplace } from '../../core/models/user.model';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 import { ListingCardComponent } from '../../shared/components/listing-card/listing-card.component';
 import { ShowcaseTalentComponent } from '../../shared/components/showcase-talent/showcase-talent.component';
+import { ExampleMemberCardComponent } from '../../shared/components/example-member-card/example-member-card.component';
+import { EXAMPLE_ASSOCIATES, EXAMPLE_LISTINGS, EXAMPLE_PROJECTS, showExamples } from '../../core/data/examples.data';
 import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
 
 // Accueil, maquette V3 : haut de page foncé avec recherche, « À la une » à onglets, puis associés, cession et prix.
-// Cartes réelles uniquement : pictogramme du secteur pour les entreprises, photo pour les associés, logo pour les projets.
+// Vraies fiches d'abord, complétées au lancement par des exemples signalés « Exemple » (data/examples.data.ts) : pictogramme du secteur pour les entreprises, photo pour les associés, logo pour les projets.
 type HomeTab = 'entreprises' | 'associes' | 'projets';
 
 const STAGE_LABELS: Record<string, string> = {
@@ -27,7 +29,7 @@ const STAGE_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [RouterLink, FooterComponent, ListingCardComponent, ShowcaseTalentComponent, SectorIconComponent],
+  imports: [RouterLink, FooterComponent, ListingCardComponent, ShowcaseTalentComponent, SectorIconComponent, ExampleMemberCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-white">
@@ -123,10 +125,13 @@ const STAGE_LABELS: Record<string, string> = {
 
           @switch (tab()) {
             @case ('entreprises') {
-              @if (latestListings().length > 0) {
+              @if (latestListings().length + exampleListings().length > 0) {
                 <ul class="scrollbar-none -mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3" aria-label="À la une">
                   @for (listing of latestListings(); track listing.id) {
                     <li class="w-[85%] flex-shrink-0 snap-start sm:w-auto flex"><app-listing-card class="w-full" [listing]="listing" [showFeatured]="true" /></li>
+                  }
+                  @for (listing of exampleListings(); track listing.id) {
+                    <li class="w-[85%] flex-shrink-0 snap-start sm:w-auto flex"><app-listing-card class="w-full" [listing]="listing" /></li>
                   }
                 </ul>
               } @else {
@@ -134,7 +139,7 @@ const STAGE_LABELS: Record<string, string> = {
               }
             }
             @case ('associes') {
-              @if (talents().length > 0) {
+              @if (talents().length + exampleTalents().length > 0) {
                 <ul class="scrollbar-none -mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3" aria-label="À la une">
                   @for (entry of talents(); track entry.profile_id) {
                     <li class="w-[85%] flex-shrink-0 snap-start sm:w-auto group relative rounded-[1.125rem] bg-white p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
@@ -146,13 +151,16 @@ const STAGE_LABELS: Record<string, string> = {
                       </app-showcase-talent>
                     </li>
                   }
+                  @for (entry of exampleTalents(); track entry.profile_id) {
+                    <li class="w-[85%] flex-shrink-0 snap-start sm:w-auto"><app-example-member-card [entry]="entry" /></li>
+                  }
                 </ul>
               } @else {
                 <p class="mt-8 rounded-2xl bg-secondary px-6 py-10 text-center text-muted-foreground">Les premiers associés arrivent</p>
               }
             }
             @case ('projets') {
-              @if (projects().length > 0) {
+              @if (projects().length + exampleProjects().length > 0) {
                 <ul class="scrollbar-none -mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3" aria-label="À la une">
                   @for (entry of projects(); track entry.profile_id) {
                     <li class="w-[85%] flex-shrink-0 snap-start sm:w-auto group relative flex flex-col rounded-[1.125rem] bg-white p-5 ring-1 ring-border transition-shadow hover:shadow-lg">
@@ -178,11 +186,17 @@ const STAGE_LABELS: Record<string, string> = {
                       </div>
                     </li>
                   }
+                  @for (entry of exampleProjects(); track entry.profile_id) {
+                    <li class="w-[85%] flex-shrink-0 snap-start sm:w-auto"><app-example-member-card [entry]="entry" /></li>
+                  }
                 </ul>
               } @else {
                 <p class="mt-8 rounded-2xl bg-secondary px-6 py-10 text-center text-muted-foreground">Les premiers projets arrivent</p>
               }
             }
+          }
+          @if (exampleNote()) {
+            <p class="mt-5 text-muted-foreground">{{ exampleNote() }}</p>
           }
         </div>
       </section>
@@ -289,6 +303,23 @@ export class LandingComponent implements OnInit {
     return [...all].sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false)).slice(0, 3);
   });
 
+  // Lancement : exemples pour compléter les trois cartes, une fois les vraies fiches chargées et si elles sont peu nombreuses.
+  private readonly listingsLoaded = signal(false);
+  private readonly showcaseLoaded = signal(false);
+  readonly exampleListings = computed(() =>
+    this.listingsLoaded() && showExamples(this.listings().length) ? EXAMPLE_LISTINGS.slice(0, 3 - this.latestListings().length) : []);
+  readonly exampleTalents = computed(() =>
+    this.showcaseLoaded() && showExamples(this.showcase().filter(entry => entry.kind === 'talent').length) ? EXAMPLE_ASSOCIATES.slice(0, 3 - this.talents().length) : []);
+  readonly exampleProjects = computed(() =>
+    this.showcaseLoaded() && showExamples(this.showcase().filter(entry => entry.kind === 'project').length) ? EXAMPLE_PROJECTS.slice(0, 3 - this.projects().length) : []);
+  readonly exampleNote = computed(() => {
+    switch (this.tab()) {
+      case 'associes': return this.exampleTalents().length > 0 ? 'Foundeel vient d’ouvrir : les fiches « Exemple » sont des profils types, qui ne correspondent à personne' : '';
+      case 'projets': return this.exampleProjects().length > 0 ? 'Foundeel vient d’ouvrir : les fiches « Exemple » sont des projets fictifs, pour montrer comment présenter le vôtre' : '';
+      default: return this.exampleListings().length > 0 ? 'Foundeel vient d’ouvrir : les fiches « Exemple » sont fictives. Déposez l’une des premières annonces, c’est gratuit' : '';
+    }
+  });
+
   // Porteurs de projet et associés connectés : recherche complète ; les autres : vitrine publique.
   readonly associatesHref = computed(() => (usesTeamMarketplace(this.auth.currentUser()) ? '/recherche' : '/associes'));
   // Membre qui a déjà une annonce ou un projet : on le ramène à ce qu'il a commencé.
@@ -363,9 +394,11 @@ export class LandingComponent implements OnInit {
 
   private async loadShowcase(): Promise<void> {
     this.showcase.set(await this.showcaseService.list());
+    this.showcaseLoaded.set(true);
   }
 
   private async loadListings(): Promise<void> {
     this.listings.set(await this.maService.getListingCards());
+    this.listingsLoaded.set(true);
   }
 }

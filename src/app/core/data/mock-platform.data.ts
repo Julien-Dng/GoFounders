@@ -117,6 +117,8 @@ export interface MaListingData {
   coverPhotoUrl?: string | null;
   // Dernière confirmation de disponibilité par le cédant (2026-12-21-suivi-prive-disponibilite.sql).
   availabilityConfirmedAt?: string | null;
+  // Annonce fictive, signalée « Exemple » (core/data/examples.data.ts) : jamais dans Supabase, ni paiement ni contact.
+  example?: boolean;
 }
 
 // Logos de démonstration (SVG simples) : le logo d'un projet est facultatif, les autres projets gardent le pictogramme du secteur.

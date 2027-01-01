@@ -14,6 +14,9 @@ export const FEATURES = {
   buyerPlus: false,
   // Offres cédant payantes : mise en avant (14 € ou 49 €) et dossier vérifié (79 €).
   sellerPaidOffers: true,
+  // Lancement : fiches fictives signalées « Exemple » tant qu'il y a peu de vraies fiches (data/examples.data.ts).
+  // À false, plus aucun exemple sur les listes ; le dossier de démonstration reste ouvert.
+  examples: true,
 } as const;
 
 export type FeatureName = keyof typeof FEATURES;

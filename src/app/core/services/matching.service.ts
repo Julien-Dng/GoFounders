@@ -65,9 +65,9 @@ export class MatchingService {
           return this.mapProjectRowToMarketplaceProfile(project, owner);
         });
 
-      return this.demoProfilesForAdminIfEmpty([...associates, ...projects]);
+      return [...associates, ...projects];
     } catch {
-      return this.demoProfilesForAdminIfEmpty([]);
+      return [];
     }
   }
 
@@ -109,7 +109,7 @@ export class MatchingService {
       }
 
       if (projectError || !projectData) {
-        return this.auth.isAdmin() ? findMarketplaceProfileById(profileId) : undefined;
+        return undefined;
       }
 
       const project = projectData as unknown as SupabaseProjectRow;
@@ -169,10 +169,6 @@ export class MatchingService {
       bio, skills: [], match: 0, initials: 'CM', availableNow: false, availabilityLabel: '', lookingFor: [], about: bio,
       projectSummary: '', experienceSummary: '', quickInfo: [{ label: 'Localisation', value: 'Rhône (69)' }],
     };
-  }
-
-  private demoProfilesForAdminIfEmpty(profiles: MarketplaceProfile[]): MarketplaceProfile[] {
-    return profiles.length === 0 && this.auth.isAdmin() ? MARKETPLACE_PROFILES : profiles;
   }
 
   private mapProfileRowToMarketplaceProfile(profile: SupabaseProfileRow): MarketplaceProfile {

@@ -259,10 +259,9 @@ export class MaService {
     }
 
     // Annonces en vedette d'abord, puis les plus récentes.
-    const listings = rows
+    return rows
       .map(row => this.mapCardRow(row))
       .sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false));
-    return listings.length === 0 && this.auth.isAdmin() ? MA_LISTINGS : listings;
   }
 
   async getListingDetail(listingId: string): Promise<MaListingData | undefined> {
@@ -281,11 +280,7 @@ export class MaService {
 
     const row = await this.fetchListingDetailRow(listingId);
 
-    if (!row) {
-      return this.auth.isAdmin() ? findMaListingById(listingId) : undefined;
-    }
-
-    return this.mapDetailRow(row);
+    return row ? this.mapDetailRow(row) : undefined;
   }
 
   // Partie anonymisée d'une annonce, lisible par tous (y compris les visiteurs).

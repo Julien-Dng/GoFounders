@@ -21,12 +21,15 @@ import { SECTORS } from '../../../core/config/sectors';
 import { ListingCoverComponent } from '../../../shared/components/listing-cover/listing-cover.component';
 import { ListingCardComponent } from '../../../shared/components/listing-card/listing-card.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
+import { ExamplesSectionComponent } from '../../../shared/components/examples-section/examples-section.component';
+import { RepriseStepsComponent } from '../../../shared/components/reprise-steps/reprise-steps.component';
+import { EXAMPLE_LISTINGS, showExamples } from '../../../core/data/examples.data';
 
 
 @Component({
   selector: 'app-ma-home',
   standalone: true,
-  imports: [FooterComponent, NgClass, RouterLink, StickyBarDirective, VerifiedBadgeComponent, RevealDirective, FavoriteButtonComponent, ListingCoverComponent, ListingCardComponent],
+  imports: [FooterComponent, NgClass, RouterLink, StickyBarDirective, VerifiedBadgeComponent, RevealDirective, FavoriteButtonComponent, ListingCoverComponent, ListingCardComponent, ExamplesSectionComponent, RepriseStepsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-secondary">
@@ -174,7 +177,9 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
             </div>
           </div>
 
-          @if (filteredListings().length === 0) {
+          @if (!loaded()) {
+            <p class="py-16 text-center text-muted-foreground" role="status">Chargement…</p>
+          } @else if (filteredListings().length === 0) {
             <div class="py-16 text-center">
               <p class="text-base text-muted-foreground">Aucune annonce ne correspond à ces critères</p>
               @if (activeFilterCount() > 0) {
@@ -253,10 +258,17 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
                 </ul>
               </section>
             }
+
+            @if (examples().length > 0) {
+              <app-examples-section kind="entreprises" [listings]="examples()" [launch]="listings().length === 0" />
+            }
           }
         </div>
       </section>
 
+      @if (!isMember()) {
+        <app-reprise-steps />
+      }
 
       <!-- Bandeau cédant : visiteurs seulement (un membre a « Déposer une annonce » ou « Mes annonces » en haut de page). -->
       @if (!isMember()) {
@@ -321,6 +333,11 @@ export class MaHomeComponent implements OnInit {
   // Mobile : filtres repliés pour que les annonces soient visibles dès le premier écran.
   readonly filtersOpen = signal(false);
   readonly listings = signal<MaListingData[]>([]);
+  readonly loaded = signal(false);
+  // Vraies annonces, puis les exemples du lancement tant qu'il y a peu d'annonces : mêmes filtres, affichage à part.
+  private readonly pool = computed<MaListingData[]>(() =>
+    this.loaded() && showExamples(this.listings().length) ? [...this.listings(), ...EXAMPLE_LISTINGS] : this.listings()
+  );
   readonly accessRequiredNotice = computed(() =>
     this.route.snapshot.queryParamMap.get('access') === 'required'
   );
@@ -359,8 +376,8 @@ export class MaHomeComponent implements OnInit {
   readonly euros = formatEuros;
   readonly multiple = formatMultiple;
   // Secteurs des annonces, plus celui choisi depuis l'accueil (?secteur=) même sans annonce, pour qu'il reste visible.
-  readonly sectors = computed(() => [...new Set([...this.listings().map(listing => listing.sector), this.selectedSector()].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr')));
-  readonly types = computed(() => [...new Set(this.listings().map(listing => listing.type))].sort((a, b) => a.localeCompare(b, 'fr')));
+  readonly sectors = computed(() => [...new Set([...this.pool().map(listing => listing.sector), this.selectedSector()].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr')));
+  readonly types = computed(() => [...new Set(this.pool().map(listing => listing.type))].sort((a, b) => a.localeCompare(b, 'fr')));
   readonly activeFilterCount = computed(() =>
     [this.selectedSector(), this.selectedType(), this.selectedRevenue(), this.selectedPrice(), this.minMargin(), this.verifiedOnly(), this.region().trim(), this.query().trim()].filter(Boolean).length
   );
@@ -387,7 +404,7 @@ export class MaHomeComponent implements OnInit {
     const words = this.normalize(this.query()).split(/\s+/).filter(Boolean);
     const minMargin = Number(this.minMargin() || 0);
 
-    const items = this.listings()
+    const items = this.pool()
       .map(listing => {
         const metrics = listingMetrics(listing);
         const growth = lastGrowth(revenueSeries(listing.revenueHistory, listing.revenueYear, metrics.revenue));
@@ -434,7 +451,7 @@ export class MaHomeComponent implements OnInit {
     }
   });
 
-  readonly regions = computed(() => [...new Set(this.listings().map(listing => listing.region).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr')));
+  readonly regions = computed(() => [...new Set(this.pool().map(listing => listing.region).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr')));
   // Filtres rangés sous « Plus de filtres » (le compteur du bouton).
   readonly moreFilterCount = computed(() =>
     [this.selectedType(), this.selectedRevenue(), this.minMargin(), this.verifiedOnly()].filter(Boolean).length
@@ -446,7 +463,8 @@ export class MaHomeComponent implements OnInit {
   private readonly onWideChange = (event: MediaQueryListEvent) => this.wide.set(event.matches);
   readonly featuredPage = signal(0);
   readonly featured = computed(() => this.filteredListings().filter(item => item.listing.featured));
-  readonly others = computed(() => this.filteredListings().filter(item => !item.listing.featured));
+  readonly others = computed(() => this.filteredListings().filter(item => !item.listing.featured && !item.listing.example));
+  readonly examples = computed(() => this.filteredListings().map(item => item.listing).filter(listing => listing.example));
   private readonly perPage = computed(() => (this.wide() ? 2 : 1));
   readonly featuredPages = computed(() => Math.ceil(this.featured().length / this.perPage()));
   readonly featuredVisible = computed(() => {
@@ -540,5 +558,6 @@ export class MaHomeComponent implements OnInit {
   private async loadListings(): Promise<void> {
     const listings = await this.maService.getListingCards();
     this.listings.set(listings);
+    this.loaded.set(true);
   }
 }

@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { MaListingData } from '../../../core/data/mock-platform.data';
+import { DEMO_DOSSIER_PATH } from '../../../core/data/examples.data';
 import { MaService } from '../../../core/services/ma.service';
 import { AiService, MaAnalysisResult } from '../../../core/services/ai.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -259,6 +260,7 @@ import { LISTING_NOTE_MAX, LISTING_NOTE_STEPS, ListingNote, ListingNoteStep, Lis
                           </li>
                         }
                       </ul>
+                      <a [routerLink]="demoDossierPath" class="mt-3 inline-block text-sm font-medium text-accent underline-offset-4 hover:underline">Voir un exemple de dossier complet</a>
                       @if (canRequest()) {
                         @if (needsInquiry()) {
                           <button type="button" (click)="scrollToInquiry()" class="mt-5 block w-full rounded-[10px] border border-input bg-white px-4 py-2 text-center font-semibold text-primary transition-colors hover:bg-secondary text-sm">Demander l'accès</button>
@@ -907,6 +909,7 @@ export class MaDetailComponent implements OnInit {
   readonly isAuthenticated = computed(() => this.auth.isAuthenticated());
   readonly currentUrl = computed(() => `/ma/annonce/${this.listingId()}`);
   readonly skeleton = [92, 100, 85, 96, 70, 0, 88, 100, 64, 0, 95, 82, 100, 58];
+  readonly demoDossierPath = DEMO_DOSSIER_PATH;
   readonly dossierContents = [
     "La présentation détaillée de l'activité",
     'Le motif de la cession et les pistes de croissance',
