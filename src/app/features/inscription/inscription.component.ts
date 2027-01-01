@@ -8,6 +8,7 @@ import { PROJECT_STAGES } from '../../core/config/project-details';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MaService } from '../../core/services/ma.service';
 import { NavStateService } from '../../core/services/nav-state.service';
+import { SUGGESTED_SKILLS } from '../../core/config/skill-domains';
 import { ASSOCIATE_INVOLVEMENTS, ASSOCIATE_MOBILITIES, ASSOCIATE_ROLES, AssociateDetails, EMPTY_ASSOCIATE_DETAILS } from '../../core/config/associate-details';
 import { EMPTY_PRO_DETAILS, PRO_SERVICES, ProDetails, ProService } from '../../core/config/pro-details';
 import { AuthService } from '../../core/services/auth.service';
@@ -418,9 +419,13 @@ interface ProfileOption {
                       id="talent-skill"
                       type="text"
                       formControlName="talentSkill"
-                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 outline-none transition-colors focus:border-accent"
-                      placeholder="Angular, closing, growth..."
+                      class="w-full rounded-[10px] border border-input bg-white px-4 py-3 [&::-webkit-calendar-picker-indicator]:opacity-40 outline-none transition-colors focus:border-accent"
+                      list="talent-skill-suggestions" autocomplete="off"
+                      placeholder="Comptabilité, vente B2B, développement web…"
                     >
+                    <datalist id="talent-skill-suggestions">
+                      @for (skill of suggestedSkills; track skill) { <option [value]="skill"></option> }
+                    </datalist>
                     @if (fieldError('talentSkill')) {
                       <p class="mt-2 text-sm text-destructive" role="alert">Indiquez au moins une compétence</p>
                     }
@@ -730,6 +735,7 @@ export class InscriptionComponent {
   // « Associé investisseur » se choisit à l'étape 1.
   readonly associateRoles = ASSOCIATE_ROLES.filter(role => role.value !== 'investisseur');
   readonly associateInvolvements = ASSOCIATE_INVOLVEMENTS;
+  readonly suggestedSkills = SUGGESTED_SKILLS;
   readonly associateMobilities = ASSOCIATE_MOBILITIES;
   readonly proServiceOptions = PRO_SERVICES;
   readonly proServices = signal<ProService[]>([]);

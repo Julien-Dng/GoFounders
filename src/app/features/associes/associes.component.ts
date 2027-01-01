@@ -10,10 +10,11 @@ import { FavoriteButtonComponent } from '../../shared/components/favorite-button
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 import { ExamplesSectionComponent } from '../../shared/components/examples-section/examples-section.component';
 import { EXAMPLE_ENTRIES, showExamples } from '../../core/data/examples.data';
+import { SKILL_DOMAINS, matchesSkillDomain } from '../../core/config/skill-domains';
 import { FREE_CONTACTS_PER_MONTH } from '../../core/config/offers';
 
 type ShowcaseTab = 'talent' | 'project';
-type FilterKey = 'availability' | 'skills' | 'sector' | 'stage';
+type FilterKey = 'availability' | 'domain' | 'sector' | 'stage';
 
 interface FilterGroup {
   key: FilterKey;
@@ -21,7 +22,7 @@ interface FilterGroup {
   options: Array<{ value: string; label: string }>;
 }
 
-const NO_FILTERS: Record<FilterKey, string[]> = { availability: [], skills: [], sector: [], stage: [] };
+const NO_FILTERS: Record<FilterKey, string[]> = { availability: [], domain: [], sector: [], stage: [] };
 
 const STAGE_LABELS: Record<string, string> = {
   idea: 'Idée',
@@ -266,19 +267,21 @@ export class AssociesComponent implements OnInit {
   readonly filters = signal<Record<FilterKey, string[]>>(NO_FILTERS);
   readonly equityOnly = signal(false);
 
-  // Filtres construits à partir des profils affichés : seules les valeurs réellement présentes sont proposées.
+  // Domaines de compétences : liste complète, toujours la même (core/config/skill-domains.ts).
+  private readonly domainOptions = SKILL_DOMAINS.map(domain => ({ value: domain, label: domain }));
+  // Autres filtres construits à partir des profils affichés : seules les valeurs réellement présentes sont proposées.
   readonly filterGroups = computed<FilterGroup[]>(() => {
     const entries = this.visible();
     if (this.tab() === 'talent') {
       return [
-        { key: 'skills', label: 'Compétence', options: this.topSkills(entries) },
+        { key: 'domain', label: 'Domaine', options: this.domainOptions },
         { key: 'availability', label: 'Disponibilité', options: this.distinct(entries.map(entry => entry.availability)) },
       ].filter(group => group.options.length > 0) as FilterGroup[];
     }
     return [
       { key: 'sector', label: 'Secteur', options: this.distinct(entries.map(entry => entry.sector)) },
       { key: 'stage', label: 'Stade', options: this.distinct(entries.map(entry => entry.stage)).map(option => ({ value: option.value, label: this.stageLabel(option.value) })) },
-      { key: 'skills', label: 'Compétence recherchée', options: this.topSkills(entries) },
+      { key: 'domain', label: 'Domaine recherché', options: this.domainOptions },
     ].filter(group => group.options.length > 0) as FilterGroup[];
   });
   readonly activeFilterCount = computed(() =>
@@ -298,7 +301,7 @@ export class AssociesComponent implements OnInit {
       if (filters.availability.length && !filters.availability.includes(entry.availability ?? '')) { return false; }
       if (filters.sector.length && !filters.sector.includes(entry.sector ?? '')) { return false; }
       if (filters.stage.length && !filters.stage.includes(entry.stage ?? '')) { return false; }
-      if (filters.skills.length && !filters.skills.some(skill => entry.skills.includes(skill))) { return false; }
+      if (!matchesSkillDomain(filters.domain[0] ?? '', [entry.title, ...entry.skills, ...(entry.looking_for ?? [])])) { return false; }
       if (equityOnly && !entry.open_to_equity) { return false; }
       if (words.length === 0) { return true; }
 
@@ -382,16 +385,6 @@ export class AssociesComponent implements OnInit {
     return [...new Set(values.filter((value): value is string => !!value?.trim()))]
       .sort((a, b) => a.localeCompare(b, 'fr'))
       .map(value => ({ value, label: value }));
-  }
-
-  // Les compétences les plus fréquentes (10 au plus), pour garder un panneau lisible.
-  private topSkills(entries: ShowcaseEntry[]): Array<{ value: string; label: string }> {
-    const counts = new Map<string, number>();
-    entries.flatMap(entry => entry.skills).forEach(skill => counts.set(skill, (counts.get(skill) ?? 0) + 1));
-    return [...counts.entries()]
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr'))
-      .slice(0, 10)
-      .map(([value]) => ({ value, label: value }));
   }
 
   private normalize(value: string): string {

@@ -18,6 +18,7 @@ import { FavoriteButtonComponent } from '../../shared/components/favorite-button
 import { StickyBarDirective } from '../../shared/directives/sticky-bar.directive';
 import { SectorIconComponent } from '../../shared/components/sector-icon/sector-icon.component';
 import { associateRoleLabel } from '../../core/config/associate-details';
+import { SKILL_DOMAINS, matchesSkillDomain } from '../../core/config/skill-domains';
 import { PROJECT_STAGES } from '../../core/config/project-details';
 import { Subscription } from 'rxjs';
 import { ExamplesSectionComponent } from '../../shared/components/examples-section/examples-section.component';
@@ -76,6 +77,20 @@ type SearchProfileType = ProfileType;
                       [ngClass]="selectedSector() !== 'Tous' ? 'border-primary font-semibold' : 'border-input hover:border-primary'">
                 @for (sector of sectors; track sector) {
                   <option [value]="sector" [selected]="sector === selectedSector()">{{ sector === 'Tous' ? 'Secteur' : sector }}</option>
+                }
+              </select>
+              <svg class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            }
+            @if (visibleProfileType() === 'talent') {
+            <div class="relative" [ngClass]="selectedDomain() !== '' ? 'text-primary' : 'text-foreground/75'">
+              <label for="search-domain" class="sr-only">Domaine de compétences</label>
+              <select id="search-domain" [value]="selectedDomain()" (change)="selectedDomain.set($any($event.target).value)"
+                      class="max-w-[15rem] cursor-pointer appearance-none truncate rounded-full border bg-white py-2.5 pl-4 pr-10 text-base outline-none transition-colors focus:ring-2 focus:ring-accent/20"
+                      [ngClass]="selectedDomain() !== '' ? 'border-primary font-semibold' : 'border-input hover:border-primary'">
+                <option value="">Domaine</option>
+                @for (domain of skillDomains; track domain) {
+                  <option [value]="domain" [selected]="domain === selectedDomain()">{{ domain }}</option>
                 }
               </select>
               <svg class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -374,6 +389,9 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly selectedSector = signal('Tous');
   readonly selectedStage = signal<string[]>([]);
   readonly selectedLocation = signal('');
+  // Associés : domaine de compétences (liste fixe, déduit des compétences, de l'intitulé et du rôle).
+  readonly skillDomains = SKILL_DOMAINS;
+  readonly selectedDomain = signal('');
   // Projets : profil recherché (valeurs saisies par les porteurs).
   readonly selectedRole = signal('');
   readonly isAvailableNow = signal(false);
@@ -403,10 +421,11 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly allProfiles = signal<MarketplaceProfile[]>([]);
   readonly loaded = signal(false);
   readonly realCount = computed(() => this.allProfiles().filter(profile => profile.profileType === this.visibleProfileType()).length);
-  // Exemples du lancement, sous les vraies fiches : seulement sans filtre (ils n'ont ni lieu précis ni compatibilité).
+  // Exemples du lancement, sous les vraies fiches : sans filtre, ou par domaine (ils n'ont ni lieu précis ni compatibilité).
   readonly examples = computed(() =>
-    this.loaded() && !this.hasActiveFilters() && showExamples(this.realCount())
-      ? EXAMPLE_ENTRIES.filter(entry => (entry.kind === 'project') === (this.visibleProfileType() === 'entrepreneur'))
+    this.loaded() && !this.hasOtherFilters() && showExamples(this.realCount())
+      ? EXAMPLE_ENTRIES.filter(entry => (entry.kind === 'project') === (this.visibleProfileType() === 'entrepreneur')
+        && matchesSkillDomain(this.selectedDomain(), [entry.title, ...entry.skills]))
       : []);
 
   // Onglet affiché : associés (pour un projet) ou projets (pour les rejoindre). Par défaut selon les usages du membre.
@@ -421,6 +440,7 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
     const activeSector = projects ? this.selectedSector() : 'Tous';
     const activeStages = projects ? this.selectedStage() : [];
     const location = this.selectedLocation();
+    const domain = this.selectedDomain();
     const role = targetType === 'entrepreneur' ? this.selectedRole() : '';
     const availableNowOnly = this.isAvailableNow();
     const equityOnly = this.openToEquityOnly() && targetType === 'entrepreneur';
@@ -435,6 +455,7 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
       const matchesSector = activeSector === 'Tous' || profile.sector === activeSector;
       const matchesStage = activeStages.length === 0 || activeStages.includes(profile.stage);
       const matchesLocation = location.length === 0 || profile.location === location;
+      const matchesDomain = matchesSkillDomain(domain, [profile.title, associateRoleLabel(profile.associateDetails?.role), ...profile.skills]);
       const matchesRoleWanted = role.length === 0 || profile.lookingFor.includes(role);
       const matchesAvailability = !availableNowOnly || profile.availableNow;
       const matchesEquity = (!equityOnly || profile.openToEquity === true)
@@ -445,7 +466,7 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
       const matchesSkills = skills.every(skill => profileSkills.includes(skill));
       const matchesScore = profile.match >= minScore;
 
-      return matchesRole && matchesRoleWanted && matchesSector && matchesStage && matchesLocation && matchesAvailability && matchesEquity
+      return matchesRole && matchesDomain && matchesRoleWanted && matchesSector && matchesStage && matchesLocation && matchesAvailability && matchesEquity
         && matchesKeywords && matchesSkills && matchesScore;
     });
   });
@@ -507,7 +528,7 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
 
     return [...counts.entries()]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr'))
-      .slice(0, 12)
+      .slice(0, 30)
       .map(([skill]) => skill);
   });
   readonly skillsFilterLabel = computed(() =>
@@ -525,7 +546,8 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
     ].filter(Boolean).length;
   });
 
-  readonly hasActiveFilters = computed(() =>
+  readonly hasActiveFilters = computed(() => this.selectedDomain() !== '' || this.hasOtherFilters());
+  private readonly hasOtherFilters = computed(() =>
     this.selectedSector() !== 'Tous'
     || this.selectedStage().length > 0
     || this.selectedLocation().length > 0
@@ -598,6 +620,7 @@ export class RechercheComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedSector.set('Tous');
     this.selectedStage.set([]);
     this.selectedLocation.set('');
+    this.selectedDomain.set('');
     this.selectedRole.set('');
     this.isAvailableNow.set(false);
     this.openToEquityOnly.set(false);

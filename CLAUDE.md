@@ -203,7 +203,7 @@ position, les ancres et les changements de seuls paramètres sur la même page n
 - Profils illimités pour tous ; en FREE, le score s'affiche sans ses raisons (lien vers PRO) ; recherche avancée en PRO ; score nul (membre sans projet ni profil d'associé) jamais affiché, ni sur les cartes ni sur la fiche
 - Mise en page calquée sur `/ma` : titre de l'onglet, onglets Associés / Projets, filtres en pastilles appliqués
   aussitôt, propres à chaque onglet (remis à zéro au changement d'onglet) : Projets → secteur, localisation, « Rôle
-  recherché », et sous « Filtres » stade, démarrage immédiat, apport, recherche avancée ; Associés → localisation,
+  recherché », et sous « Filtres » stade, démarrage immédiat, apport, recherche avancée ; Associés → domaine, localisation,
   disponibilité, « Prêt à investir », et sous « Filtres » la recherche avancée
 - Projets : « À la une » (projets en vedette, plan du porteur ; carrousel comme `/ma`, masqué s'il n'y en a pas), puis
   « Les autres projets » en grille. Cartes comme celles des annonces : pictogramme du secteur (`SectorIconComponent`),
@@ -213,9 +213,15 @@ position, les ancres et les changements de seuls paramètres sur la même page n
   accroche, en pied le premier rôle recherché « +n » ; « À la une » pour les projets en vedette (carrousel, `featured` de
   `list_public_marketplace`), puis « Les autres projets » ; ni compatibilité ni favori
 - `/associes` (vitrine) : titre de l'onglet « Associés disponibles » ou « Projets qui recrutent » (comme `/recherche`), onglets Associés / Projets, barre de recherche et
-  filtres en pastilles (compétence, disponibilité ; secteur, stade, compétence recherchée, « Ouvert au capital ») ;
+  filtres en pastilles (domaine, disponibilité ; secteur, stade, domaine recherché, « Ouvert au capital ») ;
   cartes d'associés (`ShowcaseTalentComponent`) : photo carrée ou pictogramme, intitulé, « Prénom N. », 2 compétences, disponibilité,
   favori et flèche
+
+- **Domaines de compétences** (`core/config/skill-domains.ts`) : filtre gratuit « Domaine », liste fixe de 17 domaines (informatique,
+  commercial, marketing, communication, finance, RH, juridique, bâtiment, restauration…) et « Autres métiers ». Rien n'est enregistré : le domaine est déduit des
+  compétences, de l'intitulé et du rôle (mots reconnus, plusieurs domaines possibles). Le même fichier fournit les compétences
+  proposées à la saisie (inscription, profil d'associé, rôles et équipe du projet ; `suggestSkills` de `app-tag-input`), la saisie
+  restant libre. Les compétences précises restent un filtre de la recherche avancée (PRO)
 
 ### `/profil/:id` — Fiche d'un membre
 - Fiche projet (`projects.project_details`, `core/config/project-details.ts`, `2026-12-16-fiche-projet.sql`) : en-tête

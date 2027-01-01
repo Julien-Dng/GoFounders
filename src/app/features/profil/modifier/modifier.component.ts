@@ -276,8 +276,8 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
               <div class="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
                 <div>
                   <label for="profile-skills" class="mb-2 block text-sm font-semibold">Compétences@if (mode === 'associe') {<span class="font-normal text-muted-foreground">&nbsp;{{ isInvestor() ? '(facultatif pour un associé investisseur)' : '(obligatoire pour apparaître dans la recherche)' }}</span>}</label>
-                  <app-tag-input inputId="profile-skills" formControlName="skills" placeholder="Angular, vente B2B, finance…" />
-                  <p class="mt-2 text-sm text-muted-foreground">Appuyez sur Entrée ou tapez une virgule pour ajouter</p>
+                  <app-tag-input inputId="profile-skills" formControlName="skills" [suggestSkills]="true" placeholder="Comptabilité, vente B2B, développement web…" />
+                  <p class="mt-2 text-sm text-muted-foreground">Choisissez dans la liste ou tapez la vôtre, puis Entrée</p>
                   @if (mode === 'associe' && !isInvestor()) {
                     <p class="mt-1 text-sm text-muted-foreground">Vous apportez surtout un financement ? Choisissez plus bas le rôle « Associé investisseur » : aucune compétence n’est exigée</p>
                   }
@@ -724,7 +724,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                                 <label [for]="'role-skills-' + i" class="mb-2 block text-sm font-semibold">
                                   Compétences@if (!isInvestorRole(i)) {<span class="text-destructive" aria-hidden="true"> *</span>}<span class="font-normal text-muted-foreground">&nbsp;({{ isInvestorRole(i) ? 'facultatif, ' : '' }}{{ roleSkillsMax }} au plus)</span>
                                 </label>
-                                <app-tag-input [inputId]="'role-skills-' + i" formControlName="skills" [max]="roleSkillsMax" placeholder="React, vente B2B…" />
+                                <app-tag-input [inputId]="'role-skills-' + i" formControlName="skills" [max]="roleSkillsMax" [suggestSkills]="true" placeholder="Développement web, vente B2B…" />
                               </div>
                               <div class="md:col-span-2">
                                 <label [for]="'role-resp-' + i" class="mb-2 block text-sm font-semibold">{{ isInvestorRole(i) ? 'Ce que vous attendez de cet associé, en plus de son apport' : "Ce qu'il ou elle prendra en charge" }}</label>
@@ -816,7 +816,7 @@ import { ProfileVerificationCardComponent } from '../../../shared/components/pro
                         <label for="project-team-skills" class="mb-2 block text-sm font-semibold">
                           Compétences déjà dans l'équipe <span class="font-normal text-muted-foreground">({{ teamSkillsMax }} au plus)</span>
                         </label>
-                        <app-tag-input inputId="project-team-skills" formControlName="teamSkills" [max]="teamSkillsMax" placeholder="Produit, vente…" />
+                        <app-tag-input inputId="project-team-skills" formControlName="teamSkills" [max]="teamSkillsMax" [suggestSkills]="true" placeholder="Gestion de projet, vente B2B…" />
                       </div>
                       <div>
                         <label for="project-motivation" class="mb-2 block text-sm font-semibold">Pourquoi ce projet</label>

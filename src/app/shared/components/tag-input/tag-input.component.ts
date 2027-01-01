@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, forwardRef, input, signal } from '@angular/core';
+import { SUGGESTED_SKILLS } from '../../../core/config/skill-domains';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 // Champ d'étiquettes (compétences, profils recherchés) : Entrée, virgule ou « + Ajouter » ajoutent une étiquette,
@@ -20,9 +21,14 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
         </span>
       }
       @if (tags().length < max()) {
-        <input [id]="inputId()" type="text" [value]="draft()" (input)="onInput($any($event.target).value)" (keydown)="onKeydown($event)" (blur)="commit(); touched()"
+        <input [id]="inputId()" type="text" [value]="draft()" (input)="onInput($event)" [attr.list]="suggestSkills() ? inputId() + '-suggestions' : null" autocomplete="off" (keydown)="onKeydown($event)" (blur)="commit(); touched()"
                [placeholder]="tags().length ? '' : placeholder()" [disabled]="disabled()" [attr.aria-describedby]="describedBy() || null"
-               class="min-w-[8rem] flex-1 border-0 bg-transparent py-1 text-base outline-none">
+               class="min-w-[8rem] flex-1 border-0 bg-transparent py-1 text-base !outline-none [&::-webkit-calendar-picker-indicator]:opacity-40">
+        @if (suggestSkills()) {
+          <datalist [id]="inputId() + '-suggestions'">
+            @for (skill of suggestions(); track skill) { <option [value]="skill"></option> }
+          </datalist>
+        }
         <button type="button" (click)="commit()" [disabled]="disabled() || !draft().trim()"
                 class="inline-flex items-center gap-1 rounded-lg border border-accent/40 px-2.5 py-1 text-sm font-semibold text-accent transition-colors hover:bg-accent/5 disabled:opacity-40">
           <span aria-hidden="true">+</span> Ajouter
@@ -36,10 +42,13 @@ export class TagInputComponent implements ControlValueAccessor {
   readonly placeholder = input('');
   readonly describedBy = input('');
   readonly max = input(12);
+  // Propose les compétences de core/config/skill-domains.ts ; la saisie reste libre.
+  readonly suggestSkills = input(false);
 
   readonly tags = signal<string[]>([]);
   readonly draft = signal('');
   readonly disabled = signal(false);
+  readonly suggestions = computed(() => SUGGESTED_SKILLS.filter(skill => !this.tags().includes(skill)));
   private onChange: (value: string) => void = () => undefined;
   touched: () => void = () => undefined;
 
@@ -59,7 +68,17 @@ export class TagInputComponent implements ControlValueAccessor {
     this.disabled.set(disabled);
   }
 
-  onInput(value: string): void {
+  onInput(event: Event): void {
+    const field = event.target as HTMLInputElement;
+    const value = field.value;
+    // Proposition choisie dans la liste (et non tapée) : ajoutée aussitôt.
+    const typed = event instanceof InputEvent && event.inputType !== 'insertReplacementText';
+    if (this.suggestSkills() && !typed && SUGGESTED_SKILLS.includes(value)) {
+      this.add([value]);
+      this.draft.set('');
+      field.value = '';
+      return;
+    }
     // Une virgule tapée ou collée sépare les étiquettes.
     if (value.includes(',')) {
       const parts = value.split(',');
